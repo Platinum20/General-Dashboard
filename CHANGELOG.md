@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.661.0
+**Note: righe allineate e spazi uguali**
+- L'evidenziatore e i colori di sfondo sono alti quanto le lettere, non più come tutta la riga (anche in tabelle e colonne)
+- Un paragrafo che va a capo ha le righe tutte alla stessa distanza: prima la seconda riga stava più lontana (riquadri, voci, testo)
+- Le righe degli Appunti di eventi e promemoria hanno la stessa aria delle note
+- Un titoletto o una linea subito sotto un riquadro non sono più attaccati
+- La freccetta per chiudere un titoletto sta in riga con le lettere
+- Chiudendo la tastiera con Indietro il cursore sparisce, come col tasto della barra
+
 ## 1.659.0
 **WindTre rientra da sola con l'e-mail e il codice**
 - Quando l'accesso scade, Canvas scrive la tua e-mail, prende il codice di 6 cifre dalla posta e rientra senza di te
