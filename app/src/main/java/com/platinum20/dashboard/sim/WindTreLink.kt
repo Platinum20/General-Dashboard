@@ -30,7 +30,11 @@ object WindTreLink {
     /** Il tempo lasciato all'area clienti per caricare i contatori (è un'app web pesante). */
     private const val READ_MS = 25_000L
     /** Se nel frattempo ha dovuto rifare l'accesso: altro tempo per entrare e caricare. */
-    private const val RELOGIN_MS = 60_000L
+    private const val RELOGIN_MS = 90_000L
+    /** Una rilettura alla volta: Home, pagina SIM e lavoro in background partivano insieme (tre codici per mail). */
+    private val busy = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** L'ultima pagina vista dallo script (anche i cambi di pagina interni dell'app web, che la WebView non dice). */
+    @Volatile private var jsUrl: String? = null
 
     /** Intercetta fetch e XMLHttpRequest della pagina e passa a Canvas le risposte JSON di WindTre. */
     private val script = """
@@ -82,7 +86,7 @@ object WindTreLink {
 
         @JavascriptInterface
         fun loginSeen() {
-            if (WindTreAuto.loginSeenAt < WindTreAuto.startedAt) SimStore.note("modulo d'accesso visto" + if (WindTreAuto.hasSavedCached) "" else ", ma nessuna password salvata")
+            if (WindTreAuto.loginSeenAt < WindTreAuto.startedAt) SimStore.note("modulo d'accesso visto" + if (WindTreAuto.hasSavedCached) "" else ", ma nessuna e-mail salvata")
             WindTreAuto.seen()
         }
 
@@ -104,6 +108,13 @@ object WindTreLink {
 
         @JavascriptInterface
         fun code(): String = WindTreAuto.code.orEmpty()
+
+        /** Com'è fatta la pagina (tipi di campo e pulsanti, mai i valori): nel registro "accesso". */
+        @JavascriptInterface
+        fun page(url: String, shape: String) {
+            jsUrl = url
+            SimStore.note("vista " + url.substringAfter("windtre.it") + " · " + shape.take(200))
+        }
     }
 
     @Volatile private var appContext: Context? = null
@@ -164,16 +175,19 @@ object WindTreLink {
      * fatta, aspetta che carichi i contatori e la chiude. False se la sessione è scaduta.
      */
     suspend fun refresh(context: Context): Boolean {
-        if (!SimStore.linked.value || SimStore.refreshing.value || visibleLogin) return false
+        if (!SimStore.linked.value || visibleLogin) return false
+        if (!busy.compareAndSet(false, true)) return false
         SimStore.setRefreshing(true)
+        jsUrl = null
         val before = SimStore.status.value?.at ?: 0
         val asked = System.currentTimeMillis()
         var lastUrl: String? = null
         WindTreAuto.begin(context)
-        SimStore.note("— rilettura nascosta" + if (WindTreAuto.hasSaved(context)) " (password salvata)" else " (nessuna password salvata)")
+        SimStore.note("— rilettura nascosta" + if (WindTreAuto.hasSaved(context)) " (e-mail salvata)" else " (nessuna e-mail salvata)")
         try {
             withContext(Dispatchers.Main) {
                 val view = WebView(context.applicationContext)
+                sizeLikeScreen(view, context)
                 prepare(view, context) { lastUrl = it }
                 // Nessuno la guarda: niente immagini da scaricare (meno rete e batteria a ogni giro).
                 view.settings.blockNetworkImage = true
@@ -192,11 +206,35 @@ object WindTreLink {
             }
         } finally {
             SimStore.setRefreshing(false)
+            busy.set(false)
         }
         val got = (SimStore.status.value?.at ?: 0) > before
         SimStore.note(if (got) "letto" else "niente letto")
-        if (!got && sessionGone(WindTreAuto.loginSeenAt >= asked || WindTreAuto.codeAskedAt >= asked, lastUrl)) SimStore.setExpired(true)
+        if (!got && sessionGone(WindTreAuto.loginSeenAt >= asked || WindTreAuto.codeAskedAt >= asked, jsUrl ?: lastUrl)) SimStore.setExpired(true)
         return got
+    }
+
+    /**
+     * Rilettura da sola adesso? Dato vecchio e accesso buono; con l'accesso scaduto solo se Canvas sa
+     * rientrare da sola (e-mail salvata), al massimo ogni [AutoLogin.RETRY_EXPIRED_MS]: prima, scaduto
+     * una volta, non riprovava più e restava "Rientra" per sempre.
+     */
+    fun shouldRead(context: Context, within: Long = SimStore.STALE_MS): Boolean {
+        if (!SimStore.linked.value || !SimStore.isStale(within = within)) return false
+        return !SimStore.expired.value || WindTreAuto.mayRetryExpired(context)
+    }
+
+    /**
+     * La WebView nascosta non è mai su schermo, quindi non ha misure: la pagina la crede larga zero e i
+     * campi d'accesso possono risultare "invisibili". Le si danno quelle del telefono.
+     */
+    internal fun sizeLikeScreen(view: WebView, context: Context) {
+        val dm = context.resources.displayMetrics
+        val w = dm.widthPixels.coerceAtLeast(720); val h = dm.heightPixels.coerceAtLeast(1280)
+        runCatching {
+            view.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, w, h)
+        }
     }
 
     private suspend fun waitData(before: Long) {

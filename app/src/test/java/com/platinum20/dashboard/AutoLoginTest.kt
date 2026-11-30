@@ -95,6 +95,32 @@ class AutoLoginTest {
         assertTrue(auto.submitted)
     }
 
+    /** Scaduto l'accesso, si riprova da soli ogni 6 ore e solo con l'e-mail salvata (ogni tentativo = una mail). */
+    @Test
+    fun expiredRetriesEverySixHoursWithSavedLogin() {
+        assertTrue(AutoLogin.retryDue(0L, AutoLogin.RETRY_EXPIRED_MS))
+        assertFalse(AutoLogin.retryDue(1_000L, 1_000L + AutoLogin.RETRY_EXPIRED_MS - 1))
+        val auto = AutoLogin("test_login5")
+        auto.clear(context)
+        val now = 10L * AutoLogin.RETRY_EXPIRED_MS
+        assertFalse(auto.mayRetryExpired(context, now))
+        auto.typed("antonio@x.it", "")
+        auto.confirm(context)
+        assertTrue(auto.mayRetryExpired(context, now))
+        assertFalse(auto.mayRetryExpired(context, now + 60_000))
+        assertTrue(auto.mayRetryExpired(context, now + AutoLogin.RETRY_EXPIRED_MS))
+        auto.clear(context)
+    }
+
+    /** Dopo un invio si aspetta prima di rimandare, e la forma della pagina va nel registro. */
+    @Test
+    fun fillScriptWaitsAndTellsThePage() {
+        val js = AutoLogin.fillScript("CanvasSim", "antonio@x.it", "")
+        assertTrue(js.contains("< ${AutoLogin.SEND_GAP_MS}"))
+        assertTrue(js.contains("CanvasSim.page("))
+        assertFalse(js.contains("\$bridge"))
+    }
+
     /** La mail vera di WindTre (Antonio, 2026-11-24). */
     @Test
     fun windTreCodeFromTheMail() {
