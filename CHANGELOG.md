@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.663.0
+**Un viaggio, una riga**
+- "Viaggio Pescara Centrale - Taranto" alla stessa ora del treno non è più una riga a parte: si unisce al treno
+- Il viaggio intero e le sue tratte (Modena → Bari, Bari → Taranto) diventano una riga sola, con "cambio a Bari Centrale" sotto la durata
+- Vale per treni, voli, bus e traghetti
+
 ## 1.662.0
 **I bus "Taranto → Pescara" riconosciuti, senza doppioni**
 - Gli eventi come "Taranto (Terminal Cimino) → Pescara" con "Raggiungi la fermata…" ora sono bus: riga, pagina e notifica come gli altri viaggi
