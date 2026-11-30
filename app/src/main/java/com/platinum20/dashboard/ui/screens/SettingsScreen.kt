@@ -258,15 +258,25 @@ fun SettingsScreen(
                         AppSettings.setTheme(option)
                     }
                     RowDivider()
-                    // L'alone dietro le pagine (1.646, A+B): acceso di serie, spento = fondo pieno come prima.
-                    val glow by AppSettings.glow.collectAsState()
+                    // L'alone dietro le pagine (1.646 A+B; 1.658 Spento / Fisso / Vivo nel fumetto, come la qualità video).
+                    val glowMode by AppSettings.glowMode.collectAsState()
+                    val pickGlow = {
+                        ActionBubble.show(
+                            BubbleHead("Alone", "Col risparmio energetico Vivo torna Fisso da solo"),
+                            choice("Alone", *GlowMode.entries.map { m ->
+                                BubbleChip(m.label, selected = m == glowMode) { AppSettings.setGlowMode(m) }
+                            }.toTypedArray()),
+                        )
+                    }
                     SettingsItem(
                         icon = Icons.Outlined.Gradient,
                         accent = TileAccent.NEUTRAL,
-                        title = "Alone colorato",
-                        subtitle = if (glow) "Dietro le pagine, coi colori del tema" else "Fondo pieno, senza alone",
-                        onClick = { AppSettings.setGlow(!glow) },
-                        trailing = { Switch(checked = glow, onCheckedChange = hapticToggle { v: Boolean -> AppSettings.setGlow(v) }) },
+                        title = "Alone",
+                        subtitle = glowMode.detail,
+                        value = glowMode.label,
+                        showChevron = true,
+                        onClick = pickGlow,
+                        onLongClick = pickGlow,
                     )
                 }
             }

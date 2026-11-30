@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.658.0
+**Un alone di sfondo più vivo**
+- L'alone segue l'ora del giorno: dorato la mattina, pieno di giorno, rosato la sera, quasi spento la notte (con alba e tramonto veri del meteo)
+- Legge tutto il cielo, non solo la pioggia: più acceso col sole, più spento con le nuvole, un velo freddo con neve e nebbia
+- Mentre scorri una pagina l'alone sale piano, a un quarto della velocità: dà profondità
+- In Impostazioni › Aspetto ora scegli fra Spento, Fisso (com'era prima) e Vivo; col risparmio energetico Vivo torna Fisso da solo
+- Quando cambia qualcosa i colori sfumano piano, poi l'alone resta fermo: nessun consumo in più
+
 ## 1.657.0
 **Note: tabelle, colonne e spazi sistemati**
 - Nelle tabelle il testo lungo va a capo dentro la casella invece di uscire dai lati
