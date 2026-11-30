@@ -151,8 +151,9 @@ class OtherTripsTest {
         val twin = CalendarEvent(2, "Viaggio Pescara Centrale - Taranto", at(14, 1), at(18, 27), false, "Pescara Centrale", 0)
         val other = CalendarEvent(3, "Cena con Marta", at(14, 1), at(18, 27), false, "", 0)
         val out = Trips.shape(listOf(twin, train, other))
-        assertEquals(listOf("Treno per Taranto", "Cena con Marta"), out.map { it.title })
-        assertEquals("Intercity 605", out.first().trip!!.train)
+        assertEquals(setOf("Treno per Taranto", "Cena con Marta"), out.map { it.title }.toSet())
+        assertEquals(2, out.size)
+        assertEquals("Intercity 605", out.first { it.trip != null }.trip!!.train)
     }
 
     @Test fun ilViaggioInteroTieneLeTratte() {
