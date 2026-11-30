@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.659.0
+**WindTre rientra da sola con l'e-mail e il codice**
+- Quando l'accesso scade, Canvas scrive la tua e-mail, prende il codice di 6 cifre dalla posta e rientra senza di te
+- La pagina d'accesso nascosta ora ha le misure del telefono: prima Canvas non vedeva il campo e-mail e si fermava
+- Funziona anche se WindTre ricorda già l'e-mail o mostra solo "Continua"
+- Una rilettura alla volta: niente più tre codici per mail di fila
+- Se l'accesso resta scaduto, Canvas riprova da sola ogni 6 ore invece di aspettare "Rientra"
+- Nel registro "Condividi i dati letti" ora c'è la forma di ogni pagina (mai i dati): se si ferma ancora si vede dove
+
 ## 1.658.0
 **Un alone di sfondo più vivo**
 - L'alone segue l'ora del giorno: dorato la mattina, pieno di giorno, rosato la sera, quasi spento la notte (con alba e tramonto veri del meteo)

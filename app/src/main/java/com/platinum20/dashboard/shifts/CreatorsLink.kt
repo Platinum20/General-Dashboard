@@ -317,6 +317,7 @@ object CreatorsLink {
         try {
             withContext(Dispatchers.Main) {
                 val view = WebView(context)
+                com.platinum20.dashboard.sim.WindTreLink.sizeLikeScreen(view, context)
                 var lastUrl: String? = null
                 prepare(view, context) { lastUrl = it }
                 // Nessuno la guarda: niente immagini da scaricare (meno rete e batteria a ogni giro).

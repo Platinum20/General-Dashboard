@@ -54,6 +54,15 @@ open class AutoLogin(private val prefsName: String) {
         context.getSharedPreferences(prefsName, Context.MODE_PRIVATE).edit().remove(KEY).apply()
     }
 
+    /** Con l'accesso scaduto: si può riprovare a rientrare da soli? Solo con i dati salvati e non più di ogni [RETRY_EXPIRED_MS]. */
+    fun mayRetryExpired(context: Context, now: Long = System.currentTimeMillis()): Boolean {
+        if (!hasSaved(context)) return false
+        val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+        if (!retryDue(prefs.getLong(KEY_RETRY, 0L), now)) return false
+        prefs.edit().putLong(KEY_RETRY, now).apply()
+        return true
+    }
+
     /** Quando è partita la rilettura in corso. */
     @Volatile var startedAt = 0L
         private set
@@ -97,6 +106,14 @@ open class AutoLogin(private val prefsName: String) {
     companion object {
         private const val KEY = "login"
         const val MAX_TRIES = 3
+        /** Fra un invio del modulo e il prossimo: la pagina ha il tempo di passare al codice. */
+        const val SEND_GAP_MS = 12_000L
+        /** Con l'accesso scaduto e i dati salvati, ogni quanto si riprova da soli (ogni tentativo = una mail col codice). */
+        const val RETRY_EXPIRED_MS = 6 * 60 * 60 * 1000L
+        private const val KEY_RETRY = "retryAt"
+
+        /** È ora di riprovare da soli un accesso scaduto? */
+        internal fun retryDue(lastTry: Long, now: Long, every: Long = RETRY_EXPIRED_MS) = now - lastTry >= every
 
         /** Basta l'utente: ci sono accessi senza password (WindTre: e-mail, poi il codice per mail). */
         internal fun usable(user: String?, pass: String?) = !user.isNullOrBlank()
@@ -104,7 +121,12 @@ open class AutoLogin(private val prefsName: String) {
 
         /** Pezzi JS comuni: campo visibile, campo utente (quello prima della password). */
         private const val FIELDS = """
-            function vis(e) { return !!e && !e.disabled && !e.readOnly && (e.offsetWidth > 0 || e.offsetHeight > 0); }
+            // Anche senza misure (la WebView nascosta può non avere dimensioni): basta che la pagina lo disegni.
+            function vis(e) {
+              if (!e || e.disabled || e.readOnly) return false;
+              if (e.offsetWidth > 0 || e.offsetHeight > 0) return true;
+              try { var st = getComputedStyle(e); return e.getClientRects().length > 0 && st.visibility !== 'hidden' && st.display !== 'none'; } catch (x) { return false; }
+            }
             function all(q) { return [].slice.call(document.querySelectorAll(q)).filter(vis); }
             function hinted(e) { return /user|mail|login|phone|tel|cell|numero|msisdn|account|utente/i.test([e.name, e.id, e.autocomplete, e.type, e.placeholder].join(' ')); }
             function pass() { return all('input[type=password]')[0] || null; }
@@ -203,6 +225,10 @@ open class AutoLogin(private val prefsName: String) {
         /**
          * Nella rilettura nascosta: se compare il modulo lo compila (anche in due passi, prima utente poi
          * password) e lo invia. Senza dati salvati (vuoti) dice solo che il modulo c'è. I valori entrano come stringhe JS quotate ([JSONObject.quote]), mai come codice.
+         * Dopo un invio aspetta [SEND_GAP_MS] prima di riprovare (la pagina cambia con calma: prima mandava tre
+         * codici di fila). L'e-mail già scritta dal sito ("bentornato") si invia così com'è; una pagina d'accesso
+         * con solo "Continua" si preme. Ogni pagina nuova finisce nel registro come forma (tipi di campo e
+         * pulsanti, mai i valori), via [bridge].page: dice dove si ferma l'accesso da solo.
          */
         fun fillScript(bridge: String, user: String, pass: String): String = """
             (function (U, P) {
@@ -210,17 +236,49 @@ open class AutoLogin(private val prefsName: String) {
               $FIELDS
               $CODE_FIELDS
               $PUT
+              var last = 0, told = {};
+              function onLogin() { return /login|accedi|signin|\/auth/i.test(location.pathname + location.hash); }
+              function label(b) { return String(b.innerText || b.value || b.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim(); }
+              // L'unico pulsante per andare avanti (mai "con il tuo numero", Google, registrati…).
+              function goOn() {
+                var bs = all('button, input[type=submit], [role=button]').filter(function (b) {
+                  var t = label(b);
+                  return /^(continua|accedi|avanti|prosegui|entra|login|log in|sign in)$/i.test(t);
+                });
+                return bs.length === 1 ? bs[0] : null;
+              }
+              function tell(kind) {
+                try {
+                  var key = location.pathname + '|' + kind;
+                  if (told[key]) return; told[key] = 1;
+                  var ins = [].slice.call(document.querySelectorAll('input')).filter(function (e) { return !/^(hidden)$/i.test(e.type || ''); });
+                  var f = ins.map(function (e) {
+                    return (e.type || 'text') + (hinted(e) ? '*' : '') + (vis(e) ? '' : '(nascosto)') + (e.value ? '(pieno)' : '');
+                  }).slice(0, 6).join(' ');
+                  var b = all('button, input[type=submit], [role=button]').map(label).filter(function (t) { return t && t.length < 40 && !/@|\d{4}/.test(t); }).slice(0, 5).join(' / ');
+                  $bridge.page(location.origin + location.pathname, kind + ' · campi: ' + (f || 'nessuno') + ' · pulsanti: ' + (b || 'nessuno'));
+                } catch (e) {}
+              }
               function step() {
                 try {
+                  // La pagina del codice la compila codeScript, non qui (anche se l'e-mail è ancora lì sopra:
+                  // premere di nuovo "Accedi" senza codice farebbe solo un errore o una mail in più).
+                  var cf = codeFields();
+                  if (cf.length) { tell('codice'); return; }
+                  if (Date.now() - last < $SEND_GAP_MS) return;
+                  if (!onLogin()) tell('pagina');
                   var p = pass(), u = user(p);
-                  if (!p && !(u && hinted(u))) return;
-                  // La pagina del codice la compila codeScript, non qui.
-                  if (codeFields().length && (!u || codeFields().indexOf(u) >= 0)) return;
+                  var go = !p && !(u && hinted(u)) && onLogin() ? goOn() : null;
+                  if (!p && !(u && hinted(u)) && !go) { if (onLogin()) tell('niente da compilare'); return; }
                   $bridge.loginSeen();
+                  tell('modulo');
                   if (!U) return;
                   if (p && (p.value || !P)) return;
-                  if (!p && u.value) return;
+                  // Senza password (e-mail e codice) solo sulla pagina d'accesso: mai un campo qualsiasi dell'area clienti.
+                  if (!p && !onLogin()) return;
                   if (!$bridge.mayFill()) return;
+                  last = Date.now();
+                  if (go) { go.click(); return; }
                   if (u && !u.value) put(u, U);
                   if (p) put(p, P);
                   setTimeout(function () { send(p || u); }, 400);
