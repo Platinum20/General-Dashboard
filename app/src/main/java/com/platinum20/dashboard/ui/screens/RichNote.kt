@@ -274,7 +274,7 @@ internal fun textTopPx(l: androidx.compose.ui.text.TextLayoutResult, row: Int, d
 /** Quanto è grande il carattere dell'aria in cima a una riga di testo: dipende da cosa è e da cosa c'è sopra. */
 internal fun lineAir(line: NoteLines.Line, above: NoteLines.Line?): androidx.compose.ui.unit.TextUnit {
     // Sotto ogni pezzo inserito (riquadro, tabella, colonne, bacheca, vocale, link…) e sopra un riquadro: la stessa aria.
-    val afterBox = above != null && (above.kind == NoteLines.Kind.CALLOUT || above.isBlock)
+    val afterBox = above != null && (above.kind == NoteLines.Kind.CALLOUT || above.kind == NoteLines.Kind.QUOTE && line.kind != NoteLines.Kind.QUOTE || above.isBlock)
     val boxHere = above != null && line.kind == NoteLines.Kind.CALLOUT
     val heading = line.kind == NoteLines.Kind.HEADING && line.index > 0
     return when {
@@ -1821,7 +1821,8 @@ internal fun richText(
             val stored = sizes[text.substring(line.start, line.end)]
             val size = when {
                 line.start == tall -> (maxOf(TALL_SIZE.value, (stored ?: BREATH_SIZE.value) + TALL_SIZE.value - BREATH_SIZE.value)).sp
-                line.isBlock -> stored?.sp ?: BREATH_SIZE
+                // La linea sotto un riquadro o una citazione si stacca come il testo (2026-11-26).
+                line.isBlock -> stored?.sp ?: if (line.kind == NoteLines.Kind.DIVIDER) lineAir(line, view.lines.getOrNull(line.index - 1)) else BREATH_SIZE
                 // La riga visibile sopra: sotto una bacheca le sue spunte sono nascoste.
                 else -> lineAir(line, view.lines.subList(0, line.index.coerceAtMost(view.lines.size)).lastOrNull { p -> folds.none { p.start in it } })
             }

@@ -1,11 +1,12 @@
 # Changelog
 
-## 1.656.0
+## 1.657.0
 **Note: tabelle, colonne e spazi sistemati**
 - Nelle tabelle il testo lungo va a capo dentro la casella invece di uscire dai lati
 - Grassetto e colori dentro le due colonne si vedono formattati, senza asterischi
 - Più aria sopra i titoletti e prima e dopo i pezzi inseriti (riquadri, tabelle, colonne, bacheca, vocale, link): niente più blocchi attaccati
 - Il riquadro ha lo stesso margine sopra e sotto il testo, e l'emoji è in riga col testo
+- Le note della guida non bloccano più l'editor quando hanno una tabella
 - I link alle altre note vanno su due righe se il titolo è lungo
 - Guida: il tasto + ha un'emoji nuova al posto del + grigio
 

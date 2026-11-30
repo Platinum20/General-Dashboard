@@ -26,6 +26,8 @@ class NoteSpacingTest {
         assertTrue(air("| a | b |\n| c | d |\ndopo", 2) > plain)
         assertTrue(air("prima\n!!💡 riquadro", 1) > plain)
         assertTrue(air("‖ a ‖ b ‖\ndopo", 1) > plain)
+        assertTrue(air("> citazione\n#guida", 1) > plain)
+        assertEquals(plain, air("> uno\n> due", 1))
         // Le righe di una lista normale restano strette.
         assertEquals(plain, air("- uno\n- due", 1))
     }
