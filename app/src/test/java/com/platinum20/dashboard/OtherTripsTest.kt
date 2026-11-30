@@ -144,4 +144,27 @@ class OtherTripsTest {
         // Un viaggio col treno e poi un bus: il mezzo è il primo scritto, il treno.
         assertEquals(TripMode.TRAIN, Trips.mode("Viaggio Pescara Centrale-Taranto, Treno Frecciarossa 8811, Bus 123,"))
     }
+
+    @Test fun ilViaggioSenzaMezzoAccantoAlTrenoSiUnisce() {
+        val train = CalendarEvent(1, "Train to Taranto", at(14, 1), at(18, 27), false, "Pescara Centrale", 0,
+            description = "Treno: Intercity 605, Carrozza 4, Posto 6D")
+        val twin = CalendarEvent(2, "Viaggio Pescara Centrale - Taranto", at(14, 1), at(18, 27), false, "Pescara Centrale", 0)
+        val other = CalendarEvent(3, "Cena con Marta", at(14, 1), at(18, 27), false, "", 0)
+        val out = Trips.shape(listOf(twin, train, other))
+        assertEquals(listOf("Treno per Taranto", "Cena con Marta"), out.map { it.title })
+        assertEquals("Intercity 605", out.first().trip!!.train)
+    }
+
+    @Test fun ilViaggioInteroTieneLeTratte() {
+        val whole = CalendarEvent(1, "Train to Taranto", at(11, 26), at(21, 10), false, "Modena", 0, description = "Treno: Intercity 607")
+        val leg1 = CalendarEvent(2, "Train to Bari Centrale", at(11, 26), at(18, 58), false, "Modena", 0)
+        val leg2 = CalendarEvent(3, "Train to Taranto", at(19, 45), at(21, 10), false, "Bari Centrale", 0)
+        val out = Trips.shape(listOf(leg2, whole, leg1))
+        assertEquals(1, out.size)
+        assertEquals(listOf("Bari Centrale"), out.single().trip!!.via)
+        val stops = tripStops(out.single(), LocalDate.of(2026, 12, 20), zone, live = null)!!
+        assertEquals("9 h 44 min · cambio a Bari Centrale", stops.middle)
+        // Due treni di fila senza il viaggio intero restano due righe.
+        assertEquals(2, Trips.shape(listOf(leg1, leg2)).size)
+    }
 }

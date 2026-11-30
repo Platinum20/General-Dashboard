@@ -339,7 +339,9 @@ internal fun tripStops(
         to = (if (labels) trip.to else "Arrivo a ${trip.to}") + arriveDay?.let { " · $it" }.orEmpty(),
         // In mezzo la durata, sotto treno, carrozza e posto (Antonio, 1.438).
         // Il binario sta sotto, a sinistra del treno (Antonio, 2026-11-21): qui solo il ritardo.
-        middle = listOfNotNull(duration, live?.let(com.platinum20.dashboard.trips.TrainLive::delayText),
+        // Il cambio, se il viaggio ha delle tratte (Antonio, 2026-11-30): "9 h 44 min · cambio a Bari Centrale".
+        middle = listOfNotNull(duration, trip.via.takeIf { it.isNotEmpty() }?.let { "cambio a " + andList(it) },
+            live?.let(com.platinum20.dashboard.trips.TrainLive::delayText),
             // Una lettura vecchia lo dice (regola 4): gli orari restano quelli col ritardo, ma sai da quando.
             live?.takeIf { !com.platinum20.dashboard.trips.TrainLive.isFresh(it, now) }
                 ?.let { "letto " + com.platinum20.dashboard.trips.TrainLive.ago(now - it.readAt) },

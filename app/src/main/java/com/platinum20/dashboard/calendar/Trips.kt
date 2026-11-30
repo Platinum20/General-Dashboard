@@ -32,6 +32,8 @@ data class Trip(
     val mode: TripMode = TripMode.TRAIN,
     val terminal: String? = null,
     val gate: String? = null,
+    /** Dove si cambia, quando il viaggio intero ha anche le sue tratte nel calendario: "Bari Centrale". */
+    val via: List<String> = emptyList(),
 )
 
 object Trips {
@@ -106,7 +108,13 @@ object Trips {
     fun shape(events: List<CalendarEvent>): List<CalendarEvent> {
         val trips = events.filter { !it.allDay && destination(it.title, it.description + "\n" + it.location) != null }
         if (trips.isEmpty()) return events
-        val kept = trips.groupBy { it.begin / MINUTE to it.end / MINUTE }.values.map { same ->
+        val groups = trips.groupBy { it.begin / MINUTE to it.end / MINUTE }
+        // Un evento senza mezzo alla stessa ora che nomina il viaggio ("Viaggio Pescara Centrale - Taranto" accanto
+        // al treno, Antonio 2026-11-30): è lo stesso viaggio, si unisce alla sua riga.
+        val twins = events.filter { e ->
+            !e.allDay && e !in trips && groups[e.begin / MINUTE to e.end / MINUTE]?.any { t -> twinOf(e.title, t) } == true
+        }
+        val kept = groups.mapValues { (key, list) -> list + twins.filter { it.begin / MINUTE to it.end / MINUTE == key } }.values.map { same ->
             // Lo stesso viaggio in due eventi ("Bus to Pescara" e "Taranto → Pescara"): una riga sola, con
             // l'evento che dice di più (partenza nel titolo), il mezzo detto a parole se c'è.
             val hint = same.joinToString("\n") { it.description + "\n" + it.location }
@@ -120,7 +128,33 @@ object Trips {
             val texts = same.flatMap { listOf(it.title, it.description) }
             main.copy(title = "${mode.noun} per $to", trip = build(mode, from, to, texts))
         }
-        return (events.filter { it !in trips } + kept).sortedBy { it.begin }
+        return (events.filter { it !in trips && it !in twins } + withoutLegs(kept)).sortedBy { it.begin }
+    }
+
+    /** [title] nomina il viaggio [trip]: la sua meta o la sua partenza, o è un "Viaggio …" senza mezzo. */
+    private fun twinOf(title: String, trip: CalendarEvent): Boolean {
+        val to = destination(trip.title, trip.description + "\n" + trip.location) ?: return false
+        return title.trim().startsWith("Viaggio ", ignoreCase = true) || title.contains(to, ignoreCase = true)
+    }
+
+    /**
+     * Il viaggio intero e le sue tratte (Modena → Taranto e, dentro, Modena → Bari e Bari → Taranto): una riga sola,
+     * quella intera, con "cambio a Bari Centrale" (Antonio 2026-11-30: tre righe per lo stesso viaggio). Le tratte
+     * contano solo se coprono l'intero dall'inizio alla fine.
+     */
+    fun withoutLegs(trips: List<CalendarEvent>): List<CalendarEvent> {
+        val dropped = mutableSetOf<CalendarEvent>()
+        val out = trips.map { whole ->
+            val legs = trips.filter { it !== whole && it.begin >= whole.begin && it.end <= whole.end && (it.begin != whole.begin || it.end != whole.end) }
+                .sortedBy { it.begin }
+            val covers = legs.size >= 2 && legs.first().begin / MINUTE == whole.begin / MINUTE && legs.last().end / MINUTE == whole.end / MINUTE &&
+                legs.zipWithNext().all { (a, b) -> a.end <= b.begin }
+            if (!covers || whole in dropped) return@map whole
+            dropped += legs
+            val trip = whole.trip ?: return@map whole
+            whole.copy(trip = trip.copy(via = legs.dropLast(1).mapNotNull { it.trip?.to }.distinct()))
+        }
+        return out.filter { it !in dropped }
     }
 
     private fun build(mode: TripMode, from: String?, to: String, texts: List<String>) = Trip(
