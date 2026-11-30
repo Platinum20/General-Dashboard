@@ -1,0 +1,48 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in tickChecklistAndNestedTicked(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription = 'In fuori' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:175)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:169)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tickChecklistAndNestedTicked(NoteEditorDeviceCheck.kt:347)
+
+
+Time: 37.469
+There was 1 failure:
+1) tickChecklistAndNestedTicked(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription = 'In fuori' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:175)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:169)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tickChecklistAndNestedTicked(NoteEditorDeviceCheck.kt:347)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+
+---- log
+--------- beginning of main
+11-30 15:36:49.947  3449  3807 I NoteCheck: [spunte/prima] ime=false body=[ ] maglie⏎  [ ] calze⏎[ ] scarpe
+11-30 15:36:54.306  3449  3807 I NoteCheck: [spunte/sotto_voce_spuntata] ime=false body=[ ] maglie⏎  [x] calze⏎[ ] scarpe
+11-30 15:37:05.335  3449  3807 I NoteCheck: spunte: prima di Sotto-voce -> [ ] maglie
+11-30 15:37:05.335  3449  3807 I NoteCheck:   [ ] calze
+11-30 15:37:05.335  3449  3807 I NoteCheck: [x] scarpe
+11-30 15:37:11.888  3449  3807 I NoteCheck: [spunte/spuntata_rientrata] ime=true body=[ ] maglie⏎  [ ] calze⏎  [x] scarpe
