@@ -168,4 +168,27 @@ class OtherTripsTest {
         // Due treni di fila senza il viaggio intero restano due righe.
         assertEquals(2, Trips.shape(listOf(leg1, leg2)).size)
     }
+
+    @Test fun ilViaggioSamsungConLeTratteNelleNote() {
+        val note = "Modena - Taranto, Treno: FR 8809, Partenza da: Modena, Ore: 13:16,Arrivo a: Bari Centrale, Ore: 19:27,CP 674301, PNR GDDAGN." +
+            "Treno: RE 19855, Partenza da: Bari Centrale, Ore: 19:45,Arrivo a: Taranto, Ore: 21:07,Codice Titolo: 2454889961."
+        val e = CalendarEvent(1, "Viaggio Modena - Taranto", at(13, 16), at(21, 7), false, "Modena", 0, description = note)
+        val one = Trips.shape(listOf(e)).single()
+        assertEquals("Treno per Taranto", one.title)
+        val trip = one.trip!!
+        assertEquals("Modena", trip.from)
+        assertEquals("FR 8809", trip.train)
+        assertEquals(listOf("Bari Centrale"), trip.via)
+        assertEquals("Treno da Modena", tripStops(one, LocalDate.of(2026, 12, 20), zone, live = null)!!.from)
+        // Senza note che parlino di treni resta un evento.
+        assertNull(Trips.tripOf("Viaggio Roma - Parigi"))
+    }
+
+    @Test fun unaTrattaAllaStessaPartenzaSiUnisce() {
+        val whole = CalendarEvent(1, "Train to Taranto", at(12, 47), at(17, 22), false, "Pescara Centrale", 0, description = "Treno: Frecciarossa 8803")
+        val piece = CalendarEvent(2, "Train to Bari Centrale", at(12, 47), at(13, 47), false, "Pescara Centrale", 0)
+        val out = Trips.shape(listOf(piece, whole))
+        assertEquals(1, out.size)
+        assertEquals("Taranto", out.single().trip!!.to)
+    }
 }
