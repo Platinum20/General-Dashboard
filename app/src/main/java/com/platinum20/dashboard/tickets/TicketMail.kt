@@ -1,5 +1,6 @@
 package com.platinum20.dashboard.tickets
 
+import com.platinum20.dashboard.calendar.TripMode
 import com.platinum20.dashboard.calendar.Trips
 import java.time.Instant
 import java.time.LocalDate
@@ -22,19 +23,24 @@ object TicketMail {
 
     /**
      * La ricerca Gmail della mail col biglietto, null se l'evento non ha un biglietto da cercare.
-     * Il PNR basta da solo; senza, numero del treno o destinazione con i mittenti dei treni; per gli altri eventi
+     * Il PNR basta da solo; senza, numero del treno (o codice del volo) o destinazione con i mittenti di quel mezzo; per gli altri eventi
      * nati da una mail, il titolo. Sempre nei mesi prima del giorno dell'evento.
      */
     fun query(title: String, description: String, begin: Long, zone: ZoneId): String? {
         val date = Instant.ofEpochMilli(begin).atZone(zone).toLocalDate()
         val window = " " + window(date)
-        val details = Trips.details(title, description).toMap()
-        details["PNR"]?.let { return "\"$it\"$window" }
+        Trips.pnr("$title\n$description")?.let { return "\"$it\"$window" }
         val destination = Trips.destination(title)
         if (destination != null) {
-            val number = details["Treno"]?.let { Regex("\\d+").find(it)?.value }
-            val what = number ?: "\"${destination.replace("\"", "")}\""
-            return "$what $SENDERS$window"
+            val mode = Trips.mode(title) ?: TripMode.TRAIN
+            val vehicle = Trips.vehicle("$title\n$description", mode)
+            val what = when {
+                vehicle == null -> "\"${destination.replace("\"", "")}\""
+                // Il volo si scrive "AZ 1234" o "AZ1234": tutti e due.
+                mode == TripMode.FLIGHT -> "{\"$vehicle\" ${vehicle.replace(" ", "")}}"
+                else -> Regex("\\d+").find(vehicle)?.value ?: "\"${destination.replace("\"", "")}\""
+            }
+            return "$what ${senders(mode)}$window"
         }
         if (!fromMail(description)) return null
         val clean = title.replace("\"", "").trim().take(60)
@@ -47,6 +53,23 @@ object TicketMail {
 
     /** Chi manda i biglietti dei treni, nella sintassi Gmail "uno o l'altro". */
     const val SENDERS = "{trenitalia italo italotreno trenord frecciarossa biglietto}"
+
+    /** Chi manda le carte d'imbarco dei voli. */
+    const val FLIGHT_SENDERS = "{ryanair easyjet wizzair volotea vueling ita-airways itaairways lufthansa airfrance klm \"carta d'imbarco\" \"boarding pass\"}"
+
+    /** Chi manda i biglietti dei bus. */
+    const val BUS_SENDERS = "{flixbus itabus marinobus baltour busitalia biglietto}"
+
+    /** Chi manda i biglietti dei traghetti. */
+    const val FERRY_SENDERS = "{moby tirrenia gnv grimaldi snav corsica caronte libertylines directferries traghettilines biglietto}"
+
+    /** I mittenti giusti per il mezzo. */
+    fun senders(mode: TripMode): String = when (mode) {
+        TripMode.TRAIN -> SENDERS
+        TripMode.FLIGHT -> FLIGHT_SENDERS
+        TripMode.BUS -> BUS_SENDERS
+        TripMode.FERRY -> FERRY_SENDERS
+    }
 
     private val img = Regex("""<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val codeWords = Regex("""qr|barcode|aztec|codice|ticket|biglietto""", RegexOption.IGNORE_CASE)

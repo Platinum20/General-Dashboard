@@ -86,7 +86,7 @@ data class LiveCard(
 data class LiveStop(val time: String, val name: String, val passed: Boolean, val planned: String? = null)
 
 /**
- * Il viaggio vivo (1.467): un'ora prima del treno nasce una notifica sola che conta i minuti alla partenza,
+ * Il viaggio vivo (1.467): un'ora prima del treno (tre del volo, due del traghetto, 2026-11-30) nasce una notifica sola che conta i minuti alla partenza,
  * poi in viaggio avanza fino all'arrivo. I turni stanno in [ShiftLive].
  * Logica pura: orari, ritardo e testi, per i test.
  */
@@ -98,6 +98,9 @@ object LiveTrip {
 
     private val hour = DateTimeFormatter.ofPattern("H:mm")
 
+    /** Da quanto prima compare per questo viaggio: un'ora il treno, tre il volo (al gate si arriva prima). */
+    fun leadOf(event: CalendarEvent): Long = event.trip?.mode?.leadMs ?: LEAD_MS
+
     /** Una fase per [event] adesso, o null se è troppo presto o è già finito. Il ritardo sposta partenza e arrivo. */
     fun phase(event: CalendarEvent, now: Long, status: TrainStatus? = null): LivePhase? {
         // I turni hanno la loro notifica ([ShiftLive]).
@@ -105,7 +108,7 @@ object LiveTrip {
         val delay = TrainLive.shiftMs(status)
         val start = event.begin + delay
         return when {
-            now < start - LEAD_MS -> null
+            now < start - leadOf(event) -> null
             now < start -> LivePhase.SOON
             status?.cancelled == true -> null
             now < event.end + delay + AFTER_MS -> LivePhase.ON_BOARD
@@ -127,6 +130,8 @@ object LiveTrip {
     /** La notifica per [event] adesso; null se non serve. [checked] = abbiamo provato a leggere il ritardo. */
     fun card(event: CalendarEvent, now: Long, status: TrainStatus?, checked: Boolean, zone: ZoneId = ZoneId.systemDefault()): LiveCard? {
         val trip = event.trip ?: return null
+        // Senza ritardo dal vivo (voli, bus, traghetti) non diciamo "ritardo non disponibile": non lo cerchiamo.
+        val tried = checked && trip.mode.live
         val title = com.platinum20.dashboard.ui.screens.RowText.event(event)
         val seat = SeatText.line(trip, status?.platform)
         if (status?.cancelled == true && now < event.begin) {
@@ -157,7 +162,7 @@ object LiveTrip {
         // fermata; arancio solo il ritardo.
         fun closed(rest: String, extra: String?): String {
             if (plus != null) marks += LiveMark(LiveCard.TEXT, plus, MarkKind.LATE)
-            val missing = if (status == null && checked) "ritardo non disponibile" else null
+            val missing = if (status == null && tried) "ritardo non disponibile" else null
             val onTime = if (status != null && !late && !old) "in orario" else null
             return listOfNotNull(plus, onTime, rest, extra, missing).joinToString(" · ").replaceFirstChar { it.uppercase() }
         }
@@ -179,7 +184,8 @@ object LiveTrip {
         return when (phase) {
             LivePhase.SOON -> {
                 val platform = status?.platform?.let { "binario $it" }
-                val waited = (((now - (leave - LEAD_MS)).toDouble() / LEAD_MS) * 100).toInt().coerceIn(0, 100)
+                val lead = leadOf(event)
+                val waited = (((now - (leave - lead)).toDouble() / lead) * 100).toInt().coerceIn(0, 100)
                 val text = closed("parte ${inText(leave - now)}", platform)
                 LiveCard(
                     phase, title = title, text = text,
@@ -238,8 +244,10 @@ object LiveTrip {
 object SeatText {
     fun line(trip: com.platinum20.dashboard.calendar.Trip, platform: String? = null): String? = listOfNotNull(
         platform?.let { "Bin. $it" },
-        trip.train?.let(::train),
-        trip.coach?.let { "carr. $it" },
+        trip.terminal?.let { "Term. $it" },
+        trip.gate?.let { "gate $it" },
+        trip.train?.let { if (trip.mode == com.platinum20.dashboard.calendar.TripMode.TRAIN) train(it) else it },
+        trip.coach?.let { if (trip.mode == com.platinum20.dashboard.calendar.TripMode.FERRY) "cabina $it" else "carr. $it" },
         trip.seat?.let { "posto $it" },
     ).joinToString(" · ").ifEmpty { null }
 

@@ -73,6 +73,15 @@ object Ask {
         return t.endsWith("?") || starters.containsMatchIn(norm(t))
     }
 
+    /** Il mezzo chiesto ("l'aereo", "il bus"); null se vale qualsiasi viaggio ("quando parto?"). */
+    internal fun askedMode(t: String): com.platinum20.dashboard.calendar.TripMode? = when {
+        Regex("""\b(treno|treni)\b""").containsMatchIn(t) -> com.platinum20.dashboard.calendar.TripMode.TRAIN
+        Regex("""\b(volo|voli|aereo|aerei)\b""").containsMatchIn(t) -> com.platinum20.dashboard.calendar.TripMode.FLIGHT
+        Regex("""\b(bus|autobus|pullman)\b""").containsMatchIn(t) -> com.platinum20.dashboard.calendar.TripMode.BUS
+        Regex("""\b(traghetto|traghetti|nave)\b""").containsMatchIn(t) -> com.platinum20.dashboard.calendar.TripMode.FERRY
+        else -> null
+    }
+
     /** Cosa chiede; null se non è una domanda o non è tra quelle che Canvas sa. */
     fun parse(text: String, today: LocalDate): Question? {
         if (!isQuestion(text)) return null
@@ -83,7 +92,9 @@ object Ask {
             Regex("""\b(turn[oi]|lavoro|lavorare|lavorato)\b""").containsMatchIn(t) ->
                 if (Regex("""\b(quant[ei]|ore)\b""").containsMatchIn(t) && Regex("""\b(mese|ore|turni)\b""").containsMatchIn(t)) Question(AskKind.MONTH_SHIFTS)
                 else Question(AskKind.NEXT_SHIFT, day, name)
-            Regex("""\b(treno|treni|parto|partenza)\b""").containsMatchIn(t) -> Question(AskKind.NEXT_TRAIN, day)
+            // Il prossimo viaggio (2026-11-30): treno, volo, bus o traghetto; "parto" vale per tutti. [words] = il mezzo.
+            Regex("""\b(treno|treni|volo|voli|aereo|aerei|bus|autobus|pullman|traghetto|traghetti|nave|parto|partenza|viaggio)\b""").containsMatchIn(t) ->
+                Question(AskKind.NEXT_TRAIN, day, words = askedMode(t)?.name.orEmpty())
             Regex("""\b(giga|gb|internet|traffico|minuti|sms|sim|rinnovo|offerta)\b""").containsMatchIn(t) -> Question(AskKind.SIM)
             Regex("""\b(tempo|meteo|piove|pioggia|piovera|ombrello|caldo|freddo|gradi|temperatura|sole)\b""").containsMatchIn(t) ->
                 Question(AskKind.WEATHER, day ?: today)
@@ -133,13 +144,21 @@ object Ask {
                 )
             }
             AskKind.NEXT_TRAIN -> {
-                val next = d.events.filter { it.trip != null && it.end > nowMs }.sortedBy { it.begin }
+                val mode = com.platinum20.dashboard.calendar.TripMode.entries.firstOrNull { it.name == q.words }
+                val none = when (mode) {
+                    null -> "nessun viaggio"
+                    com.platinum20.dashboard.calendar.TripMode.TRAIN -> "nessun treno"
+                    com.platinum20.dashboard.calendar.TripMode.FLIGHT -> "nessun volo"
+                    com.platinum20.dashboard.calendar.TripMode.BUS -> "nessun bus"
+                    com.platinum20.dashboard.calendar.TripMode.FERRY -> "nessun traghetto"
+                }
+                val next = d.events.filter { it.trip != null && it.end > nowMs && (mode == null || it.trip.mode == mode) }.sortedBy { it.begin }
                     .firstOrNull { q.day == null || date(it.begin, d.zone) == q.day }
-                    ?: return Answer(if (q.day != null) "${dayWord(q.day, today).cap()} nessun treno" else "Nessun treno in arrivo")
+                    ?: return Answer(if (q.day != null) "${dayWord(q.day, today).cap()} $none" else "${none.cap()} in arrivo")
                 val trip = next.trip!!
                 val seat = com.platinum20.dashboard.calendar.Trips.ticketLine(trip)?.let { " · $it" }.orEmpty()
                 Answer(
-                    "Treno per ${trip.to} ${whenText(next.begin, next.end, d)}$seat",
+                    "${trip.mode.noun} per ${trip.to} ${whenText(next.begin, next.end, d)}$seat",
                     OpenRequest(OpenRequest.EVENT, url = "${next.eventId}/${next.begin}/${next.end}"),
                 )
             }

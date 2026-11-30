@@ -95,7 +95,7 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
         }
         val head = when {
             e.people != null -> BubbleHead("Turno", e.title + " · " + clockRange(e.begin, e.end))
-            e.trip != null -> BubbleHead("Treno", e.title + " · " + clock(e.begin))
+            e.trip != null -> BubbleHead(e.trip.mode.noun, e.title + " · " + clock(e.begin))
             else -> BubbleHead("Evento", e.title + if (e.allDay) "" else " · " + clock(e.begin))
         }
         val editable = e.eventId > 0 && e.people == null

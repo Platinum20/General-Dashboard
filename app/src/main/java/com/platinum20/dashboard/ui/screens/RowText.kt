@@ -13,7 +13,7 @@ import java.time.ZoneId
 internal object RowText {
     /** Il nome di un evento in lista: treni e turni col loro nome, gli altri col titolo. */
     fun event(e: CalendarEvent): String {
-        e.trip?.let { return "Treno per ${it.to}" }
+        e.trip?.let { return "${it.mode.noun} per ${it.to}" }
         if (e.eventId < -1) shift(e.title)?.let { return it }
         return e.title.ifBlank { "Evento" }
     }

@@ -31,7 +31,7 @@ object SearchSources {
         SettingEntry("Notifica del mattino", "Il riepilogo della giornata", "ALERTS", "mattina riepilogo"),
         SettingEntry("Sveglia con la radio", "Una radio al posto della sveglia", "ALERTS", "sveglia radio"),
         SettingEntry("Avvisami se sta per piovere", "Un avviso prima della pioggia", "ALERTS", "pioggia meteo"),
-        SettingEntry("Viaggio dal vivo", "Il treno nella notifica", "ALERTS", "treno notifica"),
+        SettingEntry("Viaggio dal vivo", "Treni, voli e bus nella notifica", "ALERTS", "treno volo aereo bus traghetto notifica"),
         SettingEntry("Turno dal vivo", "Il turno nella notifica", "ALERTS", "turno lavoro notifica"),
         SettingEntry("Aggiornamenti automatici", "Avviso quando c'è una versione nuova", "ALERTS", "versione aggiorna"),
         SettingEntry("Account", "WindTre, Creators Pro, Gmail, Spotify, YouTube", "ACCOUNTS", "windtre sim creators turni gmail posta spotify youtube accesso login"),

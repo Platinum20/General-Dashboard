@@ -78,12 +78,16 @@ object ShareTexts {
         return lines("Turno Creators Pro", whenLine(begin, end, false, zone, today), with)
     }
 
-    /** Un treno: tratta, orari, treno · carrozza · posto. */
-    fun train(from: String?, to: String, train: String?, coach: String?, seat: String?, begin: Long, end: Long, zone: ZoneId, today: LocalDate): String {
-        val route = if (from.isNullOrBlank()) "Treno per $to" else "Treno ${from.trim()} → ${to.trim()}"
+    /** Un viaggio: tratta, orari, mezzo · carrozza (o cabina, o gate) · posto. [noun] = "Treno", "Volo", "Bus", "Traghetto". */
+    fun train(
+        from: String?, to: String, train: String?, coach: String?, seat: String?, begin: Long, end: Long, zone: ZoneId, today: LocalDate,
+        noun: String = "Treno", coachLabel: String = "Carrozza", gate: String? = null,
+    ): String {
+        val route = if (from.isNullOrBlank()) "$noun per $to" else "$noun ${from.trim()} → ${to.trim()}"
         val ticket = listOfNotNull(
             train?.trim()?.takeIf { it.isNotEmpty() },
-            coach?.trim()?.takeIf { it.isNotEmpty() }?.let { "Carrozza $it" },
+            gate?.trim()?.takeIf { it.isNotEmpty() }?.let { "Gate $it" },
+            coach?.trim()?.takeIf { it.isNotEmpty() }?.let { "$coachLabel $it" },
             seat?.trim()?.takeIf { it.isNotEmpty() }?.let { "Posto $it" },
         ).joinToString(" · ")
         return lines(route, whenLine(begin, end, false, zone, today, arrow = "→"), ticket)
