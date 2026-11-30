@@ -9,6 +9,11 @@
 - I link alle altre note vanno su due righe se il titolo è lungo
 - Guida: il tasto + ha un'emoji nuova al posto del + grigio
 
+## 1.656.0
+**Le etichette mostrano anche le note archiviate**
+- Nella pagina di un'etichetta (come #guida) le note archiviate compaiono in fondo, attenuate, sotto "Archiviate"
+- Il conto in alto le comprende: "5 cose con questa etichetta"
+
 ## 1.655.0
 **La guida di Canvas, nelle note**
 - Cinque note nuove, con l'etichetta #guida: un indice fissato in cima e una pagina per il tasto +, l'Agenda e Da fare, le note, musica video e Cerca

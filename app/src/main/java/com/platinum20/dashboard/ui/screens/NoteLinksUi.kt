@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -104,16 +105,17 @@ internal fun CitedIn(urls: List<String>, modifier: Modifier = Modifier) {
     }
 }
 
-/** La pagina di un'etichetta: tutte le note e le cose da fare con #nome. */
+/** La pagina di un'etichetta: tutte le note e le cose da fare con #nome, e in fondo, attenuate, le note archiviate. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TagScreen(name: String, onBack: () -> Unit) {
     NotesStore.init(LocalContext.current)
     val data by NotesStore.data.collectAsStateWithLifecycle()
     val (notes, tasks) = remember(data, name) { NoteSmart.tagged(data, name) }
+    val archived = remember(data, name) { NoteSmart.taggedArchived(data, name) }
     val inApp = LocalInAppNav.current
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    val count = notes.size + tasks.size
+    val count = notes.size + tasks.size + archived.size
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
@@ -136,6 +138,15 @@ fun TagScreen(name: String, onBack: () -> Unit) {
                 CardSection("Note", modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                     notes.forEach { n ->
                         LinkRow(Icons.AutoMirrored.Outlined.Notes, n.title.ifEmpty { "Nota" }, n.secondLine(), relativeTime(Instant.ofEpochMilli(n.updatedAt))) {
+                            inApp?.openRoute?.invoke(Routes.noteEdit(n.id))
+                        }
+                    }
+                }
+            }
+            if (archived.isNotEmpty()) item("a") {
+                CardSection("Archiviate", modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).graphicsLayer { alpha = FADED_ALPHA }) {
+                    archived.forEach { n ->
+                        LinkRow(Icons.AutoMirrored.Outlined.Notes, n.title.ifEmpty { "Nota" }, n.secondLine(), n.archivedAt?.let { relativeTime(Instant.ofEpochMilli(it)) }.orEmpty()) {
                             inApp?.openRoute?.invoke(Routes.noteEdit(n.id))
                         }
                     }
