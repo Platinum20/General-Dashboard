@@ -37,6 +37,8 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.core.view.ViewCompat
@@ -794,6 +796,26 @@ class NoteEditorDeviceCheck {
         assertEquals(2, kinds().size)
         assertEquals(NoteLines.Kind.CHECK, kinds()[1])
     }
+
+    /** La guida (2026-11-26): ogni nota da cima a fondo, per vedere tabelle che vanno a capo, colonne e spazi. */
+    private fun guideNote(i: Int) {
+        val ids = com.platinum20.dashboard.notes.ExampleNotes.GuideIds(1, 2, 3, 4, 5)
+        val n = com.platinum20.dashboard.notes.ExampleNotes.guide(ids, System.currentTimeMillis(), "", "", "")[i]
+        open(n.text, "guida_$i")
+        settle(1500)
+        shot("cima")
+        repeat(3) { k ->
+            compose.onRoot().performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f) }
+            settle(1000)
+            shot("giu_$k")
+        }
+    }
+
+    @Test fun guide0() = guideNote(0)
+    @Test fun guide1() = guideNote(1)
+    @Test fun guide2() = guideNote(2)
+    @Test fun guide3() = guideNote(3)
+    @Test fun guide4() = guideNote(4)
 
     private companion object {
         const val TAG = "NoteCheck"
