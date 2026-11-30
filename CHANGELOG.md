@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.665.0
+**Note: sezioni chiuse compatte**
+- Un titoletto chiuso non lascia più uno spazio vuoto sotto: i titoli chiusi stanno uno sotto l'altro con l'aria normale
+- La freccetta e il numero delle righe nascoste stanno in fondo alla riga, a destra
+
 ## 1.664.0
 **Viaggi letti anche dalle note**
 - "Viaggio Modena - Taranto" (calendario Samsung) ora è un treno: il treno e i cambi vengono letti dalle note ("Treno da Modena", FR 8809, cambio a Bari Centrale)

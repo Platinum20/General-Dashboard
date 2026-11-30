@@ -8,6 +8,7 @@ import com.platinum20.dashboard.ui.screens.BAND_TAG
 import com.platinum20.dashboard.ui.screens.airLift
 import com.platinum20.dashboard.ui.screens.lineAir
 import com.platinum20.dashboard.ui.screens.bandSpan
+import com.platinum20.dashboard.ui.screens.editorShown
 import com.platinum20.dashboard.ui.screens.inlineMarks
 import com.platinum20.dashboard.ui.screens.richText
 import org.junit.Assert.assertEquals
@@ -62,5 +63,16 @@ class NoteBandsTest {
         fun air(text: String, i: Int) = NoteLines.parse(text).let { lineAir(it[i], it.getOrNull(i - 1)).value }
         assertTrue(air("!!💡 riquadro\n## Titolo", 1) > air("testo\n## Titolo", 1))
         assertTrue(air("!!💡 riquadro\n---", 1) > air("testo\n---", 1))
+    }
+
+    @Test
+    fun sezioneChiusaSenzaRigaVuota() {
+        val text = "## Pagine\n[📄 Una](nota:2)\n[📄 Due](nota:3)\n## Dopo"
+        val folds = NoteLines.foldRanges(text, setOf("Pagine"))
+        val shown = editorShown(text, folds).shown.toString()
+        // Fra i due titoli c'è solo l'a capo (e l'aria): nessun posto dei link nascosti.
+        val between = shown.substringAfter("Pagine").substringBefore("Dopo").replace("#", "")
+        assertEquals(1, between.count { it == '\n' })
+        assertTrue(between, between.all { it == '\n' || it == '\u200B' || it.isWhitespace() })
     }
 }
