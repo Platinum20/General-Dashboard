@@ -123,6 +123,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import com.platinum20.dashboard.notes.QuickParse
@@ -263,6 +264,9 @@ private val TABLE_AIR = 8.dp
 private val BLOCK_AIR = 8.dp
 private val AFTER_BOX_AIR = 34.sp
 
+/** Il margine dello sfondo del riquadro sotto il testo (7 dp) in sp del carattere dell'aria. */
+private const val CALLOUT_SPILL = 8f
+
 /**
  * Dove comincia il testo vero di una riga del campo, sotto l'aria (il carattere invisibile più grande): la linea di
  * base meno l'altezza di una riga di testo normale (16 sp circa, come nel resto dell'editor).
@@ -279,12 +283,28 @@ internal fun lineAir(line: NoteLines.Line, above: NoteLines.Line?): androidx.com
     val afterBox = above != null && (above.kind == NoteLines.Kind.CALLOUT || above.kind == NoteLines.Kind.QUOTE && line.kind != NoteLines.Kind.QUOTE || above.isBlock)
     val boxHere = above != null && line.kind == NoteLines.Kind.CALLOUT
     val heading = line.kind == NoteLines.Kind.HEADING && line.index > 0
+    // Il riquadro sporge sotto il suo testo (il margine dello sfondo): un titoletto o una linea subito sotto restavano
+    // attaccati (2026-11-30), mentre sotto gli altri pezzi avevano la loro aria. Qui si aggiunge quel margine.
+    val underCallout = above?.kind == NoteLines.Kind.CALLOUT && (line.kind == NoteLines.Kind.HEADING || line.kind == NoteLines.Kind.DIVIDER)
     return when {
-        heading -> HEADING_AIR
+        heading -> if (underCallout) (HEADING_AIR.value + CALLOUT_SPILL).sp else HEADING_AIR
+        underCallout -> (AFTER_BOX_AIR.value + CALLOUT_SPILL).sp
         afterBox || boxHere -> AFTER_BOX_AIR
         else -> BREATH_SIZE
     }
 }
+
+/** Il testo normale delle note (bodyLarge): l'aria è contata da qui. */
+private const val BODY_SP = 16f
+
+/**
+ * Pura (2026-11-30): di quanto sale il carattere dell'aria (in altezze delle lettere) per dare sopra la riga lo stesso
+ * spazio che dava un carattere grande [airSp], senza lo spazio sotto. 1,21 = altezza di riga di Inter, 0,97 = sopra la base.
+ */
+internal fun airLift(airSp: Float): Float = ((airSp - BODY_SP) * 1.21f / (BODY_SP * 0.969f)).coerceAtLeast(0f)
+
+/** Quanto si aspetta dopo che la tastiera si è chiusa prima di spegnere il cursore. */
+internal const val KEYBOARD_GONE_MS = 250L
 
 /** Gli sfondi del testo disegnati dall'editor come strisce ([richText] con bands): il colore in ARGB. */
 internal const val BAND_TAG = "band"
@@ -339,7 +359,7 @@ internal fun editorShown(text: String, folds: List<IntRange>) =
         slots = NoteFormat.mentionSlots(text),
     )
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun RichNoteField(
     value: TextFieldValue,
@@ -425,6 +445,22 @@ internal fun RichNoteField(
     var activeTable by remember { mutableStateOf<Int?>(null) }
     var wantCell by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }
     val mainFocus = focusRequester ?: remember { FocusRequester() }
+    // La tastiera chiusa con Indietro (Antonio 2026-11-30) fa come il tasto della barra: il cursore sparisce. Prima restava
+    // acceso nel testo senza tastiera. Con del testo scelto resta, per i formati della barra Aa.
+    val imeShown = WindowInsets.isImeVisible
+    val fieldFocusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    var imeWasShown by remember { mutableStateOf(false) }
+    val fieldLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(imeShown) {
+        val closed = imeWasShown && !imeShown
+        imeWasShown = imeShown
+        if (!closed) return@LaunchedEffect
+        // Un attimo: la tastiera che passa da un campo all'altro (una casella della tabella) si chiude e riapre.
+        kotlinx.coroutines.delay(KEYBOARD_GONE_MS)
+        // Non mentre c'è un fumetto aperto o un'altra schermata davanti (foto, fotocamera): lì serve il punto del cursore.
+        val here = fieldLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+        if (focused && here && ActionBubble.actions == null && activeTable == null && current.selection.collapsed && !imeWasShown) fieldFocusManager.clearFocus()
+    }
     val history = remember { NoteHistory() }
     var historyTick by remember { mutableIntStateOf(0) }
     fun snap(v: TextFieldValue) = NoteHistory.Snap(v.text, v.selection.start, v.selection.end)
@@ -954,7 +990,7 @@ internal fun RichNoteField(
                 val fontPx = with(density) { if (textStyle.fontSize.isSp) textStyle.fontSize.toPx() else 16.sp.toPx() }
                 val base = l.getLineBaseline(row)
                 val top = (base - fontPx * 1.05f).coerceAtLeast(l.getLineTop(row))
-                val height = with(density) { ((base + fontPx * 0.35f).coerceAtMost(l.getLineBottom(row)) - top).toDp() }
+                val height = with(density) { (base + fontPx * 0.35f - top).toDp() }
                 // Il segno si misura da dove comincia il testo della voce (1.583): un rientro prima del testo. Così il cerchio
                 // di una voce sta sul bordo del testo normale, non fuori a sinistra, e le sotto-voci scalano di un rientro.
                 val textX = l.getHorizontalPosition(shown.toShown(line.contentStart).coerceAtMost(drawn), true)
@@ -1881,7 +1917,13 @@ internal fun richText(
                 // La riga visibile sopra: sotto una bacheca le sue spunte sono nascoste.
                 else -> lineAir(line, view.lines.subList(0, line.index.coerceAtMost(view.lines.size)).lastOrNull { p -> folds.none { p.start in it } })
             }
-            if (at < length) addStyle(SpanStyle(fontSize = size), at, at + 1)
+            // Le righe di testo (2026-11-30): il carattere dell'aria resta grande come il testo e sale, invece di crescere.
+            // Grande, portava anche la sua gamba sotto la prima riga: la seconda riga di un paragrafo che va a capo stava
+            // più lontana delle altre (riquadri, voci lunghe, paragrafi). I pezzi inseriti si misurano ancora così.
+            if (at < length) {
+                if (!line.isBlock && line.start != tall) addStyle(SpanStyle(baselineShift = BaselineShift(airLift(size.value))), at, at + 1)
+                else addStyle(SpanStyle(fontSize = size), at, at + 1)
+            }
         }
     }
     // Il rientro sospeso: ogni riga scritta è un paragrafo con il suo rientro, così il testo di voci, sotto-voci e
