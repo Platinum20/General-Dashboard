@@ -1,82 +1,159 @@
 package com.platinum20.dashboard.calendar
 
 /**
- * I viaggi in treno che Google Calendar crea dalle mail (Antonio): spesso due eventi per lo stesso viaggio
+ * I viaggi che Google Calendar crea dalle mail (Antonio): spesso due eventi per lo stesso viaggio
  * ("Train to Pescara Centrale" e "Viaggio Taranto-Pescara Centrale, Treno Intercity 612, …"). Qui diventano
- * uno solo, e sulla linea del tempo due punti: la partenza e l'arrivo. Logica pura, per i test.
+ * uno solo, e sulla linea del tempo due punti: la partenza e l'arrivo. Treni, voli, bus e traghetti (2026-11-30,
+ * Antonio: "tutto quello che succede con i treni anche per aerei, bus e il resto"). Logica pura, per i test.
  */
+
 /**
- * Un viaggio in treno letto dagli eventi: [from] null se non si sa da dove parte. [coach] e [seat] dal biglietto
- * ("Carr 8, Posti, 11D"), null se non ci sono.
+ * Con cosa si viaggia: il nome nelle righe ("Volo per Roma", "Bus da Bari"), da quanto prima compare la notifica
+ * viva ([leadMs]: al volo si arriva prima) e se c'è un ritardo dal vivo da leggere ([live]: solo ViaggiaTreno, gratis).
  */
-data class Trip(val from: String?, val to: String, val train: String?, val coach: String? = null, val seat: String? = null)
+enum class TripMode(val noun: String, val leadMs: Long, val live: Boolean) {
+    TRAIN("Treno", 60 * 60_000L, true),
+    FLIGHT("Volo", 3 * 60 * 60_000L, false),
+    BUS("Bus", 60 * 60_000L, false),
+    FERRY("Traghetto", 2 * 60 * 60_000L, false),
+}
+
+/**
+ * Un viaggio letto dagli eventi: [from] null se non si sa da dove parte. [train] = il mezzo ("Intercity 612",
+ * "AZ 1234", "FlixBus 2071"), [coach] e [seat] dal biglietto ("Carr 8, Posti, 11D"; per il traghetto la cabina),
+ * [terminal] e [gate] solo dei voli; null se non ci sono.
+ */
+data class Trip(
+    val from: String?,
+    val to: String,
+    val train: String?,
+    val coach: String? = null,
+    val seat: String? = null,
+    val mode: TripMode = TripMode.TRAIN,
+    val terminal: String? = null,
+    val gate: String? = null,
+)
 
 object Trips {
-    private val trainTo = Regex("""^\s*Train to (.+?)\s*$""", RegexOption.IGNORE_CASE)
-    private val viaggio = Regex("""^\s*Viaggio\s+(.+?)\s*-\s*(.+?)\s*,.*\bTreno\b""", RegexOption.IGNORE_CASE)
-    private val trenoPer = Regex("""^\s*Treno\s+(?:per|a)\s+(.+?)\s*$""", RegexOption.IGNORE_CASE)
+    /** Le parole di ogni mezzo, in italiano e come le scrive Google in inglese. */
+    private val words = listOf(
+        TripMode.TRAIN to "Train|Treno",
+        TripMode.FLIGHT to "Flight|Volo|Aereo",
+        TripMode.BUS to "Bus|Autobus|Pullman|Coach|FlixBus|Itabus",
+        TripMode.FERRY to "Ferry|Traghetto|Nave|Aliscafo|Boat",
+    )
+    private val any = words.joinToString("|") { it.second }
+    /** "Train to X", "Volo per X", "Bus a X": il nome di Google o scritto a mano. */
+    private val goingTo = Regex("""^\s*($any)\s+(?:to|per|a)\s+(.+?)\s*$""", RegexOption.IGNORE_CASE)
+    /** "Volo da Bari a Milano", "Treno da Taranto per Pescara". */
+    private val fromTo = Regex("""^\s*($any)\s+(?:da|from)\s+(.+?)\s+(?:a|per|to)\s+(.+?)\s*$""", RegexOption.IGNORE_CASE)
+    /** Trenitalia: "Viaggio Taranto-Pescara Centrale, Treno Intercity 612, …"; lo stesso con Bus, Volo, Traghetto. */
+    private val viaggio = Regex("""^\s*Viaggio\s+(.+?)\s*-\s*(.+?)\s*,.*\b($any)\b""", RegexOption.IGNORE_CASE)
+    /** Il codice del volo fra parentesi in coda al nome di Google: "Flight to Rome (AZ 1234)". */
+    private val tailCode = Regex("""\s*\(([^()]*)\)\s*$""")
 
-    /** Dove va il treno, se il titolo è quello di un viaggio in treno; null altrimenti. */
-    fun destination(title: String): String? =
-        trainTo.find(title)?.groupValues?.get(1)
-            ?: viaggio.find(title)?.groupValues?.get(2)
-            ?: trenoPer.find(title)?.groupValues?.get(1)
+    private fun modeOf(word: String): TripMode =
+        words.firstOrNull { (_, w) -> Regex("^(?:$w)$", RegexOption.IGNORE_CASE).matches(word) }?.first ?: TripMode.TRAIN
 
-    /** Il titolo pulito: "Treno per Pescara Centrale". */
-    fun title(raw: String): String = destination(raw)?.let { "Treno per $it" } ?: raw
+    /** Mezzo, partenza (se scritta nel titolo) e arrivo; null se il titolo non è un viaggio. */
+    private fun read(title: String): Triple<TripMode, String?, String>? {
+        viaggio.find(title)?.let { return Triple(modeOf(it.groupValues[3]), it.groupValues[1], it.groupValues[2]) }
+        fromTo.find(title)?.let { return Triple(modeOf(it.groupValues[1]), clean(it.groupValues[2]), clean(it.groupValues[3])) }
+        goingTo.find(title)?.let { return Triple(modeOf(it.groupValues[1]), null, clean(it.groupValues[2])) }
+        return null
+    }
+
+    private fun clean(place: String): String = place.replace(tailCode, "").trim()
+
+    /** Dove va il viaggio, se il titolo è quello di un viaggio (treno, volo, bus, traghetto); null altrimenti. */
+    fun destination(title: String): String? = read(title)?.third?.takeIf { it.isNotEmpty() }
+
+    /** Con cosa si viaggia, null se il titolo non è un viaggio. */
+    fun mode(title: String): TripMode? = read(title)?.first
+
+    /** Il titolo pulito: "Treno per Pescara Centrale", "Volo per Roma". */
+    fun title(raw: String): String = read(raw)?.let { "${it.first.noun} per ${it.third}" } ?: raw
 
     /**
      * Un evento per viaggio (si tiene quello con i dettagli, "Viaggio …"), con il titolo pulito e il [Trip]:
-     * da dove, per dove, quale treno. Sulla linea del tempo diventa una riga sola, partenza e arrivo uniti
+     * da dove, per dove, quale mezzo. Sulla linea del tempo diventa una riga sola, partenza e arrivo uniti
      * da una linea (Antonio: prima erano due righe staccate, "Partenza…" e "Arrivo…", e non si capiva il viaggio).
      */
     fun shape(events: List<CalendarEvent>): List<CalendarEvent> {
-        val trains = events.filter { !it.allDay && destination(it.title) != null }
-        if (trains.isEmpty()) return events
-        val kept = trains.groupBy { it.begin / MINUTE to it.end / MINUTE }.values.map { same ->
+        val trips = events.filter { !it.allDay && destination(it.title) != null }
+        if (trips.isEmpty()) return events
+        val kept = trips.groupBy { it.begin / MINUTE to it.end / MINUTE }.values.map { same ->
             val main = same.firstOrNull { viaggio.containsMatchIn(it.title) } ?: same.first()
-            val to = destination(main.title)!!
-            val from = same.firstNotNullOfOrNull { viaggio.find(it.title)?.groupValues?.get(1) }
-                // "Train to X" di Google ha come luogo la stazione di partenza.
+            val (mode, _, to) = read(main.title)!!
+            val from = same.firstNotNullOfOrNull { read(it.title)?.second }
+                // "Train to X" e "Flight to X" di Google hanno come luogo la partenza.
                 ?: same.map { it.location.trim() }.firstOrNull { it.isNotEmpty() && !it.equals(to, ignoreCase = true) }
             val texts = same.flatMap { listOf(it.title, it.description) }
-            val train = texts.firstNotNullOfOrNull { trainName(it) }
-            main.copy(title = "Treno per $to", trip = Trip(from, to, train, texts.firstNotNullOfOrNull(::coach), texts.firstNotNullOfOrNull(::seat)))
+            main.copy(title = "${mode.noun} per $to", trip = build(mode, from, to, texts))
         }
-        return (events.filter { it !in trains } + kept).sortedBy { it.begin }
+        return (events.filter { it !in trips } + kept).sortedBy { it.begin }
     }
+
+    private fun build(mode: TripMode, from: String?, to: String, texts: List<String>) = Trip(
+        from, to,
+        texts.firstNotNullOfOrNull { vehicle(it, mode) },
+        texts.firstNotNullOfOrNull { coach(it, mode) },
+        texts.firstNotNullOfOrNull(::seat),
+        mode,
+        terminal = if (mode == TripMode.FLIGHT) texts.firstNotNullOfOrNull { terminalRegex.find(it)?.groupValues?.get(1)?.uppercase() } else null,
+        gate = if (mode == TripMode.FLIGHT) texts.firstNotNullOfOrNull { gateRegex.find(it)?.groupValues?.get(1)?.uppercase() } else null,
+    )
 
     /**
      * Il viaggio di un solo evento (la sua scheda): la partenza dal titolo "Viaggio A-B", o dalle note del
-     * biglietto ("partenza da Taranto"), o dal luogo. Null se non è un treno.
+     * biglietto ("partenza da Taranto"), o dal luogo. Null se non è un viaggio.
      */
     fun tripOf(title: String, location: String = "", description: String = ""): Trip? {
-        val to = destination(title) ?: return null
-        val from = viaggio.find(title)?.groupValues?.get(1)
+        val (mode, inTitle, to) = read(title) ?: return null
+        if (to.isEmpty()) return null
+        val from = inTitle
             ?: departure.find(description)?.groupValues?.get(1)?.trim()
             ?: location.trim().takeIf { it.isNotEmpty() && !it.equals(to, ignoreCase = true) }
-        return Trip(from, to, trainName(title) ?: trainName(description), coach(title) ?: coach(description), seat(title) ?: seat(description))
+        return build(mode, from, to, listOf(title, description))
     }
 
-    /** La carrozza scritta nel biglietto: "Carr 8", "Carrozza 5" → "8". */
-    fun coach(text: String): String? = coachRegex.find(text)?.groupValues?.get(1)
+    /** La carrozza scritta nel biglietto: "Carr 8", "Carrozza 5" → "8"; per il traghetto la cabina. */
+    fun coach(text: String, mode: TripMode = TripMode.TRAIN): String? = when (mode) {
+        TripMode.TRAIN -> coachRegex.find(text)?.groupValues?.get(1)
+        TripMode.FERRY -> cabinRegex.find(text)?.groupValues?.get(1)?.uppercase()
+        else -> null
+    }
 
-    /** Il posto (o i posti) scritto nel biglietto: "Posti, 11D", "Posto 42d" → "11D", "42D". */
+    /** Il posto (o i posti) scritto nel biglietto: "Posti, 11D", "Posto 42d", "Seat 12A" → "11D", "42D", "12A". */
     fun seat(text: String): String? = seatRegex.find(text)?.groupValues?.get(1)?.uppercase()?.replace(Regex("""\s+"""), "")
+
+    /** Come si chiama la carrozza per il mezzo: "Carrozza" sul treno, "Cabina" sul traghetto. */
+    fun coachLabel(mode: TripMode): String = if (mode == TripMode.FERRY) "Cabina" else "Carrozza"
 
     /**
      * La riga sotto la durata (Antonio): "Binario 14 · Intercity 612 · Carrozza 5 · Posto 42D", con quello che c'è;
-     * il binario (letto dal viaggio vivo) a sinistra del treno (Antonio, 2026-11-21). Null se non si sa niente.
+     * il binario (letto dal viaggio vivo) a sinistra del treno (Antonio, 2026-11-21). Per un volo terminal e gate
+     * al posto del binario: "Terminal 1 · Gate B12 · AZ 1234 · Posto 12A". Null se non si sa niente.
      */
     fun ticketLine(trip: Trip, platform: String? = null): String? = listOfNotNull(
         platform?.let { "Binario $it" },
+        trip.terminal?.let { "Terminal $it" },
+        trip.gate?.let { "Gate $it" },
         trip.train,
-        trip.coach?.let { "Carrozza $it" },
+        trip.coach?.let { "${coachLabel(trip.mode)} $it" },
         trip.seat?.let { (if ('-' in it) "Posti " else "Posto ") + it },
     ).joinToString(" · ").takeIf { it.isNotEmpty() }
 
     /** Il treno scritto nel titolo o nelle note: "Intercity 612", "Frecciarossa 9542". */
     fun trainName(text: String): String? = trainRegex.find(text)?.groupValues?.get(1)?.replace(Regex("""\s+"""), " ")
+
+    /** Il mezzo scritto nel titolo o nelle note: il treno, il codice del volo ("AZ 1234"), il bus ("FlixBus 2071"). */
+    fun vehicle(text: String, mode: TripMode): String? = when (mode) {
+        TripMode.TRAIN -> trainName(text)
+        TripMode.FLIGHT -> flightRegex.find(text)?.let { "${it.groupValues[1].uppercase()} ${it.groupValues[2]}" }
+        TripMode.BUS -> busRegex.find(text)?.let { m -> m.groupValues[1].replaceFirstChar { it.uppercase() }.let { if (it.equals("flixbus", true)) "FlixBus" else it } + " " + m.groupValues[2] }
+        TripMode.FERRY -> ferryRegex.find(text)?.groupValues?.get(1)?.replace(Regex("""\s+"""), " ")
+    }
 
     /** Quanto dura il viaggio: "4 h 32 min", "2 h", "45 min". */
     fun duration(begin: Long, end: Long): String {
@@ -90,16 +167,22 @@ object Trips {
         }
     }
 
-    /** Le righe utili di un biglietto, lette dal titolo e dalle note: treno, carrozza, posto, PNR. */
+    /** Le righe utili di un biglietto, lette dal titolo e dalle note: mezzo, carrozza, posto, codice di prenotazione. */
     fun details(title: String, description: String): List<Pair<String, String>> {
         val text = "$title\n$description"
+        val mode = mode(title) ?: TripMode.TRAIN
         return listOfNotNull(
-            trainName(text)?.let { "Treno" to it },
-            coach(text)?.let { "Carrozza" to it },
+            vehicle(text, mode)?.let { mode.noun to it },
+            coach(text, mode)?.let { coachLabel(mode) to it },
             seat(text)?.let { "Posto" to it },
-            Regex("""PNR\s*:?\s*([A-Z0-9]{5,8})""", RegexOption.IGNORE_CASE).find(text)?.let { "PNR" to it.groupValues[1].uppercase() },
+            pnr(text)?.let { "PNR" to it },
         )
     }
+
+    /** Il codice della prenotazione: "PNR BG6GF5", "Codice prenotazione: K7Q2LM", "Booking reference ABC123". */
+    fun pnr(text: String): String? =
+        Regex("""PNR\s*:?\s*([A-Z0-9]{5,8})""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.get(1)?.uppercase()
+            ?: bookingRegex.find(text)?.groupValues?.get(1)
 
     /**
      * Le note senza i testi automatici di Google ("Per visualizzare informazioni dettagliate…", "Questo evento
@@ -117,9 +200,16 @@ object Trips {
             .joinToString("\n\n")
             .trim()
 
+    private val flightRegex = Regex("""(?:\(|\b(?:Volo|Flight)\s+)([A-Z0-9]{2})\s?(\d{1,4})\b""")
+    private val busRegex = Regex("""\b(FlixBus|Itabus|Marino|Baltour|Autobus|Bus|Linea)\s+(?:n\.?\s*)?(\d{1,5})\b""", RegexOption.IGNORE_CASE)
+    private val ferryRegex = Regex("""\b((?:Moby|Tirrenia|GNV|Grimaldi|SNAV|Corsica Ferries|Caronte|Liberty Lines|Siremar|Laziomar|Medmar)(?:\s+[A-Z][a-z]+)?)""")
+    private val cabinRegex = Regex("""\bCabina\s*(\d+[A-Z]?)""", RegexOption.IGNORE_CASE)
+    private val terminalRegex = Regex("""\bTerminal\s*([A-Z]?\d+[A-Z]?|[A-Z])\b""", RegexOption.IGNORE_CASE)
+    private val gateRegex = Regex("""\b(?:Gate|Uscita)\s*:?\s*([A-Z]?\d{1,3}[A-Z]?)\b""", RegexOption.IGNORE_CASE)
+    private val bookingRegex = Regex("""(?i:codice (?:di )?prenotazione|booking (?:reference|code)|riferimento prenotazione)\s*:?\s*([A-Z0-9]{5,8})\b""")
     private val trainRegex = Regex("""Treno:?\s*((?:Intercity|Frecciarossa|Frecciargento|Frecciabianca|Regionale(?: Veloce)?|Italo|IC|FR|RV|R)\s*\d+)""", RegexOption.IGNORE_CASE)
     private val coachRegex = Regex("""\bCarr(?:ozza|\.)?\s*(\d+)""", RegexOption.IGNORE_CASE)
-    private val seatRegex = Regex("""\bPost[oi]\s*,?\s*(\d+[A-Z]?(?:\s*-\s*\d+[A-Z]?)*)""", RegexOption.IGNORE_CASE)
+    private val seatRegex = Regex("""\b(?:Post[oi]|Seats?)\s*,?\s*(\d+[A-Z]?(?:\s*-\s*\d+[A-Z]?)*)""", RegexOption.IGNORE_CASE)
     private val departure = Regex("""partenza da\s+(.+?)\s+Ore\b""", RegexOption.IGNORE_CASE)
     private const val MINUTE = 60_000L
 }

@@ -65,9 +65,9 @@ internal fun eventShare(context: Context, id: Long, title: String, begin: Long, 
 internal fun shiftShare(context: Context, begin: Long, end: Long, mates: List<String>): BubbleAction =
     Slot.shareText(context, ShareTexts.shift(begin, end, mates, zone(), today()))
 
-/** Un treno: tratta, orari, treno, carrozza e posto. */
+/** Un viaggio (treno, volo, bus, traghetto): tratta, orari, mezzo, carrozza o gate, posto. */
 internal fun trainShare(context: Context, trip: com.platinum20.dashboard.calendar.Trip, begin: Long, end: Long): BubbleAction =
-    Slot.shareText(context, ShareTexts.train(trip.from, trip.to, trip.train, trip.coach, trip.seat, begin, end, zone(), today()))
+    Slot.shareText(context, ShareTexts.train(trip.from, trip.to, trip.train, trip.coach, trip.seat, begin, end, zone(), today(), noun = trip.mode.noun, coachLabel = com.platinum20.dashboard.calendar.Trips.coachLabel(trip.mode), gate = trip.gate))
 
 /** Una riga del calendario: turno, treno o evento, ognuno col suo testo. */
 internal fun calendarShare(context: Context, e: CalendarEvent): BubbleAction = when {

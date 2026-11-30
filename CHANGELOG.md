@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.660.0
+**Voli, bus e traghetti come i treni**
+- Nell'Agenda "Volo per Roma", "Bus per Milano", "Traghetto per Olbia": partenza in alto, arrivo in fondo, durata e biglietto in mezzo
+- Sotto la durata il volo mostra terminal, gate, codice del volo e posto; il traghetto nave e cabina
+- La notifica dal vivo segue anche voli (da 3 ore prima), traghetti (da 2 ore) e bus (da 1 ora), con l'aereo, il bus o la nave sulla linea
+- Il biglietto col QR si cerca anche nelle mail di Ryanair, easyJet, ITA, FlixBus, Moby, GNV e gli altri
+- Pagina del viaggio, tocco lungo e Condividi con il nome giusto del mezzo
+- Chiedi al "+": "quando parte l'aereo?", "a che ora ho il bus?"
+- Il ritardo dal vivo resta solo per i treni (ViaggiaTreno): per gli altri valgono gli orari del biglietto
+
 ## 1.659.0
 **WindTre rientra da sola con l'e-mail e il codice**
 - Quando l'accesso scade, Canvas scrive la tua e-mail, prende il codice di 6 cifre dalla posta e rientra senza di te
