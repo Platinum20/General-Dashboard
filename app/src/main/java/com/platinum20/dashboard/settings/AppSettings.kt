@@ -106,6 +106,7 @@ object AppSettings {
     private const val KEY_UPDATE_NOTIFY = "update_notify"
     private const val KEY_RAIN_ALERT = "rain_alert"
     private const val KEY_GLOW = "glow"
+    private const val KEY_GLOW_MODE = "glow_mode"
     private const val KEY_LIVE_TRIPS = "live_trips"
     private const val KEY_LIVE_SHIFTS = "live_shifts"
     private const val KEY_TRAIN_PACK = "train_pack"
@@ -135,9 +136,12 @@ object AppSettings {
     private val _updateNotify = MutableStateFlow(true)
     /** Notifica quando su GitHub esce una nuova versione dell'app. */
     val updateNotify: StateFlow<Boolean> = _updateNotify.asStateFlow()
-    private val _glow = MutableStateFlow(true)
-    /** L'alone colorato dietro le pagine, coi colori del tema (1.646, Antonio: A+B). Spento = fondo pieno. */
-    val glow: StateFlow<Boolean> = _glow.asStateFlow()
+    private val _glowMode = MutableStateFlow(com.platinum20.dashboard.ui.screens.GlowMode.LIVE)
+    /**
+     * L'alone dietro le pagine (1.646 A+B; 1.658 tre scelte): Spento = fondo pieno, Fisso = tema + pioggia,
+     * Vivo = anche ora del giorno, cielo e scorrimento. Chi l'aveva spento col vecchio interruttore resta Spento.
+     */
+    val glowMode: StateFlow<com.platinum20.dashboard.ui.screens.GlowMode> = _glowMode.asStateFlow()
     private val _rainAlert = MutableStateFlow(false)
     /** Notifica quando sta per piovere (spenta di default). */
     val rainAlert: StateFlow<Boolean> = _rainAlert.asStateFlow()
@@ -240,7 +244,10 @@ object AppSettings {
         _adBlock.value = prefs.getBoolean(KEY_AD_BLOCK, true)
         _updateNotify.value = prefs.getBoolean(KEY_UPDATE_NOTIFY, true)
         _rainAlert.value = prefs.getBoolean(KEY_RAIN_ALERT, false)
-        _glow.value = prefs.getBoolean(KEY_GLOW, true)
+        _glowMode.value = prefs.getString(KEY_GLOW_MODE, null)
+            ?.let { name -> com.platinum20.dashboard.ui.screens.GlowMode.entries.firstOrNull { it.name == name } }
+            ?: if (prefs.getBoolean(KEY_GLOW, true)) com.platinum20.dashboard.ui.screens.GlowMode.LIVE
+            else com.platinum20.dashboard.ui.screens.GlowMode.OFF
         _liveTrips.value = prefs.getBoolean(KEY_LIVE_TRIPS, true)
         _liveShifts.value = prefs.getBoolean(KEY_LIVE_SHIFTS, true)
         _downloadSaved.value = prefs.getBoolean(KEY_TRAIN_PACK, true)
@@ -332,9 +339,9 @@ object AppSettings {
         prefs.edit().putString(KEY_READING_VOICE, voice.name).apply()
     }
 
-    fun setGlow(enabled: Boolean) {
-        _glow.value = enabled
-        prefs.edit().putBoolean(KEY_GLOW, enabled).apply()
+    fun setGlowMode(mode: com.platinum20.dashboard.ui.screens.GlowMode) {
+        _glowMode.value = mode
+        prefs.edit().putString(KEY_GLOW_MODE, mode.name).apply()
     }
 
     fun setRainAlert(enabled: Boolean) {

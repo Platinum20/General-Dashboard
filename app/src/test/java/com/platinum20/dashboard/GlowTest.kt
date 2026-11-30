@@ -57,4 +57,55 @@ class GlowTest {
         assertEquals(brown, Glow.liftedBase(brown, Color(0xFFFFB68A), dark = true))
         assertEquals(navy, Glow.liftedBase(navy, Color(0xFF9AABFF), dark = false))
     }
+
+    private fun t(h: Int, m: Int = 0) = java.time.LocalTime.of(h, m)
+
+    @Test fun quattroFasceDaAlbaETramonto() {
+        val rise = t(7, 30); val set = t(16, 50)
+        assertEquals(Glow.Phase.NIGHT, Glow.phase(t(6, 30), rise, set))
+        assertEquals(Glow.Phase.MORNING, Glow.phase(t(7), rise, set))
+        assertEquals(Glow.Phase.DAY, Glow.phase(t(12), rise, set))
+        assertEquals(Glow.Phase.EVENING, Glow.phase(t(16), rise, set))
+        assertEquals(Glow.Phase.NIGHT, Glow.phase(t(18), rise, set))
+        assertEquals(Glow.Phase.NIGHT, Glow.phase(t(0, 10), rise, set))
+        // Senza meteo valgono un'alba e un tramonto medi.
+        assertEquals(Glow.Phase.DAY, Glow.phase(t(13), null, null))
+    }
+
+    @Test fun siSvegliaSoloAlCambioDiFascia() {
+        val rise = t(7); val set = t(17)
+        // Alle 12 la sera parte alle 15:30: tre ore e mezza (più un secondo di margine).
+        assertEquals((3 * 3600 + 30 * 60 + 1) * 1000L, Glow.untilNextChange(t(12), rise, set))
+        // Dopo la notte si passa al mattino dopo, oltre la mezzanotte.
+        assertEquals((8 * 3600 + 30 * 60 + 1) * 1000L, Glow.untilNextChange(t(22), rise, set))
+    }
+
+    @Test fun ilCieloCambiaLAlone() {
+        val sereno = Glow.blobs(brown, wine, dark = true, sky = Glow.Sky.CLEAR, phase = Glow.Phase.DAY)
+        val nuvole = Glow.blobs(brown, wine, dark = true, sky = Glow.Sky.CLOUDY, phase = Glow.Phase.DAY)
+        val neve = Glow.blobs(brown, wine, dark = true, sky = Glow.Sky.SNOW, phase = Glow.Phase.DAY)
+        val nebbia = Glow.blobs(brown, wine, dark = true, sky = Glow.Sky.FOG, phase = Glow.Phase.DAY)
+        assertTrue(sereno[0].color.alpha > nuvole[0].color.alpha)
+        assertTrue(neve[0].color.blue > neve[0].color.red)
+        // La nebbia è un velo: le tre macchie quasi uguali.
+        assertTrue(nebbia[0].color.alpha - nebbia[2].color.alpha < 0.1f)
+        assertEquals(Glow.Sky.FOG, Glow.sky(45)); assertEquals(Glow.Sky.SNOW, Glow.sky(73))
+        assertEquals(Glow.Sky.CLEAR, Glow.sky(2)); assertEquals(Glow.Sky.RAIN, Glow.sky(95))
+    }
+
+    @Test fun lOraCambiaLAloneMaIlTemaResta() {
+        val giorno = Glow.blobs(brown, wine, dark = true, sky = null, phase = Glow.Phase.DAY)
+        val notte = Glow.blobs(brown, wine, dark = true, sky = null, phase = Glow.Phase.NIGHT)
+        val sera = Glow.blobs(brown, wine, dark = true, sky = null, phase = Glow.Phase.EVENING)
+        assertTrue(notte[0].color.alpha < giorno[0].color.alpha * 0.7f)
+        assertTrue(sera[1].color.blue > giorno[1].color.blue)
+        // Il vecchio Fisso col sereno resta identico a prima.
+        assertEquals(Glow.blobs(brown, wine, dark = true, rainy = false), giorno)
+    }
+
+    @Test fun loScorrimentoSaleUnQuartoFinoAUnTerzo() {
+        assertEquals(100f, Glow.parallax(400f, 2400f), 0.01f)
+        assertEquals(2400f * Glow.PARALLAX_MAX, Glow.parallax(100_000f, 2400f), 0.01f)
+        assertEquals(0f, Glow.parallax(-50f, 2400f), 0.01f)
+    }
 }
