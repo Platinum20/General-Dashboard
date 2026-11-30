@@ -525,6 +525,7 @@ internal fun RichNoteField(
     val marker = androidx.compose.ui.graphics.Color(0x66FFD54F)
     // Le caselle della tabella vanno a capo (2026-11-26): si misura il testo per fare la riga alta quanto serve.
     val cellMeasurer = rememberTextMeasurer()
+    val tableFitOn = remember { HashMap<Int, Any>() }
     val cellStyle = MaterialTheme.typography.bodyMedium
     // Mentre si scrive in una tabella la sua ultima riga è più alta: sotto ci sta il + per una riga nuova (1.590).
     val tallAt = activeTable?.let { NoteTable.blockAt(value.text, it) }?.let { NoteLines.parse(value.text)[it.last].start }
@@ -1364,7 +1365,11 @@ internal fun RichNoteField(
                     tallest + with(density) { 16.dp.toPx() } + if (r == 0) air else 0f
                 }
                 val heightsNow = rows.indices.map { bottoms[it] - tops[it] }
+                // Una volta per disegno del testo: con le altezze di un disegno vecchio il conto si moltiplicava a ogni
+                // ricomposizione e l'editor non si fermava più.
                 SideEffect {
+                    if (tableFitOn[block.first] === l) return@SideEffect
+                    tableFitOn[block.first] = l
                     rows.forEachIndexed { i, row ->
                         val tallRow = active && i == rows.lastIndex
                         fit(text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f)
