@@ -55,6 +55,9 @@ object Trips {
      * Itabus e simili (Antonio, 2026-11-30): "Taranto (Terminal Cimino) → Pescara", senza dire il mezzo. Il mezzo
      * lo dicono le note o il luogo ([hintMode]: "Raggiungi la fermata…" = bus); se tacciono, resta un evento.
      */
+    private val bareViaggio = Regex("""^\s*Viaggio\s+([^,]+?)\s*-\s*([^,]+?)\s*$""", RegexOption.IGNORE_CASE)
+    /** Le tratte nelle note Trenitalia: "Arrivo a: Bari Centrale, Ore: 19:27". */
+    private val legArrival = Regex("""Arrivo a:?\s*([^,\n]+?)\s*,\s*Ore""", RegexOption.IGNORE_CASE)
     private val arrow = Regex("""^\s*(.+?)\s*(?:→|->|➔|⟶)\s*(.+?)\s*$""")
     /** Il codice del volo fra parentesi in coda al nome di Google: "Flight to Rome (AZ 1234)". */
     private val tailCode = Regex("""\s*\(([^()]*)\)\s*$""")
@@ -78,6 +81,8 @@ object Trips {
         // Solo se note o luogo dicono che è un viaggio: "Casa → Ufficio" scritto a mano resta un evento.
         val guessed = hintMode(hint) ?: return null
         arrow.find(title)?.let { return Triple(guessed, it.groupValues[1].trim(), clean(it.groupValues[2])) }
+        // "Viaggio Modena - Taranto" (Samsung Calendar, Antonio 2026-11-30): il mezzo sta nelle note ("Treno: FR 8809").
+        bareViaggio.find(title)?.let { return Triple(guessed, it.groupValues[1].trim(), clean(it.groupValues[2])) }
         return null
     }
 
@@ -149,13 +154,23 @@ object Trips {
                 .sortedBy { it.begin }
             val covers = legs.size >= 2 && legs.first().begin / MINUTE == whole.begin / MINUTE && legs.last().end / MINUTE == whole.end / MINUTE &&
                 legs.zipWithNext().all { (a, b) -> a.end <= b.begin }
-            if (!covers || whole in dropped) return@map whole
-            dropped += legs
+            if (whole in dropped) return@map whole
+            // Anche una tratta sola che parte o arriva insieme al viaggio intero (Pescara 12:47 → Taranto e, alla
+            // stessa ora, Pescara → Bari): è un pezzo dello stesso viaggio, non un secondo treno.
+            val pieces = if (covers) legs else legs.filter { it.begin / MINUTE == whole.begin / MINUTE || it.end / MINUTE == whole.end / MINUTE }
+            if (pieces.isEmpty()) return@map whole
+            dropped += pieces
             val trip = whole.trip ?: return@map whole
+            if (!covers || trip.via.isNotEmpty()) return@map whole
             whole.copy(trip = trip.copy(via = legs.dropLast(1).mapNotNull { it.trip?.to }.distinct()))
         }
         return out.filter { it !in dropped }
     }
+
+    /** I cambi scritti nelle note: tutti gli arrivi delle tratte tranne l'ultimo ("Bari Centrale"). */
+    private fun viaOf(texts: List<String>, to: String): List<String> = texts.firstNotNullOfOrNull { t ->
+        legArrival.findAll(t).map { it.groupValues[1].trim() }.toList().takeIf { it.size >= 2 }
+    }?.dropLast(1)?.filterNot { it.equals(to, ignoreCase = true) }?.distinct().orEmpty()
 
     private fun build(mode: TripMode, from: String?, to: String, texts: List<String>) = Trip(
         from, to,
@@ -165,6 +180,7 @@ object Trips {
         mode,
         terminal = if (mode == TripMode.FLIGHT) texts.firstNotNullOfOrNull { terminalRegex.find(it)?.groupValues?.get(1)?.uppercase() } else null,
         gate = if (mode == TripMode.FLIGHT) texts.firstNotNullOfOrNull { gateRegex.find(it)?.groupValues?.get(1)?.uppercase() } else null,
+        via = viaOf(texts, to),
     )
 
     /**
@@ -270,7 +286,7 @@ object Trips {
     private val terminalRegex = Regex("""\bTerminal\s*([A-Z]?\d+[A-Z]?|[A-Z])\b""", RegexOption.IGNORE_CASE)
     private val gateRegex = Regex("""\b(?:Gate|Uscita)\s*:?\s*([A-Z]?\d{1,3}[A-Z]?)\b""", RegexOption.IGNORE_CASE)
     private val bookingRegex = Regex("""(?i:codice (?:di )?prenotazione|booking (?:reference|code)|riferimento prenotazione)\s*:?\s*([A-Z0-9]{5,8})\b""")
-    private val trainRegex = Regex("""Treno:?\s*((?:Intercity|Frecciarossa|Frecciargento|Frecciabianca|Regionale(?: Veloce)?|Italo|IC|FR|RV|R)\s*\d+)""", RegexOption.IGNORE_CASE)
+    private val trainRegex = Regex("""Treno:?\s*((?:Intercity|Frecciarossa|Frecciargento|Frecciabianca|Regionale(?: Veloce)?|Italo|IC|FR|RV|RE|R)\s*\d+)""", RegexOption.IGNORE_CASE)
     private val coachRegex = Regex("""\bCarr(?:ozza|\.)?\s*(\d+)""", RegexOption.IGNORE_CASE)
     private val seatRegex = Regex("""\b(?:Post[oi]|Seats?)\s*,?\s*(\d+[A-Z]?(?:\s*-\s*\d+[A-Z]?)*)""", RegexOption.IGNORE_CASE)
     private val departure = Regex("""partenza da\s+(.+?)\s+Ore\b""", RegexOption.IGNORE_CASE)

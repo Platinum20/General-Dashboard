@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.664.0
+**Viaggi letti anche dalle note**
+- "Viaggio Modena - Taranto" (calendario Samsung) ora è un treno: il treno e i cambi vengono letti dalle note ("Treno da Modena", FR 8809, cambio a Bari Centrale)
+- Una tratta che parte o arriva insieme al viaggio intero non fa più una seconda riga (Pescara → Bari accanto a Pescara → Taranto)
+
 ## 1.663.0
 **Un viaggio, una riga**
 - "Viaggio Pescara Centrale - Taranto" alla stessa ora del treno non è più una riga a parte: si unisce al treno
