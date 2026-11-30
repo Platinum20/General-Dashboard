@@ -225,7 +225,7 @@ fun EventDetailScreen(
             showTicket = true
         } else null,
         // "Altro" = il fumetto del tieni premuto, senza Apri. Eliminare dal calendario non si annulla: due tocchi.
-        head = current?.let { ev -> BubbleHead(if (shift != null) "Turno" else com.platinum20.dashboard.calendar.Trips.mode(ev.title)?.noun ?: "Evento", ev.title + if (ev.allDay) "" else " · " + clock(ev.begin)) },
+        head = current?.let { ev -> BubbleHead(if (shift != null) "Turno" else com.platinum20.dashboard.calendar.Trips.mode(ev.title, ev.description + "\n" + ev.location)?.noun ?: "Evento", ev.title + if (ev.allDay) "" else " · " + clock(ev.begin)) },
         editDetail = "titolo, orario, luogo, avviso",
         deleteConfirm = if (current?.recurring == true) "Tocca ancora: tutte le volte, anche dal telefono" else "Tocca ancora: sparisce anche dal telefono",
         // Condividi col testo giusto per turno, treno o evento (Antonio 2026-11-26).
@@ -260,7 +260,7 @@ fun EventDetailScreen(
         } else {
             val zone = ZoneId.systemDefault()
             // Un treno si apre dalla partenza o dall'arrivo: si mostra sempre tutto il viaggio.
-            val train = com.platinum20.dashboard.calendar.Trips.destination(current.title) != null
+            val train = com.platinum20.dashboard.calendar.Trips.destination(current.title, current.description + "\n" + current.location) != null
             val from = if (begin > 0 && !train) begin else current.begin
             val to = if (begin > 0 && end > 0 && !train) end else current.end
             val trip = if (train) com.platinum20.dashboard.calendar.Trips.tripOf(current.title, current.location, current.description) else null
@@ -269,7 +269,7 @@ fun EventDetailScreen(
             val ticket = ticketAll.filter { it.first == "PNR" }
             val notes = com.platinum20.dashboard.calendar.Trips.cleanDescription(current.description)
             val tint = if (current.color != 0) Color(current.color) else MaterialTheme.colorScheme.primary
-            DetailTitle(if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title), tint)
+            DetailTitle(if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title, current.description + "\n" + current.location), tint)
             // Il quando nel blocco colorato (1.528, Antonio scelta B): "Tra 2 ore", l'ora grande, il giorno e la durata.
             val nowMs by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
                 while (true) {
@@ -370,7 +370,7 @@ fun EventDetailScreen(
             CitedIn(listOf(com.platinum20.dashboard.notes.NoteFormat.APP_LINK + com.platinum20.dashboard.Routes.calendarEvent(eventId)), Modifier.padding(top = 12.dp))
             // Gli appunti di questa cosa (idea 1, 2026-11-23): "portare badge" sta sul turno, non altrove.
             // Sempre l'ultima card della pagina, anche dopo "Citato in" (Antonio, 2026-11-23).
-            val shownTitle = if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title)
+            val shownTitle = if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title, current.description + "\n" + current.location)
             AttachedNotesBlock(
                 key = com.platinum20.dashboard.notes.AttachedNotes.event(current.id, from, current.recurring, zone),
                 title = shownTitle + " · " + java.time.Instant.ofEpochMilli(from).atZone(zone)

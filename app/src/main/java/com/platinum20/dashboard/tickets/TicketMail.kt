@@ -30,9 +30,9 @@ object TicketMail {
         val date = Instant.ofEpochMilli(begin).atZone(zone).toLocalDate()
         val window = " " + window(date)
         Trips.pnr("$title\n$description")?.let { return "\"$it\"$window" }
-        val destination = Trips.destination(title)
+        val destination = Trips.destination(title, description)
         if (destination != null) {
-            val mode = Trips.mode(title) ?: TripMode.TRAIN
+            val mode = Trips.mode(title, description) ?: TripMode.TRAIN
             val vehicle = Trips.vehicle("$title\n$description", mode)
             val what = when {
                 vehicle == null -> "\"${destination.replace("\"", "")}\""

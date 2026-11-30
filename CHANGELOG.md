@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.662.0
+**I bus "Taranto → Pescara" riconosciuti, senza doppioni**
+- Gli eventi come "Taranto (Terminal Cimino) → Pescara" con "Raggiungi la fermata…" ora sono bus: riga, pagina e notifica come gli altri viaggi
+- Se lo stesso viaggio è nel calendario due volte alla stessa ora, nell'Agenda resta una riga sola
+- Un viaggio Trenitalia con treno e bus prende il nome del primo mezzo: non diventa più "Bus da Pescara"
+
 ## 1.661.0
 **Note: righe allineate e spazi uguali**
 - L'evidenziatore e i colori di sfondo sono alti quanto le lettere, non più come tutta la riga (anche in tabelle e colonne)
