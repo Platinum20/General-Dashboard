@@ -333,7 +333,7 @@ internal fun tripStops(
         departAt = leave.format(hour),
         // Nel calendario da dove parte in alto e dove arriva in fondo: "Treno da Taranto" … "Arrivo a Pescara"
         // (Antonio, 1.475; il titolo resta "Treno per …" altrove). Sulla pagina del viaggio le due stazioni.
-        from = (if (labels) trip.from ?: "Partenza" else trip.from?.let { "Treno da $it" } ?: RowText.event(event)) +
+        from = (if (labels) trip.from ?: "Partenza" else trip.from?.let { "${trip.mode.noun} da $it" } ?: RowText.event(event)) +
             leaveDay?.let { " · $it" }.orEmpty(),
         arriveAt = arrive.format(hour),
         to = (if (labels) trip.to else "Arrivo a ${trip.to}") + arriveDay?.let { " · $it" }.orEmpty(),

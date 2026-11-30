@@ -134,6 +134,8 @@ object TrainLive {
      * a viaggio chiuso (arrivato col ritardo) non legge più e rende l'ultima lettura, che resta così.
      */
     suspend fun refresh(eventId: Long, trip: Trip, departure: Long, arrival: Long = 0L, zone: ZoneId = ZoneId.systemDefault()): TrainStatus? {
+        // Solo i treni hanno un ritardo dal vivo gratis (ViaggiaTreno): un volo "AZ 1234" non va cercato fra i treni.
+        if (!trip.mode.live) return null
         _statuses.value[eventId]?.takeIf { it.closed(System.currentTimeMillis()) }?.let { return it }
         val number = number(trip.train) ?: return null
         val day = Instant.ofEpochMilli(departure).atZone(zone).toLocalDate()

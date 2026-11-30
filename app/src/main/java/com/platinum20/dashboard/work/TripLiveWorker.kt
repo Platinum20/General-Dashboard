@@ -69,6 +69,7 @@ class TripLiveWorker(context: Context, params: WorkerParameters) : CoroutineWork
             val trip = event.trip
             val lastRead = prefs.getLong("read_${event.eventId}", 0L)
             if (trip != null && now - lastRead >= READ_EVERY_MS) {
+                // Voli, bus e traghetti: niente ritardo dal vivo, ma il biglietto pronto sì.
                 prefs.edit().putLong("read_${event.eventId}", now).apply()
                 status = TrainLive.refresh(event.eventId, trip, event.begin, event.end) ?: status
                 // Il biglietto pronto prima di arrivare ai tornelli, anche senza rete in stazione.
@@ -124,7 +125,7 @@ class TripLiveWorker(context: Context, params: WorkerParameters) : CoroutineWork
         // finché non è chiusa, così il Calendario tiene il ritardo vero anche se l'abbiamo perso (2026-11-20).
         if (trains) for (event in events) {
             val trip = event.trip ?: continue
-            if (event.eventId in active.map { it.eventId }) continue
+            if (!trip.mode.live || event.eventId in active.map { it.eventId }) continue
             TrainLive.close(event.eventId, event.end, now)
             val known = TrainLive.known(event.eventId, now)
             if (!TrainLive.needsLastRead(known, event.end, now)) continue
@@ -138,7 +139,7 @@ class TripLiveWorker(context: Context, params: WorkerParameters) : CoroutineWork
         prefs.edit().putStringSet(KEY_SHOWN, posted).apply()
 
         // Ogni minuto finché c'è un viaggio vivo, o uno che comincia entro il prossimo giro da 15 minuti.
-        val soon = events.any { e -> (e.trip != null && trains || shifts && e.eventId < -1) && e.begin in now..now + LiveTrip.LEAD_MS + 16 * 60_000L }
+        val soon = events.any { e -> (e.trip != null && trains || shifts && e.eventId < -1) && e.begin in now..now + (if (e.trip != null) LiveTrip.leadOf(e) else LiveTrip.LEAD_MS) + 16 * 60_000L }
         if (posted.isNotEmpty() || soon) tick(context, if (posted.isNotEmpty()) 1L else 5L, chained = inputData.getBoolean(KEY_TICK, false))
         return Result.success()
     }
@@ -183,7 +184,7 @@ class TripLiveWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 setViewVisibility(R.id.trip_sub, if (card.sub == null) android.view.View.GONE else android.view.View.VISIBLE)
                 card.track?.let { track ->
                     val arrived = card.phase == LivePhase.ON_BOARD && now >= track.end
-                    runCatching { setImageViewBitmap(R.id.trip_track, TrackArt.draw(context, track.steps(now), accent, arrived, train = event.trip != null)) }
+                    runCatching { setImageViewBitmap(R.id.trip_track, TrackArt.draw(context, track.steps(now), accent, arrived, train = event.trip != null, icon = TrackArt.icon(event.trip?.mode))) }
                 }
                 setTextViewText(R.id.trip_depart, card.depart?.let { marked(it, LiveCard.DEPART, card) } ?: "")
                 setTextViewText(R.id.trip_arrive, card.arrive?.let { marked(it, LiveCard.ARRIVE, card) } ?: "")

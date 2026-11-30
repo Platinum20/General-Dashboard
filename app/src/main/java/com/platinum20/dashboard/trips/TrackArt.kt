@@ -15,8 +15,16 @@ import com.platinum20.dashboard.R
 object TrackArt {
     private const val GREY = 0xFF6B6B6B.toInt()
 
+    /** L'icona nel cerchio per il mezzo: treno, aereo, bus o nave. */
+    fun icon(mode: com.platinum20.dashboard.calendar.TripMode?): Int = when (mode) {
+        com.platinum20.dashboard.calendar.TripMode.FLIGHT -> R.drawable.ic_flight_tracker
+        com.platinum20.dashboard.calendar.TripMode.BUS -> R.drawable.ic_bus_tracker
+        com.platinum20.dashboard.calendar.TripMode.FERRY -> R.drawable.ic_ferry_tracker
+        else -> R.drawable.ic_train_tracker
+    }
+
     /** [train] = il treno nel cerchio; senza (il turno) un pallino bianco col bordo del colore della linea, come la proposta A. */
-    fun draw(context: Context, steps: TrackSteps, accent: Int, arrived: Boolean, train: Boolean = true): Bitmap {
+    fun draw(context: Context, steps: TrackSteps, accent: Int, arrived: Boolean, train: Boolean = true, icon: Int = R.drawable.ic_train_tracker): Bitmap {
         val dm = context.resources.displayMetrics
         fun dp(v: Float) = v * dm.density
         // Larga quanto lo schermo meno i margini della notifica: l'ImageView la rimpicciolisce se serve, senza stirarla.
@@ -56,7 +64,7 @@ object TrackArt {
             dot.strokeWidth = dp(1f)
             dot.color = 0x33000000
             c.drawCircle(xp, cy, r - dp(0.5f), dot)
-            ContextCompat.getDrawable(context, R.drawable.ic_train_tracker)?.mutate()?.let { icon ->
+            ContextCompat.getDrawable(context, icon)?.mutate()?.let { icon ->
                 icon.setTint(accent)
                 val s = dp(8f).toInt()
                 icon.setBounds((xp - s).toInt(), (cy - s).toInt(), (xp + s).toInt(), (cy + s).toInt())

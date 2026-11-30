@@ -45,6 +45,9 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Train
+import androidx.compose.material.icons.outlined.Flight
+import androidx.compose.material.icons.outlined.DirectionsBus
+import androidx.compose.material.icons.outlined.DirectionsBoat
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -222,7 +225,7 @@ fun EventDetailScreen(
             showTicket = true
         } else null,
         // "Altro" = il fumetto del tieni premuto, senza Apri. Eliminare dal calendario non si annulla: due tocchi.
-        head = current?.let { ev -> BubbleHead(if (shift != null) "Turno" else "Evento", ev.title + if (ev.allDay) "" else " · " + clock(ev.begin)) },
+        head = current?.let { ev -> BubbleHead(if (shift != null) "Turno" else com.platinum20.dashboard.calendar.Trips.mode(ev.title)?.noun ?: "Evento", ev.title + if (ev.allDay) "" else " · " + clock(ev.begin)) },
         editDetail = "titolo, orario, luogo, avviso",
         deleteConfirm = if (current?.recurring == true) "Tocca ancora: tutte le volte, anche dal telefono" else "Tocca ancora: sparisce anche dal telefono",
         // Condividi col testo giusto per turno, treno o evento (Antonio 2026-11-26).
@@ -279,7 +282,9 @@ fun EventDetailScreen(
             val statuses by com.platinum20.dashboard.trips.TrainLive.statuses.collectAsState()
             var liveTried by remember(current.id) { mutableStateOf(false) }
             var liveAsk by remember(current.id) { mutableStateOf(0) }
-            val liveOn = trip != null && !current.allDay && to > from
+            // Il viaggio col suo quando "Parte tra / Arriva tra"; il ritardo dal vivo solo per i treni (ViaggiaTreno).
+            val tripOn = trip != null && !current.allDay && to > from
+            val liveOn = tripOn && trip?.mode?.live == true
             if (liveOn) LaunchedEffect(current.id, liveAsk) {
                 while (true) {
                     val now = System.currentTimeMillis()
@@ -303,7 +308,7 @@ fun EventDetailScreen(
                 }
             }
             val live = statuses[current.id]?.takeIf { com.platinum20.dashboard.trips.TrainLive.kept(it, nowMs) }
-            WhenHeroCard(if (liveOn) WhenHero.train(from, to, live, nowMs, zone) else WhenHero.of(from, to, current.allDay, nowMs, zone))
+            WhenHeroCard(if (tripOn) WhenHero.train(from, to, live, nowMs, zone) else WhenHero.of(from, to, current.allDay, nowMs, zone))
             CanvasCard(Modifier.fillMaxWidth()) {
                 // I treni tengono il viaggio sulla linea del tempo: partenza, linea, arrivo (Antonio).
                 val stops = if (current.allDay || trip == null) null else tripStops(
@@ -326,7 +331,7 @@ fun EventDetailScreen(
                 } else {
                     ticket.forEach { (label, value) ->
                         Sep()
-                        DetailRow(Icons.Outlined.Train, "$label $value")
+                        DetailRow(tripIcon(trip?.mode), "$label $value")
                     }
                     // Quando abbiamo letto il ritardo (regola 4); un tocco lo rilegge subito.
                     val readLine = if (liveOn && nowMs < to + com.platinum20.dashboard.trips.TrainLive.shiftMs(live)) {
@@ -658,6 +663,14 @@ private fun TimeRow(label: String, value: LocalDateTime, allDay: Boolean, onClic
             color = MaterialTheme.colorScheme.primary,
         )
     }
+}
+
+/** L'icona del mezzo: treno, aereo, bus o nave. */
+internal fun tripIcon(mode: com.platinum20.dashboard.calendar.TripMode?): androidx.compose.ui.graphics.vector.ImageVector = when (mode) {
+    com.platinum20.dashboard.calendar.TripMode.FLIGHT -> Icons.Outlined.Flight
+    com.platinum20.dashboard.calendar.TripMode.BUS -> Icons.Outlined.DirectionsBus
+    com.platinum20.dashboard.calendar.TripMode.FERRY -> Icons.Outlined.DirectionsBoat
+    else -> Icons.Outlined.Train
 }
 
 /** Il ritardo si rilegge ogni 2 minuti con la pagina del treno aperta, come fa la notifica viva. */

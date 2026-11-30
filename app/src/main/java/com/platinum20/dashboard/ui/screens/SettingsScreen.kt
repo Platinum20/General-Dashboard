@@ -1195,7 +1195,7 @@ private fun SavedDownloadSetting() {
 }
 
 /**
- * Il viaggio vivo: un'ora prima del treno una notifica sola con minuti alla partenza, ritardo, binario e biglietto;
+ * Il viaggio vivo: un'ora prima del treno (tre del volo) una notifica sola con minuti alla partenza, ritardo, binario e biglietto;
  * sotto, il turno dal vivo (2026-11-21): da tre quarti d'ora prima alla fine, poi il riepilogo.
  */
 @Composable
@@ -1243,8 +1243,8 @@ private fun LiveTripSettings() {
         subtitle = when {
             demo -> "Prova: il treno finto viaggia"
             trains && needsPermission -> "Notifiche bloccate · tocca"
-            trains -> "Ritardo, binario e biglietto"
-            else -> "Segue il treno fino all'arrivo"
+            trains -> "Treni, voli, bus e traghetti"
+            else -> "Segue il viaggio fino all'arrivo"
         },
         onClick = { change(!trains || needsPermission, AppSettings::setLiveTrips) },
         onLongClick = trainActions,

@@ -48,7 +48,7 @@ Documenti, Dalla posta. Logic in `today/` (`Briefing`, `Upcoming`, `Invites`, `G
 `pastDays`, `timelineEntries`, `looseItems`/`withoutLoose` = undated things go to Da fare/Appunti), data
 `notes/NotesStore.kt` (one JSON: tasks, notes, habits, parcels). Dated tasks = events-like (`alert`, `place`,
 `notes`, `allDay` dates; only undated tasks are tickable). `ItemDetailScreen.kt` (tasks, dates, parcels, habits),
-event pages in `CalendarScreen.kt`. `calendar/` = CalendarContract, `Trips` (train mails → one trip event).
+event pages in `CalendarScreen.kt`. `calendar/` = CalendarContract, `Trips` (travel mails → one trip event; `TripMode` train/flight/bus/ferry = labels, notification lead, live delay only for trains).
 Reminders: `TaskReminderWorker`, `HabitReminderWorker`, `notes/ReminderText.kt`.
 Attached notes: `Note.about` key (`notes/AttachedNotes.kt`: "ev:<id>[@day]", "habit:<id>") = "Appunti" block on
 event/shift/train/habit pages (`AttachedNotesBlock`; the event's calendar description is its `seed`; same look for task notes via `AppuntiCard`), `📝` line in timeline rows, live + morning notifications;
