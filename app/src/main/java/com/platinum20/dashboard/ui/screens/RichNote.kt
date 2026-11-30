@@ -356,7 +356,9 @@ internal fun editorShown(text: String, folds: List<IntRange>) =
         text,
         NoteFormat.hidden(text) + NoteFormat.mentionEmojis(text).map { it.first } + folds,
         breathe = true,
-        slots = NoteFormat.mentionSlots(text),
+        // Non dentro le parti chiuse (2026-11-30, Antonio): i posti dei link "@" di una sezione chiusa restavano visibili
+        // e sotto il titolo chiuso c'era una riga vuota alta come la sezione.
+        slots = NoteFormat.mentionSlots(text).filterKeys { k -> folds.none { k in it } },
     )
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -1206,14 +1208,13 @@ internal fun RichNoteField(
                 val h = 32.dp
                 val center = l.getLineBaseline(row) - with(density) { 19.sp.toPx() } * 0.36f
                 val top = (center - with(density) { h.toPx() } / 2f).coerceAtLeast(l.getLineTop(row))
-                val x = l.getLineRight(row)
                 androidx.compose.runtime.key("f${line.index}") {
+                  // In fondo alla riga, a destra (Antonio 2026-11-30): attaccata al titolo sembrava a metà.
+                  Box(Modifier.offset { IntOffset(0, top.toInt()) }.fillMaxWidth().height(h), contentAlignment = Alignment.CenterEnd) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .offset { IntOffset(x.toInt(), top.toInt()) }
                             .height(h)
-                            .padding(start = 6.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(enabled = name.isNotEmpty()) {
                                 haptic(Haptic.TICK)
@@ -1229,6 +1230,7 @@ internal fun RichNoteField(
                         )
                         if (closed) Text("$count", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                     }
+                  }
                 }
             }
             // ---- 1.590: due colonne, sotto-note, anteprime dei link, bacheca ----
