@@ -48,7 +48,12 @@ object Trips {
     /** "Volo da Bari a Milano", "Treno da Taranto per Pescara". */
     private val fromTo = Regex("""^\s*($any)\s+(?:da|from)\s+(.+?)\s+(?:a|per|to)\s+(.+?)\s*$""", RegexOption.IGNORE_CASE)
     /** Trenitalia: "Viaggio Taranto-Pescara Centrale, Treno Intercity 612, …"; lo stesso con Bus, Volo, Traghetto. */
-    private val viaggio = Regex("""^\s*Viaggio\s+(.+?)\s*-\s*(.+?)\s*,.*\b($any)\b""", RegexOption.IGNORE_CASE)
+    private val viaggio = Regex("""^\s*Viaggio\s+(.+?)\s*-\s*(.+?)\s*,.*?\b($any)\b""", RegexOption.IGNORE_CASE)
+    /**
+     * Itabus e simili (Antonio, 2026-11-30): "Taranto (Terminal Cimino) → Pescara", senza dire il mezzo. Il mezzo
+     * lo dicono le note o il luogo ([hintMode]: "Raggiungi la fermata…" = bus); se tacciono, resta un evento.
+     */
+    private val arrow = Regex("""^\s*(.+?)\s*(?:→|->|➔|⟶)\s*(.+?)\s*$""")
     /** Il codice del volo fra parentesi in coda al nome di Google: "Flight to Rome (AZ 1234)". */
     private val tailCode = Regex("""\s*\(([^()]*)\)\s*$""")
 
@@ -56,7 +61,26 @@ object Trips {
         words.firstOrNull { (_, w) -> Regex("^(?:$w)$", RegexOption.IGNORE_CASE).matches(word) }?.first ?: TripMode.TRAIN
 
     /** Mezzo, partenza (se scritta nel titolo) e arrivo; null se il titolo non è un viaggio. */
-    private fun read(title: String): Triple<TripMode, String?, String>? {
+    /** Il mezzo dalle note o dal luogo di un viaggio "A → B"; null se non si capisce. */
+    private fun hintMode(hint: String): TripMode? = when {
+        Regex("""\b(fermata|autobus|bus|pullman|flixbus|itabus|autostazione)\b""", RegexOption.IGNORE_CASE).containsMatchIn(hint) -> TripMode.BUS
+        Regex("""\b(volo|flight|aeroporto|airport|gate|imbarco)\b""", RegexOption.IGNORE_CASE).containsMatchIn(hint) -> TripMode.FLIGHT
+        Regex("""\b(traghetto|porto|nave|ferry)\b""", RegexOption.IGNORE_CASE).containsMatchIn(hint) -> TripMode.FERRY
+        Regex("""\b(treno|binario|stazione|carrozza)\b""", RegexOption.IGNORE_CASE).containsMatchIn(hint) -> TripMode.TRAIN
+        else -> null
+    }
+
+    /** [hint] = note e luogo dell'evento, per capire il mezzo di un "A → B". */
+    private fun read(title: String, hint: String = ""): Triple<TripMode, String?, String>? {
+        explicit(title)?.let { return it }
+        // Solo se note o luogo dicono che è un viaggio: "Casa → Ufficio" scritto a mano resta un evento.
+        val guessed = hintMode(hint) ?: return null
+        arrow.find(title)?.let { return Triple(guessed, it.groupValues[1].trim(), clean(it.groupValues[2])) }
+        return null
+    }
+
+    /** Un titolo che dice il mezzo ("Bus to X", "Viaggio A-B, Treno …"). */
+    private fun explicit(title: String): Triple<TripMode, String?, String>? {
         viaggio.find(title)?.let { return Triple(modeOf(it.groupValues[3]), it.groupValues[1], it.groupValues[2]) }
         fromTo.find(title)?.let { return Triple(modeOf(it.groupValues[1]), clean(it.groupValues[2]), clean(it.groupValues[3])) }
         goingTo.find(title)?.let { return Triple(modeOf(it.groupValues[1]), null, clean(it.groupValues[2])) }
@@ -66,13 +90,13 @@ object Trips {
     private fun clean(place: String): String = place.replace(tailCode, "").trim()
 
     /** Dove va il viaggio, se il titolo è quello di un viaggio (treno, volo, bus, traghetto); null altrimenti. */
-    fun destination(title: String): String? = read(title)?.third?.takeIf { it.isNotEmpty() }
+    fun destination(title: String, hint: String = ""): String? = read(title, hint)?.third?.takeIf { it.isNotEmpty() }
 
     /** Con cosa si viaggia, null se il titolo non è un viaggio. */
-    fun mode(title: String): TripMode? = read(title)?.first
+    fun mode(title: String, hint: String = ""): TripMode? = read(title, hint)?.first
 
     /** Il titolo pulito: "Treno per Pescara Centrale", "Volo per Roma". */
-    fun title(raw: String): String = read(raw)?.let { "${it.first.noun} per ${it.third}" } ?: raw
+    fun title(raw: String, hint: String = ""): String = read(raw, hint)?.let { "${it.first.noun} per ${it.third}" } ?: raw
 
     /**
      * Un evento per viaggio (si tiene quello con i dettagli, "Viaggio …"), con il titolo pulito e il [Trip]:
@@ -80,12 +104,17 @@ object Trips {
      * da una linea (Antonio: prima erano due righe staccate, "Partenza…" e "Arrivo…", e non si capiva il viaggio).
      */
     fun shape(events: List<CalendarEvent>): List<CalendarEvent> {
-        val trips = events.filter { !it.allDay && destination(it.title) != null }
+        val trips = events.filter { !it.allDay && destination(it.title, it.description + "\n" + it.location) != null }
         if (trips.isEmpty()) return events
         val kept = trips.groupBy { it.begin / MINUTE to it.end / MINUTE }.values.map { same ->
-            val main = same.firstOrNull { viaggio.containsMatchIn(it.title) } ?: same.first()
-            val (mode, _, to) = read(main.title)!!
-            val from = same.firstNotNullOfOrNull { read(it.title)?.second }
+            // Lo stesso viaggio in due eventi ("Bus to Pescara" e "Taranto → Pescara"): una riga sola, con
+            // l'evento che dice di più (partenza nel titolo), il mezzo detto a parole se c'è.
+            val hint = same.joinToString("\n") { it.description + "\n" + it.location }
+            val main = same.firstOrNull { viaggio.containsMatchIn(it.title) }
+                ?: same.firstOrNull { read(it.title, hint)?.second != null } ?: same.first()
+            val (guessed, _, to) = read(main.title, hint)!!
+            val mode = same.firstNotNullOfOrNull { explicit(it.title)?.first } ?: guessed
+            val from = same.firstNotNullOfOrNull { read(it.title, hint)?.second }
                 // "Train to X" e "Flight to X" di Google hanno come luogo la partenza.
                 ?: same.map { it.location.trim() }.firstOrNull { it.isNotEmpty() && !it.equals(to, ignoreCase = true) }
             val texts = same.flatMap { listOf(it.title, it.description) }
@@ -109,7 +138,7 @@ object Trips {
      * biglietto ("partenza da Taranto"), o dal luogo. Null se non è un viaggio.
      */
     fun tripOf(title: String, location: String = "", description: String = ""): Trip? {
-        val (mode, inTitle, to) = read(title) ?: return null
+        val (mode, inTitle, to) = read(title, "$description\n$location") ?: return null
         if (to.isEmpty()) return null
         val from = inTitle
             ?: departure.find(description)?.groupValues?.get(1)?.trim()
@@ -170,7 +199,7 @@ object Trips {
     /** Le righe utili di un biglietto, lette dal titolo e dalle note: mezzo, carrozza, posto, codice di prenotazione. */
     fun details(title: String, description: String): List<Pair<String, String>> {
         val text = "$title\n$description"
-        val mode = mode(title) ?: TripMode.TRAIN
+        val mode = mode(title, description) ?: TripMode.TRAIN
         return listOfNotNull(
             vehicle(text, mode)?.let { mode.noun to it },
             coach(text, mode)?.let { coachLabel(mode) to it },

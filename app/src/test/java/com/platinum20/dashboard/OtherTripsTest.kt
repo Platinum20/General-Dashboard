@@ -118,4 +118,30 @@ class OtherTripsTest {
         assertEquals("FLIGHT", q.words)
         assertEquals("", Ask.parse("quando parto?", today)!!.words)
     }
+
+    @Test fun ilBusConLaFrecciaEIlDoppione() {
+        val note = "Raggiungi la fermata 15 minuti prima della partenza."
+        val place = "Via per San Giorgio, park interscambio Cimino, 74121 Taranto, Italia"
+        val arrow = CalendarEvent(7, "Taranto (Terminal Cimino) → Pescara", at(9, 55), at(15, 45), false, place, 0, description = note)
+        val trip = Trips.tripOf(arrow.title, place, note)!!
+        assertEquals(TripMode.BUS, trip.mode)
+        assertEquals("Taranto (Terminal Cimino)", trip.from)
+        assertEquals("Pescara", trip.to)
+        assertEquals("Bus per Pescara", Trips.title(arrow.title, note))
+        // Da solo diventa un viaggio.
+        assertEquals("Bus per Pescara", Trips.shape(listOf(arrow)).single().title)
+        // Con "Bus to Pescara" alla stessa ora: una riga sola, con la partenza.
+        val google = CalendarEvent(8, "Bus to Pescara", at(9, 55), at(15, 45), false, "Taranto (Terminal Cimino)", 0)
+        val one = Trips.shape(listOf(google, arrow)).single()
+        assertEquals("Bus per Pescara", one.title)
+        assertEquals("Taranto (Terminal Cimino)", one.trip!!.from)
+        // Una freccia scritta a mano, senza fermata né stazione, resta un evento.
+        assertNull(Trips.tripOf("Casa → Ufficio"))
+        assertEquals("Casa → Ufficio", Trips.shape(listOf(arrow.copy(title = "Casa → Ufficio", description = "", location = ""))).single().title)
+    }
+
+    @Test fun ilPrimoMezzoNelViaggioTrenitalia() {
+        // Un viaggio col treno e poi un bus: il mezzo è il primo scritto, il treno.
+        assertEquals(TripMode.TRAIN, Trips.mode("Viaggio Pescara Centrale-Taranto, Treno Frecciarossa 8811, Bus 123,"))
+    }
 }
