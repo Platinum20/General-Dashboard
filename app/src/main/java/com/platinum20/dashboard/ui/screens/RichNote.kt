@@ -92,6 +92,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -121,6 +123,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import com.platinum20.dashboard.notes.QuickParse
@@ -261,6 +264,9 @@ private val TABLE_AIR = 8.dp
 private val BLOCK_AIR = 8.dp
 private val AFTER_BOX_AIR = 34.sp
 
+/** Il margine dello sfondo del riquadro sotto il testo (7 dp) in sp del carattere dell'aria. */
+private const val CALLOUT_SPILL = 8f
+
 /**
  * Dove comincia il testo vero di una riga del campo, sotto l'aria (il carattere invisibile più grande): la linea di
  * base meno l'altezza di una riga di testo normale (16 sp circa, come nel resto dell'editor).
@@ -277,12 +283,38 @@ internal fun lineAir(line: NoteLines.Line, above: NoteLines.Line?): androidx.com
     val afterBox = above != null && (above.kind == NoteLines.Kind.CALLOUT || above.kind == NoteLines.Kind.QUOTE && line.kind != NoteLines.Kind.QUOTE || above.isBlock)
     val boxHere = above != null && line.kind == NoteLines.Kind.CALLOUT
     val heading = line.kind == NoteLines.Kind.HEADING && line.index > 0
+    // Il riquadro sporge sotto il suo testo (il margine dello sfondo): un titoletto o una linea subito sotto restavano
+    // attaccati (2026-11-30), mentre sotto gli altri pezzi avevano la loro aria. Qui si aggiunge quel margine.
+    val underCallout = above?.kind == NoteLines.Kind.CALLOUT && (line.kind == NoteLines.Kind.HEADING || line.kind == NoteLines.Kind.DIVIDER)
     return when {
-        heading -> HEADING_AIR
+        heading -> if (underCallout) (HEADING_AIR.value + CALLOUT_SPILL).sp else HEADING_AIR
+        underCallout -> (AFTER_BOX_AIR.value + CALLOUT_SPILL).sp
         afterBox || boxHere -> AFTER_BOX_AIR
         else -> BREATH_SIZE
     }
 }
+
+/** Il testo normale delle note (bodyLarge): l'aria è contata da qui. */
+private const val BODY_SP = 16f
+
+/**
+ * Pura (2026-11-30): di quanto sale il carattere dell'aria (in altezze delle lettere) per dare sopra la riga lo stesso
+ * spazio che dava un carattere grande [airSp], senza lo spazio sotto. 1,21 = altezza di riga di Inter, 0,97 = sopra la base.
+ */
+internal fun airLift(airSp: Float): Float = ((airSp - BODY_SP) * 1.21f / (BODY_SP * 0.969f)).coerceAtLeast(0f)
+
+/** Quanto si aspetta dopo che la tastiera si è chiusa prima di spegnere il cursore. */
+internal const val KEYBOARD_GONE_MS = 250L
+
+/** Gli sfondi del testo disegnati dall'editor come strisce ([richText] con bands): il colore in ARGB. */
+internal const val BAND_TAG = "band"
+
+/**
+ * Pura (2026-11-30): dove va la striscia di sfondo di una riga, dalla linea di base e dalla grandezza del carattere.
+ * Alta quanto le lettere (maiuscole e gambe), non quanto la riga: sopra c'è l'aria della riga, che resta vuota.
+ */
+internal fun bandSpan(baseline: Float, fontPx: Float, padPx: Float): ClosedFloatingPointRange<Float> =
+    (baseline - fontPx * 0.94f - padPx)..(baseline + fontPx * 0.26f + padPx)
 
 /** Lo spazio dell'icona davanti a un link "@" (1.596) e l'aria in fondo alla bolla. */
 private val MENTION_ICON_SPACE = 17.sp
@@ -327,7 +359,7 @@ internal fun editorShown(text: String, folds: List<IntRange>) =
         slots = NoteFormat.mentionSlots(text),
     )
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun RichNoteField(
     value: TextFieldValue,
@@ -375,6 +407,9 @@ internal fun RichNoteField(
     /** La maniglia ⋮⋮ a sinistra della riga del cursore (2026-11-24, proposta 5): serve il margine a sinistra del campo. */
     lineHandle: Boolean = false,
 ) {
+    // Un passo solo per tutte le note (2026-11-30): l'aria fra le righe la fa il carattere invisibile in cima a ogni riga, e con
+    // un'altezza di riga fissa (Appunti di eventi e promemoria) non si vedeva: le righe lì erano più strette che nell'editor.
+    @Suppress("NAME_SHADOWING") val textStyle = textStyle.copy(lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified)
     val context = LocalContext.current
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
@@ -410,6 +445,22 @@ internal fun RichNoteField(
     var activeTable by remember { mutableStateOf<Int?>(null) }
     var wantCell by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }
     val mainFocus = focusRequester ?: remember { FocusRequester() }
+    // La tastiera chiusa con Indietro (Antonio 2026-11-30) fa come il tasto della barra: il cursore sparisce. Prima restava
+    // acceso nel testo senza tastiera. Con del testo scelto resta, per i formati della barra Aa.
+    val imeShown = WindowInsets.isImeVisible
+    val fieldFocusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    var imeWasShown by remember { mutableStateOf(false) }
+    val fieldLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(imeShown) {
+        val closed = imeWasShown && !imeShown
+        imeWasShown = imeShown
+        if (!closed) return@LaunchedEffect
+        // Un attimo: la tastiera che passa da un campo all'altro (una casella della tabella) si chiude e riapre.
+        kotlinx.coroutines.delay(KEYBOARD_GONE_MS)
+        // Non mentre c'è un fumetto aperto o un'altra schermata davanti (foto, fotocamera): lì serve il punto del cursore.
+        val here = fieldLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+        if (focused && here && ActionBubble.actions == null && activeTable == null && current.selection.collapsed && !imeWasShown) fieldFocusManager.clearFocus()
+    }
     val history = remember { NoteHistory() }
     var historyTick by remember { mutableIntStateOf(0) }
     fun snap(v: TextFieldValue) = NoteHistory.Snap(v.text, v.selection.start, v.selection.end)
@@ -543,7 +594,7 @@ internal fun RichNoteField(
     val sweep = tickAt?.let { Triple(it.first, it.second, tickRun.value) }
     val transformation = remember(faded, value.text, found, findAt, accent, folds, tallAt, blockSp, smartStyles, firstAir, sweep) {
         VisualTransformation { input ->
-            richText(input.text, faded, smartStyles + found.mapIndexed { i, r -> r to if (i == findAt) foundNow else foundStyle }, accent, marker = marker, folds = folds, tall = tallAt, sizes = blockSp, firstAir = firstAir, sweep = sweep)
+            richText(input.text, faded, smartStyles + found.mapIndexed { i, r -> r to if (i == findAt) foundNow else foundStyle }, accent, marker = marker, folds = folds, tall = tallAt, sizes = blockSp, firstAir = firstAir, sweep = sweep, bands = true)
         }
     }
     fun hiddenLine(line: NoteLines.Line) = folds.any { line.start in it }
@@ -777,6 +828,41 @@ internal fun RichNoteField(
                 }
             }
         }
+        // Evidenziatore e sfondi (2026-11-30): strisce alte quanto le lettere, sotto il testo, con gli angoli tondi.
+        layout?.let { l ->
+            val drawnText = l.layoutInput.text
+            val bandsHere = drawnText.getStringAnnotations(BAND_TAG, 0, drawnText.length)
+            if (bandsHere.isNotEmpty()) {
+                val density = LocalDensity.current
+                val shown = editorShown(value.text, folds)
+                val bodyPx = with(density) { if (textStyle.fontSize.isSp) textStyle.fontSize.toPx() else 16.sp.toPx() }
+                val headPx = with(density) { 19.sp.toPx() }
+                val pad = with(density) { 1.dp.toPx() }
+                val side = with(density) { 2.dp.toPx() }
+                bandsHere.forEach { b ->
+                    val s0 = b.start.coerceIn(0, drawnText.length)
+                    val e0 = b.end.coerceIn(s0, drawnText.length)
+                    if (s0 >= e0) return@forEach
+                    val color = androidx.compose.ui.graphics.Color(b.item.toInt())
+                    val heading = NoteLines.lineAt(value.text, shown.toText(s0).coerceIn(0, value.text.length)).kind == NoteLines.Kind.HEADING
+                    val fontPx = if (heading) headPx else bodyPx
+                    val firstRow = l.getLineForOffset(s0)
+                    val lastRow = l.getLineForOffset((e0 - 1).coerceAtLeast(s0))
+                    for (row in firstRow..lastRow) {
+                        val x0 = (if (row == firstRow) l.getHorizontalPosition(s0, true) else l.getLineLeft(row)) - side
+                        val x1 = (if (row == lastRow) l.getHorizontalPosition(e0, true) else l.getLineRight(row)) + side
+                        val y = bandSpan(l.getLineBaseline(row), fontPx, pad)
+                        Box(
+                            Modifier
+                                .offset { IntOffset(minOf(x0, x1).coerceAtLeast(0f).toInt(), y.start.toInt()) }
+                                .size(with(density) { kotlin.math.abs(x1 - x0).coerceAtLeast(1f).toDp() }, with(density) { (y.endInclusive - y.start).toDp() })
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(color),
+                        )
+                    }
+                }
+            }
+        }
         /** Dove deve andare il cursore per un tocco in [p] dopo il testo di una riga o sotto l'ultima; null = dove dice il campo. */
         fun tapTarget(p: androidx.compose.ui.geometry.Offset): TapEnd? {
             val l = layout ?: return null
@@ -904,7 +990,7 @@ internal fun RichNoteField(
                 val fontPx = with(density) { if (textStyle.fontSize.isSp) textStyle.fontSize.toPx() else 16.sp.toPx() }
                 val base = l.getLineBaseline(row)
                 val top = (base - fontPx * 1.05f).coerceAtLeast(l.getLineTop(row))
-                val height = with(density) { ((base + fontPx * 0.35f).coerceAtMost(l.getLineBottom(row)) - top).toDp() }
+                val height = with(density) { (base + fontPx * 0.35f - top).toDp() }
                 // Il segno si misura da dove comincia il testo della voce (1.583): un rientro prima del testo. Così il cerchio
                 // di una voce sta sul bordo del testo normale, non fuori a sinistra, e le sotto-voci scalano di un rientro.
                 val textX = l.getHorizontalPosition(shown.toShown(line.contentStart).coerceAtMost(drawn), true)
@@ -1116,9 +1202,11 @@ internal fun RichNoteField(
                 val name = NoteLines.plainLine(text.substring(line.start, line.end))
                 val closed = name in folded
                 val row = l.getLineForOffset(shown.toShown(line.end).coerceAtMost(drawn))
-                val top = l.getLineTop(row)
+                // A metà delle lettere del titolo (2026-11-30), non della riga: sopra c'è l'aria e la freccia restava alta.
+                val h = 32.dp
+                val center = l.getLineBaseline(row) - with(density) { 19.sp.toPx() } * 0.36f
+                val top = (center - with(density) { h.toPx() } / 2f).coerceAtLeast(l.getLineTop(row))
                 val x = l.getLineRight(row)
-                val h = with(density) { (l.getLineBottom(row) - top).toDp() }
                 androidx.compose.runtime.key("f${line.index}") {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -1762,6 +1850,11 @@ internal fun richText(
     firstAir: Boolean = true,
     /** La spunta appena toccata (2026-11-24): dove comincia la voce, se diventa fatta, quanto è avanti il barrato (0…1). */
     sweep: Triple<Int, Boolean, Float>? = null,
+    /**
+     * Gli sfondi (evidenziatore, colori di sfondo, parole trovate) non li disegna il testo ma l'editor, come strisce alte
+     * quanto le lettere (2026-11-30): lo sfondo del testo prendeva tutta la riga, aria compresa, e usciva sopra le lettere.
+     */
+    bands: Boolean = false,
 ): TransformedText {
     val styled = buildAnnotatedString {
         append(text)
@@ -1826,7 +1919,13 @@ internal fun richText(
                 // La riga visibile sopra: sotto una bacheca le sue spunte sono nascoste.
                 else -> lineAir(line, view.lines.subList(0, line.index.coerceAtMost(view.lines.size)).lastOrNull { p -> folds.none { p.start in it } })
             }
-            if (at < length) addStyle(SpanStyle(fontSize = size), at, at + 1)
+            // Le righe di testo (2026-11-30): il carattere dell'aria resta grande come il testo e sale, invece di crescere.
+            // Grande, portava anche la sua gamba sotto la prima riga: la seconda riga di un paragrafo che va a capo stava
+            // più lontana delle altre (riquadri, voci lunghe, paragrafi). I pezzi inseriti si misurano ancora così.
+            if (at < length) {
+                if (!line.isBlock && line.start != tall) addStyle(SpanStyle(baselineShift = BaselineShift(airLift(size.value))), at, at + 1)
+                else addStyle(SpanStyle(fontSize = size), at, at + 1)
+            }
         }
     }
     // Il rientro sospeso: ogni riga scritta è un paragrafo con il suo rientro, così il testo di voci, sotto-voci e
@@ -1836,9 +1935,13 @@ internal fun richText(
     val paras = view.paragraphs { line -> folds.any { line.start in it } }
     val chars = drawn.text.toCharArray()
     paras.dropLast(1).forEach { p -> if (p.end > 0 && chars[p.end - 1] == '\n') chars[p.end - 1] = '\u200B' }
-    val shown = AnnotatedString(
+    val bandList = if (bands) drawn.spanStyles.filter { it.item.background.isSpecified } else emptyList()
+    val spans = if (!bands) drawn.spanStyles else drawn.spanStyles.map { r ->
+        if (r.item.background.isSpecified) AnnotatedString.Range(r.item.copy(background = androidx.compose.ui.graphics.Color.Unspecified), r.start, r.end) else r
+    }
+    val base = AnnotatedString(
         String(chars),
-        spanStyles = drawn.spanStyles,
+        spanStyles = spans,
         paragraphStyles = paras.filter { it.end > it.start }.map { p ->
             val first = (INDENT.value * p.indents).sp
             // Le righe dopo la prima partono dove comincia il testo: dopo il rientro e lo spazio sottile del segno.
@@ -1846,6 +1949,10 @@ internal fun richText(
             AnnotatedString.Range(ParagraphStyle(textIndent = TextIndent(firstLine = first, restLine = rest)), p.start, p.end)
         },
     )
+    val shown = if (bandList.isEmpty()) base else buildAnnotatedString {
+        append(base)
+        bandList.forEach { addStringAnnotation(BAND_TAG, it.item.background.toArgb().toString(), it.start, it.end) }
+    }
     val mapping = object : OffsetMapping {
         override fun originalToTransformed(offset: Int) = view.toShown(offset).coerceIn(0, shown.length)
         override fun transformedToOriginal(offset: Int) = view.toText(offset).coerceIn(0, text.length)

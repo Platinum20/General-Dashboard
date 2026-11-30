@@ -146,6 +146,7 @@ private fun RowScope.TableCell(
             onWanted()
         }
     }
+    var cellLayout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
     val style = MaterialTheme.typography.bodyMedium.copy(
         color = colors.onSurface,
         fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal,
@@ -175,6 +176,7 @@ private fun RowScope.TableCell(
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
             keyboardActions = KeyboardActions(onNext = { onNext(r, c) }),
+            onTextLayout = { cellLayout = it },
             modifier = Modifier
                 .fillMaxSize()
                 .focusRequester(focus)
@@ -185,7 +187,9 @@ private fun RowScope.TableCell(
                     }
                 },
             decorationBox = { field ->
-                Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), contentAlignment = Alignment.CenterStart) { field() }
+                Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.textBands { cellLayout }) { field() }
+                }
             },
         )
         if (!focused) {

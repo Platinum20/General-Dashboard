@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.661.0
+**Note: righe allineate e spazi uguali**
+- L'evidenziatore e i colori di sfondo sono alti quanto le lettere, non più come tutta la riga (anche in tabelle e colonne)
+- Un paragrafo che va a capo ha le righe tutte alla stessa distanza: prima la seconda riga stava più lontana (riquadri, voci, testo)
+- Le righe degli Appunti di eventi e promemoria hanno la stessa aria delle note
+- Un titoletto o una linea subito sotto un riquadro non sono più attaccati
+- La freccetta per chiudere un titoletto sta in riga con le lettere
+- Chiudendo la tastiera con Indietro il cursore sparisce, come col tasto della barra
+
 ## 1.660.0
 **Voli, bus e traghetti come i treni**
 - Nell'Agenda "Volo per Roma", "Bus per Milano", "Traghetto per Olbia": partenza in alto, arrivo in fondo, durata e biglietto in mezzo
