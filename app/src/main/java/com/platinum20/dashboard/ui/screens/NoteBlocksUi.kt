@@ -91,6 +91,7 @@ private fun ColumnText(
     val colors = MaterialTheme.colorScheme
     val focus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
+    var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
     var local by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
     if (local.text.trim() != text.trim()) local = TextFieldValue(text, TextRange(text.length))
     LaunchedEffect(wanted) {
@@ -112,12 +113,13 @@ private fun ColumnText(
             visualTransformation = InlineMarks(colors.primary),
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            onTextLayout = { layout = it },
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focus)
                 .onFocusChanged { focused = it.isFocused },
             decorationBox = { field ->
-                Box {
+                Box(Modifier.textBands { layout }) {
                     if (local.text.isEmpty()) Text("Scrivi…", style = style, color = colors.onSurfaceVariant.copy(alpha = 0.6f))
                     field()
                 }
