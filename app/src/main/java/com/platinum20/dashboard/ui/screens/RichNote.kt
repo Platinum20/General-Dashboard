@@ -1202,9 +1202,11 @@ internal fun RichNoteField(
                 val name = NoteLines.plainLine(text.substring(line.start, line.end))
                 val closed = name in folded
                 val row = l.getLineForOffset(shown.toShown(line.end).coerceAtMost(drawn))
-                val top = l.getLineTop(row)
+                // A metà delle lettere del titolo (2026-11-30), non della riga: sopra c'è l'aria e la freccia restava alta.
+                val h = 32.dp
+                val center = l.getLineBaseline(row) - with(density) { 19.sp.toPx() } * 0.36f
+                val top = (center - with(density) { h.toPx() } / 2f).coerceAtLeast(l.getLineTop(row))
                 val x = l.getLineRight(row)
-                val h = with(density) { (l.getLineBottom(row) - top).toDp() }
                 androidx.compose.runtime.key("f${line.index}") {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
