@@ -75,6 +75,14 @@ class NoteSmartTest {
         assertEquals("casa", NoteSmart.allTags(data).first())
     }
 
+    @Test fun taggedArchivedNotesApart() {
+        val data = NotesData(
+            notes = listOf(Note(1, "Attiva\n#guida"), Note(2, "Vecchia\n#guida", archivedAt = 10), Note(3, "Ultima\n#guida", archivedAt = 20), Note(4, "Altro\n#casa", archivedAt = 5)),
+        )
+        assertEquals(listOf(1L), NoteSmart.tagged(data, "guida").first.map { it.id })
+        assertEquals(listOf(3L, 2L), NoteSmart.taggedArchived(data, "#Guida").map { it.id })
+    }
+
     @Test fun peopleByFrequency() {
         assertEquals(listOf("Marco Rossi", "Elena"), NoteSmart.people(listOf(listOf("Marco Rossi"), listOf("Elena", "Marco Rossi"))))
         assertEquals("Marco", NoteSmart.firstName("Marco Rossi"))

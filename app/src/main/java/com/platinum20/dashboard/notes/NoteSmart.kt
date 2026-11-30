@@ -97,6 +97,15 @@ object NoteSmart {
     }
 
     /**
+     * Le note archiviate con l'etichetta [tag], le ultime archiviate prima: la pagina dell'etichetta le mostra in fondo,
+     * attenuate, e le conta (Antonio, 2026-11-26: "qui mostra anche le cose archiviate").
+     */
+    fun taggedArchived(data: NotesData, tag: String): List<Note> {
+        val t = tag.lowercase().removePrefix("#")
+        return data.notes.filter { it.archivedAt != null && t in tags(it.text) }.sortedByDescending { it.archivedAt }
+    }
+
+    /**
      * "Citato in": le note che contengono un link @ verso una di queste [urls] (indirizzi `app:` o `nota:`).
      * Un evento si riconosce dall'id anche se il link ha orari diversi (le ripetizioni).
      */
