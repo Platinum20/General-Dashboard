@@ -115,7 +115,20 @@ data class TimelineEntry(
     val span: LongSpan? = null,
     /** La riga sotto in arancio: un pacco in ritardo ("In ritardo da ieri"). Arancio = attenzione. */
     val detailUrgent: Boolean = false,
+    /** Già finito oggi (l'evento è passato, il pacco è arrivato): tenue come il passato, ma resta sotto OGGI (idea R2-2). */
+    val finished: Boolean = false,
+    /** Annullato: il nome barrato (idea 1). */
+    val struck: Boolean = false,
+    /** «SETTIMANA DEL 7» sopra il giorno: comincia una settimana nuova (idea R2-8). */
+    val week: String? = null,
+    /** Accanto al nome del giorno, più tenue: «libero» nelle settimane di turni (idea R3-3). */
+    val dayNote: String? = null,
+    /** Sopra la riga, piccolo: il tempo libero dopo l'impegno prima, «2 h libere» (idea 7). */
+    val freeBefore: String? = null,
 ) {
+    /** Tenue: passato o finito oggi. */
+    val dim: Boolean get() = past || finished
+
     /** Il colore del pallino (e del pezzo di linea degli eventi con orario). */
     fun dotColor(): Int = (dot ?: RowDot.of(kind)).argb(color)
 }
@@ -177,6 +190,10 @@ data class TripStops(
     val late: String? = null,
     /** La prima cosa da fare dei suoi appunti ("📝 Portare badge", idea 1, 2026-11-23). */
     val memo: String? = null,
+    /** Annullato: il nome in alto barrato (idea 1). */
+    val struck: Boolean = false,
+    /** Si accavalla con un'altra cosa: il pallino rosso in alto a destra, sulla riga del nome (idea R2-10). */
+    val clash: Boolean = false,
 ) {
     /**
      * Lo spazio (dp) fra inizio e fine: uguale per tutti, non più in base alla durata, che è già scritta in mezzo
@@ -245,14 +262,19 @@ fun TimelineRow(
     // Fra un giorno e l'altro un filo sottile: si capisce dove finisce un giorno. Dove c'è già un segno, no.
     // Il giorno su una riga sua, con il divisorio sulla stessa riga: "———— Ieri ●" (Antonio). Così la linea non
     // passa sopra il titolo della prima cosa del giorno. Dove c'è già un segno (mese, PIÙ AVANTI) niente filo.
+    // La settimana nuova: più leggera del mese, senza pallino. Dove c'è già il mese, no.
+    if (headed && !monthShown && !laterShown && entry.span != LongSpan.END_JOINED) entry.week?.let { TimelineWeekMarker(it, start = start, line = line, top = top) }
     if (headed && !dayOnMarker) TimelineDayHeader(
         entry.dayLabel!!, start, line, top,
+        note = entry.dayNote,
         rule = true,
         late = entry.late, past = entry.past,
         through = Color(entry.dotColor()).copy(alpha = if (entry.past) 0.55f else 1f).takeIf { entry.span == LongSpan.END_JOINED && entry.trip == null },
         onLongClick = onDayLongClick?.let { long -> { haptic(Haptic.LONG_PRESS); long() } },
         held = dayHeld,
     )
+    // Il tempo libero dopo l'impegno prima: piccolo, sulla linea, senza pallino (idea 7).
+    if (!headed && !entry.todayHeader) entry.freeBefore?.let { TimelineFreeGap(it, start = start, line = line) }
     if (entry.todayHeader) {
         TimelineNowMarker(modifier.padding(start = start, end = start), total = entry.trailing, onClick = { haptic(Haptic.TICK); onClick() }, top = top)
         return
@@ -318,7 +340,7 @@ fun TimelineRow(
     ) {
         val tint = entry.color.takeIf { it != 0 }?.let { Color(it) } ?: MaterialTheme.colorScheme.onSurfaceVariant
         // Il pallino colorato per tipo al posto dell'icona (Antonio, 2026-11-11).
-        val dotColor = Color(entry.dotColor()).copy(alpha = if (entry.past) 0.55f else 1f)
+        val dotColor = Color(entry.dotColor()).copy(alpha = if (entry.dim) 0.55f else 1f)
         // La linea del tempo a sinistra (1.465, Antonio, variante H): un turno o un evento con orario colora
         // il suo pezzo di linea, dall'inizio alla fine, invece di avere una lineetta sua.
         val trip = entry.trip
@@ -352,7 +374,7 @@ fun TimelineRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
         if (trip != null) {
-            TripBlock(trip, tint, entry.past, Modifier.weight(1f), Modifier.sharedItem(SharedRows.key(sharedScope, entry.key)), rail = false)
+            TripBlock(trip, tint, entry.dim, Modifier.weight(1f), Modifier.sharedItem(SharedRows.key(sharedScope, entry.key)), rail = false)
         } else {
         // La spunta solo sulle cose che si spuntano: un promemoria con data già fatto tiene la sua ora ed è
         // barrato, come le altre righe passate (Antonio, revisione Agenda 2026-12-01).
@@ -381,7 +403,7 @@ fun TimelineRow(
                 entry.time,
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                 // Bianca come le ore degli eventi, grigia solo nel passato (revisione Agenda 2026-12-01).
-                color = if (entry.past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                color = if (entry.dim) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 modifier = Modifier.widthIn(min = 26.dp),
             )
@@ -393,14 +415,14 @@ fun TimelineRow(
             // Inizio e Fine di un evento lungo: l'ora sulla riga del nome, come gli altri eventi con orario (Antonio, A).
             if (entry.span != null && entry.time != null) {
                 Text(entry.time, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-                    color = if (entry.past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                    color = if (entry.dim) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, maxLines = 1)
                 Spacer(Modifier.width(10.dp))
             }
             Text(
                 entry.text,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (entry.past || shownDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                textDecoration = if (shownDone) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
+                color = if (entry.dim || shownDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (shownDone || entry.struck) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 // Lo stesso titolo della scheda: toccando la riga vola lì ([sharedItem]).
@@ -410,7 +432,7 @@ fun TimelineRow(
             // La riga sotto come quella di mezzo degli eventi ("6 h 30 min"): stessa misura ovunque.
             entry.detail?.let {
                 Text(it, style = MaterialTheme.typography.labelMedium,
-                    color = if (entry.detailUrgent && !entry.past) Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (entry.detailUrgent && !entry.dim) Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -488,7 +510,8 @@ internal fun TripBlock(
             )
             if (rail) Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                TripStop(trip.departAt, trip.from, text, lineH, if (trip.title == null) title else Modifier, trip.plannedDepart, urgent)
+                TripStop(trip.departAt, trip.from, text, lineH, if (trip.title == null) title else Modifier, trip.plannedDepart, urgent,
+                    struck = trip.struck, clash = trip.clash && !past)
                 // In mezzo tutto allineato agli orari: le creator e poi durata e guadagno. L'altezza è quella
                 // della durata, o di più se il testo non ci sta: niente spazi vuoti con il testo che galleggia.
                 Box(Modifier.fillMaxWidth().heightIn(min = trip.middleMinDp().dp), contentAlignment = Alignment.CenterStart) {
@@ -569,8 +592,11 @@ private fun TripStop(
     title: Modifier = Modifier,
     planned: String? = null,
     urgent: Color = color,
+    struck: Boolean = false,
+    /** Il pallino rosso in fondo alla riga: si accavalla con un'altra cosa (idea R2-10). */
+    clash: Boolean = false,
 ) {
-    Row(Modifier.height(height), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.height(height).then(if (clash) Modifier.fillMaxWidth() else Modifier), verticalAlignment = Alignment.CenterVertically) {
         Text(time, style = MaterialTheme.typography.bodyMedium, color = if (planned != null) urgent else color, maxLines = 1)
         if (planned != null) {
             Spacer(Modifier.width(6.dp))
@@ -585,7 +611,18 @@ private fun TripStop(
         }
         if (station.isNotEmpty()) {
             Spacer(Modifier.width(10.dp))
-            Text(station, style = MaterialTheme.typography.bodyMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = title)
+            Text(station, style = MaterialTheme.typography.bodyMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textDecoration = if (struck) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
+                modifier = title.then(if (clash) Modifier.weight(1f, fill = false) else Modifier))
+        }
+        if (clash) {
+            val red = MaterialTheme.colorScheme.error
+            Spacer(Modifier.weight(1f))
+            Box(
+                Modifier.padding(start = 8.dp, end = 4.dp).size(8.dp)
+                    .semantics { contentDescription = "Si accavalla con un'altra cosa" }
+                    .drawBehind { drawCircle(red) },
+            )
         }
     }
 }
@@ -621,6 +658,8 @@ private fun dayLabelColor(late: Boolean, past: Boolean): Color = when {
  */
 @Composable
 private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, late: Boolean, past: Boolean,
+    /** Più tenue accanto al nome: «libero». */
+    note: String? = null,
     /** La linea di un evento lungo che passa di qui ([LongSpan.END_JOINED]): la linea piena sotto il pallino. */
     through: Color? = null,
     onLongClick: (() -> Unit)? = null,
@@ -646,8 +685,52 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
             span = through?.let { LongSpan.THROUGH to it })
         Spacer(Modifier.width(6.dp))
         Text(label, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
+        note?.let {
+            Text(" · $it", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f).height(1.dp).drawBehind { if (rule) drawRect(line) })
+    }
+}
+
+/**
+ * Dove comincia una settimana (idea R2-8): come il segno del mese ma più leggero, scritta piccola e tenue, un
+ * tratteggio al posto della riga e nessun pallino: la linea del tempo ci passa dritta.
+ */
+@Composable
+private fun TimelineWeekMarker(label: String, start: Dp, line: Color, top: Boolean) {
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier.fillMaxWidth().height(24.dp).padding(start = start, end = start).semantics(mergeDescendants = true) { },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TimelineGutter(Modifier.fillMaxHeight(), line, dot = null, top = top, bottom = true)
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, letterSpacing = 0.8.sp),
+            color = dim, maxLines = 1)
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f).height(1.dp).drawBehind {
+            val dash = 4.dp.toPx()
+            var x = 0f
+            while (x < size.width) {
+                drawLine(line, Offset(x, size.height / 2), Offset(minOf(x + dash, size.width), size.height / 2), 1.dp.toPx())
+                x += dash * 2
+            }
+        })
+    }
+}
+
+/** Il tempo libero fra due impegni (idea 7): «2 h libere» piccolo e corsivo, sotto le ore, con la linea che passa. */
+@Composable
+private fun TimelineFreeGap(label: String, start: Dp, line: Color) {
+    Row(
+        Modifier.fillMaxWidth().height(20.dp).padding(start = start, end = start),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TimelineGutter(Modifier.fillMaxHeight(), line, dot = null, top = true, bottom = true)
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 

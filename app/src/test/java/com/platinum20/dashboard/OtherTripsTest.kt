@@ -164,7 +164,7 @@ class OtherTripsTest {
         assertEquals(1, out.size)
         assertEquals(listOf("Bari Centrale"), out.single().trip!!.via)
         val stops = tripStops(out.single(), LocalDate.of(2026, 12, 20), zone, live = null)!!
-        assertEquals("9 h 44 min · cambio a Bari Centrale", stops.middle)
+        assertEquals("9 h 44 min · 1 cambio a Bari Centrale", stops.middle)
         // Due treni di fila senza il viaggio intero restano due righe.
         assertEquals(2, Trips.shape(listOf(leg1, leg2)).size)
     }

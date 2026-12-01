@@ -180,6 +180,10 @@ object AutoFill {
                 continue
             }
             if (!AutoFillRules.isFresh(found, msg.at, LocalDateTime.now())) continue
+            // Una notizia nuova su un pacco già in lista: non si propone di nuovo, si aggiorna (ritiro, fascia, reso,
+            // e che non è fermo, idee 21, 23, 63, 94).
+            if (found is Found.NewParcel && found.code.isNotEmpty() &&
+                NotesStore.parcelNews(found.code, found.expected, found.pickup, found.window, found.returning, msg.at.toLocalDate())) continue
             if (!AutoFillRules.isNew(found, _items.value, NotesStore.data.value)) continue
             // Mai chiedere: si salva subito, dalla notifica o da Impostazioni si può annullare.
             val item = Suggestion(newId(), found, msg.app, now, state = SuggestionState.ADDED, ref = apply(found), auto = true)
@@ -228,7 +232,8 @@ object AutoFill {
     fun forgetAll() = update { emptyList() }
 
     private fun apply(found: Found): Long? = when (found) {
-        is Found.NewParcel -> NotesStore.addParcel(found.title, found.code, found.expected)
+        is Found.NewParcel -> NotesStore.addParcel(found.title, found.code, found.expected,
+            found.pickup, found.window, found.returning, news = java.time.LocalDate.now())
         // Una data da aspettare, non un promemoria da spuntare: la scadenza di un abbonamento non si "fa".
         is Found.Deadline -> NotesStore.saveDate(null, found.title, found.due.toLocalDate(), false)
         is Found.Delivered -> null

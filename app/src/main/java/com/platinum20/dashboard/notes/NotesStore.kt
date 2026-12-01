@@ -568,16 +568,35 @@ object NotesStore {
         val clean = title.trim().ifEmpty { code.trim() }.ifEmpty { return }
         update { d ->
             val old = d.parcels.firstOrNull { it.id == id }
-            val item = Parcel(id ?: newId(), clean, code.trim().uppercase(), expected, old?.deliveredOn)
+            val item = old?.copy(title = clean, code = code.trim().uppercase(), expected = expected)
+                ?: Parcel(id ?: newId(), clean, code.trim().uppercase(), expected)
             d.copy(parcels = d.parcels.filter { it.id != item.id } + item)
         }
     }
 
     /** Un pacco trovato da solo (notifiche, SMS): restituisce l'id per poterlo annullare. */
-    fun addParcel(title: String, code: String, expected: LocalDate?): Long {
-        val item = Parcel(newId(), title.trim().ifEmpty { code }, code.trim().uppercase(), expected)
+    fun addParcel(
+        title: String, code: String, expected: LocalDate?,
+        pickup: String? = null, window: String? = null, returning: Boolean = false, news: LocalDate? = null,
+    ): Long {
+        val item = Parcel(newId(), title.trim().ifEmpty { code }, code.trim().uppercase(), expected,
+            pickup = pickup, window = window, returning = returning, news = news)
         update { d -> d.copy(parcels = d.parcels + item) }
         return item.id
+    }
+
+    /**
+     * Una notizia nuova su un pacco già in lista (stesso codice): da quando non è fermo, e se ora è da ritirare,
+     * ha la fascia oraria, è un reso o ha una data. True se c'era il pacco.
+     */
+    fun parcelNews(code: String, expected: LocalDate?, pickup: String?, window: String?, returning: Boolean, on: LocalDate = LocalDate.now()): Boolean {
+        val target = _data.value.parcels.firstOrNull { !it.delivered && code.isNotEmpty() && it.code.equals(code, ignoreCase = true) } ?: return false
+        update { d ->
+            d.copy(parcels = d.parcels.map {
+                if (it.id == target.id) it.withNews(expected, pickup, window, returning, on) else it
+            })
+        }
+        return true
     }
 
     /** Segna consegnato il pacco con questo codice; true se ce n'era uno in viaggio. */
@@ -814,6 +833,10 @@ object NotesStore {
                         .apply { if (it.place.isNotEmpty()) put("place", it.place) }
                         .apply { it.firstYear?.let { y -> put("firstYear", y) } }
                         .apply { if (it.pinned) put("pinned", true) }
+                        .apply { it.pickup?.let { e -> put("pickup", e) } }
+                        .apply { it.window?.let { e -> put("window", e) } }
+                        .apply { if (it.returning) put("returning", true) }
+                        .apply { it.news?.let { e -> put("news", e.toString()) } }
                 )
             }
         })
@@ -913,7 +936,9 @@ object NotesStore {
             },
             parcels = (0 until parcels.length()).map { i ->
                 val o = parcels.getJSONObject(i)
-                Parcel(o.getLong("id"), o.optString("title"), o.optString("code"), o.date("expected"), o.date("deliveredOn"), o.optBoolean("pinned"))
+                Parcel(o.getLong("id"), o.optString("title"), o.optString("code"), o.date("expected"), o.date("deliveredOn"), o.optBoolean("pinned"),
+                    pickup = o.optString("pickup").ifEmpty { null }, window = o.optString("window").ifEmpty { null },
+                    returning = o.optBoolean("returning"), news = o.date("news"))
             },
         )
     }
