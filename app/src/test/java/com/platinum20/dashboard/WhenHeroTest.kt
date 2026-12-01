@@ -53,6 +53,8 @@ class NoteAppendTest {
     /** Più giorni (2026-12-01): i due giorni in grande, ore e durata in giorni sotto, "finisce tra 3 giorni". */
     @Test
     fun multiDayEvent() {
+        val zone = ZoneId.of("Europe/Rome")
+        fun at(d: Int, h: Int) = LocalDateTime.of(2026, 11, d, h, 0).atZone(zone).toInstant().toEpochMilli()
         val w = WhenHero.of(at(2, 8), at(9, 9), false, at(10, 12), zone)
         assertEquals("Lun 2 → Lun 9", w.big)
         assertEquals("8:00 → 9:00 · 7 giorni e 1 ora", w.sub)
