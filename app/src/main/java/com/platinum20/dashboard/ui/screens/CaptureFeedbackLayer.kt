@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
@@ -145,12 +146,21 @@ internal fun BoxScope.CaptureFeedbackLayer(onNotes: Boolean) {
                         }
                     }
                     Spacer(Modifier.width(10.dp))
+                    // Dove è finita (idea 81): «In Agenda · gio 3 ›», toccando si apre lì.
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    val open = n.open
                     Text(
-                        n.message,
+                        if (open != null) n.message + " ›" else n.message,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
+                        modifier = Modifier.weight(1f, fill = false)
+                            .then(if (open != null) Modifier.clickable {
+                                haptic(Haptic.TICK)
+                                notice = null
+                                openRequest(context, open)
+                            } else Modifier)
+                            .padding(vertical = 8.dp),
                     )
                     val undo = n.undo
                     if (undo != null) {
@@ -158,7 +168,12 @@ internal fun BoxScope.CaptureFeedbackLayer(onNotes: Boolean) {
                             haptic(Haptic.TICK)
                             notice = null
                             scope.launch { undo() }
-                        }) { Text(n.actionLabel) }
+                        }) {
+                            Text(n.actionLabel)
+                            // Quanto manca prima che sparisca (idea 50): un anello che si svuota accanto.
+                            Spacer(Modifier.width(8.dp))
+                            UndoRing(seq, NOTICE_MS)
+                        }
                     } else {
                         Spacer(Modifier.width(12.dp))
                     }
@@ -176,6 +191,31 @@ internal fun BoxScope.CaptureFeedbackLayer(onNotes: Boolean) {
             if (f.key.startsWith("row:")) RowFlash.mark(f.key.removePrefix("row:"))
             flight = null
         }
+    }
+}
+
+/** Apre la cosa appena salvata, come un tocco su un widget (passa da [com.platinum20.dashboard.OpenRequest]). */
+private fun openRequest(context: android.content.Context, request: com.platinum20.dashboard.OpenRequest) {
+    val intent = android.content.Intent(context, com.platinum20.dashboard.MainActivity::class.java)
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    request.writeTo(intent)
+    runCatching { context.startActivity(intent) }
+}
+
+/** L'anello del tempo che resta per «Annulla»: pieno quando compare, vuoto quando il fumetto se ne va. */
+@Composable
+private fun UndoRing(key: Int, durationMs: Long) {
+    val left = remember(key) { Animatable(1f) }
+    LaunchedEffect(key) { left.animateTo(0f, tween(durationMs.toInt(), easing = androidx.compose.animation.core.LinearEasing)) }
+    val color = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.outlineVariant
+    androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
+        val stroke = 2.dp.toPx()
+        val inset = stroke / 2
+        val arc = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+        drawArc(track, 0f, 360f, false, Offset(inset, inset), arc, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+        drawArc(color, -90f, 360f * left.value, false, Offset(inset, inset), arc,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
     }
 }
 

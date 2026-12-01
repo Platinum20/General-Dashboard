@@ -1138,6 +1138,7 @@ private fun AppRoot(openRequest: OpenRequest?, onOpenHandled: () -> Unit) {
     }
     CompositionLocalProvider(
         LocalInAppNav provides inApp,
+        com.platinum20.dashboard.ui.screens.LocalNavController provides navController,
     ) {
         AppContent(navController, openRequest, onOpenHandled)
     }

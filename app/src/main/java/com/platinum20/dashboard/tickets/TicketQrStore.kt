@@ -46,6 +46,11 @@ object TicketQrStore {
     fun cached(context: Context, eventId: Long): List<File> =
         (0 until MAX_CODES).map { File(dir(context), "$eventId-$it.png") }.filter { it.exists() }
 
+    /** Cercato nella posta e non trovato (idea 93): la pagina del viaggio lo dice in arancio, prima di arrivare in stazione. */
+    fun missed(context: Context, eventId: Long): Boolean =
+        cached(context, eventId).isEmpty() &&
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("miss_$eventId", 0L) > 0L
+
     /** I codici dell'evento: quelli salvati, altrimenti cercati nella mail. Vuoto se non ci sono o Gmail non è collegato. */
     suspend fun find(context: Context, event: EventDetail): List<File> {
         cached(context, event.id).takeIf { it.isNotEmpty() }?.let { return it }

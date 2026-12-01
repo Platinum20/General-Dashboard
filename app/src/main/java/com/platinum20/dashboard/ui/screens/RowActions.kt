@@ -74,7 +74,7 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
                 Slot.open { openItem(ItemKind.TASK, t.id) },
                 if (!t.tickable) null else Slot.pin(t.pinned) { haptic(if (t.pinned) Haptic.TOGGLE_OFF else Haptic.TOGGLE_ON); NotesStore.toggleTaskPin(t.id) },
                 taskShare(context, t),
-                Slot.delete {
+                Slot.delete(also = "Elimina anche gli appunti".takeIf { t.notes.isNotBlank() }) {
                     NotesStore.deleteTask(t.id)
                     offerUndo(listOf(t), "Promemoria eliminato")
                 },
@@ -94,9 +94,9 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
             }
         }
         val head = when {
-            e.people != null -> BubbleHead("Turno", e.title + " · " + clockRange(e.begin, e.end))
-            e.trip != null -> BubbleHead(e.trip.mode.noun, e.title + " · " + clock(e.begin))
-            else -> BubbleHead("Evento", e.title + if (e.allDay) "" else " · " + clock(e.begin))
+            e.people != null -> BubbleHead("Turno", e.title + " · " + clockRange(e.begin, e.end), e.color)
+            e.trip != null -> BubbleHead(e.trip.mode.noun, e.title + " · " + clock(e.begin), e.color)
+            else -> BubbleHead("Evento", e.title + (if (e.allDay) "" else " · " + clock(e.begin)), e.color)
         }
         val editable = e.eventId > 0 && e.people == null
         ActionBubble.show(
@@ -223,7 +223,7 @@ internal fun showNoteBubble(context: android.content.Context, n: Note, openRoute
             if (open) Slot.open { openRoute(Routes.noteEdit(n.id)) } else null,
             Slot.pin(n.pinned) { NotesStore.togglePin(n.id) },
             noteShare(context, n),
-            Slot.delete {
+            Slot.delete(also = DetailMarks.alsoLine(n.photos.size, DetailMarks.audioCount(n.text))) {
                 NotesStore.deleteNote(n.id)
                 undo("Nota eliminata", Icons.Outlined.Delete) { NotesStore.restoreNote(n) }
             },

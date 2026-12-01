@@ -219,13 +219,19 @@ fun EventDetailScreen(
     val shift = if (eventId < -1) rememberShift(eventId) else null
     DetailPage(
         onBack = onBack,
-        meta = if (shift != null) "Creators Pro" else "Evento",
+        // Il tipo e da dove viene (idea R1-5): "Treno · Google", "Evento · Sul telefono"; il turno da Creators Pro.
+        meta = if (shift != null) "Turno · Creators Pro" else current?.let { ev ->
+            DetailMarks.eventMeta(
+                com.platinum20.dashboard.calendar.Trips.mode(ev.title, ev.description + "\n" + ev.location)?.noun ?: "Evento",
+                ev.accountType, ev.calendarName,
+            )
+        } ?: "Evento",
         primary = if (codes.isNotEmpty()) DetailAction(Icons.Outlined.QrCode2, "Biglietto") {
             haptic(Haptic.CONFIRM)
             showTicket = true
         } else null,
         // "Altro" = il fumetto del tieni premuto, senza Apri. Eliminare dal calendario non si annulla: due tocchi.
-        head = current?.let { ev -> BubbleHead(if (shift != null) "Turno" else com.platinum20.dashboard.calendar.Trips.mode(ev.title, ev.description + "\n" + ev.location)?.noun ?: "Evento", ev.title + if (ev.allDay) "" else " · " + clock(ev.begin)) },
+        head = current?.let { ev -> BubbleHead(if (shift != null) "Turno" else com.platinum20.dashboard.calendar.Trips.mode(ev.title, ev.description + "\n" + ev.location)?.noun ?: "Evento", ev.title + (if (ev.allDay) "" else " · " + clock(ev.begin)), ev.color) },
         editDetail = "titolo, orario, luogo, avviso",
         deleteConfirm = if (current?.recurring == true) "Tocca ancora: tutte le volte, anche dal telefono" else "Tocca ancora: sparisce anche dal telefono",
         // Condividi col testo giusto per turno, treno o evento (Antonio 2026-11-26).
@@ -327,6 +333,18 @@ fun EventDetailScreen(
                     if (!first) RowDivider()
                     first = false
                 }
+                // Il biglietto cercato nella posta e non trovato, prima di partire (idea 93): in arancio, si vede subito.
+                val noTicket = remember(current.id, codes.size) {
+                    trip != null && codes.isEmpty() && com.platinum20.dashboard.tickets.TicketQrStore.missed(context, current.id)
+                }
+                if (noTicket && nowMs < from) {
+                    Sep()
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
+                        Icon(Icons.Outlined.QrCode2, contentDescription = null, tint = Urgent.current, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(14.dp))
+                        Text("Biglietto non trovato nella posta", style = MaterialTheme.typography.bodyMedium, color = Urgent.current)
+                    }
+                }
                 if (shift != null) {
                     Sep()
                     DetailRow(peopleIcon(shift.mates.size + 1), com.platinum20.dashboard.shifts.ShiftParse.company(shift.mates), maxLines = Int.MAX_VALUE)
@@ -357,12 +375,14 @@ fun EventDetailScreen(
                     // La stazione di partenza è già nel viaggio.
                     if (current.location.isNotBlank() && !current.location.trim().equals(trip?.from, ignoreCase = true)) {
                         Sep()
-                        DetailRow(Icons.Outlined.Place, current.location)
+                        // Un tocco: il percorso in Google Maps (l'eccezione al tutto in app, 2026-12-01).
+                        if (DetailMarks.isPlace(current.location)) {
+                            DetailLinkRow(Icons.Outlined.Place, current.location) { openDirections(context, current.location) }
+                        } else {
+                            DetailRow(Icons.Outlined.Place, current.location)
+                        }
                     }
-                    if (current.calendarName.isNotBlank()) {
-                        Sep()
-                        DetailRow(Icons.Outlined.CalendarMonth, current.calendarName)
-                    }
+                    // Il calendario da cui viene ora sta nella riga piccola in alto (idea R1-5).
                 }
             }
             if (shift != null) {

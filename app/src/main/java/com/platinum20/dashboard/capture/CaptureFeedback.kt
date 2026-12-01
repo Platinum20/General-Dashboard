@@ -28,6 +28,8 @@ internal data class CaptureNotice(
     val fly: Boolean = true,
     /** La scritta del tasto accanto al messaggio, quando c'è un'azione ([undo]). */
     val actionLabel: String = "Annulla",
+    /** Dove è finita la cosa salvata: toccando il messaggio si apre lì (idea 81). */
+    val open: com.platinum20.dashboard.OpenRequest? = null,
 )
 
 /**

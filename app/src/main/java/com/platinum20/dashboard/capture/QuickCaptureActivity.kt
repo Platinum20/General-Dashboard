@@ -190,8 +190,8 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
 
     fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     // Salvato: nell'app il fumetto di Canvas che vola dove è finito; fuori (condivisione) un avviso normale.
-    fun saved(mode: CaptureMode, message: String, undo: (() -> Unit)? = null) {
-        val notice = CaptureNotice(mode, message, undo?.let { u -> suspend { u() } })
+    fun saved(mode: CaptureMode, message: String, undo: (() -> Unit)? = null, open: com.platinum20.dashboard.OpenRequest? = null) {
+        val notice = CaptureNotice(mode, message, undo?.let { u -> suspend { u() } }, open = open)
         if (!CaptureFeedback.show(notice)) toast(message)
     }
 
@@ -207,7 +207,7 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
             val id = CalendarRepository.save(context, draft.toDraft(calendar.id))
             if (id != null) {
                 val app = context.applicationContext
-                val notice = CaptureNotice(CaptureMode.EVENT, "Evento: ${eventLine(draft)}", undo = { CalendarRepository.delete(app, id) })
+                val notice = CaptureNotice(CaptureMode.EVENT, "In Agenda · ${eventLine(draft)}", undo = { CalendarRepository.delete(app, id) })
                 if (!CaptureFeedback.show(notice)) toast(notice.message)
                 onClose()
             } else {
@@ -226,7 +226,7 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
             CaptureMode.NOTE, CaptureMode.PARCEL, CaptureMode.HABIT, CaptureMode.DATE -> {
                 val result = CaptureSave.save(mode, text)
                 if (!result.ok) return@save toast(result.message)
-                saved(mode, result.message, result.undo)
+                saved(mode, result.message, result.undo, result.open)
             }
             CaptureMode.EVENT -> {
                 if (CalendarRepository.canWrite(context)) {
@@ -240,7 +240,7 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
             CaptureMode.TASK -> {
                 val result = CaptureSave.save(mode, text)
                 val due = result.dueAt
-                saved(mode, result.message, result.undo)
+                saved(mode, result.message, result.undo, result.open)
                 // Senza permesso l'avviso non suonerebbe: lo chiediamo qui, una volta.
                 if (due != null && Build.VERSION.SDK_INT >= 33 && !MorningWorker.canNotify(context)) {
                     permission.launch(Manifest.permission.POST_NOTIFICATIONS)

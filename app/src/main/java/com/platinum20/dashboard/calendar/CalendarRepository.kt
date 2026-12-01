@@ -167,6 +167,7 @@ object CalendarRepository {
             CalendarContract.Events.CALENDAR_ACCESS_LEVEL,
             CalendarContract.Events.DISPLAY_COLOR,
             CalendarContract.Events.DURATION,
+            CalendarContract.Events.ACCOUNT_TYPE,
         )
         runCatching {
             context.contentResolver.query(
@@ -190,6 +191,7 @@ object CalendarRepository {
                     color = c.getInt(10),
                     rrule = c.getString(6).orEmpty(),
                     reminders = reminders(context, id),
+                    accountType = c.getString(12).orEmpty(),
                 )
             }
         }.getOrNull()
