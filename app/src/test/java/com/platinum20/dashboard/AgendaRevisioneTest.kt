@@ -22,6 +22,7 @@ import java.time.ZoneOffset
 
 /** La revisione dell'Agenda sugli screenshot veri (Antonio, 2026-12-01): pacchi, vacanze di più giorni, promemoria fatti. */
 class AgendaRevisioneTest {
+    init { java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Rome")) }
     private val zone = ZoneId.of("Europe/Rome")
     private val today = LocalDate.of(2026, 12, 1)
     private val now = today.atTime(12, 0)
