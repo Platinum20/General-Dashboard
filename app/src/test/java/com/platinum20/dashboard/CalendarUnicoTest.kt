@@ -51,14 +51,14 @@ class CalendarUnicoTest {
             notes = listOf(Note(5, "Vecchia", createdAt = 1), Note(6, "Nuova", createdAt = 2), Note(7, "Fissata", createdAt = 0, pinned = true)),
         )
         val today = groups.first().rows.map { it.key }
-        // Il promemoria di ieri non è "in ritardo": è passato, come un evento (1.376).
-        assertEquals(listOf("today", "task-1", "note-7", "note-6", "note-5"), today)
-        // Domani resta nel suo giorno, niente "Scaduti" né "Senza data".
-        assertEquals(listOf(oggi, oggi.plusDays(1)), groups.map { it.day })
+        // Le cose da fare con data stanno con quelle senza (in Da fare), per prime dalla più vicina (Antonio, 2026-12-01).
+        assertEquals(listOf("today", "task-2", "task-3", "task-1", "note-7", "note-6", "note-5"), today)
+        // Nessun altro giorno: niente "Scaduti" né "Senza data".
+        assertEquals(listOf(oggi), groups.map { it.day })
     }
 
     @Test fun ilMeseDiOggiHaIlSegnoAncheSenzaPassato() {
-        val groups = calendario(tasks = listOf(TaskItem(1, "Dicembre", dueAt = ms(LocalDate.of(2026, 12, 2).atTime(9, 0)))))
+        val groups = calendario(tasks = listOf(TaskItem(1, "Dicembre", dueAt = ms(LocalDate.of(2026, 12, 2).atStartOfDay()), allDay = true)))
         val entries = timelineEntries(groups, oggi, zone, months = true).map { it.first }
         assertEquals("NOVEMBRE", entries[0].month)
         assertEquals("DICEMBRE", entries[1].month)
@@ -101,9 +101,9 @@ class CalendarUnicoTest {
 
     @Test fun dopoOggiIGiorniSenzaPiuAvanti() {
         val groups = calendario(tasks = listOf(
-            TaskItem(1, "Sabato", createdAt = 1, dueAt = ms(oggi.plusDays(4).atTime(9, 0))),
-            TaskItem(2, "Domenica", createdAt = 1, dueAt = ms(oggi.plusDays(5).atTime(9, 0))),
-            TaskItem(3, "Dicembre", createdAt = 1, dueAt = ms(LocalDate.of(2026, 12, 2).atTime(9, 0))),
+            TaskItem(1, "Sabato", createdAt = 1, dueAt = ms(oggi.plusDays(4).atStartOfDay()), allDay = true),
+            TaskItem(2, "Domenica", createdAt = 1, dueAt = ms(oggi.plusDays(5).atStartOfDay()), allDay = true),
+            TaskItem(3, "Dicembre", createdAt = 1, dueAt = ms(LocalDate.of(2026, 12, 2).atStartOfDay()), allDay = true),
         ))
         val entries = timelineEntries(groups, oggi, zone, months = true).map { it.first }
         // Niente "PIÙ AVANTI": il primo giorno dopo oggi ha il suo divisorio.

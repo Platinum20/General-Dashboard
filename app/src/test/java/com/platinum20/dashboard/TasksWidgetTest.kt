@@ -37,6 +37,8 @@ class AgendaRowsTest {
     private val now = ms(12)
     private val today = LocalDate.of(2026, 11, 9)
     private fun task(id: Long, text: String, due: Long?) = TaskItem(id, text, createdAt = 0, dueAt = due)
+    // Nel widget Calendario ci sono eventi: le cose da fare con data stanno in Da fare (2026-12-01).
+    private fun ev(id: Long, title: String, at: Long) = CalendarEvent(id, title, at, at + 3_600_000L, false, "", 0)
     private fun items(rows: List<AgendaRow>) = rows.filterIsInstance<AgendaRow.Item>()
     private fun days(
         tasks: List<TaskItem> = emptyList(),
@@ -50,12 +52,11 @@ class AgendaRowsTest {
         val rows = AgendaRows.build(
             days(
                 tasks = listOf(
-                    task(1, "Chiamare Marco", ms(15)),
                     task(3, "Comprare il pane", null),
                     TaskItem(5, "Latte", createdAt = 0, done = true, doneAt = ms(8)),
                     TaskItem(4, "Compleanno di Marta", createdAt = 0, dueAt = today.atStartOfDay(zone).toInstant().toEpochMilli(), allDay = true, repeat = Repeat.YEARLY),
                 ),
-                events = listOf(riunione, turno),
+                events = listOf(riunione, turno, ev(1, "Chiamare Marco", ms(15))),
                 notes = listOf(Note(7, "Idea regalo", createdAt = 1)),
             ),
             now, zone, heightDp = 800,
@@ -70,7 +71,7 @@ class AgendaRowsTest {
     }
 
     @Test fun poiIProssimiGiorni() {
-        val rows = AgendaRows.build(days(listOf(task(1, "Dentista", ms(9, day = 10)), task(2, "Meccanico", ms(8, day = 12)))), now, zone, heightDp = 600)
+        val rows = AgendaRows.build(days(events = listOf(ev(1, "Dentista", ms(9, day = 10)), ev(2, "Meccanico", ms(8, day = 12)))), now, zone, heightDp = 600)
         assertEquals(AgendaRow.Day("Oggi"), rows[0])
         assertEquals(AgendaRow.Note("Niente in programma oggi"), rows[1])
         assertEquals(AgendaRow.Day("Domani"), rows[2])
@@ -79,8 +80,8 @@ class AgendaRowsTest {
     }
 
     @Test fun nelloSpazioCheCe() {
-        val tasks = (1..10L).map { task(it, "Cosa $it", ms(13 + (it % 8).toInt())) }
-        val small = AgendaRows.build(days(tasks), now, zone, heightDp = 200)
+        val events = (1..10L).map { ev(it, "Cosa $it", ms(13 + (it % 8).toInt())) }
+        val small = AgendaRows.build(days(events = events), now, zone, heightDp = 200)
         // 200 - 60 - 26 (Oggi) = 114dp: due righe e "+ altre 8".
         assertEquals(2, items(small).size)
         assertEquals(AgendaRow.Note("+ altre 8 cose oggi"), small.last())

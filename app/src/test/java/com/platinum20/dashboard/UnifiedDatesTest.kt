@@ -40,7 +40,9 @@ class UnifiedDatesTest {
         val passata = TaskItem.date(1, "Viaggio", today.minusDays(3), zone = zone)
         assertFalse(passata.tickable)
         assertEquals(today.minusDays(3), passata.nextDay(today, zone))
-        assertFalse(TaskItem(2, "Bolletta", dueAt = ms(today.atTime(9, 0))).tickable)
+        // Una cosa da fare con giorno e ora si spunta (sta in Da fare, Antonio 2026-12-01); se si ripete no.
+        assertTrue(TaskItem(2, "Bolletta", dueAt = ms(today.atTime(9, 0))).tickable)
+        assertFalse(TaskItem(4, "Palestra", dueAt = ms(today.atTime(9, 0)), repeat = Repeat.WEEKLY).tickable)
         assertTrue(TaskItem(3, "Latte").tickable)
     }
 
@@ -54,11 +56,11 @@ class UnifiedDatesTest {
     @Test fun ilPassatoNonVaFraGliScaduti() {
         val now = today.atTime(12, 0)
         val groups = com.platinum20.dashboard.ui.screens.dueDays(
-            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atTime(9, 0)))), emptyList(), emptyList(), now = now, zone = zone,
+            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), emptyList(), emptyList(), now = now, zone = zone,
         )
         assertTrue(groups.none { it.late })
         val past = com.platinum20.dashboard.ui.screens.pastDays(
-            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atTime(9, 0)))), emptyList(), emptyList(), now = now, zone = zone, withToday = true,
+            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), emptyList(), emptyList(), now = now, zone = zone, withToday = true,
         )
         assertEquals(listOf("task-1"), past.flatMap { it.rows }.map { it.key })
     }
