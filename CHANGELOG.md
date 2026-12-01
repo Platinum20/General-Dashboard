@@ -4,7 +4,7 @@
 **Agenda: eventi di più giorni**
 - Un evento con orario lungo da 24 ore in su ha due voci: una il giorno in cui inizia («Inizio · 7 d 1 h») e una il giorno in cui finisce («Fine»)
 - Nei giorni in mezzo non compare più, e quando è in corso non sta più sotto OGGI con un'ora finta
-- Sulla linea: all'inizio una lineetta e poi il tratteggio che sfuma, alla fine lo stesso capovolto
+- Sulla linea: se fra inizio e fine non c'è niente, una linea continua le unisce; se in mezzo c'è altro, all'inizio una lineetta e poi il tratteggio che sfuma, alla fine lo stesso capovolto
 - La durata è in giorni: «7 d 1 h» invece di «169 h»
 
 ## 1.665.0
