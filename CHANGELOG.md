@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.672.0
+**Bolle intere e giorni che scorrono**
+- Le bolle delle finestre (Quando, password, nomi, backup…) non finiscono più sotto la barra dei gesti: stanno tutte sopra, anche con la tastiera aperta
+- I giorni sono una riga che scorre di lato, per due mesi; «Altro…» resta fermo a destra e apre il mese
+- Dal mese dopo la chip dice anche il mese («Ven 1 gen»)
+
 ## 1.671.0
 **Colori, bolle e widget più a posto**
 - Arancio vero dove c'era il giallo del tema: account da rifare («Rientra»), abitudine in ritardo in Agenda, documento che scade. «In diretta» della radio ora è del colore di adesso
