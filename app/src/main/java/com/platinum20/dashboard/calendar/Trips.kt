@@ -239,6 +239,8 @@ object Trips {
         val minutes = ((end - begin) / MINUTE).coerceAtLeast(0)
         val h = minutes / 60
         val m = minutes % 60
+        // Da un giorno in su in giorni, non "169 h" (Antonio, 2026-12-01): "7 d 1 h", i minuti non contano più.
+        if (h >= 24) return "${h / 24} d" + (h % 24).takeIf { it > 0 }?.let { " $it h" }.orEmpty()
         return when {
             h == 0L -> "$m min"
             m == 0L -> "$h h"

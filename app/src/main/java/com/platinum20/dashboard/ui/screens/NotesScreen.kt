@@ -259,7 +259,7 @@ fun NotesScreen(
     val timeline = remember(data, events, sim, simLinked, day) {
         dueDays(
             data.tasks, data.parcels, events, simRenewal = sim?.renewal?.takeIf { simLinked },
-            withToday = true, notes = data.notes,
+            withToday = true, notes = data.notes, endRows = true,
         )
     }
     // Sopra, scorrendo in su, il passato: cose fatte, pacchi arrivati, eventi finiti.
