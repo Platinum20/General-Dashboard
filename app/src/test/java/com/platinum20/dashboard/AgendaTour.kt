@@ -76,7 +76,7 @@ class AgendaTour {
     }
     private val tasks = listOf(
         TaskItem(10, "Chiamare il commercialista", dueAt = at(0, 18)),
-        TaskItem(11, "Compleanno di Marta", dueAt = at(3, 0), allDay = true, firstYear = today.year - 34),
+        TaskItem(11, "Compleanno di Marta", dueAt = at(3, 0), allDay = true, repeat = com.platinum20.dashboard.notes.Repeat.YEARLY, firstYear = today.year - 34),
         TaskItem(12, "Pagare la bolletta", done = true, dueAt = at(-3, 9), doneAt = at(-3, 10)),
         TaskItem(13, "Scadenza assicurazione", dueAt = at(6, 0), allDay = true),
     )
