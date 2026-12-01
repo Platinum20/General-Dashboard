@@ -51,7 +51,7 @@ import java.time.LocalTime
 
 /**
  * Le finestre diventate fumetti (1.671) su un emulatore vero, al buio col tema Material You: si vede se il fumetto
- * sta tutto sopra la barra dei gesti e sopra la tastiera. Solo da dialogcheck.yml; foto in dialog-check/.
+ * sta tutto sopra la barra dei gesti e sopra la tastiera. Solo da dialogcheck.yml (parte da solo quando cambia questo file); foto in dialog-check/.
  */
 @RunWith(AndroidJUnit4::class)
 class DialogBubbleCheck {
