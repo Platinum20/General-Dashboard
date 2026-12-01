@@ -25,7 +25,18 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.window.Dialog
+import androidx.compose.material3.AlertDialog
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -47,10 +58,13 @@ import androidx.compose.ui.window.DialogWindowProvider
 import java.util.function.Consumer
 
 /**
- * La finestra di Canvas: dal 1.671 è il fumetto di vetro in basso al centro, come ogni menu (prima era la finestra
- * di Material al centro dello schermo). Stessi parametri di AlertDialog, così ogni chiamata resta com'è:
- * il titolo diventa la testata, [text] il corpo, e i due tasti la barra in fondo (prima la conferma, poi l'altro),
- * larghi a riempire la fila come quelli dei fumetti. Tocco fuori o indietro chiudono.
+ * La finestra di Canvas: il fumetto di vetro in basso al centro, come ogni menu. Stessi parametri di AlertDialog,
+ * così ogni chiamata resta com'è: il titolo diventa la testata, [text] il corpo, i due tasti la barra in fondo
+ * (prima la conferma, poi l'altro), larghi a riempire la fila. Tocco fuori o indietro chiudono.
+ *
+ * Si disegna nello strato dei fumetti dell'app ([DialogHostLayer], fuori dal NavHost), non in una finestra sua:
+ * nella 1.671 la finestra di sistema sui telefoni Samsung finiva sotto la barra dei gesti e il fumetto si tagliava.
+ * Senza strato (un'attività che non lo mette) resta la finestra centrata di prima.
  */
 @Composable
 fun CanvasDialog(
@@ -63,63 +77,133 @@ fun CanvasDialog(
     text: @Composable (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
 ) {
-    val shape = RoundedCornerShape(28.dp)
-    Dialog(
+    if (DialogHost.layers > 0) {
+        val entry = remember { DialogEntry() }
+        val body: @Composable ColumnScope.() -> Unit = { DialogBubbleBody(icon, title, text, confirmButton, dismissButton) }
+        SideEffect {
+            entry.content = body
+            entry.onDismiss = onDismissRequest
+            entry.outside = properties.dismissOnClickOutside
+            entry.back = properties.dismissOnBackPress
+        }
+        DisposableEffect(entry) {
+            entry.content = body
+            entry.onDismiss = onDismissRequest
+            DialogHost.stack.add(entry)
+            onDispose { DialogHost.stack.remove(entry) }
+        }
+        return
+    }
+    val shape = MaterialTheme.shapes.extraLarge
+    AlertDialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(
-            dismissOnBackPress = properties.dismissOnBackPress,
-            dismissOnClickOutside = properties.dismissOnClickOutside,
-            securePolicy = properties.securePolicy,
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
-    ) {
+        confirmButton = confirmButton,
+        modifier = modifier.glassDialog(shape),
+        dismissButton = dismissButton,
+        icon = icon,
+        title = title,
+        text = text,
+        shape = shape,
+        containerColor = Color.Transparent,
+        tonalElevation = 0.dp,
+        properties = properties,
+    )
+}
+
+/** Una finestra aperta: cosa disegna e come si chiude. Lo strato mostra l'ultima aperta. */
+internal class DialogEntry {
+    var content by mutableStateOf<(@Composable ColumnScope.() -> Unit)?>(null)
+    var onDismiss: () -> Unit = {}
+    var outside = true
+    var back = true
+}
+
+internal object DialogHost {
+    val stack = mutableStateListOf<DialogEntry>()
+
+    /** Quanti strati sono disegnati adesso (MainActivity, la cattura al volo): zero = finestra di sistema. */
+    var layers by mutableStateOf(0)
+}
+
+/** Lo strato delle finestre: va con gli altri fumetti, fuori dal NavHost, così il vetro vede la pagina. */
+@Composable
+internal fun BoxScope.DialogHostLayer() {
+    DisposableEffect(Unit) {
+        DialogHost.layers++
+        onDispose { DialogHost.layers-- }
+    }
+    val top = DialogHost.stack.lastOrNull()
+    // Il contenuto resta disegnato mentre il fumetto scende.
+    var shown by remember { mutableStateOf<DialogEntry?>(null) }
+    if (top != null && shown !== top) shown = top
+    BubbleBack(top != null) { top?.let { if (it.back) it.onDismiss() } }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    AnimatedVisibility(top != null, enter = fadeIn(Motion.settle()), exit = fadeOut(tween(Motion.EXIT_MS)), modifier = Modifier.matchParentSize()) {
         Box(
             Modifier
                 .fillMaxSize()
-                .pointerInput(properties.dismissOnClickOutside) {
-                    detectTapGestures { if (properties.dismissOnClickOutside) onDismissRequest() }
-                },
-            contentAlignment = Alignment.BottomCenter,
+                .background(Color.Black.copy(alpha = Glass.scrim(dark)))
+                .pointerInput(Unit) { detectTapGestures { DialogHost.stack.lastOrNull()?.let { if (it.outside) it.onDismiss() } } },
+        )
+    }
+    AnimatedVisibility(
+        top != null,
+        enter = fadeIn(Motion.settle()) + scaleIn(Motion.lively(), initialScale = 0.92f) + slideInVertically(Motion.lively()) { it / 3 },
+        exit = fadeOut(tween(Motion.EXIT_MS - 20)) + slideOutVertically(tween(Motion.EXIT_MS, easing = Motion.Accelerate)) { it / 3 },
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            // Sopra la barra dei gesti e sopra la tastiera quando si scrive in un campo.
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+            .padding(top = 16.dp, bottom = 16.dp, start = 16.dp, end = 16.dp),
+    ) {
+        val shape = RoundedCornerShape(28.dp)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .widthIn(max = 560.dp)
+                .glass(shape, overScrim = true)
+                // I tocchi dentro il fumetto non lo chiudono.
+                .pointerInput(Unit) { detectTapGestures { } }
+                .padding(top = 6.dp, bottom = 4.dp),
         ) {
-            Column(
-                modifier
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
-                    .padding(top = 16.dp, bottom = 24.dp, start = 16.dp, end = 16.dp)
-                    .fillMaxWidth()
-                    .widthIn(max = 560.dp)
-                    .glassDialog(shape)
-                    // I tocchi dentro il fumetto non lo chiudono.
-                    .pointerInput(Unit) { detectTapGestures { } }
-                    .padding(top = 6.dp, bottom = 4.dp),
-            ) {
-                // I campi con gli angoli tondi del fumetto (OutlinedTextField usa la forma più piccola del tema).
-                MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(16.dp))) {
-                CompositionLocalProvider(LocalInBubble provides true) {
-                    icon?.let {
-                        Box(Modifier.padding(start = 16.dp, top = 10.dp)) {
-                            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) { it() }
-                        }
-                    }
-                    title?.let {
-                        Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)) {
-                            ProvideTextStyle(MaterialTheme.typography.titleMedium) {
-                                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { it() }
-                            }
-                        }
-                    }
-                    text?.let {
-                        // Il corpo si stringe lui se il fumetto è più alto dello schermo (tastiera aperta): la barra resta.
-                        Box(Modifier.weight(1f, fill = false).fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                            ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-                                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) { it() }
-                            }
-                        }
-                    }
-                    BubbleButtons(listOfNotNull(confirmButton, dismissButton))
-                }
+            shown?.content?.invoke(this)
+        }
+    }
+}
+
+/** Testata, corpo e barra dei tasti del fumetto di una finestra. */
+@Composable
+private fun ColumnScope.DialogBubbleBody(
+    icon: @Composable (() -> Unit)?,
+    title: @Composable (() -> Unit)?,
+    text: @Composable (() -> Unit)?,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable (() -> Unit)?,
+) {
+    // I campi con gli angoli tondi del fumetto (OutlinedTextField usa la forma più piccola del tema).
+    MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(16.dp))) {
+        CompositionLocalProvider(LocalInBubble provides true) {
+            icon?.let {
+                Box(Modifier.padding(start = 16.dp, top = 10.dp)) {
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) { it() }
                 }
             }
+            title?.let {
+                Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)) {
+                    ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { it() }
+                    }
+                }
+            }
+            text?.let {
+                // Il corpo si stringe e scorre lui se il fumetto è più alto dello spazio (tastiera aperta): la barra resta.
+                Box(Modifier.weight(1f, fill = false).fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) { it() }
+                    }
+                }
+            }
+            BubbleButtons(listOfNotNull(confirmButton, dismissButton))
         }
     }
 }

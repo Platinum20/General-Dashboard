@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
@@ -47,8 +48,8 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * I giorni a chip dentro il fumetto: oggi e i sei dopo, poi «Altro…» che apre il mese lì sotto
- * (solo quando serve un giorno lontano). Un tocco sceglie, il fumetto resta aperto.
+ * I giorni dentro il fumetto: una riga di chip che scorre di lato, da oggi per due mesi, e «Altro…» ferma a destra
+ * che apre il mese lì sotto (solo quando serve un giorno lontano). Un tocco sceglie, il fumetto resta aperto.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,16 +57,22 @@ internal fun DayChooser(selected: LocalDate, today: LocalDate, onPick: (LocalDat
     val haptic = rememberHaptic()
     var month by remember { mutableStateOf(!PickerDays.onChips(selected, today)) }
     val days = remember(today) { PickerDays.days(today) }
-    val chips = days.map { d ->
-        BubbleChip(PickerDays.chipLabel(d, today), selected = d == selected) { haptic(Haptic.TICK); month = false; onPick(d) }
-    } + BubbleChip(PickerDays.otherLabel(selected, today), selected = !PickerDays.onChips(selected, today) || month) {
-        haptic(Haptic.TICK); month = !month
-    }
+    val far = !PickerDays.onChips(selected, today)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        chipRows(chips).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { c -> BubbleChipCell(c, named = true, modifier = Modifier.weight(1f), icons = false) { c.onClick() } }
+        // I giorni su una riga che scorre di lato (Antonio, 2026-12-01: «le scelte della data come riga che scorre»),
+        // «Altro…» fermo a destra per i giorni più lontani.
+        val at = days.indexOf(selected).coerceAtLeast(0)
+        val row = rememberLazyListState(initialFirstVisibleItemIndex = (at - 1).coerceAtLeast(0))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            LazyRow(state = row, modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(days.size) { i ->
+                    val d = days[i]
+                    val c = BubbleChip(PickerDays.chipLabel(d, today), selected = d == selected) { haptic(Haptic.TICK); month = false; onPick(d) }
+                    BubbleChipCell(c, named = true, modifier = Modifier.width(if (c.label.length > 6) 96.dp else 78.dp), icons = false) { c.onClick() }
+                }
             }
+            val other = BubbleChip(PickerDays.otherLabel(selected, today), selected = far || month) { haptic(Haptic.TICK); month = !month }
+            BubbleChipCell(other, named = true, modifier = Modifier.width(if (far) 112.dp else 78.dp), icons = false) { other.onClick() }
         }
         AnimatedVisibility(month) {
             // Il mese di Material, senza la sua testata: dentro il fumetto, non in una finestra sua.

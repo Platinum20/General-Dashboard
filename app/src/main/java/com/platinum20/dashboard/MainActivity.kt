@@ -26,6 +26,7 @@ import com.platinum20.dashboard.capture.captureTarget
 import com.platinum20.dashboard.ui.screens.CaptureFeedbackLayer
 import com.platinum20.dashboard.ui.screens.SaveToNotesLayer
 import com.platinum20.dashboard.ui.screens.ActionBubbleLayer
+import com.platinum20.dashboard.ui.screens.DialogHostLayer
 import com.platinum20.dashboard.ui.screens.WhatsNewLayer
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.animation.core.Animatable
@@ -1863,6 +1864,8 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
     SaveToNotesLayer()
     com.platinum20.dashboard.ui.screens.VideoSettingsLayer()
     ActionBubbleLayer()
+    // Le finestre (password, nomi, giorno e ora…): lo stesso fumetto in basso, sopra la barra dei gesti.
+    DialogHostLayer()
     com.platinum20.dashboard.ui.screens.PlaylistNameLayer()
     WhatsNewLayer()
     CaptureFeedbackLayer(onNotes = currentRoute == Routes.NOTES)

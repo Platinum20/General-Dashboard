@@ -7,11 +7,11 @@ import java.util.Locale
 
 /**
  * I conti del fumetto che sceglie giorno e ora ([DayChooser], [TimeChooser]): puri, così si provano senza schermo.
- * Le chip sono i prossimi sette giorni a partire da oggi; un giorno più lontano si sceglie dal mese («Altro…»).
+ * Le chip sono una riga che scorre (Antonio, 2026-12-01): da oggi per [CHIP_DAYS] giorni; più in là si sceglie dal mese («Altro…»).
  */
 internal object PickerDays {
-    /** Quanti giorni a chip, da oggi in poi: due file da quattro con «Altro…» in fondo. */
-    const val CHIP_DAYS = 7
+    /** Quanti giorni nella riga che scorre, da oggi in poi: due mesi. */
+    const val CHIP_DAYS = 60
 
     /** Gli orari veloci sotto le rotelle. */
     val quickTimes: List<LocalTime> = listOf(LocalTime.of(9, 0), LocalTime.of(13, 0), LocalTime.of(18, 0), LocalTime.of(21, 0))
@@ -27,10 +27,12 @@ internal object PickerDays {
     fun onChips(day: LocalDate, today: LocalDate): Boolean = day in days(today)
 
     /** "Oggi", "Domani", "Gio 3". */
-    fun chipLabel(day: LocalDate, today: LocalDate): String = when (day) {
-        today -> "Oggi"
-        today.plusDays(1) -> "Domani"
-        else -> day.format(weekday).cap()
+    /** "Oggi", "Domani", "Gio 3"; dal mese dopo anche il mese: "Ven 1 gen". */
+    fun chipLabel(day: LocalDate, today: LocalDate): String = when {
+        day == today -> "Oggi"
+        day == today.plusDays(1) -> "Domani"
+        day.month == today.month && day.year == today.year -> day.format(weekday).cap()
+        else -> day.format(dayMonth).cap()
     }
 
     /** L'ultima chip: «Altro…», oppure il giorno lontano già scelto ("Lun 4 gen"). */
