@@ -57,6 +57,10 @@ import kotlin.math.roundToInt
 
 /** Quanto resta il fumetto con "Annulla" prima di volare via. */
 private const val NOTICE_MS = 2_600L
+/** Con Annulla o la cosa da aprire si lascia più tempo: l'anello dice quanto ne resta (idea 50). */
+private const val NOTICE_ACT_MS = 4_000L
+
+private fun CaptureNotice.shownMs() = if (undo != null || open != null) NOTICE_ACT_MS else NOTICE_MS
 
 /** Il volo del pallino: da dove parte, dove arriva e su quale chiave atterra. */
 private data class Flight(val icon: ImageVector, val from: Offset, val to: Offset, val key: String)
@@ -110,7 +114,7 @@ internal fun BoxScope.CaptureFeedbackLayer(onNotes: Boolean) {
     // Il fumetto resta un attimo, poi si chiude in un pallino che parte da dove era.
     LaunchedEffect(seq) {
         val n = notice ?: return@LaunchedEffect
-        delay(NOTICE_MS)
+        delay(n.shownMs())
         // Mentre il dito lo tiene di lato non vola via: decide il gesto.
         while (notice === n && swipe.x.value != 0f) delay(100)
         if (notice !== n) return@LaunchedEffect
@@ -172,7 +176,7 @@ internal fun BoxScope.CaptureFeedbackLayer(onNotes: Boolean) {
                             Text(n.actionLabel)
                             // Quanto manca prima che sparisca (idea 50): un anello che si svuota accanto.
                             Spacer(Modifier.width(8.dp))
-                            UndoRing(seq, NOTICE_MS)
+                            UndoRing(seq, n.shownMs())
                         }
                     } else {
                         Spacer(Modifier.width(12.dp))
