@@ -362,11 +362,12 @@ fun TimelineRow(
                 modifier = Modifier.padding(vertical = 4.dp).size(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
             )
             Spacer(Modifier.width(10.dp))
-        } else if (entry.time != null) {
+        } else if (entry.time != null && entry.span == null) {
             // Le cose con un orario hanno l'ora nella colonna dell'icona (1.423): una colonna sola a sinistra.
+            // Stessa grandezza delle ore dei treni e degli eventi ([TripStop]): una sola misura per le ore (Antonio).
             Text(
                 entry.time,
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 modifier = Modifier.widthIn(min = 26.dp),
@@ -376,6 +377,13 @@ fun TimelineRow(
             Spacer(Modifier.width(4.dp))
         }
         Column(Modifier.weight(1f).padding(vertical = 7.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Inizio e Fine di un evento lungo: l'ora sulla riga del nome, come gli altri eventi con orario (Antonio, A).
+            if (entry.span != null && entry.time != null) {
+                Text(entry.time, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                    color = if (entry.past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                Spacer(Modifier.width(10.dp))
+            }
             Text(
                 entry.text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -386,8 +394,10 @@ fun TimelineRow(
                 // Lo stesso titolo della scheda: toccando la riga vola lì ([sharedItem]).
                 modifier = Modifier.sharedItem(SharedRows.key(sharedScope, entry.key)),
             )
+            }
+            // La riga sotto come quella di mezzo degli eventi ("6 h 30 min"): stessa misura ovunque.
             entry.detail?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         entry.trailing?.let {

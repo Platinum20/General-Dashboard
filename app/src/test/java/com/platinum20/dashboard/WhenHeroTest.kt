@@ -49,4 +49,17 @@ class NoteAppendTest {
         assertEquals("Spesa Latte", com.platinum20.dashboard.notes.NoteText.append("Spesa", "latte"))
         assertEquals("Spesa\nLatte", com.platinum20.dashboard.notes.NoteText.append("Spesa\n", "latte"))
     }
+
+    /** Più giorni (2026-12-01): i due giorni in grande, ore e durata in giorni sotto, "finisce tra 3 giorni". */
+    @Test
+    fun multiDayEvent() {
+        val zone = ZoneId.of("Europe/Rome")
+        fun at(d: Int, h: Int) = LocalDateTime.of(2026, 11, d, h, 0).atZone(zone).toInstant().toEpochMilli()
+        val w = WhenHero.of(at(2, 8), at(9, 9), false, at(10, 12), zone)
+        assertEquals("Lun 2 → Lun 9", w.big)
+        assertEquals("8:00 → 9:00 · 7 giorni e 1 ora", w.sub)
+        assertEquals("Finito", w.countdown)
+        assertEquals("In corso · finisce tra 3 giorni", WhenHero.of(at(2, 8), at(9, 9), false, at(6, 9), zone).countdown)
+        assertEquals("1 giorno", WhenHero.duration(24 * 3_600_000L))
+    }
 }
