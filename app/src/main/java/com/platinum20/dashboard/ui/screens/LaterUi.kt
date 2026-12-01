@@ -249,7 +249,10 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
                 modifier = Modifier.sharedItem(noteKey),
             )
             item.line?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // In ritardo in arancio: attenzione (una cosa da fare con data già passata).
+                Text(it, style = MaterialTheme.typography.bodySmall,
+                    color = if (item.urgent) Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Fissata: la puntina a destra dice perché sta in cima (Antonio, 2026-11-13).

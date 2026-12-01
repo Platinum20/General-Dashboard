@@ -7,6 +7,10 @@ import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.parcelLine
 import com.platinum20.dashboard.ui.screens.pastDays
 import com.platinum20.dashboard.ui.screens.timelineEntries
+import com.platinum20.dashboard.ui.screens.looseItems
+import com.platinum20.dashboard.ui.screens.todoWhen
+import com.platinum20.dashboard.ui.screens.withoutLoose
+import com.platinum20.dashboard.notes.Repeat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -66,4 +70,30 @@ class AgendaRevisioneTest {
         assertEquals("09:00", row.time)
         assertTrue(row.done)
     }
+
+    @Test fun datedTodoStaysInDaFare() {
+        val call = TaskItem(10, "Chiamare", dueAt = ms(today.atTime(18, 0)))
+        val tyre = TaskItem(14, "Tagliando", dueAt = ms(today.plusDays(3).atTime(10, 0)))
+        val milk = TaskItem(15, "Latte")
+        val birthday = TaskItem(11, "Compleanno", dueAt = ms(today.plusDays(3).atStartOfDay()), allDay = true, repeat = Repeat.YEARLY)
+        val days = dueDays(listOf(milk, tyre, call, birthday), emptyList(), emptyList(), now = now, zone = zone, withToday = true, endRows = true)
+        // Nell'Agenda solo il compleanno.
+        assertEquals(listOf("Compleanno"), days.withoutLoose().flatMap { it.rows }.mapNotNull { it.task?.text })
+        // In Da fare prima quelle con la data, dalla più vicina, con il giorno e l'ora sotto.
+        val loose = looseItems(days, emptyList(), today)
+        assertEquals(listOf("Chiamare", "Tagliando", "Latte"), loose.map { it.title })
+        assertEquals(listOf("Oggi alle 18:00", "Ven 4 alle 10:00", null), loose.map { it.line })
+    }
+
+    @Test fun lateTodoIsOrange() {
+        val bill = TaskItem(12, "Bolletta", dueAt = ms(today.minusDays(1).atTime(9, 0)))
+        val days = dueDays(listOf(bill), emptyList(), emptyList(), now = now, zone = zone, withToday = true)
+        val item = looseItems(days, emptyList(), today).single()
+        assertEquals("Ieri alle 09:00", item.line)
+        assertTrue(item.urgent)
+        // E nel passato dell'Agenda non c'è più.
+        assertTrue(pastDays(listOf(bill), emptyList(), emptyList(), now = now, zone = zone, withToday = true).withoutLoose().isEmpty())
+    }
+
+    @Test fun whenLine() = assertEquals("Domani alle 07:05", todoWhen(ms(today.plusDays(1).atTime(7, 5)), today, zone))
 }

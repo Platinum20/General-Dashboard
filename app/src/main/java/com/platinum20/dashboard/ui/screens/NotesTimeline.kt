@@ -107,7 +107,7 @@ internal fun pastDays(
         if (at <= nowMs) rows += DueRow("task-${t.id}", dayOf(at), at, task = t)
     }
     // Un promemoria o una data che non si ripete, passato: resta nel suo giorno come un evento, non diventa "scaduto".
-    tasks.filter { !it.done && it.repeat == null && it.dueAt != null }.forEach { t ->
+    tasks.filter { !it.done && it.repeat == null && it.dueAt != null && !it.tickable }.forEach { t ->
         val day = t.day(zone) ?: return@forEach
         if (day.isBefore(today)) rows += DueRow("task-${t.id}", day, if (t.allDay) startOf(day) else t.dueAt!!, task = t)
     }
@@ -154,7 +154,7 @@ internal fun dueDays(
     val late = mutableListOf<DueRow>()
     val dated = mutableListOf<DueRow>()
     val undated = mutableListOf<DueRow>()
-    tasks.filter { !it.done && it.dueAt != null }.forEach { t ->
+    tasks.filter { !it.done && it.dueAt != null && !it.tickable }.forEach { t ->
         // Come un evento: la prossima volta; di un giorno passato e non ripetuto sta nel passato, mai fra gli scaduti.
         val next = t.nextAt(today, zone) ?: return@forEach
         val day = next.toLocalDate()
@@ -195,7 +195,8 @@ internal fun dueDays(
             // Cose in ritardo, eventi, turni e treni di oggi tutti insieme in ordine d'orario (Antonio, 1.400).
             addAll((late.sortedBy { it.at }.map { it.copy(day = today, overdueFrom = it.day) } +
                 dated.filter { it.day == today }).sortedBy { it.at })
-            tasks.filter { !it.done && it.dueAt == null }.sortedBy { it.createdAt }
+            // Le cose da fare, con la data per prime dalla più vicina (in Da fare, non sulla linea: [isLoose]).
+            tasks.filter { !it.done && it.tickable }.sortedWith(compareBy<TaskItem>({ it.dueAt == null }, { it.dueAt ?: 0L }, { it.createdAt }))
                 .forEach { t -> add(DueRow("task-${t.id}", today, Long.MAX_VALUE, task = t)) }
             undated.forEach { add(it.copy(day = today)) }
             // Le cose spuntate oggi restano in Oggi, segnate fatte (Antonio).
@@ -754,7 +755,18 @@ internal data class LooseItem(
     val at: Long? = null,
     /** Un video, un brano o un podcast salvato (2026-11-21, Antonio): sta anche in Appunti, con la sua copertina. */
     val saved: com.platinum20.dashboard.capture.SavedLinks.Later? = null,
+    /** La riga sotto in arancio: una cosa da fare con data già passata ("Ieri alle 09:00"). */
+    val urgent: Boolean = false,
 )
+
+/**
+ * Quando va fatta una cosa da fare con data, sotto il nome in Da fare (Antonio, 2026-12-01):
+ * "Oggi alle 18:00", "Ieri alle 09:00", "Ven 4 alle 10:00".
+ */
+internal fun todoWhen(dueAt: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
+    val at = Instant.ofEpochMilli(dueAt).atZone(zone)
+    return com.platinum20.dashboard.today.Upcoming.dayLabel(at.toLocalDate(), today) + " alle " + at.format(DateTimeFormatter.ofPattern("HH:mm"))
+}
 
 /**
  * Le fissate prima di tutto, di qualsiasi tipo (Antonio, 2026-11-13: prima una nota fissata restava sotto le cose da
@@ -769,7 +781,11 @@ internal fun List<LooseItem>.pinnedFirst(): List<LooseItem> = sortedByDescending
 internal fun looseItems(groups: List<DueDay>, notes: List<com.platinum20.dashboard.notes.Note>, today: LocalDate): List<LooseItem> {
     val rows = groups.filter { it.day == today && !it.past && !it.late }.flatMap { g -> g.rows.filter(::isLoose) }.distinctBy { it.key }
     val todo = rows.filter { it.task != null }.map { r ->
-        LooseItem(r.key, LooseKind.TODO, r.task!!.text, r.task.notes.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }, done = r.task.done, row = r, pinned = r.task.pinned)
+        val due = r.task!!.dueAt?.takeIf { !r.task.done }
+        LooseItem(r.key, LooseKind.TODO, r.task.text,
+            due?.let { todoWhen(it, today) } ?: r.task.notes.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() },
+            done = r.task.done, row = r, pinned = r.task.pinned,
+            urgent = due != null && Instant.ofEpochMilli(due).atZone(ZoneId.systemDefault()).toLocalDate().isBefore(today))
     }
     val dated = buildList<Pair<Pair<Boolean, Long>, LooseItem>> {
         rows.mapNotNull { r -> r.note?.takeIf { it.archivedAt == null }?.let { r to it } }.forEach { (r, n) ->

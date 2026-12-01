@@ -94,7 +94,12 @@ data class TaskItem(
     /**
      * Si spunta solo una cosa senza data (Antonio, 1.372: promemoria e date sono come gli eventi, passano da soli).
      */
-    val tickable: Boolean get() = dueAt == null
+    /**
+     * Si spunta (e sta in Da fare, non nell'Agenda): senza data, o con giorno e ora e senza ripetersi
+     * (Antonio, 2026-12-01: una cosa da fare con data resta in Da fare con la data sotto). Compleanni e
+     * scadenze (tutto il giorno) e i ricorrenti restano date dell'Agenda.
+     */
+    val tickable: Boolean get() = dueAt == null || (!allDay && repeat == null)
 
     /**
      * Quando suonare l'avviso (millisecondi), null se non serve. Per tutto il giorno alle [ALL_DAY_ALERT],
