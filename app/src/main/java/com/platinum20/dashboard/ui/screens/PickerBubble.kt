@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.drop
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,49 +49,29 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * I giorni dentro il fumetto: una riga di chip che scorre di lato, da oggi per due mesi, e «Altro…» ferma a destra
- * che apre il mese lì sotto (solo quando serve un giorno lontano). Un tocco sceglie, il fumetto resta aperto.
+ * Il giorno dentro il fumetto: il calendario del mese, sempre aperto (Antonio, 2026-12-01: «perché una riga di
+ * pillole e non hai riutilizzato quello?»). Si apre sul mese del giorno scelto; un tocco sceglie, il fumetto resta.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DayChooser(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit) {
     val haptic = rememberHaptic()
-    var month by remember { mutableStateOf(!PickerDays.onChips(selected, today)) }
-    val days = remember(today) { PickerDays.days(today) }
-    val far = !PickerDays.onChips(selected, today)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // I giorni su una riga che scorre di lato (Antonio, 2026-12-01: «le scelte della data come riga che scorre»),
-        // «Altro…» fermo a destra per i giorni più lontani.
-        val at = days.indexOf(selected).coerceAtLeast(0)
-        val row = rememberLazyListState(initialFirstVisibleItemIndex = (at - 1).coerceAtLeast(0))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            LazyRow(state = row, modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(days.size) { i ->
-                    val d = days[i]
-                    val c = BubbleChip(PickerDays.chipLabel(d, today), selected = d == selected) { haptic(Haptic.TICK); month = false; onPick(d) }
-                    BubbleChipCell(c, named = true, modifier = Modifier.width(if (c.label.length > 6) 96.dp else 78.dp), icons = false) { c.onClick() }
-                }
-            }
-            val other = BubbleChip(PickerDays.otherLabel(selected, today), selected = far || month) { haptic(Haptic.TICK); month = !month }
-            BubbleChipCell(other, named = true, modifier = Modifier.width(if (far) 112.dp else 78.dp), icons = false) { other.onClick() }
-        }
-        AnimatedVisibility(month) {
-            // Il mese di Material, senza la sua testata: dentro il fumetto, non in una finestra sua.
-            val state = rememberDatePickerState(initialSelectedDateMillis = selected.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-            LaunchedEffect(state) {
-                snapshotFlow { state.selectedDateMillis }.collect { ms ->
-                    ms?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }?.takeIf { it != selected }?.let(onPick)
-                }
-            }
-            DatePicker(
-                state = state,
-                title = null,
-                headline = null,
-                showModeToggle = false,
-                colors = DatePickerDefaults.colors(containerColor = Color.Transparent),
-            )
+    val state = rememberDatePickerState(initialSelectedDateMillis = selected.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+    LaunchedEffect(state) {
+        // Il primo valore è il giorno di partenza: non è una scelta.
+        snapshotFlow { state.selectedDateMillis }.drop(1).collect { ms ->
+            val day = ms?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() } ?: return@collect
+            haptic(Haptic.TICK)
+            onPick(day)
         }
     }
+    DatePicker(
+        state = state,
+        title = null,
+        headline = null,
+        showModeToggle = false,
+        colors = DatePickerDefaults.colors(containerColor = Color.Transparent),
+    )
 }
 
 /** L'ora a rotella (ore e minuti), con sotto gli orari veloci: niente quadrante dell'orologio. */

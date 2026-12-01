@@ -7,10 +7,10 @@ import java.util.Locale
 
 /**
  * I conti del fumetto che sceglie giorno e ora ([DayChooser], [TimeChooser]): puri, così si provano senza schermo.
- * Le chip sono una riga che scorre (Antonio, 2026-12-01): da oggi per [CHIP_DAYS] giorni; più in là si sceglie dal mese («Altro…»).
+ * Il giorno si sceglie dal calendario del mese ([DayChooser]); qui i nomi brevi che dice il tasto di conferma.
  */
 internal object PickerDays {
-    /** Quanti giorni nella riga che scorre, da oggi in poi: due mesi. */
+    /** Fino a quanti giorni da oggi il tasto dice il giorno corto ("Gio 3"); più in là con l'anno. */
     const val CHIP_DAYS = 60
 
     /** Gli orari veloci sotto le rotelle. */
