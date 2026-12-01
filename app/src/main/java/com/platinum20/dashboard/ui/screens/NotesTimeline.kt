@@ -104,6 +104,10 @@ internal fun pastDays(
         if (day.isBefore(today)) rows += DueRow("task-${t.id}", day, if (t.allDay) startOf(day) else t.dueAt!!, task = t)
     }
     parcels.forEach { p -> p.deliveredOn?.let { rows += DueRow("parcel-${p.id}", it, startOf(it), parcel = p) } }
+    // Un evento lungo già iniziato ha la sua voce d'inizio nel giorno in cui è iniziato, anche se non è finito.
+    events.filter { it.end > nowMs && it.isLong() && it.begin <= nowMs }.distinctBy { it.eventId to it.begin }.forEach { e ->
+        rows += DueRow("event-${e.eventId}-${e.begin}", dayOf(e.begin), e.begin, event = e)
+    }
     events.filter { it.end <= nowMs }.distinctBy { it.eventId to it.begin }.forEach { e ->
         rows += DueRow("event-${e.eventId}-${e.begin}", dayOf(e.begin), if (e.allDay) startOf(dayOf(e.begin)) else e.begin, event = e)
         // Anche nel passato la fine di un evento lungo sta nel suo giorno.
@@ -160,13 +164,16 @@ internal fun dueDays(
     // Nel calendario unico anche gli eventi di oggi già finiti stanno sotto OGGI: [pastDays] tiene solo i giorni
     // prima, e senza questo il turno fatto oggi spariva (Antonio).
     events.filter { it.end > nowMs || (withToday && dayOf(it.begin) == today) }.distinctBy { it.eventId to it.begin }.forEach { e ->
+        // Un evento lungo ha solo due voci, inizio e fine (Antonio, 2026-12-01): l'inizio nel suo giorno, la fine nel
+        // suo; nei giorni in mezzo non compare. Se è già iniziato, l'inizio sta nel passato ([pastDays]).
+        if (endRows && e.isLong()) {
+            if (!dayOf(e.begin).isBefore(today)) dated += DueRow("event-${e.eventId}-${e.begin}", dayOf(e.begin), e.begin, event = e)
+            dated += DueRow("event-${e.eventId}-${e.begin}-end", dayOf(e.end), e.end, event = e, endOf = true)
+            return@forEach
+        }
         // Un evento iniziato ieri e ancora in corso conta oggi.
         val day = maxOf(dayOf(e.begin), today)
         dated += DueRow("event-${e.eventId}-${e.begin}", day, if (e.allDay) startOf(day) else maxOf(e.begin, startOf(day)), event = e)
-        if (endRows && e.isLong()) {
-            val end = dayOf(e.end)
-            if (end.isAfter(dayOf(e.begin))) dated += DueRow("event-${e.eventId}-${e.begin}-end", end, e.end, event = e, endOf = true)
-        }
     }
     // Finito oggi ma iniziato un altro giorno: l'inizio sta nel passato, la «Fine» sotto OGGI.
     if (endRows) events.filter { it.isLong() && it.end <= nowMs && dayOf(it.end) == today && dayOf(it.begin).isBefore(today) }
@@ -457,7 +464,6 @@ internal fun timelineEntries(
                 r.task != null && r.task.allDay -> com.platinum20.dashboard.today.BriefKind.DATE to RowText.date(r.task)
                 // L'ora va sulla riga sotto il nome (Antonio): vedi [TimelineEntry.time].
                 r.task != null -> com.platinum20.dashboard.today.BriefKind.TASK to r.task.text
-                r.event != null && r.endOf -> com.platinum20.dashboard.today.BriefKind.EVENT to "Fine · " + RowText.event(r.event)
                 r.event != null -> com.platinum20.dashboard.today.BriefKind.EVENT to RowText.event(r.event)
                 // Pacchi e rinnovo SIM sono eventi del giorno (Antonio): stessa riga e stesso filtro degli eventi.
                 r.parcel != null -> com.platinum20.dashboard.today.BriefKind.EVENT to
@@ -472,7 +478,7 @@ internal fun timelineEntries(
             // Un evento lungo è due righe semplici, inizio e «Fine»: la barra fino al giorno dopo confondeva (Antonio).
             val long = r.event?.takeIf { it.isLong() }
             val stops = r.event?.takeIf { long == null }?.let { tripStops(it, today, zone) }
-            val longLine = long?.takeIf { !r.endOf }?.let { longEventLine(it, day, today, zone) }
+            val longLine = long?.let { if (r.endOf) "Fine" else longEventLine(it) }
             TimelineEntry(
                 key = r.key,
                 kind = kind,
@@ -499,19 +505,11 @@ internal fun timelineEntries(
                 time = when {
                     r.task != null && r.overdueFrom == null && !r.task.allDay -> r.task.dueAt?.takeIf { !g.late && !g.past }?.time()
                     r.event != null && r.endOf -> r.event.end.time()
-                    // Iniziato un altro giorno: niente ora finta, lo dice la riga sotto ("dal lun 20").
-                    long != null && Instant.ofEpochMilli(long.begin).atZone(zone).toLocalDate() != day -> null
                     r.event != null && !r.event.allDay -> r.event.begin.time()
                     else -> null
                 },
                 trip = if (memo != null) stops?.copy(memo = memo) else stops,
-                span = long?.let {
-                    when {
-                        r.endOf -> LongSpan.END
-                        Instant.ofEpochMilli(it.begin).atZone(zone).toLocalDate() == day -> LongSpan.START
-                        else -> LongSpan.MIDDLE
-                    }
-                },
+                span = long?.let { if (r.endOf) LongSpan.END else LongSpan.START },
                 detail = r.task?.takeIf { it.allDay && !g.past && day != null }
                     ?.let { com.platinum20.dashboard.notes.WhenText.dateLine(it.yearsAtNext(today, zone), day!!, today) }
                     ?: longLine
@@ -524,19 +522,8 @@ internal fun timelineEntries(
     }
 }
 
-/**
- * La riga sotto l'inizio di un evento lungo: "7 d 1 h · fino a lun 27 alle 09:00"; se è iniziato prima del giorno
- * in cui si vede (in corso, portato a oggi): "dal lun 20 · fino a lun 27 alle 09:00".
- */
-internal fun longEventLine(e: CalendarEvent, day: LocalDate?, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
-    val from = Instant.ofEpochMilli(e.begin).atZone(zone)
-    val to = Instant.ofEpochMilli(e.end).atZone(zone)
-    fun lower(d: LocalDate) = com.platinum20.dashboard.today.Upcoming.dayLabel(d, today, java.time.YearMonth.from(today)).replaceFirstChar { it.lowercase() }
-    val until = "fino a " + lower(to.toLocalDate()) + " alle " + to.format(DateTimeFormatter.ofPattern("HH:mm"))
-    val head = if (day != null && from.toLocalDate() != day) "dal " + lower(from.toLocalDate())
-        else com.platinum20.dashboard.calendar.Trips.duration(e.begin, e.end)
-    return "$head · $until"
-}
+/** La riga sotto l'inizio di un evento lungo: "Inizio · 7 d 1 h" (la fine ha la sua voce, con "Fine"). */
+internal fun longEventLine(e: CalendarEvent): String = "Inizio · " + com.platinum20.dashboard.calendar.Trips.duration(e.begin, e.end)
 
 /** Una riga della linea del tempo delle Note: un promemoria da spuntare o una nota. */
 internal data class UndatedRow(val task: TaskItem? = null, val note: com.platinum20.dashboard.notes.Note? = null)

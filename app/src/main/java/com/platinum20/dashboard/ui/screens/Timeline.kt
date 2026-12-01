@@ -618,11 +618,10 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
 }
 
 /**
- * Il pezzetto di linea di un evento lungo (Antonio, 2026-12-01): all'inizio scende pieno, diventa tratteggiato e
- * sparisce; alla fine arriva tratteggiato e si chiude pieno; in mezzo (oggi dentro l'evento) arriva e riparte
- * tratteggiato. Resta sempre dentro la sua riga: non arriva mai al giorno dopo.
+ * Il pezzetto di linea di un evento lungo (Antonio, 2026-12-01): sulla voce d'inizio una lineetta e poi il
+ * tratteggio che sfuma; sulla voce di fine il tratteggio e poi la lineetta. Resta dentro la sua riga.
  */
-enum class LongSpan { START, MIDDLE, END }
+enum class LongSpan { START, END }
 
 /** Trattini che sfumano da [from] a [to] (y), con l'opacità che va da [a0] a [a1]. */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.fadingDashes(color: Color, x: Float, from: Float, to: Float, a0: Float, a1: Float, width: Float) {
@@ -656,11 +655,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.longSpan(span: Long
             val b = mid + minOf(4.dp.toPx(), mid)
             drawLine(color, Offset(x, mid - solid), Offset(x, b), width, cap = round)
             fadingDashes(color, x, mid - solid - 3.dp.toPx(), 0f, 0.9f, 0.1f, width)
-        }
-        LongSpan.MIDDLE -> {
-            drawLine(color, Offset(x, mid - solid), Offset(x, mid + solid), width, cap = round)
-            fadingDashes(color, x, mid - solid - 3.dp.toPx(), 0f, 0.9f, 0.1f, width)
-            fadingDashes(color, x, mid + solid + 3.dp.toPx(), h, 0.9f, 0.1f, width)
         }
     }
 }

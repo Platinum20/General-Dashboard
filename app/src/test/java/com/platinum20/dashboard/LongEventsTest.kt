@@ -4,6 +4,7 @@ import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.Trips
 import com.platinum20.dashboard.ui.screens.LongSpan
 import com.platinum20.dashboard.ui.screens.dueDays
+import com.platinum20.dashboard.ui.screens.pastDays
 import com.platinum20.dashboard.ui.screens.longEventLine
 import com.platinum20.dashboard.ui.screens.timelineEntries
 import org.junit.Assert.assertEquals
@@ -27,23 +28,26 @@ class LongEventsTest {
 
     @Test fun futureHasStartAndEndRows() {
         val days = dueDays(emptyList(), emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true, endRows = true)
-        val entries = timelineEntries(days, LocalDate.of(2026, 7, 19), zone).map { it.first }
-        val start = entries.single { it.text == "Reunion" }
+        val entries = timelineEntries(days, LocalDate.of(2026, 7, 19), zone).map { it.first }.filter { it.text == "Reunion" }
+        assertEquals(2, entries.size)
+        val (start, end) = entries
         assertEquals("08:00", start.time)
         assertNull(start.trip)
-        assertEquals("7 d 1 h · fino a lun 27 alle 09:00", start.detail)
-        val end = entries.single { it.text == "Fine · Reunion" }
-        assertEquals("09:00", end.time)
+        assertEquals("Inizio · 7 d 1 h", start.detail)
         assertEquals(LongSpan.START, start.span)
+        assertEquals("09:00", end.time)
+        assertEquals("Fine", end.detail)
         assertEquals(LongSpan.END, end.span)
     }
 
-    @Test fun inProgressSaysSince() {
-        val days = dueDays(emptyList(), emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 22, 12, 0), zone = zone, withToday = true, endRows = true)
-        val start = timelineEntries(days, LocalDate.of(2026, 7, 22), zone).map { it.first }.single { it.text == "Reunion" }
-        assertNull(start.time)
-        assertEquals(LongSpan.MIDDLE, start.span)
-        assertEquals("dal lun 20 · fino a lun 27 alle 09:00", start.detail)
+    /** In corso: sotto OGGI non compare, l'inizio resta nel suo giorno (passato), la fine nel suo. */
+    @Test fun inProgressNotUnderToday() {
+        val now = LocalDateTime.of(2026, 7, 22, 12, 0)
+        val days = dueDays(emptyList(), emptyList(), listOf(reunion), now = now, zone = zone, withToday = true, endRows = true)
+        assertEquals(0, days.first().rows.count { it.event != null })
+        assertEquals(1, days.sumOf { d -> d.rows.count { it.endOf } })
+        val past = pastDays(emptyList(), emptyList(), listOf(reunion), now = now, zone = zone, withToday = true)
+        assertEquals(LocalDate.of(2026, 7, 20), past.single().day)
     }
 
     @Test fun endedTodayKeepsEndRow() {
@@ -57,6 +61,6 @@ class LongEventsTest {
     }
 
     @Test fun startLine() {
-        assertEquals("7 d 1 h · fino a lun 27 alle 09:00", longEventLine(reunion, LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 19), zone))
+        assertEquals("Inizio · 7 d 1 h", longEventLine(reunion))
     }
 }
