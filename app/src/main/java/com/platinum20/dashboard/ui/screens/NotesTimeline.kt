@@ -333,9 +333,13 @@ internal fun andList(names: List<String>): String =
  * da dove a dove (col giorno se arriva un altro giorno e il cambio), poi il biglietto. Ore, durata e
  * orari programmati stanno nel blocco colorato; il ritardo nella riga dell'ultimo rilevamento.
  */
-internal fun trainPageRows(stops: TripStops, trip: com.platinum20.dashboard.calendar.Trip): List<String> = listOfNotNull(
+internal fun trainPageRows(stops: TripStops, trip: com.platinum20.dashboard.calendar.Trip, platform: String? = null): List<String> = listOfNotNull(
     (if (trip.from == null) "Per ${stops.to}" else "${stops.from} → ${stops.to}") + trip.via.takeIf { it.isNotEmpty() }?.let { " · cambio a " + andList(it) }.orEmpty(),
-    stops.below,
+    // Il biglietto su una riga ("Intercity 605 · Carrozza 7 · Posto 16A"), il binario o terminal e gate su una sua:
+    // tutto insieme andava a capo (Antonio, 1.670).
+    com.platinum20.dashboard.calendar.Trips.ticketLine(trip.copy(terminal = null, gate = null)),
+    listOfNotNull(platform?.let { "Binario $it" }, trip.terminal?.let { "Terminal $it" }, trip.gate?.let { "Gate $it" })
+        .joinToString(" · ").ifEmpty { null },
 )
 
 /**
