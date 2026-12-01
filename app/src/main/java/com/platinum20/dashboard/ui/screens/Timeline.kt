@@ -109,6 +109,8 @@ data class TimelineEntry(
     val dayNumber: Int? = null,
     /** Il tipo per il pallino colorato sulla linea; null = quello di [kind]. */
     val dot: RowDot? = null,
+    /** Un evento lungo ([isLong]): al posto del pallino un pezzetto di linea che sfuma ([LongSpan]). */
+    val span: LongSpan? = null,
 ) {
     /** Il colore del pallino (e del pezzo di linea degli eventi con orario). */
     fun dotColor(): Int = (dot ?: RowDot.of(kind)).argb(color)
@@ -239,6 +241,7 @@ fun TimelineRow(
         entry.dayLabel!!, start, line, top,
         rule = true,
         late = entry.late, past = entry.past,
+        through = Color(entry.dotColor()).copy(alpha = if (entry.past) 0.55f else 1f).takeIf { entry.span == LongSpan.END_JOINED && entry.trip == null },
     )
     if (entry.todayHeader) {
         TimelineNowMarker(modifier.padding(start = start, end = start), total = entry.trailing, onClick = { haptic(Haptic.TICK); onClick() }, top = top)
@@ -314,7 +317,8 @@ fun TimelineRow(
             Modifier.fillMaxHeight(),
             line,
             // Il pallino largo quanto il pezzo colorato dei treni ([TRIP_STROKE]): stesso segno, solo più corto (Antonio).
-            dot = if (trip != null) null else dotColor to TRIP_STROKE,
+            dot = if (trip != null || entry.span != null) null else dotColor to TRIP_STROKE,
+            span = entry.span?.takeIf { trip == null }?.let { it to dotColor },
             top = top || headed,
             bottom = bottom,
             // Il pallino si stringe di più del testo, sennò su 4 dp non si vede.
@@ -594,7 +598,9 @@ private fun dayLabelColor(late: Boolean, past: Boolean): Color = when {
  * del tempo, come OGGI e i mesi: separa dal giorno prima.
  */
 @Composable
-private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, late: Boolean, past: Boolean) {
+private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, late: Boolean, past: Boolean,
+    /** La linea di un evento lungo che passa di qui ([LongSpan.END_JOINED]): la linea piena sotto il pallino. */
+    through: Color? = null) {
     val color = dayLabelColor(late, past)
     val dot = when {
         past -> MaterialTheme.colorScheme.outline
@@ -606,7 +612,8 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Il pallino sulla linea a sinistra, il nome e poi il filo fino in fondo: "● Domani ———" (1.465).
-        TimelineGutter(Modifier.fillMaxHeight(), line, dot = dot to DAY_DOT, top = top, bottom = true)
+        TimelineGutter(Modifier.fillMaxHeight(), line, dot = dot to DAY_DOT, top = top, bottom = true,
+            span = through?.let { LongSpan.THROUGH to it })
         Spacer(Modifier.width(6.dp))
         Text(label, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
         Spacer(Modifier.width(10.dp))
@@ -614,10 +621,59 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
     }
 }
 
+/**
+ * Il pezzetto di linea di un evento lungo (Antonio, 2026-12-01): sulla voce d'inizio una lineetta e poi il
+ * tratteggio che sfuma; sulla voce di fine il tratteggio e poi la lineetta. Resta dentro la sua riga.
+ */
+enum class LongSpan {
+    START, END,
+    /** Inizio e Fine attaccate, senza niente in mezzo: la linea piena le unisce ([joinLongSpans]). */
+    START_JOINED, END_JOINED,
+    /** Il giorno della fine, attraversato dalla linea. */
+    THROUGH,
+}
+
+/** Trattini che sfumano da [from] a [to] (y), con l'opacità che va da [a0] a [a1]. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.fadingDashes(color: Color, x: Float, from: Float, to: Float, a0: Float, a1: Float, width: Float) {
+    val dash = 3.dp.toPx()
+    val gap = 3.dp.toPx()
+    val down = to >= from
+    val len = kotlin.math.abs(to - from)
+    var d = 0f
+    while (d < len) {
+        val e = minOf(d + dash, len)
+        val a = a0 + (a1 - a0) * (d / len)
+        val y0 = if (down) from + d else from - d
+        val y1 = if (down) from + e else from - e
+        drawLine(color.copy(alpha = color.alpha * a), Offset(x, y0), Offset(x, y1), width)
+        d += dash + gap
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.longSpan(span: LongSpan, color: Color, x: Float, width: Float) {
+    val mid = size.height / 2
+    val h = size.height
+    val solid = 7.dp.toPx()
+    val round = androidx.compose.ui.graphics.StrokeCap.Round
+    val a = minOf(6.dp.toPx(), mid)
+    when (span) {
+        LongSpan.START_JOINED -> { drawLine(color, Offset(x, a), Offset(x, h), width, cap = round); return }
+        LongSpan.END_JOINED -> { drawLine(color, Offset(x, 0f), Offset(x, h - a), width, cap = round); return }
+        LongSpan.THROUGH -> { drawLine(color, Offset(x, 0f), Offset(x, h), width); return }
+        else -> Unit
+    }
+    // La fine è lo specchio esatto dell'inizio: stesse misure, capovolte (Antonio).
+    fun y(v: Float) = if (span == LongSpan.START) v else h - v
+    drawLine(color, Offset(x, y(a)), Offset(x, y(mid + solid)), width, cap = round)
+    fadingDashes(color, x, y(mid + solid + 3.dp.toPx()), y(h), 0.9f, 0.1f, width)
+}
+
 /** Il pezzo di linea di una riga: sopra e/o sotto il centro, con il pallino (colore e grandezza) se c'è. */
 @Composable
 private fun TimelineGutter(
     modifier: Modifier, line: Color, dot: Pair<Color, Dp>?, top: Boolean, bottom: Boolean, segment: TripSegment? = null,
+    /** Un evento lungo: il pezzetto che sfuma, col suo colore. */
+    span: Pair<LongSpan, Color>? = null,
     /** La scala della pressione per pallino e pezzo colorato (letta mentre disegna); la linea grigia non si muove. */
     press: () -> Float = { 1f },
 ) {
@@ -630,6 +686,8 @@ private fun TimelineGutter(
             if (top) drawLine(line, Offset(x, 0f), Offset(x, mid), stroke)
             if (bottom) drawLine(line, Offset(x, mid), Offset(x, size.height), stroke)
             val k = press().coerceIn(0.5f, 1.2f)
+            // Prima la linea dell'evento lungo, poi il pallino del giorno sopra (resta anche dove la linea passa).
+            span?.let { (kind, color) -> longSpan(kind, color, x, TRIP_STROKE.toPx() * k) }
             dot?.let { (color, r) -> drawCircle(color, r.toPx() / 2 * k, Offset(x, mid)) }
             segment?.let { s ->
                 val a0 = s.from.toPx()

@@ -189,7 +189,7 @@ internal fun CalendarCard(
     TimelineCard(
         // Il nome in cima come le altre card (Antonio, 2026-11-12: prima era senza titolo), poi OGGI.
         "Agenda",
-        withExtras(shown.map { it.first }, extras.map { it.first }),
+        withExtras(shown.map { it.first }, extras.map { it.first }).keepJoinsWhole(),
         onOpenAll,
         empty = "Niente in programma.",
         // La card si allarga fino a diventare la pagina Calendario (e ci torna chiudendola).

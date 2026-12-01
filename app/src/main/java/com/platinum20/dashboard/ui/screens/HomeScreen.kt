@@ -219,7 +219,7 @@ fun HomeScreen(
     val calendar = remember(minute, agenda.today, weekAhead, notes, simRenewal) {
         dueDays(
             notes.tasks, notes.parcels, agenda.today.orEmpty() + weekAhead.values.flatten(),
-            simRenewal = simRenewal, withToday = true, notes = notes.notes,
+            simRenewal = simRenewal, withToday = true, notes = notes.notes, endRows = true,
         )
     }
     val briefing = remember(minute, weather.forecast, agenda.today, agenda.tomorrow, notes) {
