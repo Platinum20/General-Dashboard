@@ -44,6 +44,12 @@ object WhenHero {
         val day = start.toLocalDate()
         return if (allDay) {
             WhenText3(countdown(from, to, true, now, zone), dayName(day, today, long = true), "Tutto il giorno")
+        } else if (end.toLocalDate() != day && to - from >= 24 * 3_600_000L) {
+            // Più giorni (Antonio, 2026-12-01): in grande i due giorni, sotto le due ore e quanto dura in giorni.
+            val short = DateTimeFormatter.ofPattern("EEE d", Locale.ITALIAN)
+            fun d(z: java.time.ZonedDateTime) = z.format(short).replaceFirstChar { it.uppercase() }
+            WhenText3(countdown(from, to, false, now, zone), d(start) + " → " + d(end),
+                start.format(hour) + " → " + end.format(hour) + " · " + duration(to - from))
         } else {
             val big = start.format(hour) + (if (to > from) " – " + end.format(hour) else "")
             val sub = dayName(day, today, long = false) + (if (to > from) " · " + duration(to - from) else "")
@@ -122,7 +128,8 @@ object WhenHero {
         return when {
             min < 60 -> if (min == 1L) "1 minuto" else "$min minuti"
             min < 120 -> if (min % 60 == 0L) "1 ora" else "1 ora e ${min % 60}"
-            else -> "${(min + 30) / 60} ore"
+            min < 48 * 60 -> "${(min + 30) / 60} ore"
+            else -> "${(min + 12 * 60) / (24 * 60)} giorni"
         }
     }
 
@@ -131,6 +138,12 @@ object WhenHero {
         val d = Duration.ofMillis(ms)
         val h = d.toHours()
         val m = d.toMinutesPart()
+        // Da un giorno in su in giorni: "7 giorni e 1 ora", mai "169 ore" (Antonio).
+        if (h >= 24) {
+            val days = h / 24
+            val rest = h % 24
+            return (if (days == 1L) "1 giorno" else "$days giorni") + when (rest) { 0L -> ""; 1L -> " e 1 ora"; else -> " e $rest ore" }
+        }
         return when {
             h == 0L -> "$m min"
             m == 0 -> if (h == 1L) "1 ora" else "$h ore"

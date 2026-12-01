@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.667.0
+**Eventi di più giorni: pagina e ora**
+- La pagina di un evento lungo mostra i due giorni in grande («Lun 20 → Lun 27») e sotto le ore e quanto dura («8:00 → 9:00 · 7 giorni e 1 ora»)
+- Mentre è in corso dice «finisce tra 3 giorni», non più in ore
+- In Agenda, sulle voci Inizio e Fine l'ora sta sulla riga del nome, come per gli altri eventi
+
 ## 1.666.0
 **Agenda: eventi di più giorni**
 - Un evento con orario lungo da 24 ore in su ha due voci: una il giorno in cui inizia («Inizio · 7 d 1 h») e una il giorno in cui finisce («Fine»)
