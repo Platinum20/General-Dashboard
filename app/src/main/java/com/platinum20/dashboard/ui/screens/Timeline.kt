@@ -364,9 +364,10 @@ fun TimelineRow(
             Spacer(Modifier.width(10.dp))
         } else if (entry.time != null && entry.span == null) {
             // Le cose con un orario hanno l'ora nella colonna dell'icona (1.423): una colonna sola a sinistra.
+            // Stessa grandezza delle ore dei treni e degli eventi ([TripStop]): una sola misura per le ore (Antonio).
             Text(
                 entry.time,
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 modifier = Modifier.widthIn(min = 26.dp),
@@ -394,8 +395,9 @@ fun TimelineRow(
                 modifier = Modifier.sharedItem(SharedRows.key(sharedScope, entry.key)),
             )
             }
+            // La riga sotto come quella di mezzo degli eventi ("6 h 30 min"): stessa misura ovunque.
             entry.detail?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         entry.trailing?.let {
