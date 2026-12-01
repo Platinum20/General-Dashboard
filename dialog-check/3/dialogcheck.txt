@@ -1,0 +1,17 @@
+
+com.platinum20.dashboard.DialogBubbleCheck:.
+
+Time: 33.857
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-01 20:22:38.436  4031  4300 I DialogCheck: foto 01-quando
+12-01 20:22:43.004  4031  4300 I DialogCheck: foto 02-giorno-lontano
+12-01 20:22:47.260  4031  4300 I DialogCheck: foto 03-ora
+12-01 20:22:51.463  4031  4300 I DialogCheck: foto 04-password
+12-01 20:22:57.462  4031  4300 I DialogCheck: foto 05-password-tastiera
+12-01 20:23:01.673  4031  4300 I DialogCheck: foto 06-testo-lungo
