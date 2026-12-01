@@ -88,7 +88,7 @@ fun DatePickDialog(initial: LocalDate, onDismiss: () -> Unit, onConfirm: (LocalD
     CanvasDialog(
         onDismissRequest = onDismiss,
         title = { Text("Quale giorno") },
-        text = { DayChooser(date, today) { date = it } },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { DayChooser(date, today) { date = it } } },
         confirmButton = { ConfirmButton(onClick = { onConfirm(date) }) { Text(PickerDays.confirmLabel(date, null, today)) } },
         dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
     )

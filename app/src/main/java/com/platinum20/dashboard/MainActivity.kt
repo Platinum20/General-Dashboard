@@ -1863,6 +1863,8 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
     SaveToNotesLayer()
     com.platinum20.dashboard.ui.screens.VideoSettingsLayer()
     ActionBubbleLayer()
+    // Le finestre (password, nomi, giorno e ora…): lo stesso fumetto in basso, sopra la barra dei gesti.
+    com.platinum20.dashboard.ui.screens.DialogHostLayer()
     com.platinum20.dashboard.ui.screens.PlaylistNameLayer()
     WhatsNewLayer()
     CaptureFeedbackLayer(onNotes = currentRoute == Routes.NOTES)
