@@ -833,10 +833,6 @@ object NotesStore {
                         .apply { if (it.place.isNotEmpty()) put("place", it.place) }
                         .apply { it.firstYear?.let { y -> put("firstYear", y) } }
                         .apply { if (it.pinned) put("pinned", true) }
-                        .apply { it.pickup?.let { e -> put("pickup", e) } }
-                        .apply { it.window?.let { e -> put("window", e) } }
-                        .apply { if (it.returning) put("returning", true) }
-                        .apply { it.news?.let { e -> put("news", e.toString()) } }
                 )
             }
         })
@@ -871,6 +867,10 @@ object NotesStore {
                         .apply { it.expected?.let { e -> put("expected", e.toString()) } }
                         .apply { it.deliveredOn?.let { e -> put("deliveredOn", e.toString()) } }
                         .apply { if (it.pinned) put("pinned", true) }
+                        .apply { it.pickup?.let { e -> put("pickup", e) } }
+                        .apply { it.window?.let { e -> put("window", e) } }
+                        .apply { if (it.returning) put("returning", true) }
+                        .apply { it.news?.let { e -> put("news", e.toString()) } }
                 )
             }
         })
