@@ -60,6 +60,8 @@ object WhenText {
             days < 60 -> "tra $days giorni"
             else -> java.time.temporal.ChronoUnit.MONTHS.between(today, day).let { if (it <= 1) "tra un mese" else "tra $it mesi" }
         }
+        // Con la maiuscola come le altre righe sotto il nome ("Inizio", "Consegnato").
         return listOfNotNull(years?.let { "compie $it anni" }, distance).joinToString(" · ").ifEmpty { null }
+            ?.replaceFirstChar { it.uppercase() }
     }
 }

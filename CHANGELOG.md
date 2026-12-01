@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.668.0
+**Agenda più ordinata, Da fare con le date**
+- Le cose da fare con una data non stanno più nell'Agenda: restano in Da fare, in cima dalla più vicina, con il giorno e l'ora sotto («Oggi alle 18:00»); in ritardo in arancio. Compleanni, scadenze e i promemoria che si ripetono restano nell'Agenda
+- Pacchi: «Pacco Amazon» con lo stato sotto («Consegnato», «In ritardo da ieri» in arancio)
+- Le vacanze e le giornate intere di più giorni hanno Inizio e Fine come gli eventi lunghi
+- Tutti i nomi partono dallo stesso punto, anche quelli senza ora
+- Il treno ha una sola riga in mezzo («3 h 5 min · Intercity 614 · Carrozza 7 · Posto 2D»), il turno senza l'iconcina
+- La pagina del treno non ha più la linea partenza/arrivo: da dove a dove e il biglietto sono due righe come le altre, il ritardo sta sulla riga dell'ultimo rilevamento
+- «Compie 34 anni» con la maiuscola
+
 ## 1.667.0
 **Eventi di più giorni: pagina e ora**
 - La pagina di un evento lungo mostra i due giorni in grande («Lun 20 → Lun 27») e sotto le ore e quanto dura («8:00 → 9:00 · 7 giorni e 1 ora»)

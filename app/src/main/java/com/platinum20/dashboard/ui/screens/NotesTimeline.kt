@@ -53,7 +53,15 @@ internal data class DueRow(
 )
 
 /** Da 24 ore in su, con un orario: la fine va su una riga sua nel giorno in cui finisce, non attaccata all'inizio. */
-internal fun CalendarEvent.isLong(): Boolean = !allDay && end - begin >= 24 * 3_600_000L
+internal fun CalendarEvent.isLong(): Boolean =
+    if (allDay) end - begin > 25 * 3_600_000L else end - begin >= 24 * 3_600_000L
+
+/**
+ * Il giorno della voce «Fine»: per un evento di tutto il giorno la fine è la mezzanotte dopo l'ultimo giorno,
+ * quindi l'ultimo giorno è quello prima (la vacanza da dom 6 a mar 8 finisce mar 8, non mer 9).
+ */
+internal fun CalendarEvent.lastDay(zone: ZoneId): LocalDate =
+    Instant.ofEpochMilli(end).atZone(zone).toLocalDate().let { if (allDay) it.minusDays(1) else it }
 
 /** Un giorno della lista. [late] = "Scaduti" in cima; [day] null e non late = pacchi senza data, in fondo. */
 internal data class DueDay(
@@ -99,7 +107,7 @@ internal fun pastDays(
         if (at <= nowMs) rows += DueRow("task-${t.id}", dayOf(at), at, task = t)
     }
     // Un promemoria o una data che non si ripete, passato: resta nel suo giorno come un evento, non diventa "scaduto".
-    tasks.filter { !it.done && it.repeat == null && it.dueAt != null }.forEach { t ->
+    tasks.filter { !it.done && it.repeat == null && it.dueAt != null && !it.tickable }.forEach { t ->
         val day = t.day(zone) ?: return@forEach
         if (day.isBefore(today)) rows += DueRow("task-${t.id}", day, if (t.allDay) startOf(day) else t.dueAt!!, task = t)
     }
@@ -111,8 +119,8 @@ internal fun pastDays(
     events.filter { it.end <= nowMs }.distinctBy { it.eventId to it.begin }.forEach { e ->
         rows += DueRow("event-${e.eventId}-${e.begin}", dayOf(e.begin), if (e.allDay) startOf(dayOf(e.begin)) else e.begin, event = e)
         // Anche nel passato la fine di un evento lungo sta nel suo giorno.
-        if (e.isLong() && dayOf(e.end).isAfter(dayOf(e.begin)))
-            rows += DueRow("event-${e.eventId}-${e.begin}-end", dayOf(e.end), e.end, event = e, endOf = true)
+        if (e.isLong() && e.lastDay(zone).isAfter(dayOf(e.begin)))
+            rows += DueRow("event-${e.eventId}-${e.begin}-end", e.lastDay(zone), if (e.allDay) startOf(e.lastDay(zone)) else e.end, event = e, endOf = true)
     }
     return rows.filter { if (withToday) it.day!!.isBefore(today) else !it.day!!.isAfter(today) }
         .groupBy { it.day!! }.toSortedMap()
@@ -146,7 +154,7 @@ internal fun dueDays(
     val late = mutableListOf<DueRow>()
     val dated = mutableListOf<DueRow>()
     val undated = mutableListOf<DueRow>()
-    tasks.filter { !it.done && it.dueAt != null }.forEach { t ->
+    tasks.filter { !it.done && it.dueAt != null && !it.tickable }.forEach { t ->
         // Come un evento: la prossima volta; di un giorno passato e non ripetuto sta nel passato, mai fra gli scaduti.
         val next = t.nextAt(today, zone) ?: return@forEach
         val day = next.toLocalDate()
@@ -167,8 +175,9 @@ internal fun dueDays(
         // Un evento lungo ha solo due voci, inizio e fine (Antonio, 2026-12-01): l'inizio nel suo giorno, la fine nel
         // suo; nei giorni in mezzo non compare. Se è già iniziato, l'inizio sta nel passato ([pastDays]).
         if (endRows && e.isLong()) {
-            if (!dayOf(e.begin).isBefore(today)) dated += DueRow("event-${e.eventId}-${e.begin}", dayOf(e.begin), e.begin, event = e)
-            dated += DueRow("event-${e.eventId}-${e.begin}-end", dayOf(e.end), e.end, event = e, endOf = true)
+            // Anche le giornate intere di più giorni (la vacanza): Inizio e Fine come gli altri (revisione 2026-12-01).
+            if (!dayOf(e.begin).isBefore(today)) dated += DueRow("event-${e.eventId}-${e.begin}", dayOf(e.begin), if (e.allDay) startOf(dayOf(e.begin)) else e.begin, event = e)
+            dated += DueRow("event-${e.eventId}-${e.begin}-end", e.lastDay(zone), if (e.allDay) startOf(e.lastDay(zone)) else e.end, event = e, endOf = true)
             return@forEach
         }
         // Un evento iniziato ieri e ancora in corso conta oggi.
@@ -186,7 +195,8 @@ internal fun dueDays(
             // Cose in ritardo, eventi, turni e treni di oggi tutti insieme in ordine d'orario (Antonio, 1.400).
             addAll((late.sortedBy { it.at }.map { it.copy(day = today, overdueFrom = it.day) } +
                 dated.filter { it.day == today }).sortedBy { it.at })
-            tasks.filter { !it.done && it.dueAt == null }.sortedBy { it.createdAt }
+            // Le cose da fare, con la data per prime dalla più vicina (in Da fare, non sulla linea: [isLoose]).
+            tasks.filter { !it.done && it.tickable }.sortedWith(compareBy<TaskItem>({ it.dueAt == null }, { it.dueAt ?: 0L }, { it.createdAt }))
                 .forEach { t -> add(DueRow("task-${t.id}", today, Long.MAX_VALUE, task = t)) }
             undated.forEach { add(it.copy(day = today)) }
             // Le cose spuntate oggi restano in Oggi, segnate fatte (Antonio).
@@ -314,6 +324,20 @@ internal fun CalendarInvite(onAllow: () -> Unit, onLater: () -> Unit) {
     }
 }
 
+/** "A", "A e B", "A, B e C". */
+internal fun andList(names: List<String>): String =
+    if (names.size <= 1) names.joinToString() else names.dropLast(1).joinToString(", ") + " e " + names.last()
+
+/**
+ * Le righe del viaggio nella pagina del treno, senza la linea partenza/arrivo (Antonio, A, 2026-12-01):
+ * da dove a dove (col giorno se arriva un altro giorno e il cambio), poi il biglietto. Ore, durata e
+ * orari programmati stanno nel blocco colorato; il ritardo nella riga dell'ultimo rilevamento.
+ */
+internal fun trainPageRows(stops: TripStops, trip: com.platinum20.dashboard.calendar.Trip): List<String> = listOfNotNull(
+    (if (trip.from == null) "Per ${stops.to}" else "${stops.from} → ${stops.to}") + trip.via.takeIf { it.isNotEmpty() }?.let { " · cambio a " + andList(it) }.orEmpty(),
+    stops.below,
+)
+
 /**
  * Un evento con inizio e fine sulla linea del tempo, come i treni (Antonio): in alto l'ora d'inizio e il nome
  * (per un treno la stazione di partenza), in basso l'ora di fine (per un treno l'arrivo), in mezzo quanto dura
@@ -321,10 +345,6 @@ internal fun CalendarInvite(onAllow: () -> Unit, onLater: () -> Unit) {
  * [labels] = sulla pagina dell'evento, dove il nome c'è già: "Inizio" e "Fine" al posto del nome.
  * Null per gli eventi di tutto il giorno o senza durata: quelli restano una riga semplice.
  */
-/** "A", "A e B", "A, B e C". */
-internal fun andList(names: List<String>): String =
-    if (names.size <= 1) names.joinToString() else names.dropLast(1).joinToString(", ") + " e " + names.last()
-
 internal fun tripStops(
     event: CalendarEvent,
     today: LocalDate,
@@ -467,7 +487,7 @@ internal fun timelineEntries(
                 r.event != null -> com.platinum20.dashboard.today.BriefKind.EVENT to RowText.event(r.event)
                 // Pacchi e rinnovo SIM sono eventi del giorno (Antonio): stessa riga e stesso filtro degli eventi.
                 r.parcel != null -> com.platinum20.dashboard.today.BriefKind.EVENT to
-                    (if (g.past) "Arrivato: " else if (r.parcel.expected == null) "In arrivo: " else "Arriva: ") + r.parcel.title
+                    "Pacco " + r.parcel.title
                 r.simRenewal -> com.platinum20.dashboard.today.BriefKind.EVENT to com.platinum20.dashboard.today.Upcoming.SIM_RENEWAL
                 else -> com.platinum20.dashboard.today.BriefKind.FREE to ""
             }
@@ -503,8 +523,8 @@ internal fun timelineEntries(
                 later = i == 0 && later,
                 divider = i == 0 && dayAfterDay && !r.today,
                 time = when {
-                    r.task != null && r.overdueFrom == null && !r.task.allDay -> r.task.dueAt?.takeIf { !g.late && !g.past }?.time()
-                    r.event != null && r.endOf -> r.event.end.time()
+                    r.task != null && r.overdueFrom == null && !r.task.allDay -> r.task.dueAt?.takeIf { !g.late }?.time()
+                    r.event != null && r.endOf -> r.event.end.takeIf { !r.event.allDay }?.time()
                     r.event != null && !r.event.allDay -> r.event.begin.time()
                     else -> null
                 },
@@ -513,10 +533,12 @@ internal fun timelineEntries(
                 detail = r.task?.takeIf { it.allDay && !g.past && day != null }
                     ?.let { com.platinum20.dashboard.notes.WhenText.dateLine(it.yearsAtNext(today, zone), day!!, today) }
                     ?: longLine
+                    ?: r.parcel?.let { parcelLine(it, g.past, today) }
                     ?: r.note?.let(::photoLine)
                     ?: memo?.takeIf { stops == null },
                 // Nel calendario restano solo le foto (1.482): i video e gli articoli salvati stanno in Media e in News.
                 image = r.note?.photo?.takeIf { it.isNotEmpty() },
+                detailUrgent = r.parcel?.let { !g.past && it.expected?.isBefore(today) == true } == true,
             ) to r
         }
     })
@@ -551,7 +573,22 @@ internal fun List<TimelineEntry>.keepJoinsWhole(): List<TimelineEntry> = mapInde
 }
 
 /** La riga sotto l'inizio di un evento lungo: "Inizio · 7 d 1 h" (la fine ha la sua voce, con "Fine"). */
-internal fun longEventLine(e: CalendarEvent): String = "Inizio · " + com.platinum20.dashboard.calendar.Trips.duration(e.begin, e.end)
+/**
+ * La riga sotto un pacco (revisione Agenda 2026-12-01): il nome è «Pacco Amazon», lo stato sta qui.
+ * Consegnato nel passato, in ritardo (in arancio) se doveva arrivare un giorno prima, senza data se non si sa.
+ * Il pacco atteso oggi non ha riga: sta già sotto OGGI.
+ */
+internal fun parcelLine(p: com.platinum20.dashboard.notes.Parcel, past: Boolean, today: LocalDate): String? = when {
+    past -> "Consegnato"
+    p.expected == null -> "Senza data di arrivo"
+    p.expected.isBefore(today) -> java.time.temporal.ChronoUnit.DAYS.between(p.expected, today)
+        .let { if (it == 1L) "In ritardo da ieri" else "In ritardo da $it giorni" }
+    else -> null
+}
+
+internal fun longEventLine(e: CalendarEvent): String = "Inizio · " +
+    if (e.allDay) ((e.end - e.begin + 12 * 3_600_000L) / 86_400_000L).let { "$it giorni" }
+    else com.platinum20.dashboard.calendar.Trips.duration(e.begin, e.end)
 
 /** Una riga della linea del tempo delle Note: un promemoria da spuntare o una nota. */
 internal data class UndatedRow(val task: TaskItem? = null, val note: com.platinum20.dashboard.notes.Note? = null)
@@ -718,7 +755,18 @@ internal data class LooseItem(
     val at: Long? = null,
     /** Un video, un brano o un podcast salvato (2026-11-21, Antonio): sta anche in Appunti, con la sua copertina. */
     val saved: com.platinum20.dashboard.capture.SavedLinks.Later? = null,
+    /** La riga sotto in arancio: una cosa da fare con data già passata ("Ieri alle 09:00"). */
+    val urgent: Boolean = false,
 )
+
+/**
+ * Quando va fatta una cosa da fare con data, sotto il nome in Da fare (Antonio, 2026-12-01):
+ * "Oggi alle 18:00", "Ieri alle 09:00", "Ven 4 alle 10:00".
+ */
+internal fun todoWhen(dueAt: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
+    val at = Instant.ofEpochMilli(dueAt).atZone(zone)
+    return com.platinum20.dashboard.today.Upcoming.dayLabel(at.toLocalDate(), today) + " alle " + at.format(DateTimeFormatter.ofPattern("HH:mm"))
+}
 
 /**
  * Le fissate prima di tutto, di qualsiasi tipo (Antonio, 2026-11-13: prima una nota fissata restava sotto le cose da
@@ -733,7 +781,11 @@ internal fun List<LooseItem>.pinnedFirst(): List<LooseItem> = sortedByDescending
 internal fun looseItems(groups: List<DueDay>, notes: List<com.platinum20.dashboard.notes.Note>, today: LocalDate): List<LooseItem> {
     val rows = groups.filter { it.day == today && !it.past && !it.late }.flatMap { g -> g.rows.filter(::isLoose) }.distinctBy { it.key }
     val todo = rows.filter { it.task != null }.map { r ->
-        LooseItem(r.key, LooseKind.TODO, r.task!!.text, r.task.notes.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }, done = r.task.done, row = r, pinned = r.task.pinned)
+        val due = r.task!!.dueAt?.takeIf { !r.task.done }
+        LooseItem(r.key, LooseKind.TODO, r.task.text,
+            due?.let { todoWhen(it, today) } ?: r.task.notes.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() },
+            done = r.task.done, row = r, pinned = r.task.pinned,
+            urgent = due != null && Instant.ofEpochMilli(due).atZone(ZoneId.systemDefault()).toLocalDate().isBefore(today))
     }
     val dated = buildList<Pair<Pair<Boolean, Long>, LooseItem>> {
         rows.mapNotNull { r -> r.note?.takeIf { it.archivedAt == null }?.let { r to it } }.forEach { (r, n) ->

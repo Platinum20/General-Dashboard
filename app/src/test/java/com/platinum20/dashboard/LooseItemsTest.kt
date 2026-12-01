@@ -48,8 +48,8 @@ class LooseItemsTest {
                 DueRow("parcel-5", today, 6L, parcel = Parcel(5, "Libro", expected = today)),
             )),
         )
-        // 1.532: i pacchi senza data restano nel Calendario, sotto OGGI.
-        assertEquals(listOf("today", "task-2", "parcel-4", "parcel-5"), groups.withoutLoose().single().rows.map { it.key })
+        // 1.532: i pacchi senza data restano nel Calendario, sotto OGGI. La cosa da fare con l'ora sta in Da fare (2026-12-01).
+        assertEquals(listOf("today", "parcel-4", "parcel-5"), groups.withoutLoose().single().rows.map { it.key })
     }
 
     @Test fun tuttoInsiemeNellOrdineGiusto() {
@@ -94,8 +94,8 @@ class LooseItemsTest {
             TaskItem(3, "Banca", createdAt = 3, done = true, doneAt = 200),
             TaskItem(4, "Dentista", createdAt = 4, dueAt = 5L, done = true, doneAt = 300),
         )
-        // Solo le cose senza data spuntate, dalla più recente; quelle con data passano da sole.
-        assertEquals(listOf("task-3", "task-2"), archivedItems(tasks).map { it.key })
+        // Le cose da fare spuntate, con o senza data, dalla più recente (stanno tutte in Da fare, 2026-12-01).
+        assertEquals(listOf("task-4", "task-3", "task-2"), archivedItems(tasks).map { it.key })
         val card = listOf(LooseItem("a", LooseKind.TODO, "A"), LooseItem("b", LooseKind.TODO, "B", done = true))
         assertEquals(listOf("a"), card.pending().map { it.key })
     }

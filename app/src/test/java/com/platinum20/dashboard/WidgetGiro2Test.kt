@@ -35,6 +35,8 @@ class WidgetGiro2Test {
     private val today = LocalDate.of(2026, 11, 21)
     private val evening = LocalDateTime.of(2026, 11, 21, 18, 0)
     private fun ms(h: Int, day: Int = 21) = LocalDateTime.of(2026, 11, day, h, 0).atZone(zone).toInstant().toEpochMilli()
+    // Eventi di un'ora: le cose da fare con data stanno in Da fare, non nel calendario (2026-12-01).
+    private fun ev(id: Long, title: String, at: Long) = com.platinum20.dashboard.calendar.CalendarEvent(id, title, at, at + 3_600_000L, false, "", 0)
 
     private fun todo(id: Long, text: String, line: String? = null): LooseItem {
         val task = TaskItem(id, text, createdAt = 0)
@@ -75,10 +77,10 @@ class WidgetGiro2Test {
 
     @Test fun laProssimaCosaDelWidgetOggi() {
         val now = ms(12)
-        val past = TaskItem(1, "Commercialista", createdAt = 0, dueAt = ms(9))
-        val later = TaskItem(2, "Dentista", createdAt = 0, dueAt = ms(15))
-        val tomorrow = TaskItem(3, "Turno", createdAt = 0, dueAt = ms(7, day = 22))
-        fun days(vararg t: TaskItem) = dueDays(t.toList(), emptyList(), emptyList(), now = LocalDateTime.of(2026, 11, 21, 12, 0), zone = zone, withToday = true)
+        val past = ev(1, "Commercialista", ms(9))
+        val later = ev(2, "Dentista", ms(15))
+        val tomorrow = ev(3, "Turno", ms(7, day = 22))
+        fun days(vararg e: com.platinum20.dashboard.calendar.CalendarEvent) = dueDays(emptyList(), emptyList(), e.toList(), now = LocalDateTime.of(2026, 11, 21, 12, 0), zone = zone, withToday = true)
         // Oggi: la prima con un orario non ancora passata.
         assertEquals("15:00 · Dentista", AgendaRows.next(days(past, later, tomorrow), now, zone))
         // Finito oggi: la prima di domani, col giorno davanti.
@@ -97,14 +99,15 @@ class WidgetGiro2Test {
 
     @Test fun ilContoDelCalendarioComeLaCard() {
         val now = LocalDateTime.of(2026, 11, 21, 12, 0)
-        val dated = listOf(
-            TaskItem(1, "Dentista", createdAt = 0, dueAt = ms(15)),
-            TaskItem(2, "Affitto", createdAt = 0, dueAt = ms(9, day = 28)),
-            // Dicembre non conta, e le cose senza data stanno in Da fare.
-            TaskItem(3, "Regali", createdAt = 0, dueAt = LocalDateTime.of(2026, 12, 3, 9, 0).atZone(zone).toInstant().toEpochMilli()),
-            TaskItem(4, "Latte", createdAt = 0),
+        val events = listOf(
+            ev(1, "Dentista", ms(15)),
+            ev(2, "Affitto", ms(9, day = 28)),
+            // Dicembre non conta.
+            ev(3, "Regali", LocalDateTime.of(2026, 12, 3, 9, 0).atZone(zone).toInstant().toEpochMilli()),
         )
-        val days = dueDays(dated, emptyList(), emptyList(), now = now, zone = zone, withToday = true)
+        // Le cose da fare, con o senza data, stanno in Da fare: non contano.
+        val todos = listOf(TaskItem(4, "Latte", createdAt = 0), TaskItem(5, "Bolletta", createdAt = 0, dueAt = ms(16)))
+        val days = dueDays(todos, emptyList(), events, now = now, zone = zone, withToday = true)
         assertEquals(2, AgendaRows.monthCount(days, today))
         assertNull(AgendaRows.monthCount(dueDays(emptyList(), emptyList(), emptyList(), now = now, zone = zone, withToday = true), today))
     }
