@@ -48,6 +48,9 @@ jobs:
             adb shell settings put secure show_ime_with_hard_keyboard 1
             adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || true
             adb shell cmd uimode night yes || true
+            adb shell settings put global hide_error_dialogs 1 || true
+            sleep 20
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             sleep 3
             for p in RECORD_AUDIO READ_CALENDAR WRITE_CALENDAR POST_NOTIFICATIONS; do adb shell pm grant com.platinum20.dashboard android.permission.$p || true; done
             adb shell am instrument -w -e class com.platinum20.dashboard.DialogBubbleCheck com.platinum20.dashboard.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt || true
