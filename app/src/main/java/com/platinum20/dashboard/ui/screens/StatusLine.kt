@@ -62,7 +62,7 @@ fun StatusLine(status: LinkStatus, action: String?, onAction: (() -> Unit)?, mod
     AnimatedVisibility(shown, enter = fadeIn(Motion.settle()) + expandVertically(Motion.settle(), expandFrom = Alignment.Top), modifier = modifier) {
         val warn = status.kind == LinkStatus.Kind.EXPIRED
         // Arancio = attenzione (regola dei colori): l'accesso scaduto; il dato solo vecchio resta grigio.
-        val tint = if (warn) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
+        val tint = if (warn) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant
         Row(
             Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = start, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

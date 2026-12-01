@@ -914,9 +914,10 @@ fun CardSection(
 /** Campi di testo sulla carta: fondo della card e bordo sottile, l'accento solo quando si scrive. */
 @Composable
 fun canvasFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
-    unfocusedContainerColor = MaterialTheme.colorScheme.glassCard,
-    focusedContainerColor = MaterialTheme.colorScheme.glassCard,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+    // Nel fumetto ([CanvasDialog]) il campo è un velo di vetro senza riquadro, come la mockup di dicembre.
+    unfocusedContainerColor = if (LocalInBubble.current) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f) else MaterialTheme.colorScheme.glassCard,
+    focusedContainerColor = if (LocalInBubble.current) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f) else MaterialTheme.colorScheme.glassCard,
+    unfocusedBorderColor = if (LocalInBubble.current) Color.Transparent else MaterialTheme.colorScheme.outlineVariant,
     // I segnaposto nel grigio del testo (1.402): quello dei bordi era sotto il contrasto minimo, al sole non si leggeva.
     unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
     focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1307,8 +1308,8 @@ fun ConfirmButton(
 ) = androidx.compose.material3.Button(
     onClick = onClick,
     enabled = enabled,
-    modifier = modifier.bouncyPress(),
-    shape = CircleShape,
+    modifier = modifier.barButton().bouncyPress(),
+    shape = barShape(),
     colors = if (danger) {
         androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.error,
@@ -1328,15 +1329,40 @@ fun DismissButton(
     enabled: Boolean = true,
     danger: Boolean = false,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) = androidx.compose.material3.TextButton(
-    onClick = onClick,
-    enabled = enabled,
-    modifier = modifier,
-    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-        contentColor = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-    ),
-    content = content,
-)
+) {
+    val ink = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    if (LocalInBubble.current) {
+        // Nel fumetto: il tasto di vetro della barra, come «Indietro» dei menu.
+        androidx.compose.material3.Button(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier.barButton().bouncyPress(),
+            shape = barShape(),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = ink.copy(alpha = if (danger) 0.14f else 0.08f),
+                contentColor = ink,
+            ),
+            content = content,
+        )
+    } else {
+        androidx.compose.material3.TextButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier,
+            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = ink),
+            content = content,
+        )
+    }
+}
+
+/** Nella barra del fumetto ([CanvasDialog]) i tasti riempiono il loro posto e sono alti come quelli dei menu. */
+@Composable
+private fun Modifier.barButton(): Modifier =
+    if (LocalInBubble.current) fillMaxWidth().heightIn(min = 56.dp) else this
+
+@Composable
+private fun barShape(): androidx.compose.ui.graphics.Shape =
+    if (LocalInBubble.current) androidx.compose.foundation.shape.RoundedCornerShape(16.dp) else CircleShape
 
 /** Un'azione di riga che toglie qualcosa ("Esci"): testo rosso, il livello più basso dei tre. */
 @Composable

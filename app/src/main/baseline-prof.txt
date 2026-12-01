@@ -1,0 +1,12 @@
+# Profilo di avvio di Canvas: il codice dell'app compilato subito al primo avvio invece che a pezzi mentre si usa,
+# così l'apertura e i primi scroll di Home, Agenda e note non scattano. Le librerie (Compose, Media3…) portano il loro.
+HSPLcom/platinum20/dashboard/MainActivity**->**(**)**
+HSPLcom/platinum20/dashboard/ui/**->**(**)**
+HSPLcom/platinum20/dashboard/settings/**->**(**)**
+HSPLcom/platinum20/dashboard/today/**->**(**)**
+HSPLcom/platinum20/dashboard/notes/**->**(**)**
+HSPLcom/platinum20/dashboard/calendar/**->**(**)**
+HSPLcom/platinum20/dashboard/weather/**->**(**)**
+HSPLcom/platinum20/dashboard/capture/**->**(**)**
+HSPLcom/platinum20/dashboard/media/**->**(**)**
+Lcom/platinum20/dashboard/**;

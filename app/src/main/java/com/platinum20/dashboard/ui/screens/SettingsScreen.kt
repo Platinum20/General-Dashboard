@@ -930,22 +930,15 @@ private fun MorningSettings() {
     }
 
     if (pickTime) {
-        val state = rememberTimePickerState(initialHour = morning.hour, initialMinute = morning.minute, is24Hour = true)
-        CanvasDialog(
-            onDismissRequest = { pickTime = false },
-            title = { Text("Orario della notifica") },
-            text = { TimePicker(state = state) },
-            confirmButton = {
-                ConfirmButton(onClick = {
-                    AppSettings.setMorning(morning.copy(hour = state.hour, minute = state.minute))
-                    MorningWorker.schedule(context)
-                    pickTime = false
-                }) { Text("OK") }
-            },
-            dismissButton = {
-                DismissButton(onClick = { pickTime = false }) { Text("Annulla") }
-            },
-        )
+        TimePickDialog(
+            initial = java.time.LocalTime.of(morning.hour, morning.minute),
+            onDismiss = { pickTime = false },
+            title = "Orario della notifica",
+        ) { t ->
+            AppSettings.setMorning(morning.copy(hour = t.hour, minute = t.minute))
+            MorningWorker.schedule(context)
+            pickTime = false
+        }
     }
 }
 

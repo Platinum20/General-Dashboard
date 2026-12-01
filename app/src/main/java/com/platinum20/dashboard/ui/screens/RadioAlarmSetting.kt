@@ -67,7 +67,7 @@ internal fun RadioAlarmSetting() {
         },
     )
     if (editing) {
-        val time = rememberTimePickerState(initialHour = alarm.hour, initialMinute = alarm.minute, is24Hour = true)
+        var time by remember { mutableStateOf(java.time.LocalTime.of(alarm.hour, alarm.minute)) }
         var weekdays by remember { mutableStateOf(alarm.weekdaysOnly) }
         var station by remember { mutableStateOf<RadioStation?>(suggested) }
         CanvasDialog(
@@ -75,7 +75,7 @@ internal fun RadioAlarmSetting() {
             title = { Text("Sveglia con la radio") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TimePicker(state = time)
+                    TimeChooser(time) { time = it }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CanvasChip(selected = weekdays, onClick = { weekdays = true }, label = "Lun-ven")
                         CanvasChip(selected = !weekdays, onClick = { weekdays = false }, label = "Tutti i giorni")

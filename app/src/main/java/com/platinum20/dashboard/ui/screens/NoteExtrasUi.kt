@@ -216,12 +216,12 @@ internal fun rememberNoteExtras(): NoteExtras {
                 }
             },
             confirmButton = {
-                TextButton(enabled = query.isNotBlank(), onClick = {
+                ConfirmButton(enabled = query.isNotBlank(), onClick = {
                     extras.searchFor = null
                     extras.search(id, query.trim())
                 }) { Text("Cerca") }
             },
-            dismissButton = { TextButton(onClick = { extras.searchFor = null }) { Text("Annulla") } },
+            dismissButton = { DismissButton(onClick = { extras.searchFor = null }) { Text("Annulla") } },
         )
     }
     return extras
