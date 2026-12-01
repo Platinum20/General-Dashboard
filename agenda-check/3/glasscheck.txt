@@ -1,0 +1,51 @@
+
+com.platinum20.dashboard.DettagliCheck:.
+
+Time: 34.048
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.DettagliCheck:.
+
+Time: 33.205
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-01 23:42:07.631  3692  3972 I AgendaCheck: shot dynamic-scuro-1-pacco-ritiro
+12-01 23:42:10.081  3692  3972 I AgendaCheck: shot dynamic-scuro-2-pacco-fascia
+12-01 23:42:12.707  3692  3972 I AgendaCheck: shot dynamic-scuro-3-treno
+12-01 23:42:14.492  3692  3972 I AgendaCheck: shot dynamic-scuro-4-bolla
+12-01 23:42:16.253  3692  3972 I AgendaCheck: shot dynamic-scuro-5-salvato
+12-01 23:42:18.247  3692  3972 I AgendaCheck: shot canvas-scuro-1-pacco-ritiro
+12-01 23:42:19.950  3692  3972 I AgendaCheck: shot canvas-scuro-2-pacco-fascia
+12-01 23:42:21.718  3692  3972 I AgendaCheck: shot canvas-scuro-3-treno
+12-01 23:42:23.263  3692  3972 I AgendaCheck: shot canvas-scuro-4-bolla
+12-01 23:42:24.976  3692  3972 I AgendaCheck: shot canvas-scuro-5-salvato
+12-01 23:42:26.878  3692  3972 I AgendaCheck: shot amoled-scuro-1-pacco-ritiro
+12-01 23:42:28.767  3692  3972 I AgendaCheck: shot amoled-scuro-2-pacco-fascia
+12-01 23:42:30.834  3692  3972 I AgendaCheck: shot amoled-scuro-3-treno
+12-01 23:42:32.333  3692  3972 I AgendaCheck: shot amoled-scuro-4-bolla
+12-01 23:42:34.173  3692  3972 I AgendaCheck: shot amoled-scuro-5-salvato
+12-01 23:42:34.269  3692  3972 I AgendaCheck: done
+12-01 23:42:47.028  5359  5394 I AgendaCheck: shot dynamic-chiaro-1-pacco-ritiro
+12-01 23:42:49.310  5359  5394 I AgendaCheck: shot dynamic-chiaro-2-pacco-fascia
+12-01 23:42:51.782  5359  5394 I AgendaCheck: shot dynamic-chiaro-3-treno
+12-01 23:42:53.628  5359  5394 I AgendaCheck: shot dynamic-chiaro-4-bolla
+12-01 23:42:55.487  5359  5394 I AgendaCheck: shot dynamic-chiaro-5-salvato
+12-01 23:42:57.639  5359  5394 I AgendaCheck: shot canvas-chiaro-1-pacco-ritiro
+12-01 23:42:59.349  5359  5394 I AgendaCheck: shot canvas-chiaro-2-pacco-fascia
+12-01 23:43:01.147  5359  5394 I AgendaCheck: shot canvas-chiaro-3-treno
+12-01 23:43:02.692  5359  5394 I AgendaCheck: shot canvas-chiaro-4-bolla
+12-01 23:43:04.470  5359  5394 I AgendaCheck: shot canvas-chiaro-5-salvato
+12-01 23:43:06.430  5359  5394 I AgendaCheck: shot amoled-chiaro-1-pacco-ritiro
+12-01 23:43:08.236  5359  5394 I AgendaCheck: shot amoled-chiaro-2-pacco-fascia
+12-01 23:43:10.204  5359  5394 I AgendaCheck: shot amoled-chiaro-3-treno
+12-01 23:43:11.728  5359  5394 I AgendaCheck: shot amoled-chiaro-4-bolla
+12-01 23:43:13.212  5359  5394 I AgendaCheck: shot amoled-chiaro-5-salvato
+12-01 23:43:13.256  5359  5394 I AgendaCheck: done
