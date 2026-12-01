@@ -241,6 +241,7 @@ fun TimelineRow(
         entry.dayLabel!!, start, line, top,
         rule = true,
         late = entry.late, past = entry.past,
+        through = Color(entry.dotColor()).copy(alpha = if (entry.past) 0.55f else 1f).takeIf { entry.span == LongSpan.END_JOINED && entry.trip == null },
     )
     if (entry.todayHeader) {
         TimelineNowMarker(modifier.padding(start = start, end = start), total = entry.trailing, onClick = { haptic(Haptic.TICK); onClick() }, top = top)
@@ -597,7 +598,9 @@ private fun dayLabelColor(late: Boolean, past: Boolean): Color = when {
  * del tempo, come OGGI e i mesi: separa dal giorno prima.
  */
 @Composable
-private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, late: Boolean, past: Boolean) {
+private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, late: Boolean, past: Boolean,
+    /** La linea di un evento lungo che passa di qui ([LongSpan.END_JOINED]): niente pallino, la linea piena. */
+    through: Color? = null) {
     val color = dayLabelColor(late, past)
     val dot = when {
         past -> MaterialTheme.colorScheme.outline
@@ -609,7 +612,8 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Il pallino sulla linea a sinistra, il nome e poi il filo fino in fondo: "● Domani ———" (1.465).
-        TimelineGutter(Modifier.fillMaxHeight(), line, dot = dot to DAY_DOT, top = top, bottom = true)
+        TimelineGutter(Modifier.fillMaxHeight(), line, dot = if (through != null) null else dot to DAY_DOT, top = top, bottom = true,
+            span = through?.let { LongSpan.THROUGH to it })
         Spacer(Modifier.width(6.dp))
         Text(label, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
         Spacer(Modifier.width(10.dp))
@@ -621,7 +625,13 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
  * Il pezzetto di linea di un evento lungo (Antonio, 2026-12-01): sulla voce d'inizio una lineetta e poi il
  * tratteggio che sfuma; sulla voce di fine il tratteggio e poi la lineetta. Resta dentro la sua riga.
  */
-enum class LongSpan { START, END }
+enum class LongSpan {
+    START, END,
+    /** Inizio e Fine attaccate, senza niente in mezzo: la linea piena le unisce ([joinLongSpans]). */
+    START_JOINED, END_JOINED,
+    /** Il giorno della fine, attraversato dalla linea. */
+    THROUGH,
+}
 
 /** Trattini che sfumano da [from] a [to] (y), con l'opacità che va da [a0] a [a1]. */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.fadingDashes(color: Color, x: Float, from: Float, to: Float, a0: Float, a1: Float, width: Float) {
@@ -645,9 +655,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.longSpan(span: Long
     val h = size.height
     val solid = 7.dp.toPx()
     val round = androidx.compose.ui.graphics.StrokeCap.Round
+    val a = minOf(6.dp.toPx(), mid)
+    when (span) {
+        LongSpan.START_JOINED -> { drawLine(color, Offset(x, a), Offset(x, h), width, cap = round); return }
+        LongSpan.END_JOINED -> { drawLine(color, Offset(x, 0f), Offset(x, h - a), width, cap = round); return }
+        LongSpan.THROUGH -> { drawLine(color, Offset(x, 0f), Offset(x, h), width); return }
+        else -> Unit
+    }
     // La fine è lo specchio esatto dell'inizio: stesse misure, capovolte (Antonio).
     fun y(v: Float) = if (span == LongSpan.START) v else h - v
-    val a = minOf(6.dp.toPx(), mid)
     drawLine(color, Offset(x, y(a)), Offset(x, y(mid + solid)), width, cap = round)
     fadingDashes(color, x, y(mid + solid + 3.dp.toPx()), y(h), 0.9f, 0.1f, width)
 }

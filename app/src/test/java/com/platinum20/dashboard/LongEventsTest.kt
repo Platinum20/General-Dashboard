@@ -4,6 +4,7 @@ import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.Trips
 import com.platinum20.dashboard.ui.screens.LongSpan
 import com.platinum20.dashboard.ui.screens.dueDays
+import com.platinum20.dashboard.ui.screens.keepJoinsWhole
 import com.platinum20.dashboard.ui.screens.pastDays
 import com.platinum20.dashboard.ui.screens.longEventLine
 import com.platinum20.dashboard.ui.screens.timelineEntries
@@ -34,10 +35,21 @@ class LongEventsTest {
         assertEquals("08:00", start.time)
         assertNull(start.trip)
         assertEquals("Inizio · 7 d 1 h", start.detail)
-        assertEquals(LongSpan.START, start.span)
+        // Niente in mezzo: la linea le unisce.
+        assertEquals(LongSpan.START_JOINED, start.span)
         assertEquals("09:00", end.time)
         assertEquals("Fine", end.detail)
-        assertEquals(LongSpan.END, end.span)
+        assertEquals(LongSpan.END_JOINED, end.span)
+        // Tagliata dopo l'inizio (card in Home): torna lineetta e tratteggio.
+        assertEquals(LongSpan.START, listOf(start).keepJoinsWhole().single().span)
+    }
+
+    /** Con qualcosa in mezzo: lineetta e tratteggio, non unite. */
+    @Test fun somethingInBetweenNotJoined() {
+        val dinner = CalendarEvent(9, "Cena", ms(LocalDateTime.of(2026, 7, 22, 21, 0)), ms(LocalDateTime.of(2026, 7, 22, 23, 0)), false, "", 0)
+        val days = dueDays(emptyList(), emptyList(), listOf(reunion, dinner), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true, endRows = true)
+        val spans = timelineEntries(days, LocalDate.of(2026, 7, 19), zone).mapNotNull { it.first.span }
+        assertEquals(listOf(LongSpan.START, LongSpan.END), spans)
     }
 
     /** In corso: sotto OGGI non compare, l'inizio resta nel suo giorno (passato), la fine nel suo. */

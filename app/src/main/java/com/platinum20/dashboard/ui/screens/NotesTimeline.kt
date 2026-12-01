@@ -425,7 +425,7 @@ internal fun timelineEntries(
     var shown: java.time.YearMonth? = null
     var reachedNow = false
     var rowsBefore = 0
-    return groups.flatMap { g ->
+    return joinLongSpans(groups.flatMap { g ->
         val dayAfterDay = rowsBefore > 0
         rowsBefore += g.rows.size
         val day = g.day
@@ -519,6 +519,34 @@ internal fun timelineEntries(
                 image = r.note?.photo?.takeIf { it.isNotEmpty() },
             ) to r
         }
+    })
+}
+
+/**
+ * Inizio e Fine una subito dopo l'altra, senza niente in mezzo sulla linea (Antonio, 2026-12-01): la linea va
+ * dritta dall'una all'altra invece di spezzarsi col tratteggio. I giorni vuoti non contano, non hanno righe.
+ */
+internal fun joinLongSpans(rows: List<Pair<TimelineEntry, DueRow>>): List<Pair<TimelineEntry, DueRow>> =
+    rows.mapIndexed { i, (e, r) ->
+        val next = rows.getOrNull(i + 1)?.second
+        val prev = rows.getOrNull(i - 1)?.second
+        when {
+            e.span == LongSpan.START && next?.endOf == true && next.key == r.key + "-end" -> e.copy(span = LongSpan.START_JOINED) to r
+            e.span == LongSpan.END && prev != null && !prev.endOf && r.key == prev.key + "-end" -> e.copy(span = LongSpan.END_JOINED) to r
+            else -> e to r
+        }
+    }
+
+
+/**
+ * Dopo un taglio (la card in Home mostra solo oggi e domani) o una riga in più in mezzo (le abitudini): una
+ * linea unita senza più l'altra metà accanto torna lineetta e tratteggio.
+ */
+internal fun List<TimelineEntry>.keepJoinsWhole(): List<TimelineEntry> = mapIndexed { i, e ->
+    when {
+        e.span == LongSpan.START_JOINED && getOrNull(i + 1)?.span != LongSpan.END_JOINED -> e.copy(span = LongSpan.START)
+        e.span == LongSpan.END_JOINED && getOrNull(i - 1)?.span != LongSpan.START_JOINED -> e.copy(span = LongSpan.END)
+        else -> e
     }
 }
 
