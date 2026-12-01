@@ -111,6 +111,8 @@ data class TimelineEntry(
     val dot: RowDot? = null,
     /** Un evento lungo ([isLong]): al posto del pallino un pezzetto di linea che sfuma ([LongSpan]). */
     val span: LongSpan? = null,
+    /** La riga sotto in arancio: un pacco in ritardo ("In ritardo da ieri"). Arancio = attenzione. */
+    val detailUrgent: Boolean = false,
 ) {
     /** Il colore del pallino (e del pezzo di linea degli eventi con orario). */
     fun dotColor(): Int = (dot ?: RowDot.of(kind)).argb(color)
@@ -344,7 +346,9 @@ fun TimelineRow(
         if (trip != null) {
             TripBlock(trip, tint, entry.past, Modifier.weight(1f), Modifier.sharedItem(SharedRows.key(sharedScope, entry.key)), rail = false)
         } else {
-        if (onIcon != null || entry.done) {
+        // La spunta solo sulle cose che si spuntano: un promemoria con data già fatto tiene la sua ora ed è
+        // barrato, come le altre righe passate (Antonio, revisione Agenda 2026-12-01).
+        if (onIcon != null || (entry.done && entry.time == null)) {
             CanvasCheck(
                 shownDone,
                 border = tint,
@@ -368,14 +372,14 @@ fun TimelineRow(
             Text(
                 entry.time,
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // Bianca come le ore degli eventi, grigia solo nel passato (revisione Agenda 2026-12-01).
+                color = if (entry.past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 modifier = Modifier.widthIn(min = 26.dp),
             )
             Spacer(Modifier.width(8.dp))
-        } else {
-            Spacer(Modifier.width(4.dp))
         }
+        // Senza ora il nome parte dove partono le ore degli altri: un margine solo (revisione Agenda 2026-12-01).
         Column(Modifier.weight(1f).padding(vertical = 7.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
             // Inizio e Fine di un evento lungo: l'ora sulla riga del nome, come gli altri eventi con orario (Antonio, A).
@@ -397,7 +401,9 @@ fun TimelineRow(
             }
             // La riga sotto come quella di mezzo degli eventi ("6 h 30 min"): stessa misura ovunque.
             entry.detail?.let {
-                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.labelMedium,
+                    color = if (entry.detailUrgent && !entry.past) Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         entry.trailing?.let {
@@ -489,25 +495,23 @@ internal fun TripBlock(
                         trip.names?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        if (trip.people != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(trip.middle + " · ", style = MaterialTheme.typography.labelMedium, color = sub, maxLines = 1)
-                            Icon(peopleIcon(trip.people), contentDescription = null, tint = sub, modifier = Modifier.size(14.dp))
-                            if (trip.extra.isNotEmpty()) Text(
-                                " " + trip.extra,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = sub,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        } else if (trip.middle.isNotEmpty()) Text(
-                            lateMiddle(trip.middle, trip.late, urgent),
+                        // Un turno: "5 h · In doppio con Chiara", senza icona, come la riga di mezzo degli altri.
+                        if (trip.people != null) Text(
+                            listOf(trip.middle, trip.extra).filter { it.isNotEmpty() }.joinToString(" · "),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = sub,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        ) else if (trip.middle.isNotEmpty()) Text(
+                            // Il treno su una riga sola come tutti: "3 h 5 min · Intercity 614 · Carrozza 7 · Posto 2D".
+                            middleLine(trip, urgent),
                             style = MaterialTheme.typography.labelMedium,
                             color = sub,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         // Le due righe stanno insieme al centro fra partenza e arrivo.
-                        trip.below?.let {
+                        trip.below?.takeIf { trip.people != null }?.let {
                             Text(it, style = MaterialTheme.typography.labelMedium, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         trip.memo?.let {
@@ -536,6 +540,10 @@ internal fun peopleLabel(people: Int) = when {
 }
 
 /** [middle] con il ritardo in arancio, il resto com'è. */
+/** La riga di mezzo con il biglietto attaccato (treni): una riga sola per tutti gli eventi. */
+private fun middleLine(trip: TripStops, urgent: Color): androidx.compose.ui.text.AnnotatedString =
+    lateMiddle(listOfNotNull(trip.middle, trip.below).joinToString(" · "), trip.late, urgent)
+
 private fun lateMiddle(middle: String, late: String?, urgent: Color): androidx.compose.ui.text.AnnotatedString {
     val at = late?.let { middle.indexOf(it) } ?: -1
     return androidx.compose.ui.text.buildAnnotatedString {
