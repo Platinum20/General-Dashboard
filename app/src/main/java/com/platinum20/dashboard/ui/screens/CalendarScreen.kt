@@ -315,7 +315,7 @@ fun EventDetailScreen(
                 val tripRows = if (current.allDay || trip == null) emptyList() else tripStops(
                     CalendarEvent(current.id, current.title, from, to, false, current.location, current.color, trip),
                     LocalDate.now(), zone, labels = true, live = live,
-                )?.let { trainPageRows(it, trip) }.orEmpty()
+                )?.let { trainPageRows(it, trip, live?.takeIf { s -> !s.cancelled }?.platform) }.orEmpty()
                 var first = true
                 tripRows.forEach {
                     if (!first) RowDivider()

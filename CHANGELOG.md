@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.670.0
+**Pagina del treno**
+- Il blocco in alto resta del colore del tema anche quando il treno è in ritardo: il ritardo lo dice la scritta in arancio, e sotto c'è quanto («+11 min»), non più gli orari programmati che venivano tagliati
+- A viaggio finito niente arancio: il ritardo resta solo scritto
+- Il biglietto sta su una riga («Intercity 605 · Carrozza 7 · Posto 16A»), il binario su una sua
+
 ## 1.669.0
 **Treno su due righe**
 - In Agenda il treno torna su due righe: sotto l'ora la durata, poi treno, carrozza e posto. Su una sola riga si tagliava

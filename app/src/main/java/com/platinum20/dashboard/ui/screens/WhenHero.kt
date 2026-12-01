@@ -101,9 +101,11 @@ object WhenHero {
         val sub = listOfNotNull(
             dayName(day, today, long = false),
             duration(to - from),
-            if (shift > 0) "programmato ${at(from)} – ${at(to)}" else null,
+            // Il ritardo corto ("+97 min"): "programmato 14:01 – 18:27" non ci stava su una riga (Antonio, 1.670).
+            live?.takeIf { shift > 0 }?.let(com.platinum20.dashboard.trips.TrainLive::delayText),
         ).joinToString(" · ")
-        return WhenText3(countdown, at(leave) + " – " + at(arrive), sub, late = shift > 0 || live?.cancelled == true)
+        // In arancio solo finché conta: a viaggio finito il ritardo resta scritto, ma non è più un'attenzione.
+        return WhenText3(countdown, at(leave) + " – " + at(arrive), sub, late = (shift > 0 && now < arrive) || live?.cancelled == true)
     }
 
     /** "33 min", "1 h 20", "2 h": corto, sta nella riga sopra l'ora grande. */
@@ -169,7 +171,8 @@ fun WhenHeroCard(text: WhenText3, onClick: (() -> Unit)? = null, onLongClick: ((
         // Pieno con una sfumatura come il meteo in Home (1.646, A+B).
         modifier = Modifier.fillMaxWidth()
             .background(
-                heroBrush(if (text.late) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer),
+                // Sempre il colore del tema: il ritardo lo dice la scritta in arancio, non il blocco (Antonio, 1.670: "perché è giallo?").
+                heroBrush(MaterialTheme.colorScheme.primaryContainer),
                 MaterialTheme.shapes.extraLarge,
             )
             .then(if (onClick != null) Modifier.bouncyPress(0.98f) else Modifier),
@@ -179,7 +182,7 @@ fun WhenHeroCard(text: WhenText3, onClick: (() -> Unit)? = null, onLongClick: ((
         // Un treno in ritardo: blocco arancio, "Parte tra" in arancio pieno (una sola cosa da guardare).
         colors = CardDefaults.cardColors(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = if (text.late) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
         val soft = LocalContentColor.current.copy(alpha = 0.72f)
