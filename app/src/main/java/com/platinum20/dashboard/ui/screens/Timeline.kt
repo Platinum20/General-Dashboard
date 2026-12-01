@@ -613,11 +613,11 @@ private fun TripStop(
             Spacer(Modifier.width(10.dp))
             Text(station, style = MaterialTheme.typography.bodyMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 textDecoration = if (struck) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
-                modifier = title.then(if (clash) Modifier.weight(1f, fill = false) else Modifier))
+                modifier = title.then(if (clash) Modifier.weight(1f) else Modifier))
         }
         if (clash) {
             val red = MaterialTheme.colorScheme.error
-            Spacer(Modifier.weight(1f))
+            if (station.isEmpty()) Spacer(Modifier.weight(1f))
             Box(
                 Modifier.padding(start = 8.dp, end = 4.dp).size(8.dp)
                     .semantics { contentDescription = "Si accavalla con un'altra cosa" }

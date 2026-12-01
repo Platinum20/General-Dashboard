@@ -594,7 +594,8 @@ internal fun timelineEntries(
             val previous = g.rows.getOrNull(i - 1)?.event?.takeIf { i > 0 && AgendaMarks.counts(it) && !g.rows[i - 1].endOf }
             val freeBefore = if (!marks || g.past || previous == null || r.endOf) null else r.event?.takeIf(AgendaMarks::counts)?.let { e ->
                 val ended = g.rows.take(i).mapNotNull { it.event?.takeIf(AgendaMarks::counts) }.maxOf { it.end }
-                val minutes = (e.begin - ended) / 60_000L
+                // Da adesso, se il primo è già finito: il tempo che resta davvero.
+                val minutes = (e.begin - maxOf(ended, nowMs)) / 60_000L
                 AgendaMarks.freeLabel(minutes).takeIf { minutes >= AgendaMarks.FREE_MIN && e.begin > nowMs }
             }
             val parcel = r.parcel?.let { parcelStatus(it, g.past, today) }
