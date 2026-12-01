@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.669.0
+**Treno su due righe**
+- In Agenda il treno torna su due righe: sotto l'ora la durata, poi treno, carrozza e posto. Su una sola riga si tagliava
+
 ## 1.668.0
 **Agenda più ordinata, Da fare con le date**
 - Le cose da fare con una data non stanno più nell'Agenda: restano in Da fare, in cima dalla più vicina, con il giorno e l'ora sotto («Oggi alle 18:00»); in ritardo in arancio. Compleanni, scadenze e i promemoria che si ripetono restano nell'Agenda
