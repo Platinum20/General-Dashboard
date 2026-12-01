@@ -599,7 +599,7 @@ private fun dayLabelColor(late: Boolean, past: Boolean): Color = when {
  */
 @Composable
 private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, late: Boolean, past: Boolean,
-    /** La linea di un evento lungo che passa di qui ([LongSpan.END_JOINED]): niente pallino, la linea piena. */
+    /** La linea di un evento lungo che passa di qui ([LongSpan.END_JOINED]): la linea piena sotto il pallino. */
     through: Color? = null) {
     val color = dayLabelColor(late, past)
     val dot = when {
@@ -612,7 +612,7 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Il pallino sulla linea a sinistra, il nome e poi il filo fino in fondo: "● Domani ———" (1.465).
-        TimelineGutter(Modifier.fillMaxHeight(), line, dot = if (through != null) null else dot to DAY_DOT, top = top, bottom = true,
+        TimelineGutter(Modifier.fillMaxHeight(), line, dot = dot to DAY_DOT, top = top, bottom = true,
             span = through?.let { LongSpan.THROUGH to it })
         Spacer(Modifier.width(6.dp))
         Text(label, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
@@ -686,8 +686,9 @@ private fun TimelineGutter(
             if (top) drawLine(line, Offset(x, 0f), Offset(x, mid), stroke)
             if (bottom) drawLine(line, Offset(x, mid), Offset(x, size.height), stroke)
             val k = press().coerceIn(0.5f, 1.2f)
-            dot?.let { (color, r) -> drawCircle(color, r.toPx() / 2 * k, Offset(x, mid)) }
+            // Prima la linea dell'evento lungo, poi il pallino del giorno sopra (resta anche dove la linea passa).
             span?.let { (kind, color) -> longSpan(kind, color, x, TRIP_STROKE.toPx() * k) }
+            dot?.let { (color, r) -> drawCircle(color, r.toPx() / 2 * k, Offset(x, mid)) }
             segment?.let { s ->
                 val a0 = s.from.toPx()
                 val b0 = maxOf(a0, size.height - s.toBottom.toPx())
