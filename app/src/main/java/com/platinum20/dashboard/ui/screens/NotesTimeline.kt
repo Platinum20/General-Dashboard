@@ -524,7 +524,7 @@ internal fun timelineEntries(
 internal fun longEventLine(e: CalendarEvent, day: LocalDate?, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
     val from = Instant.ofEpochMilli(e.begin).atZone(zone)
     val to = Instant.ofEpochMilli(e.end).atZone(zone)
-    fun lower(d: LocalDate) = com.platinum20.dashboard.today.Upcoming.dayLabel(d, today).replaceFirstChar { it.lowercase() }
+    fun lower(d: LocalDate) = com.platinum20.dashboard.today.Upcoming.dayLabel(d, today, java.time.YearMonth.from(today)).replaceFirstChar { it.lowercase() }
     val until = "fino a " + lower(to.toLocalDate()) + " alle " + to.format(DateTimeFormatter.ofPattern("HH:mm"))
     val head = if (day != null && from.toLocalDate() != day) "dal " + lower(from.toLocalDate())
         else com.platinum20.dashboard.calendar.Trips.duration(e.begin, e.end)
