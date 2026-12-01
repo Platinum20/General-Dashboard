@@ -645,18 +645,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.longSpan(span: Long
     val h = size.height
     val solid = 7.dp.toPx()
     val round = androidx.compose.ui.graphics.StrokeCap.Round
-    when (span) {
-        LongSpan.START -> {
-            val a = minOf(6.dp.toPx(), mid)
-            drawLine(color, Offset(x, a), Offset(x, mid + solid), width, cap = round)
-            fadingDashes(color, x, mid + solid + 3.dp.toPx(), h, 0.9f, 0.1f, width)
-        }
-        LongSpan.END -> {
-            val b = mid + minOf(4.dp.toPx(), mid)
-            drawLine(color, Offset(x, mid - solid), Offset(x, b), width, cap = round)
-            fadingDashes(color, x, mid - solid - 3.dp.toPx(), 0f, 0.9f, 0.1f, width)
-        }
-    }
+    // La fine è lo specchio esatto dell'inizio: stesse misure, capovolte (Antonio).
+    fun y(v: Float) = if (span == LongSpan.START) v else h - v
+    val a = minOf(6.dp.toPx(), mid)
+    drawLine(color, Offset(x, y(a)), Offset(x, y(mid + solid)), width, cap = round)
+    fadingDashes(color, x, y(mid + solid + 3.dp.toPx()), y(h), 0.9f, 0.1f, width)
 }
 
 /** Il pezzo di linea di una riga: sopra e/o sotto il centro, con il pallino (colore e grandezza) se c'è. */
