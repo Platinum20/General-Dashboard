@@ -22,7 +22,17 @@ sealed interface Found {
     /** Lo stesso pacco visto due volte ha la stessa chiave. */
     val key: String
 
-    data class NewParcel(val title: String, val code: String, val expected: LocalDate?) : Found {
+    data class NewParcel(
+        val title: String,
+        val code: String,
+        val expected: LocalDate?,
+        /** Lasciato in un punto di ritiro: dove, "" se non lo dice. */
+        val pickup: String? = null,
+        /** "fra le 14 e le 16", se la notifica dice la fascia. */
+        val window: String? = null,
+        /** Un reso: torna al venditore. */
+        val returning: Boolean = false,
+    ) : Found {
         override val key get() = "p:" + code.ifEmpty { title.lowercase() }
     }
 
@@ -95,19 +105,55 @@ object Extractor {
             ?: Carrier.findCode(text)
         val isAmazon = msg.app.contains("amazon", true)
         if (code != null) {
-            if (deliveredWords.containsMatchIn(text)) return Found.Delivered(code)
+            // Lasciato in un locker o in un punto di ritiro non è consegnato: è da andare a prendere (idea 21).
+            val pickup = pickupPlace(text)
+            if (pickup == null && deliveredWords.containsMatchIn(text)) return Found.Delivered(code)
             if (!parcelWords.containsMatchIn(text) && msg.kind != SourceKind.SHOP) return null
             val carrier = Carrier.detect(code)
             val who = if (carrier != Carrier.OTHER) carrier.label else msg.app
-            return Found.NewParcel("Pacco $who", code, expected(text, msg.at))
+            return Found.NewParcel("Pacco $who", code, expected(text, msg.at), pickup, window(text), returnWords.containsMatchIn(text))
         }
         // Amazon spesso non mostra il codice: basta il nome dell'articolo.
         if (isAmazon && !deliveredWords.containsMatchIn(text)) {
             val item = amazonShipped.find(text)?.groupValues?.get(1)?.lineSequence()?.firstOrNull()?.let(::itemName)
-            if (!item.isNullOrBlank()) return Found.NewParcel(item, "", expected(text, msg.at))
+            if (!item.isNullOrBlank()) return Found.NewParcel(item, "", expected(text, msg.at), window = window(text), returning = returnWords.containsMatchIn(text))
         }
         return null
     }
+
+    /**
+     * Il punto di ritiro, se il pacco è lì ad aspettare: "Locker Via Roma", "" se non dice quale; null se non è
+     * in un punto di ritiro (o è già stato ritirato).
+     */
+    fun pickupPlace(text: String): String? {
+        if (!pickupWords.containsMatchIn(text) || pickedUp.containsMatchIn(text)) return null
+        return pickupName.find(text)?.value?.trim()?.trimEnd('.', ',', ';', ':')?.take(40)?.trim().orEmpty()
+    }
+
+    /** "fra le 14 e le 16", "dalle 9 alle 13", "tra le 14:00 e le 16:30": la fascia della consegna. */
+    fun window(text: String): String? {
+        val m = windowRx.find(text) ?: return null
+        fun hour(h: String, mm: String) = if (mm.isEmpty() || mm == "00") h.trimStart('0').ifEmpty { "0" } else "${h.trimStart('0').ifEmpty { "0" }}:$mm"
+        val g = m.groupValues
+        val (h1, m1, h2, m2) = if (g[1].isNotEmpty()) g.subList(1, 5) else g.subList(5, 9)
+        if ((h1.toIntOrNull() ?: 99) > 23 || (h2.toIntOrNull() ?: 99) > 23) return null
+        return "fra le ${hour(h1, m1)} e le ${hour(h2, m2)}"
+    }
+
+    private val pickupWords = rx(
+        "locker|punto di ritiro|punto ritiro|fermopoint|punto poste|in giacenza|pronto per il ritiro|disponibile per il ritiro|" +
+            "da ritirare|ritiralo|puoi ritirarlo|ritirarlo entro|pick.?up point|ready for pick.?up"
+    )
+    private val pickedUp = rx("(?<!pronto per essere |pu[oò] essere |da essere )ritirat[oa]|picked up")
+    private val pickupName = Regex(
+        "(?:amazon )?(?:locker|punto (?:di )?ritiro|fermopoint|punto poste|ufficio postale|inpost)[^\n.;]{0,30}",
+        RegexOption.IGNORE_CASE,
+    )
+    private val windowRx = Regex(
+        "(?:fra|tra) le (\\d{1,2})(?:[:.](\\d{2}))? e le (\\d{1,2})(?:[:.](\\d{2}))?|dalle (\\d{1,2})(?:[:.](\\d{2}))? alle (\\d{1,2})(?:[:.](\\d{2}))?",
+        RegexOption.IGNORE_CASE,
+    )
+    private val returnWords = rx("reso|restituzione|rimborso del reso|return(?:ed)?|etichetta di reso")
 
     /** "Consegna prevista il 24 ottobre", "arriverà domani": la data attesa, se c'è. */
     private fun expected(text: String, now: LocalDateTime): LocalDate? {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.674.0
+**Agenda: si capisce tutto a colpo d'occhio**
+- Sotto ogni impegno, sempre nello stesso ordine: annullato (barrato, in arancio) o da confermare, durata, luogo o «🎥 online», con chi, «↻ ogni lunedì» e «🔔 30 min prima»
+- Le cose di oggi già finite diventano tenui ma restano sotto OGGI; un pallino rosso dice quando due impegni si accavallano
+- Fra due impegni lo stesso giorno «2 h libere»; un segno leggero dove comincia la settimana; «libero» accanto ai giorni senza turno nelle settimane di lavoro
+- Treni: sigla (FR, IC, R), «diretto» o «1 cambio a Foggia», «in orario» quando è controllato e sull'andata «↩ ritorno dom 7»
+- Anniversari con gli anni («5° anniversario», «compie 34 anni»)
+- Pacchi: corriere e stato sotto il nome, la fascia oraria, «Da ritirare» col punto di ritiro, «fermo da 5 giorni» e i resi «↩ Reso»
+- Scorrendo lontano compare «Oggi ↑» per tornare; se arriva qualcosa mentre guardi, la lista resta ferma con «↑ 2 nuove»
+- Sistemati: un pacco col nome «Pacco Amazon» non diventa più «Pacco Pacco Amazon», e modificandolo non perde più la puntina; le ore libere contano da adesso
+
 ## 1.673.0
 **Il giorno dal calendario del mese**
 - Per scegliere il giorno la bolla mostra il calendario del mese, sempre aperto, al posto della riga di pillole: sfogli i mesi con le frecce

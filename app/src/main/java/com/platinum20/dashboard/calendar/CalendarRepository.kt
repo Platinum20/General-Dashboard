@@ -30,6 +30,18 @@ data class CalendarEvent(
     val mates: List<String> = emptyList(),
     /** Le note dell'evento: per un treno ci sono carrozza e posto del biglietto ([Trips.shape]). */
     val description: String = "",
+    /** Annullato da chi l'ha creato: barrato, con «Annullato» in arancio (idea 1). */
+    val cancelled: Boolean = false,
+    /** Un invito a cui ho detto «forse» o non ho ancora risposto: «da confermare» (idea 2). */
+    val tentative: Boolean = false,
+    /** La regola con cui si ripete ("FREQ=WEEKLY;BYDAY=MO"), vuota se è una volta sola. */
+    val rrule: String = "",
+    /** L'inizio della prima volta della serie: per gli anni di un anniversario (idea 51). 0 = non si sa. */
+    val firstBegin: Long = 0L,
+    /** Chi c'è oltre a me, per nome ([EventFacts.guestNames]). */
+    val guests: List<String> = emptyList(),
+    /** Gli avvisi, in minuti prima dell'inizio. */
+    val alertMinutes: List<Int> = emptyList(),
 )
 
 /** Il colore dei turni nel calendario. */
@@ -81,8 +93,16 @@ object CalendarRepository {
             CalendarContract.Instances.EVENT_LOCATION,
             CalendarContract.Instances.DISPLAY_COLOR,
             CalendarContract.Instances.DESCRIPTION,
+            CalendarContract.Instances.STATUS,
+            CalendarContract.Instances.SELF_ATTENDEE_STATUS,
+            CalendarContract.Instances.RRULE,
+            CalendarContract.Instances.DTSTART,
+            CalendarContract.Instances.HAS_ALARM,
+            CalendarContract.Instances.OWNER_ACCOUNT,
         )
         val events = mutableListOf<CalendarEvent>()
+        val owners = HashMap<Long, String>()
+        val alarmed = HashSet<Long>()
         if (hasPermission(context)) runCatching {
             // Solo i calendari visibili nell'app Calendario, senza gli inviti rifiutati.
             val selection = "${CalendarContract.Instances.VISIBLE} = 1 AND " +
@@ -98,8 +118,24 @@ object CalendarRepository {
                         location = c.getString(5).orEmpty(),
                         color = c.getInt(6),
                         description = c.getString(7).orEmpty(),
+                        cancelled = !c.isNull(8) && c.getInt(8) == CalendarContract.Events.STATUS_CANCELED,
+                        tentative = !c.isNull(9) && c.getInt(9).let {
+                            it == CalendarContract.Attendees.ATTENDEE_STATUS_TENTATIVE || it == CalendarContract.Attendees.ATTENDEE_STATUS_INVITED
+                        },
+                        rrule = c.getString(10).orEmpty(),
+                        firstBegin = if (c.isNull(11)) 0L else c.getLong(11),
                     )
+                    owners[c.getLong(0)] = c.getString(13).orEmpty()
+                    if (!c.isNull(12) && c.getInt(12) == 1) alarmed += c.getLong(0)
                 }
+            }
+        }
+        // Invitati e avvisi in poche domande sole al calendario (non una per evento): con chi e «🔔 30 min prima».
+        if (events.isNotEmpty()) {
+            val guests = guests(context, owners)
+            val alerts = alerts(context, alarmed)
+            if (guests.isNotEmpty() || alerts.isNotEmpty()) events.replaceAll { e ->
+                e.copy(guests = guests[e.eventId].orEmpty(), alertMinutes = alerts[e.eventId].orEmpty())
             }
         }
         // I turni di Creators Pro: eventi come gli altri, ma solo in Canvas (non nel calendario del telefono).
@@ -158,6 +194,60 @@ object CalendarRepository {
             }
         }.getOrNull()
     }
+
+    /** Chi c'è con me in ogni evento: una domanda ogni [CHUNK] eventi. [owners] = evento → account del calendario. */
+    private fun guests(context: Context, owners: Map<Long, String>): Map<Long, List<String>> {
+        val rows = HashMap<Long, MutableList<EventFacts.Guest>>()
+        owners.keys.chunked(CHUNK).forEach { ids ->
+            runCatching {
+                context.contentResolver.query(
+                    CalendarContract.Attendees.CONTENT_URI,
+                    arrayOf(
+                        CalendarContract.Attendees.EVENT_ID,
+                        CalendarContract.Attendees.ATTENDEE_NAME,
+                        CalendarContract.Attendees.ATTENDEE_EMAIL,
+                        CalendarContract.Attendees.ATTENDEE_TYPE,
+                        CalendarContract.Attendees.ATTENDEE_STATUS,
+                    ),
+                    "${CalendarContract.Attendees.EVENT_ID} IN (${ids.joinToString(",")})", null, null,
+                )?.use { c ->
+                    while (c.moveToNext()) rows.getOrPut(c.getLong(0)) { mutableListOf() } += EventFacts.Guest(
+                        name = c.getString(1).orEmpty(),
+                        email = c.getString(2).orEmpty(),
+                        resource = !c.isNull(3) && c.getInt(3) == CalendarContract.Attendees.TYPE_RESOURCE,
+                        declined = !c.isNull(4) && c.getInt(4) == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED,
+                    )
+                }
+            }
+        }
+        return rows.mapValues { (id, list) -> EventFacts.guestNames(owners[id].orEmpty(), list) }.filterValues { it.isNotEmpty() }
+    }
+
+    /** Gli avvisi a schermo (non le mail) degli eventi che ne hanno, in minuti prima. */
+    private fun alerts(context: Context, ids: Set<Long>): Map<Long, List<Int>> {
+        val out = HashMap<Long, MutableList<Int>>()
+        ids.chunked(CHUNK).forEach { chunk ->
+            runCatching {
+                context.contentResolver.query(
+                    CalendarContract.Reminders.CONTENT_URI,
+                    arrayOf(CalendarContract.Reminders.EVENT_ID, CalendarContract.Reminders.MINUTES, CalendarContract.Reminders.METHOD),
+                    "${CalendarContract.Reminders.EVENT_ID} IN (${chunk.joinToString(",")})", null, null,
+                )?.use { c ->
+                    while (c.moveToNext()) {
+                        val method = if (c.isNull(2)) CalendarContract.Reminders.METHOD_DEFAULT else c.getInt(2)
+                        if (method != CalendarContract.Reminders.METHOD_ALERT && method != CalendarContract.Reminders.METHOD_DEFAULT) continue
+                        val minutes = if (c.isNull(1)) continue else c.getInt(1)
+                        // -1 = "l'avviso di default del calendario": non si sa quanto prima, non si scrive.
+                        if (minutes >= 0) out.getOrPut(c.getLong(0)) { mutableListOf() } += minutes
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /** Quanti eventi per domanda: sotto il limite di SQLite e veloce anche con un anno di calendario. */
+    private const val CHUNK = 300
 
     /** Gli avvisi dell'evento (minuti prima); vuota se non ne ha o non si leggono. */
     private fun reminders(context: Context, id: Long): List<Int> = runCatching {

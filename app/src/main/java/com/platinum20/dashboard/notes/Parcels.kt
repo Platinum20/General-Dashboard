@@ -12,9 +12,29 @@ data class Parcel(
     val deliveredOn: LocalDate? = null,
     /** Fissato in cima a "Per dopo" (2026-11-13). */
     val pinned: Boolean = false,
+    /** Lasciato in un punto di ritiro: dove ("Locker Via Roma"), "" se non lo dice (idea 21). Null = in viaggio. */
+    val pickup: String? = null,
+    /** La fascia oraria della consegna scritta nella notifica: "fra le 14 e le 16" (idea 23). */
+    val window: String? = null,
+    /** Un reso che torna al venditore, non un pacco in arrivo (idea 63). */
+    val returning: Boolean = false,
+    /** L'ultimo giorno con una notifica del corriere: da qui si capisce se è fermo (idea 94). Null = mai saputo. */
+    val news: LocalDate? = null,
 ) {
     val carrier: Carrier get() = Carrier.detect(code)
     val delivered: Boolean get() = deliveredOn != null
+
+    /** La notizia nuova del corriere sopra quello che si sapeva: quello che dice adesso vince, il resto resta. */
+    fun withNews(expected: LocalDate?, pickup: String?, window: String?, returning: Boolean, on: LocalDate): Parcel =
+        // Una notifica più vecchia di quello che si sa già (SMS letti dopo) non cambia niente.
+        if (news != null && on.isBefore(news)) this else copy(
+        expected = expected ?: this.expected,
+        pickup = pickup ?: this.pickup,
+        // La fascia vale solo per il giorno che diceva: con una data nuova senza fascia si toglie.
+        window = window ?: this.window.takeIf { expected == null || expected == this.expected },
+        returning = returning || this.returning,
+        news = on,
+    )
 
     /** Pagina di tracciamento del corriere; se il corriere non si riconosce, un tracker universale. */
     fun trackingUrl(): String? {

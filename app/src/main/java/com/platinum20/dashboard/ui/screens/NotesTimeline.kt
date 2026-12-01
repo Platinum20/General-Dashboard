@@ -358,6 +358,8 @@ internal fun tripStops(
     live: com.platinum20.dashboard.trips.TrainStatus? = event.trip?.let { com.platinum20.dashboard.trips.TrainLive.known(event.eventId) },
     /** Adesso, per dire quanto è vecchia la lettura del ritardo. */
     now: Long = System.currentTimeMillis(),
+    /** Il treno del ritorno, sull'andata: "↩ ritorno dom 7" (idea 9, [returnTrips]). */
+    back: String? = null,
 ): TripStops? {
     if (event.allDay || event.end <= event.begin) return null
     val trip = event.trip
@@ -389,17 +391,26 @@ internal fun tripStops(
         // In mezzo la durata, sotto treno, carrozza e posto (Antonio, 1.438).
         // Il binario sta sotto, a sinistra del treno (Antonio, 2026-11-21): qui solo il ritardo.
         // Il cambio, se il viaggio ha delle tratte (Antonio, 2026-11-30): "9 h 44 min · cambio a Bari Centrale".
-        middle = listOfNotNull(duration, trip.via.takeIf { it.isNotEmpty() }?.let { "cambio a " + andList(it) },
-            live?.let(com.platinum20.dashboard.trips.TrainLive::delayText),
+        // Il ritardo subito dopo la durata, così non si taglia mai (arancio = attenzione); poi diretto o cambio e il
+        // ritorno (idee 8, 9, 61). «in orario» solo prima di arrivare: a viaggio finito non dice più niente.
+        middle = listOfNotNull(duration,
+            live?.takeIf { !(it.delay == 0 && !it.cancelled && now >= event.end) }?.let(com.platinum20.dashboard.trips.TrainLive::delayText)
+                ?.let { if (it == "In orario") "in orario" else it },
             // Una lettura vecchia lo dice (regola 4): gli orari restano quelli col ritardo, ma sai da quando.
             live?.takeIf { !com.platinum20.dashboard.trips.TrainLive.isFresh(it, now) }
                 ?.let { "letto " + com.platinum20.dashboard.trips.TrainLive.ago(now - it.readAt) },
+            changesLine(trip),
+            back,
         ).joinToString(" · "),
         plannedDepart = from.format(hour).takeIf { shift > 0 },
         plannedArrive = to.format(hour).takeIf { shift > 0 },
         late = delayText,
         // Sotto treno, carrozza e posto.
-        below = com.platinum20.dashboard.calendar.Trips.ticketLine(trip, live?.takeIf { !it.cancelled }?.platform)?.ifEmpty { null },
+        // La sigla del treno al posto del nome lungo: "IC 605 · Carrozza 7" (idea 60).
+        below = com.platinum20.dashboard.calendar.Trips.ticketLine(
+            if (trip.mode == com.platinum20.dashboard.calendar.TripMode.TRAIN) trip.copy(train = trip.train?.let(com.platinum20.dashboard.calendar.Trips::sigla)) else trip,
+            live?.takeIf { !it.cancelled }?.platform,
+        )?.ifEmpty { null },
         // Il pallino "sei qui" segue il treno vero.
         begin = event.begin + shift,
         end = event.end + shift,
@@ -415,8 +426,16 @@ internal fun tripStops(
         to = listOfNotNull("Fine".takeIf { labels }, endDay).joinToString(" · "),
         // Il luogo sta già nella sua riga sulla pagina dell'evento.
         // Per un turno: durata, icona e "Da solo"/"In doppio con …"; sotto, su una riga sua, il venduto (Antonio).
+        // Gli altri eventi, sempre in quest'ordine (riepilogo del 1 dicembre): stato › durata › luogo o online ›
+        // con chi › si ripete › avviso. Annullato in arancio ([TripStops.late]).
         middle = if (creators.isNotEmpty()) duration
-        else listOfNotNull(duration, event.location.trim().takeIf { it.isNotEmpty() && !labels }).joinToString(" · "),
+        else if (labels) duration
+        else listOfNotNull(eventState(event), event.facts(zone).anniversary, duration, placeLine(event),
+            com.platinum20.dashboard.calendar.EventFacts.withLine(event.guests),
+            event.facts(zone).repeat, com.platinum20.dashboard.calendar.EventFacts.alertLine(event.alertMinutes).takeIf { !event.cancelled },
+        ).joinToString(" · "),
+        late = "Annullato".takeIf { event.cancelled && !labels },
+        struck = event.cancelled && !labels,
         people = event.people.takeIf { creators.isNotEmpty() },
         extra = if (creators.isNotEmpty()) com.platinum20.dashboard.shifts.ShiftParse.company(event.mates.map(com.platinum20.dashboard.shifts.ShiftParse::firstName)) else "",
         below = event.location.trim().takeIf { creators.isNotEmpty() && it.isNotEmpty() },
@@ -425,6 +444,42 @@ internal fun tripStops(
     )
     }
 }
+
+/** "diretto" (un treno solo, che conosciamo) o "1 cambio a Foggia" (idea 8); null se non si sa. */
+internal fun changesLine(trip: com.platinum20.dashboard.calendar.Trip): String? = when {
+    trip.via.size == 1 -> "1 cambio a ${trip.via[0]}"
+    trip.via.size > 1 -> "${trip.via.size} cambi a " + andList(trip.via)
+    trip.mode == com.platinum20.dashboard.calendar.TripMode.TRAIN && trip.train != null -> "diretto"
+    else -> null
+}
+
+/** Lo stato di un evento, prima di tutto il resto: «Annullato» o «da confermare» (idee 1 e 2). */
+internal fun eventState(e: CalendarEvent): String? = when {
+    e.cancelled -> "Annullato"
+    e.tentative -> "da confermare"
+    else -> null
+}
+
+/** Il luogo, o «🎥 online» se è una videochiamata e il luogo è solo il link (idea 3). */
+internal fun placeLine(e: CalendarEvent): String? {
+    val place = e.location.trim()
+    if (com.platinum20.dashboard.calendar.EventFacts.isOnline(place, e.description) &&
+        com.platinum20.dashboard.calendar.EventFacts.placeIsLink(place)) return "🎥 online"
+    return place.takeIf { it.isNotEmpty() && !it.startsWith("http", ignoreCase = true) }
+}
+
+/** Si ripete e anniversario di un evento: l'anniversario prende il posto di «ogni anno». */
+internal data class EventRepeat(val repeat: String?, val anniversary: String?)
+
+internal fun CalendarEvent.facts(zone: ZoneId): EventRepeat = EventRepeat(
+    repeat = com.platinum20.dashboard.calendar.EventFacts.repeatLine(rrule, begin, allDay, zone),
+    anniversary = com.platinum20.dashboard.calendar.EventFacts.anniversary(title, rrule, firstBegin, begin, allDay, zone),
+)
+
+/** La riga sotto un evento di tutto il giorno: stato, anniversario, con chi, si ripete; null se non c'è niente. */
+internal fun allDayLine(e: CalendarEvent, zone: ZoneId): String? = listOfNotNull(
+    eventState(e), e.facts(zone).anniversary, placeLine(e), com.platinum20.dashboard.calendar.EventFacts.withLine(e.guests), e.facts(zone).repeat,
+).joinToString(" · ").ifEmpty { null }
 
 /**
  * Prossimi giorni come linea del tempo, uguale alla card di Oggi ma con tutto: una riga per cosa, il giorno
@@ -440,8 +495,27 @@ internal fun timelineEntries(
     months: Boolean = false,
     /** Tutte le note: gli appunti di un evento danno la riga "📝 …" sotto il nome ([AttachedNotes]). */
     notes: List<com.platinum20.dashboard.notes.Note> = emptyList(),
+    /**
+     * I segni della pagina Agenda (non della card in Home, che mostra solo oggi e domani): la settimana nuova,
+     * le ore libere fra due impegni e «libero» nelle settimane di turni.
+     */
+    marks: Boolean = false,
+    nowMs: Long = System.currentTimeMillis(),
 ): List<Pair<TimelineEntry, DueRow>> {
     val attached = notes.filter { it.about != null }
+    val allEvents = groups.flatMap { g -> g.rows.mapNotNull { it.event } }
+    val returns = AgendaMarks.returnTrips(allEvents, today, zone)
+    // Due cose insieme lo stesso giorno: il pallino rosso (idea R2-10). Solo righe con un orario, mai le «Fine».
+    val clashes = groups.filter { !it.past && !it.late && it.day != null }.flatMap { g ->
+        AgendaMarks.overlaps(g.rows.filter { r -> r.event?.let(AgendaMarks::counts) == true && !r.endOf }
+            .map { Triple(it.key, it.event!!.begin, it.event.end) }, nowMs)
+    }.toSet()
+    val freeDays = if (!marks) emptySet() else AgendaMarks.freeDays(
+        groups.filter { !it.past && !it.late && it.day != null && it.rows.any { r -> !r.today } }
+            .associate { g -> g.day!! to g.rows.any { r -> r.event?.let { it.eventId < -1 && !it.cancelled } == true } },
+        today,
+    )
+    var weekPrevious: LocalDate? = null
     val hour = DateTimeFormatter.ofPattern("HH:mm")
     fun Long.time() = Instant.ofEpochMilli(this).atZone(zone).format(hour)
     // Il mese si confronta con la riga prima; da adesso in poi con oggi, così sotto "OGGI" non si ripete il mese.
@@ -476,6 +550,9 @@ internal fun timelineEntries(
             day == null -> "Senza data"
             else -> com.platinum20.dashboard.today.Upcoming.dayLabel(day, today, shown)
         }
+        // La settimana nuova: non su OGGI né dove c'è il mese, che dicono già dove sei.
+        val week = if (marks && day != null && !g.late && month == null && day != today) AgendaMarks.weekLabel(day, weekPrevious) else null
+        if (day != null && !g.late) weekPrevious = day
         g.rows.mapIndexed { i, r ->
             val (kind, text) = when {
                 r.today -> com.platinum20.dashboard.today.BriefKind.FREE to "Oggi"
@@ -490,8 +567,9 @@ internal fun timelineEntries(
                 r.task != null -> com.platinum20.dashboard.today.BriefKind.TASK to r.task.text
                 r.event != null -> com.platinum20.dashboard.today.BriefKind.EVENT to RowText.event(r.event)
                 // Pacchi e rinnovo SIM sono eventi del giorno (Antonio): stessa riga e stesso filtro degli eventi.
+                // Un reso torna indietro: «↩ Reso …» al posto di «Pacco …» (idea 63).
                 r.parcel != null -> com.platinum20.dashboard.today.BriefKind.EVENT to
-                    "Pacco " + r.parcel.title
+                    ((if (r.parcel.returning) "↩ Reso " else "Pacco ") + r.parcel.title.removePrefix("Pacco ").ifBlank { r.parcel.title })
                 r.simRenewal -> com.platinum20.dashboard.today.BriefKind.EVENT to com.platinum20.dashboard.today.Upcoming.SIM_RENEWAL
                 else -> com.platinum20.dashboard.today.BriefKind.FREE to ""
             }
@@ -501,7 +579,26 @@ internal fun timelineEntries(
             }
             // Un evento lungo è due righe semplici, inizio e «Fine»: la barra fino al giorno dopo confondeva (Antonio).
             val long = r.event?.takeIf { it.isLong() }
-            val stops = r.event?.takeIf { long == null }?.let { tripStops(it, today, zone) }
+            val stops = r.event?.takeIf { long == null }?.let { e ->
+                tripStops(e, today, zone, now = nowMs, back = returns[e.eventId to e.begin]?.takeIf { e.end > nowMs })
+                    ?.let { st -> if (r.key in clashes) st.copy(clash = true) else st }
+            }
+            // Finito oggi: l'evento è passato, il promemoria con l'ora è fatto. Resta sotto OGGI, ma tenue (idea R2-2).
+            val finished = !g.past && day == today && !r.today && when {
+                r.event != null -> r.event.end <= nowMs && (!r.event.isLong() || r.endOf)
+                r.task != null -> r.task.done
+                r.parcel != null -> r.parcel.delivered
+                else -> false
+            }
+            // Le ore libere dall'impegno prima, se la riga prima è un impegno con l'orario dello stesso giorno (idea 7).
+            val previous = g.rows.getOrNull(i - 1)?.event?.takeIf { i > 0 && AgendaMarks.counts(it) && !g.rows[i - 1].endOf }
+            val freeBefore = if (!marks || g.past || previous == null || r.endOf) null else r.event?.takeIf(AgendaMarks::counts)?.let { e ->
+                val ended = g.rows.take(i).mapNotNull { it.event?.takeIf(AgendaMarks::counts) }.maxOf { it.end }
+                // Da adesso, se il primo è già finito: il tempo che resta davvero.
+                val minutes = (e.begin - maxOf(ended, nowMs)) / 60_000L
+                AgendaMarks.freeLabel(minutes).takeIf { minutes >= AgendaMarks.FREE_MIN && e.begin > nowMs }
+            }
+            val parcel = r.parcel?.let { parcelStatus(it, g.past, today) }
             val longLine = long?.let { if (r.endOf) "Fine" else longEventLine(it) }
             TimelineEntry(
                 key = r.key,
@@ -537,12 +634,18 @@ internal fun timelineEntries(
                 detail = r.task?.takeIf { it.allDay && !g.past && day != null }
                     ?.let { com.platinum20.dashboard.notes.WhenText.dateLine(it.yearsAtNext(today, zone), day!!, today) }
                     ?: longLine
-                    ?: r.parcel?.let { parcelLine(it, g.past, today) }
+                    ?: r.event?.takeIf { it.allDay }?.let { allDayLine(it, zone) }
+                    ?: parcel?.line
                     ?: r.note?.let(::photoLine)
                     ?: memo?.takeIf { stops == null },
                 // Nel calendario restano solo le foto (1.482): i video e gli articoli salvati stanno in Media e in News.
                 image = r.note?.photo?.takeIf { it.isNotEmpty() },
-                detailUrgent = r.parcel?.let { !g.past && it.expected?.isBefore(today) == true } == true,
+                detailUrgent = parcel?.urgent == true || (r.event?.allDay == true && r.event.cancelled),
+                finished = finished,
+                struck = r.event?.cancelled == true,
+                week = if (i == 0) week else null,
+                dayNote = if (i == 0 && day != null && day in freeDays) "libero" else null,
+                freeBefore = freeBefore,
             ) to r
         }
     })
@@ -582,12 +685,43 @@ internal fun List<TimelineEntry>.keepJoinsWhole(): List<TimelineEntry> = mapInde
  * Consegnato nel passato, in ritardo (in arancio) se doveva arrivare un giorno prima, senza data se non si sa.
  * Il pacco atteso oggi non ha riga: sta già sotto OGGI.
  */
-internal fun parcelLine(p: com.platinum20.dashboard.notes.Parcel, past: Boolean, today: LocalDate): String? = when {
-    past -> "Consegnato"
-    p.expected == null -> "Senza data di arrivo"
-    p.expected.isBefore(today) -> java.time.temporal.ChronoUnit.DAYS.between(p.expected, today)
-        .let { if (it == 1L) "In ritardo da ieri" else "In ritardo da $it giorni" }
-    else -> null
+internal fun parcelLine(p: com.platinum20.dashboard.notes.Parcel, past: Boolean, today: LocalDate): String? = parcelStatus(p, past, today).line
+
+/** La riga sotto un pacco e se va in arancio (attenzione). */
+internal data class ParcelStatus(val line: String?, val urgent: Boolean = false)
+
+/** Senza notizie dal corriere da tanti giorni, un pacco senza data è «fermo» (idea 94). */
+internal const val PARCEL_STILL_DAYS = 5L
+
+/**
+ * La riga sotto un pacco (idee R2-9, 21, 23, 63, 94): chi lo porta e com'è messo, «Amazon · in consegna oggi
+ * fra le 14 e le 16», «BRT · codice …4821», «Da ritirare · Locker Via Roma» e «fermo da 5 giorni» in arancio.
+ * Il corriere si scrive solo se si riconosce e non è già nel nome.
+ */
+internal fun parcelStatus(p: com.platinum20.dashboard.notes.Parcel, past: Boolean, today: LocalDate): ParcelStatus {
+    val carrier = p.carrier.takeIf { it != com.platinum20.dashboard.notes.Carrier.OTHER }?.label
+        ?.takeIf { !p.title.contains(it, ignoreCase = true) }
+    fun line(text: String, urgent: Boolean = false) =
+        ParcelStatus((listOfNotNull(carrier, text).joinToString(" · ")).replaceFirstChar { it.uppercase() }, urgent)
+    val late = p.expected?.takeIf { it.isBefore(today) }?.let { java.time.temporal.ChronoUnit.DAYS.between(it, today) }
+    val still = p.news?.let { java.time.temporal.ChronoUnit.DAYS.between(it, today) }?.takeIf { it >= PARCEL_STILL_DAYS && p.expected == null }
+    return when {
+        past -> line("consegnato")
+        p.pickup != null -> ParcelStatus(listOf("Da ritirare", p.pickup).filter { it.isNotEmpty() }.joinToString(" · "), urgent = true)
+        late != null -> line(if (late == 1L) "in ritardo da ieri" else "in ritardo da $late giorni", urgent = true)
+        still != null -> line("fermo da $still giorni", urgent = true)
+        p.returning -> line("torna al venditore")
+        p.expected == today -> when {
+            p.window != null -> line("in consegna oggi ${p.window}")
+            carrier != null -> line("in consegna oggi")
+            p.code.length >= 4 -> line("codice …" + p.code.takeLast(4))
+            else -> ParcelStatus(null)
+        }
+        p.expected == null -> line("senza data di arrivo")
+        p.window != null -> line(p.window)
+        p.code.length >= 4 -> line("codice …" + p.code.takeLast(4))
+        else -> ParcelStatus(carrier)
+    }
 }
 
 internal fun longEventLine(e: CalendarEvent): String = "Inizio · " +

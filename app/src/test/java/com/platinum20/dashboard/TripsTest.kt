@@ -67,9 +67,9 @@ class TripsTest {
         assertEquals("Taranto", page.from)
         assertEquals("Pescara Centrale", page.to)
         // La durata in mezzo, sotto treno, carrozza e posto.
-        assertEquals("4 h 32 min", stops.middle)
-        assertEquals("Intercity 612", stops.below)
-        assertEquals("Intercity 612 · Carrozza 5 · Posto 42D",
+        assertEquals("4 h 32 min · diretto", stops.middle)
+        assertEquals("IC 612", stops.below)
+        assertEquals("IC 612 · Carrozza 5 · Posto 42D",
             tripStops(e.copy(trip = Trip("Taranto", "Pescara Centrale", "Intercity 612", "5", "42D")), LocalDate.of(2026, 11, 9), zone)!!.below)
         assertEquals(null, stops.title)
         assertEquals(null, stops.progress(dep - 1))
@@ -167,11 +167,11 @@ class TripsTest {
         // I testi restano quelli: solo gli orari si spostano, la durata è quella del biglietto.
         assertEquals("Treno da Pescara Centrale", s.from)
         assertEquals("Arrivo a Taranto", s.to)
-        assertEquals("4 h 26 min · +97 min", s.middle)
-        assertEquals("Binario 2 · Intercity 605 · Carrozza 7 · Posto 16A", s.below)
+        assertEquals("4 h 26 min · +97 min · diretto", s.middle)
+        assertEquals("Binario 2 · IC 605 · Carrozza 7 · Posto 16A", s.below)
         // Senza rete resta l'ultima lettura, ma dice quanto è vecchia.
         val old = tripStops(ic, day20, zoneR, live = TrainStatus(97, platform = "2", readAt = 1L), now = 1L + 35 * 60_000L)!!
-        assertEquals("4 h 26 min · +97 min · letto 35 min fa", old.middle)
+        assertEquals("4 h 26 min · +97 min · letto 35 min fa · diretto", old.middle)
         assertEquals("+97 min", s.late)
         assertEquals(at(20, 15, 38), s.begin)
     }
@@ -191,7 +191,7 @@ class TripsTest {
         val s = tripStops(ic, day20, zoneR, live = TrainStatus(40, cancelled = true, readAt = 1L), now = 2L)!!
         assertEquals("14:01", s.departAt)
         assertEquals(null, s.plannedDepart)
-        assertEquals("4 h 26 min · Soppresso", s.middle)
+        assertEquals("4 h 26 min · Soppresso · diretto", s.middle)
     }
 
     @Test fun ilRitardoPortaLArrivoDopoMezzanotte() {

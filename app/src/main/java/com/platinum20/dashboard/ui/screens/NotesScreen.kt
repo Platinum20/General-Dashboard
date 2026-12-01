@@ -318,8 +318,15 @@ fun NotesScreen(
         // (mesi di eventi) era un'unica colonna e togliere un filtro la ridisegnava intera, a scatti.
         // Un nuovo ritardo letto ridisegna le righe dei treni con gli orari spostati.
         val trains by com.platinum20.dashboard.trips.TrainLive.statuses.collectAsState()
-        val entries = remember(groups, today, trains, data.notes) {
-            timelineEntries(groups, today, months = true, notes = data.notes)
+        // Ogni minuto: le cose finite diventano tenui, le ore libere e i pallini rossi seguono l'ora (idee R2-2, 7, R2-10).
+        val minute by androidx.compose.runtime.produceState(System.currentTimeMillis() / 60_000L) {
+            while (true) {
+                kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L)
+                value = System.currentTimeMillis() / 60_000L
+            }
+        }
+        val entries = remember(groups, today, trains, data.notes, minute) {
+            timelineEntries(groups, today, months = true, notes = data.notes, marks = true)
         }
         val entryKeys = remember(entries) { timelineKeys(entries.map { it.first.key }) }
         // Tenendo premuto il nome di un giorno: aggiungere qualcosa proprio lì, o mandare la giornata a qualcuno.
@@ -343,8 +350,22 @@ fun NotesScreen(
                 ).toTypedArray(),
             )
         }
+        // Quando la pagina si è aperta o ha caricato un altro pezzo di calendario: le righe arrivate così non sono «nuove».
+        val grewAt = remember { longArrayOf(android.os.SystemClock.uptimeMillis()) }
         // Quello che compare di nuovo (salvato col +, arrivato dalla banca) si accende un attimo.
         FlashNewRows(entries.map { it.first.key })
+        // Arrivato da solo mentre guardi (il calendario del telefono, un pacco): la lista resta ferma e in cima
+        // «↑ 2 nuove» porta lì (idea 86). Quello salvato col + si accende già al suo posto.
+        val seenKeys = remember { arrayOfNulls<Set<String>>(1) }
+        var arrived by remember { mutableStateOf(emptySet<String>()) }
+        LaunchedEffect(entryKeys) {
+            // Non all'apertura (il calendario si sta leggendo) né quando si carica un altro pezzo scorrendo.
+            val quiet = android.os.SystemClock.uptimeMillis() - grewAt[0] > 3_000L
+            val fresh = if (RowFlash.armed() || !quiet) emptyList() else RowFlash.newKeys(seenKeys[0], entryKeys)
+            if (fresh.isNotEmpty()) arrived = arrived + fresh
+            seenKeys[0] = entryKeys.toSet()
+            arrived = arrived intersect seenKeys[0]!!
+        }
         val nowAt = entries.indexOfFirst { !it.first.past }
         val invite = !calendarGranted && !(calendarOff ?: CalendarAsk.isOff(context))
         val listPadding = padding
@@ -388,10 +409,12 @@ fun NotesScreen(
         var grown by remember { mutableStateOf(0) }
         LaunchedEffect(nearEnd, grown, calendarGranted) {
             if (nearEnd && calendarGranted && NotesEvents.grow()) {
+                grewAt[0] = android.os.SystemClock.uptimeMillis() + 60_000L
                 val before = events.size
                 events = NotesEvents.load(context)
                 // Un anno intero senza niente di nuovo: il calendario è finito, ci si ferma qui.
                 if (events.size == before) NotesEvents.stop()
+                grewAt[0] = android.os.SystemClock.uptimeMillis()
                 kotlinx.coroutines.delay(300)
                 grown++
             }
@@ -404,10 +427,12 @@ fun NotesScreen(
         var grownPast by remember { mutableStateOf(0) }
         LaunchedEffect(nearStart, grownPast, calendarGranted) {
             if (nearStart && calendarGranted && NotesEvents.growPast()) {
+                grewAt[0] = android.os.SystemClock.uptimeMillis() + 60_000L
                 val before = events.size
                 // Le righe hanno chiavi stabili: la lista tiene ferma quella che stai guardando da sola.
                 events = NotesEvents.load(context)
                 if (events.size == before) NotesEvents.stopPast()
+                grewAt[0] = android.os.SystemClock.uptimeMillis()
                 kotlinx.coroutines.delay(300)
                 grownPast++
             }
@@ -542,6 +567,42 @@ fun NotesScreen(
                 val room = if (below == null && nowItem != null) screen else with(density) { nowRoom(viewport, 0, below).toDp() }
                 Spacer(Modifier.height(maxOf(72.dp, room)))
             }
+        }
+        // Le pillole sopra la lista (idee 86 e 87): in cima le righe nuove arrivate sopra, in fondo la strada per OGGI.
+        val pillScope = rememberCoroutineScope()
+        val firstVisible by remember { derivedStateOf { listState.firstVisibleItemIndex } }
+        val above = remember(arrived, entryKeys, firstVisible, timelineIndex) {
+            AgendaPills.newAbove(arrived.mapNotNull { k -> entryKeys.indexOf(k).takeIf { it >= 0 }?.plus(timelineIndex) }, firstVisible)
+        }
+        // Le righe nuove che si vedono già non contano più.
+        LaunchedEffect(above, arrived) {
+            if (arrived.isNotEmpty() && above.isEmpty()) arrived = emptySet()
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = above.isNotEmpty(),
+            enter = androidx.compose.animation.fadeIn(Motion.settle()) + androidx.compose.animation.scaleIn(Motion.lively(), initialScale = 0.9f),
+            exit = androidx.compose.animation.fadeOut(Motion.settle()),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = listPadding.calculateTopPadding() + 4.dp),
+        ) {
+            val count = above.size
+            AgendaPill(AgendaPills.newLabel(maxOf(count, 1))) {
+                above.firstOrNull()?.let { pillScope.launch { listState.animateScrollToItem(it) } }
+                arrived = emptySet()
+            }
+        }
+        val todayItem = if (entries.isEmpty()) null else timelineIndex + maxOf(nowAt, 0)
+        val todayPill = AgendaPills.today(firstVisible, todayItem)
+        androidx.compose.animation.AnimatedVisibility(
+            visible = todayPill != null,
+            enter = androidx.compose.animation.fadeIn(Motion.settle()) + androidx.compose.animation.scaleIn(Motion.lively(), initialScale = 0.9f),
+            exit = androidx.compose.animation.fadeOut(Motion.settle()),
+            // Sopra il + e il mini player, al centro.
+            modifier = Modifier.align(Alignment.BottomCenter)
+                .padding(bottom = maxOf(bottomPadding.calculateBottomPadding(), LocalBarSpace.current + miniPlayerRoom()) + 12.dp),
+        ) {
+            var shown by remember { mutableStateOf("Oggi ↑") }
+            if (todayPill != null) shown = todayPill
+            AgendaPill(shown) { todayItem?.let { pillScope.launch { listState.animateScrollToItem(it) } } }
         }
         }
     }

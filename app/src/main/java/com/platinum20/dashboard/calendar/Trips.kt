@@ -223,6 +223,24 @@ object Trips {
         trip.seat?.let { (if ('-' in it) "Posti " else "Posto ") + it },
     ).joinToString(" · ").takeIf { it.isNotEmpty() }
 
+    /**
+     * La sigla al posto del nome del treno, nella riga sotto in Agenda (idea 60): "IC 612", "FR 9542", "R 4321".
+     * Le sigle e gli altri mezzi (voli, bus) restano come sono.
+     */
+    fun sigla(train: String): String {
+        val t = train.trim()
+        sigle.forEach { (long, short) ->
+            if (t.startsWith(long, ignoreCase = true) && t.length > long.length && !t[long.length].isLetter())
+                return short + t.substring(long.length)
+        }
+        return t
+    }
+
+    private val sigle = listOf(
+        "Frecciarossa" to "FR", "Frecciargento" to "FA", "Frecciabianca" to "FB", "Intercity Notte" to "ICN",
+        "Intercity" to "IC", "Regionale Veloce" to "RV", "Regionale" to "R",
+    )
+
     /** Il treno scritto nel titolo o nelle note: "Intercity 612", "Frecciarossa 9542". */
     fun trainName(text: String): String? = trainRegex.find(text)?.groupValues?.get(1)?.replace(Regex("""\s+"""), " ")
 
