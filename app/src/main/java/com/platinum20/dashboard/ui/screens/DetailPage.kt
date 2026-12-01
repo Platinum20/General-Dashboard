@@ -193,7 +193,8 @@ fun DetailTitle(title: String, dot: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
         Spacer(Modifier.width(12.dp))
-        Text(title.ifBlank { "(Senza titolo)" }, style = MaterialTheme.typography.headlineSmall)
+        // Il colore scritto: senza, fuori da una Surface il titolo veniva nero sul fondo scuro.
+        Text(title.ifBlank { "(Senza titolo)" }, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

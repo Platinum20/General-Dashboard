@@ -101,6 +101,19 @@ internal fun taskLines(t: TaskItem, now: LocalDateTime, zone: ZoneId = ZoneId.sy
 
 private val hourFormat = DateTimeFormatter.ofPattern("H:mm")
 
+/** La riga piccola sopra la data nella pagina di un pacco: «Amazon · in viaggio», «In ritardo da 2 giorni», «Reso». */
+internal fun parcelPageStatus(p: com.platinum20.dashboard.notes.Parcel, today: LocalDate): String {
+    if (p.delivered) return "Arrivato"
+    val carrier = p.carrier.takeIf { it != com.platinum20.dashboard.notes.Carrier.OTHER }?.label
+    parcelStatus(p.copy(window = null, pickup = null), past = false, today = today).takeIf { it.urgent }?.line?.let { return it }
+    val state = when {
+        p.pickup != null -> "al punto di ritiro"
+        p.returning -> "reso in viaggio"
+        else -> "in viaggio"
+    }
+    return listOfNotNull(carrier, state).joinToString(" · ").replaceFirstChar { it.uppercase() }
+}
+
 /** Le righe della scheda per ogni tipo; null se la cosa non c'è più. Pura, per i test. */
 fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = LocalDateTime.now()): ItemDetail? {
     val today = now.toLocalDate()
@@ -114,6 +127,7 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                         LineKind.WHEN,
                         when {
                             p.deliveredOn != null -> "Arrivato il " + p.deliveredOn.format(shortDate)
+                            p.pickup != null -> "Da ritirare"
                             // Il reso "torna", il pacco "arriva"; con la fascia della notifica (idea 23).
                             p.expected != null -> (if (p.returning) "Torna " else "Arriva ") +
                                 longDate(p.expected).replaceFirstChar { it.lowercase() } + (p.window?.let { ", $it" } ?: "")
@@ -121,13 +135,11 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                         },
                     ),
                     // Dove ritirarlo, sulla pagina come sulla riga (idea 21).
-                    p.pickup?.takeIf { !p.delivered && it.isNotBlank() }?.let { DetailLine(LineKind.PLACE, "Da ritirare · $it") },
+                    p.pickup?.takeIf { !p.delivered && it.isNotBlank() }?.let { DetailLine(LineKind.PLACE, it) },
                     DetailLine(LineKind.CODE, p.code.takeIf { it.isNotBlank() }?.let { "$it · ${p.carrier.label}" } ?: "Nessun codice"),
-                    // Lo stesso stato della riga dell'Agenda: da ritirare, in ritardo, fermo, reso.
-                    DetailLine(
-                        LineKind.STATUS,
-                        if (p.delivered) "Arrivato" else parcelStatus(p, past = false, today = today).line ?: if (p.returning) "Reso in viaggio" else "In viaggio",
-                    ),
+                    // Sopra la data: chi lo porta e com'è messo, senza ripetere fascia, punto di ritiro e codice che
+                    // stanno già sotto (in ritardo e fermo in arancio come in Agenda).
+                    DetailLine(LineKind.STATUS, parcelPageStatus(p, today)),
                 ),
             )
         }
