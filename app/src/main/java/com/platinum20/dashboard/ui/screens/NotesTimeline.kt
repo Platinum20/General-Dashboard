@@ -314,6 +314,20 @@ internal fun CalendarInvite(onAllow: () -> Unit, onLater: () -> Unit) {
     }
 }
 
+/** "A", "A e B", "A, B e C". */
+internal fun andList(names: List<String>): String =
+    if (names.size <= 1) names.joinToString() else names.dropLast(1).joinToString(", ") + " e " + names.last()
+
+/**
+ * Le righe del viaggio nella pagina del treno, senza la linea partenza/arrivo (Antonio, A, 2026-12-01):
+ * da dove a dove (col giorno se arriva un altro giorno e il cambio), poi il biglietto. Ore, durata e
+ * orari programmati stanno nel blocco colorato; il ritardo nella riga dell'ultimo rilevamento.
+ */
+internal fun trainPageRows(stops: TripStops, trip: com.platinum20.dashboard.calendar.Trip): List<String> = listOfNotNull(
+    (if (trip.from == null) "Per ${stops.to}" else "${stops.from} → ${stops.to}") + trip.via.takeIf { it.isNotEmpty() }?.let { " · cambio a " + andList(it) }.orEmpty(),
+    stops.below,
+)
+
 /**
  * Un evento con inizio e fine sulla linea del tempo, come i treni (Antonio): in alto l'ora d'inizio e il nome
  * (per un treno la stazione di partenza), in basso l'ora di fine (per un treno l'arrivo), in mezzo quanto dura
@@ -321,10 +335,6 @@ internal fun CalendarInvite(onAllow: () -> Unit, onLater: () -> Unit) {
  * [labels] = sulla pagina dell'evento, dove il nome c'è già: "Inizio" e "Fine" al posto del nome.
  * Null per gli eventi di tutto il giorno o senza durata: quelli restano una riga semplice.
  */
-/** "A", "A e B", "A, B e C". */
-internal fun andList(names: List<String>): String =
-    if (names.size <= 1) names.joinToString() else names.dropLast(1).joinToString(", ") + " e " + names.last()
-
 internal fun tripStops(
     event: CalendarEvent,
     today: LocalDate,

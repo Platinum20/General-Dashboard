@@ -310,15 +310,17 @@ fun EventDetailScreen(
             val live = statuses[current.id]?.takeIf { com.platinum20.dashboard.trips.TrainLive.kept(it, nowMs) }
             WhenHeroCard(if (tripOn) WhenHero.train(from, to, live, nowMs, zone) else WhenHero.of(from, to, current.allDay, nowMs, zone))
             CanvasCard(Modifier.fillMaxWidth()) {
-                // I treni tengono il viaggio sulla linea del tempo: partenza, linea, arrivo (Antonio).
-                val stops = if (current.allDay || trip == null) null else tripStops(
+                // Il treno senza la linea partenza/arrivo (Antonio, A, 2026-12-01): le ore sono già nel blocco colorato.
+                // Restano due righe come le altre: da dove a dove, e il biglietto.
+                val tripRows = if (current.allDay || trip == null) emptyList() else tripStops(
                     CalendarEvent(current.id, current.title, from, to, false, current.location, current.color, trip),
-                    LocalDate.now(), zone, labels = false, live = live,
-                )
-                // Il primo divisore della card cade se sopra non c'è il viaggio.
-                var first = stops == null
-                if (stops != null) {
-                    TripBlock(stops, tint, past = false, modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 8.dp))
+                    LocalDate.now(), zone, labels = true, live = live,
+                )?.let { trainPageRows(it, trip) }.orEmpty()
+                var first = true
+                tripRows.forEach {
+                    if (!first) RowDivider()
+                    first = false
+                    DetailRow(tripIcon(trip?.mode), it)
                 }
                 @Composable
                 fun Sep() {
@@ -337,7 +339,9 @@ fun EventDetailScreen(
                     val readLine = if (liveOn && nowMs < to + com.platinum20.dashboard.trips.TrainLive.shiftMs(live)) {
                         com.platinum20.dashboard.trips.TrainLive.readLine(statuses[current.id], liveTried, nowMs, zone)
                     } else null
-                    readLine?.let {
+                    // Il ritardo, che stava nella linea del viaggio, davanti a quando l'abbiamo letto: "+12 min · Ultimo rilevamento 13:40".
+                    val delayNow = statuses[current.id]?.let(com.platinum20.dashboard.trips.TrainLive::delayText)
+                    readLine?.let { r -> if (delayNow != null && r != "Ritardo non disponibile") "$delayNow · $r" else r }?.let {
                         Sep()
                         DetailTapRow(Icons.Outlined.Sync, it, onClick = { liveAsk++ })
                     }
