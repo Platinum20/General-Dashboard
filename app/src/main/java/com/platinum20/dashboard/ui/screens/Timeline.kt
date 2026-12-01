@@ -503,15 +503,15 @@ internal fun TripBlock(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         ) else if (trip.middle.isNotEmpty()) Text(
-                            // Il treno su una riga sola come tutti: "3 h 5 min · Intercity 614 · Carrozza 7 · Posto 2D".
-                            middleLine(trip, urgent),
+                            // Il treno su due righe: durata, sotto il biglietto; su una sola si tagliava (Antonio, 1.669).
+                            lateMiddle(trip.middle, trip.late, urgent),
                             style = MaterialTheme.typography.labelMedium,
                             color = sub,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         // Le due righe stanno insieme al centro fra partenza e arrivo.
-                        trip.below?.takeIf { trip.people != null }?.let {
+                        trip.below?.let {
                             Text(it, style = MaterialTheme.typography.labelMedium, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         trip.memo?.let {
@@ -540,10 +540,6 @@ internal fun peopleLabel(people: Int) = when {
 }
 
 /** [middle] con il ritardo in arancio, il resto com'è. */
-/** La riga di mezzo con il biglietto attaccato (treni): una riga sola per tutti gli eventi. */
-private fun middleLine(trip: TripStops, urgent: Color): androidx.compose.ui.text.AnnotatedString =
-    lateMiddle(listOfNotNull(trip.middle, trip.below).joinToString(" · "), trip.late, urgent)
-
 private fun lateMiddle(middle: String, late: String?, urgent: Color): androidx.compose.ui.text.AnnotatedString {
     val at = late?.let { middle.indexOf(it) } ?: -1
     return androidx.compose.ui.text.buildAnnotatedString {
