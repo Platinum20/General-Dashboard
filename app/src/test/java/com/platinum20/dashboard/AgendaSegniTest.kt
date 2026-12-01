@@ -26,12 +26,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** I segni dell'Agenda scelti il 1 dicembre 2026 (versione 1 di 5). */
+/** I segni dell'Agenda scelti il 1 dicembre 2026 (versione 1 di 5). Robolectric per org.json dei pacchi. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
 class AgendaSegniTest {
     init { java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Rome")) }
     private val zone = ZoneId.of("Europe/Rome")
