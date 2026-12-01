@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.673.0
+**Il giorno dal calendario del mese**
+- Per scegliere il giorno la bolla mostra il calendario del mese, sempre aperto, al posto della riga di pillole: sfogli i mesi con le frecce
+- Il tasto in basso dice il giorno scelto («19 feb 2027», «Oggi · 21:00»)
+
 ## 1.672.0
 **Bolle intere e giorni che scorrono**
 - Le bolle delle finestre (Quando, password, nomi, backup…) non finiscono più sotto la barra dei gesti: stanno tutte sopra, anche con la tastiera aperta
