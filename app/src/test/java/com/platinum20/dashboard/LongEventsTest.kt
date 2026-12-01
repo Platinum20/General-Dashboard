@@ -2,6 +2,7 @@ package com.platinum20.dashboard
 
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.Trips
+import com.platinum20.dashboard.ui.screens.LongSpan
 import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.longEventLine
 import com.platinum20.dashboard.ui.screens.timelineEntries
@@ -33,12 +34,15 @@ class LongEventsTest {
         assertEquals("7 d 1 h · fino a lun 27 alle 09:00", start.detail)
         val end = entries.single { it.text == "Fine · Reunion" }
         assertEquals("09:00", end.time)
+        assertEquals(LongSpan.START, start.span)
+        assertEquals(LongSpan.END, end.span)
     }
 
     @Test fun inProgressSaysSince() {
         val days = dueDays(emptyList(), emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 22, 12, 0), zone = zone, withToday = true, endRows = true)
         val start = timelineEntries(days, LocalDate.of(2026, 7, 22), zone).map { it.first }.single { it.text == "Reunion" }
         assertNull(start.time)
+        assertEquals(LongSpan.MIDDLE, start.span)
         assertEquals("dal lun 20 · fino a lun 27 alle 09:00", start.detail)
     }
 

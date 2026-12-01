@@ -505,6 +505,13 @@ internal fun timelineEntries(
                     else -> null
                 },
                 trip = if (memo != null) stops?.copy(memo = memo) else stops,
+                span = long?.let {
+                    when {
+                        r.endOf -> LongSpan.END
+                        Instant.ofEpochMilli(it.begin).atZone(zone).toLocalDate() == day -> LongSpan.START
+                        else -> LongSpan.MIDDLE
+                    }
+                },
                 detail = r.task?.takeIf { it.allDay && !g.past && day != null }
                     ?.let { com.platinum20.dashboard.notes.WhenText.dateLine(it.yearsAtNext(today, zone), day!!, today) }
                     ?: longLine

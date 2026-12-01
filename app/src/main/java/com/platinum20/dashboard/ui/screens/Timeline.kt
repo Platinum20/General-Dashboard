@@ -109,6 +109,8 @@ data class TimelineEntry(
     val dayNumber: Int? = null,
     /** Il tipo per il pallino colorato sulla linea; null = quello di [kind]. */
     val dot: RowDot? = null,
+    /** Un evento lungo ([isLong]): al posto del pallino un pezzetto di linea che sfuma ([LongSpan]). */
+    val span: LongSpan? = null,
 ) {
     /** Il colore del pallino (e del pezzo di linea degli eventi con orario). */
     fun dotColor(): Int = (dot ?: RowDot.of(kind)).argb(color)
@@ -314,7 +316,8 @@ fun TimelineRow(
             Modifier.fillMaxHeight(),
             line,
             // Il pallino largo quanto il pezzo colorato dei treni ([TRIP_STROKE]): stesso segno, solo più corto (Antonio).
-            dot = if (trip != null) null else dotColor to TRIP_STROKE,
+            dot = if (trip != null || entry.span != null) null else dotColor to TRIP_STROKE,
+            span = entry.span?.takeIf { trip == null }?.let { it to dotColor },
             top = top || headed,
             bottom = bottom,
             // Il pallino si stringe di più del testo, sennò su 4 dp non si vede.
@@ -614,10 +617,60 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
     }
 }
 
+/**
+ * Il pezzetto di linea di un evento lungo (Antonio, 2026-12-01): all'inizio scende pieno, diventa tratteggiato e
+ * sparisce; alla fine arriva tratteggiato e si chiude pieno; in mezzo (oggi dentro l'evento) arriva e riparte
+ * tratteggiato. Resta sempre dentro la sua riga: non arriva mai al giorno dopo.
+ */
+enum class LongSpan { START, MIDDLE, END }
+
+/** Trattini che sfumano da [from] a [to] (y), con l'opacità che va da [a0] a [a1]. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.fadingDashes(color: Color, x: Float, from: Float, to: Float, a0: Float, a1: Float, width: Float) {
+    val dash = 3.dp.toPx()
+    val gap = 3.dp.toPx()
+    val down = to >= from
+    val len = kotlin.math.abs(to - from)
+    var d = 0f
+    while (d < len) {
+        val e = minOf(d + dash, len)
+        val a = a0 + (a1 - a0) * (d / len)
+        val y0 = if (down) from + d else from - d
+        val y1 = if (down) from + e else from - e
+        drawLine(color.copy(alpha = color.alpha * a), Offset(x, y0), Offset(x, y1), width)
+        d += dash + gap
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.longSpan(span: LongSpan, color: Color, x: Float, width: Float) {
+    val mid = size.height / 2
+    val h = size.height
+    val solid = 7.dp.toPx()
+    val round = androidx.compose.ui.graphics.StrokeCap.Round
+    when (span) {
+        LongSpan.START -> {
+            val a = minOf(6.dp.toPx(), mid)
+            drawLine(color, Offset(x, a), Offset(x, mid + solid), width, cap = round)
+            fadingDashes(color, x, mid + solid + 3.dp.toPx(), h, 0.9f, 0.1f, width)
+        }
+        LongSpan.END -> {
+            val b = mid + minOf(4.dp.toPx(), mid)
+            drawLine(color, Offset(x, mid - solid), Offset(x, b), width, cap = round)
+            fadingDashes(color, x, mid - solid - 3.dp.toPx(), 0f, 0.9f, 0.1f, width)
+        }
+        LongSpan.MIDDLE -> {
+            drawLine(color, Offset(x, mid - solid), Offset(x, mid + solid), width, cap = round)
+            fadingDashes(color, x, mid - solid - 3.dp.toPx(), 0f, 0.9f, 0.1f, width)
+            fadingDashes(color, x, mid + solid + 3.dp.toPx(), h, 0.9f, 0.1f, width)
+        }
+    }
+}
+
 /** Il pezzo di linea di una riga: sopra e/o sotto il centro, con il pallino (colore e grandezza) se c'è. */
 @Composable
 private fun TimelineGutter(
     modifier: Modifier, line: Color, dot: Pair<Color, Dp>?, top: Boolean, bottom: Boolean, segment: TripSegment? = null,
+    /** Un evento lungo: il pezzetto che sfuma, col suo colore. */
+    span: Pair<LongSpan, Color>? = null,
     /** La scala della pressione per pallino e pezzo colorato (letta mentre disegna); la linea grigia non si muove. */
     press: () -> Float = { 1f },
 ) {
@@ -631,6 +684,7 @@ private fun TimelineGutter(
             if (bottom) drawLine(line, Offset(x, mid), Offset(x, size.height), stroke)
             val k = press().coerceIn(0.5f, 1.2f)
             dot?.let { (color, r) -> drawCircle(color, r.toPx() / 2 * k, Offset(x, mid)) }
+            span?.let { (kind, color) -> longSpan(kind, color, x, TRIP_STROKE.toPx() * k) }
             segment?.let { s ->
                 val a0 = s.from.toPx()
                 val b0 = maxOf(a0, size.height - s.toBottom.toPx())
