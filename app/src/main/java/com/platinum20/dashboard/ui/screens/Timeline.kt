@@ -53,6 +53,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -220,6 +222,10 @@ fun TimelineRow(
     showMonth: Boolean = true,
     /** La lista in cui sta la riga ([SharedRows]): il titolo vola solo verso la scheda aperta da qui. */
     sharedScope: String = SharedRows.PAGE,
+    /** Tenendo premuto il nome del giorno ("Domani ———"): il fumetto del giorno (Aggiungi, Condividi). */
+    onDayLongClick: (() -> Unit)? = null,
+    /** Il fumetto aperto è quello di questo giorno: la sua riga resta accesa. */
+    dayHeld: Boolean = false,
 ) {
     val haptic = rememberHaptic()
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -244,6 +250,8 @@ fun TimelineRow(
         rule = true,
         late = entry.late, past = entry.past,
         through = Color(entry.dotColor()).copy(alpha = if (entry.past) 0.55f else 1f).takeIf { entry.span == LongSpan.END_JOINED && entry.trip == null },
+        onLongClick = onDayLongClick?.let { long -> { haptic(Haptic.LONG_PRESS); long() } },
+        held = dayHeld,
     )
     if (entry.todayHeader) {
         TimelineNowMarker(modifier.padding(start = start, end = start), total = entry.trailing, onClick = { haptic(Haptic.TICK); onClick() }, top = top)
@@ -614,15 +622,23 @@ private fun dayLabelColor(late: Boolean, past: Boolean): Color = when {
 @Composable
 private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, late: Boolean, past: Boolean,
     /** La linea di un evento lungo che passa di qui ([LongSpan.END_JOINED]): la linea piena sotto il pallino. */
-    through: Color? = null) {
+    through: Color? = null,
+    onLongClick: (() -> Unit)? = null,
+    held: Boolean = false) {
     val color = dayLabelColor(late, past)
+    val glow = MaterialTheme.colorScheme.primary
+    val press = if (onLongClick == null) Modifier else Modifier.pointerInput(onLongClick) { detectTapGestures(onLongPress = { onLongClick() }) }
     val dot = when {
         past -> MaterialTheme.colorScheme.outline
         late -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurface
     }
     Row(
-        Modifier.fillMaxWidth().height(26.dp).padding(start = start, end = start).semantics(mergeDescendants = true) { heading() },
+        Modifier.fillMaxWidth().height(26.dp)
+            // Acceso finché il suo fumetto è aperto, come le righe tenute premute.
+            .drawBehind { if (held) drawRoundRect(glow.copy(alpha = 0.14f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(13.dp.toPx())) }
+            .then(press)
+            .padding(start = start, end = start).semantics(mergeDescendants = true) { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Il pallino sulla linea a sinistra, il nome e poi il filo fino in fondo: "● Domani ———" (1.465).

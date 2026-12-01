@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.671.0
+**Colori, bolle e widget più a posto**
+- Arancio vero dove c'era il giallo del tema: account da rifare («Rientra»), abitudine in ritardo in Agenda, documento che scade. «In diretta» della radio ora è del colore di adesso
+- Giorno e ora in una sola bolla in basso: i prossimi sette giorni a chip, l'ora a rotella e gli orari veloci sotto. «Altro…» apre il mese lì dentro. Niente più quadrante dell'orologio
+- Le ultime finestre al centro (password, nomi delle playlist, backup, sveglia radio…) ora sono la bolla di sempre in basso, con i tasti larghi nella barra
+- I widget prendono i colori del telefono come l'app (Android 12 e dopo): col tuo tema rossiccio non restano più blu
+- Apertura più svelta: al primo avvio dopo l'aggiornamento il telefono prepara l'app, poi Home, Agenda e note si aprono e scorrono senza scatti
+- In Agenda tieni premuto il nome di un giorno («Domani», «Gio 3»): puoi aggiungere qualcosa proprio quel giorno o condividere la giornata
+
 ## 1.670.0
 **Pagina del treno**
 - Il blocco in alto resta del colore del tema anche quando il treno è in ritardo: il ritardo lo dice la scritta in arancio, e sotto c'è quanto («+11 min»), non più gli orari programmati che venivano tagliati

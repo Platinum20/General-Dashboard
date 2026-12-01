@@ -548,6 +548,10 @@ internal object Urgent {
 
     fun color(darkTheme: Boolean): Color = if (darkTheme) onDark else onLight
 
+    /** L'arancio giusto per il tema che si vede adesso. */
+    val current: Color
+        @Composable get() = color(MaterialTheme.colorScheme.background.luminance() < 0.5f)
+
     /** Rapporto di contrasto WCAG tra due colori (1..21). */
     fun contrast(a: Color, b: Color): Float {
         val la = a.luminance()

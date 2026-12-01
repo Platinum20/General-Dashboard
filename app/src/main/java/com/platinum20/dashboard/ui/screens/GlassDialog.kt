@@ -5,7 +5,27 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,9 +47,10 @@ import androidx.compose.ui.window.DialogWindowProvider
 import java.util.function.Consumer
 
 /**
- * La finestra di dialogo di Canvas: come AlertDialog, ma di vetro.
- * Da Android 12 la pagina dietro si sfoca e la finestra lascia intravedere la sfocatura;
- * se il telefono spegne la sfocatura (risparmio energetico, telefoni lenti) torna piena.
+ * La finestra di Canvas: dal 1.671 è il fumetto di vetro in basso al centro, come ogni menu (prima era la finestra
+ * di Material al centro dello schermo). Stessi parametri di AlertDialog, così ogni chiamata resta com'è:
+ * il titolo diventa la testata, [text] il corpo, e i due tasti la barra in fondo (prima la conferma, poi l'altro),
+ * larghi a riempire la fila come quelli dei fumetti. Tocco fuori o indietro chiudono.
  */
 @Composable
 fun CanvasDialog(
@@ -42,20 +63,93 @@ fun CanvasDialog(
     text: @Composable (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
 ) {
-    val shape = MaterialTheme.shapes.extraLarge
-    AlertDialog(
+    val shape = RoundedCornerShape(28.dp)
+    Dialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
-        modifier = modifier.glassDialog(shape),
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = text,
-        shape = shape,
-        containerColor = Color.Transparent,
-        tonalElevation = 0.dp,
-        properties = properties,
-    )
+        properties = DialogProperties(
+            dismissOnBackPress = properties.dismissOnBackPress,
+            dismissOnClickOutside = properties.dismissOnClickOutside,
+            securePolicy = properties.securePolicy,
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(properties.dismissOnClickOutside) {
+                    detectTapGestures { if (properties.dismissOnClickOutside) onDismissRequest() }
+                },
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Column(
+                modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+                    .padding(top = 16.dp, bottom = 24.dp, start = 16.dp, end = 16.dp)
+                    .fillMaxWidth()
+                    .widthIn(max = 560.dp)
+                    .glassDialog(shape)
+                    // I tocchi dentro il fumetto non lo chiudono.
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .padding(top = 6.dp, bottom = 4.dp),
+            ) {
+                // I campi con gli angoli tondi del fumetto (OutlinedTextField usa la forma più piccola del tema).
+                MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(16.dp))) {
+                CompositionLocalProvider(LocalInBubble provides true) {
+                    icon?.let {
+                        Box(Modifier.padding(start = 16.dp, top = 10.dp)) {
+                            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) { it() }
+                        }
+                    }
+                    title?.let {
+                        Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)) {
+                            ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+                                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { it() }
+                            }
+                        }
+                    }
+                    text?.let {
+                        // Il corpo si stringe lui se il fumetto è più alto dello schermo (tastiera aperta): la barra resta.
+                        Box(Modifier.weight(1f, fill = false).fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                            ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) { it() }
+                            }
+                        }
+                    }
+                    BubbleButtons(listOfNotNull(confirmButton, dismissButton))
+                }
+                }
+            }
+        }
+    }
+}
+
+/** Dentro il fumetto di [CanvasDialog]: i campi senza riquadro e i tasti a tutta fila. */
+internal val LocalInBubble = staticCompositionLocalOf { false }
+
+/**
+ * La barra dei tasti del fumetto: uno o due, larghi uguali. Un posto che non disegna niente
+ * (un tasto mostrato solo a volte) non lascia il buco: gli altri si allargano.
+ */
+@Composable
+private fun BubbleButtons(slots: List<@Composable () -> Unit>) {
+    Layout(
+        content = { slots.forEach { slot -> Box { slot() } } },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+    ) { measurables, constraints ->
+        val gap = 6.dp.roundToPx()
+        val shown = measurables.filter { it.maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(1000)) > 0 }
+        if (shown.isEmpty()) return@Layout layout(constraints.maxWidth, 0) {}
+        val each = ((constraints.maxWidth - gap * (shown.size - 1)) / shown.size).coerceAtLeast(0)
+        val placed = shown.map { it.measure(androidx.compose.ui.unit.Constraints.fixedWidth(each)) }
+        val hidden = measurables.filter { it !in shown }.map { it.measure(androidx.compose.ui.unit.Constraints.fixed(0, 0)) }
+        val height = placed.maxOf { it.height }
+        layout(constraints.maxWidth, height) {
+            var x = 0
+            placed.forEach { it.placeRelative(x, (height - it.height) / 2); x += each + gap }
+            hidden.forEach { it.placeRelative(0, 0) }
+        }
+    }
 }
 
 /**

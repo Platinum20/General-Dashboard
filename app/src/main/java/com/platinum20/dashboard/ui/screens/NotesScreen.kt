@@ -322,6 +322,27 @@ fun NotesScreen(
             timelineEntries(groups, today, months = true, notes = data.notes)
         }
         val entryKeys = remember(entries) { timelineKeys(entries.map { it.first.key }) }
+        // Tenendo premuto il nome di un giorno: aggiungere qualcosa proprio lì, o mandare la giornata a qualcuno.
+        val showDay: (LocalDate, String) -> Unit = { day, label ->
+            val nice = day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.ITALIAN))
+            // "Domani · mercoledì 2 dicembre"; un giorno già scritto per intero ("Gio 3") resta solo col nome lungo.
+            val name = if (label == "Domani" || label == "Ieri" || label == "Oggi") "$label · $nice" else nice.replaceFirstChar { it.uppercase() }
+            val title = name
+            val text = dayShareText(title, entries.filter { (e, r) -> r.day == day && !r.today && !e.todayHeader }.map { (e, _) -> e.time to e.text })
+            val add = dayAddPrefix(day, today)
+            ActionBubble.source = "day:${day.toEpochDay()}"
+            ActionBubble.show(
+                BubbleHead("Giorno", name),
+                *listOfNotNull(
+                    add?.let {
+                        act(BubbleGroup.CREA, Icons.Outlined.Add, "Aggiungi in questo giorno", "Il + con la data già scritta") {
+                            com.platinum20.dashboard.capture.CaptureComposer.open(it)
+                        }
+                    },
+                    Slot.shareText(context, text),
+                ).toTypedArray(),
+            )
+        }
         // Quello che compare di nuovo (salvato col +, arrivato dalla banca) si accende un attimo.
         FlashNewRows(entries.map { it.first.key })
         val nowAt = entries.indexOfFirst { !it.first.past }
@@ -474,12 +495,15 @@ fun NotesScreen(
                             }
                             TimelineNowMarker(Modifier.padding(horizontal = 16.dp))
                         }
+                        val dayKey = row.day?.let { "day:${it.toEpochDay()}" }
                         TimelineRow(
                             entry,
                             top = index > 0,
                             bottom = index < entries.lastIndex,
                             onClick = { openRow(row) },
                             onLongClick = { rowActions(row) },
+                            onDayLongClick = row.day?.takeIf { entry.dayLabel != null }?.let { day -> { showDay(day, entry.dayLabel!!) } },
+                            dayHeld = dayKey != null && ActionBubble.heldBy(dayKey),
                             showMonth = !monthAbove,
                             onIcon = row.task?.takeIf { it.tickable }?.let { task -> { NotesStore.toggleTask(task.id) } },
                         )
@@ -552,7 +576,7 @@ private fun habitItems(habits: List<Habit>, onDeleted: (Habit) -> Unit): LazyLis
                         Text(
                             line.text + HabitReminder.suffix(habit),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (line.urgent) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (line.urgent) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(8.dp))
                         Row {

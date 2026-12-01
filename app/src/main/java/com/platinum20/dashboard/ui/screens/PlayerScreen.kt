@@ -611,7 +611,8 @@ private fun TimeBar(now: Playing) {
         Text(
             "● In diretta",
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.tertiary,
+            // Blu = adesso (regola dei colori).
+            color = MaterialTheme.colorScheme.primary,
         )
         return
     }

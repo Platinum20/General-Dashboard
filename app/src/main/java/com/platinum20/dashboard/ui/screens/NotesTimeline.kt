@@ -901,3 +901,29 @@ internal fun List<LooseItem>.pending(): List<LooseItem> = filterNot { it.done }
 
 /** Il numero a destra del titolo della card "Per dopo". */
 internal fun looseCount(count: Int): String = count.toString()
+
+/**
+ * Tenendo premuto un giorno dell'Agenda, «Aggiungi in questo giorno» apre il + con la data già scritta, come la
+ * scriveresti tu: "domani ", "venerdì ", "12 gennaio ". Il + la legge da solo ([com.platinum20.dashboard.notes.QuickParse]).
+ * Null per i giorni passati: lì si può solo condividere.
+ */
+internal fun dayAddPrefix(day: LocalDate, today: LocalDate): String? {
+    val ahead = java.time.temporal.ChronoUnit.DAYS.between(today, day)
+    return when {
+        ahead < 0 -> null
+        ahead == 0L -> "oggi "
+        ahead == 1L -> "domani "
+        ahead < 7 -> day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", java.util.Locale.ITALIAN)) + " "
+        else -> day.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.ITALIAN)) + " "
+    }
+}
+
+/** Il testo di «Condividi la giornata»: il giorno in cima, poi una riga per cosa, con l'ora davanti se c'è. */
+internal fun dayShareText(title: String, rows: List<Pair<String?, String>>): String = buildString {
+    append(title)
+    rows.filter { it.second.isNotBlank() }.forEach { (time, text) ->
+        append('\n')
+        if (!time.isNullOrBlank()) append(time).append(' ')
+        append(text.trim())
+    }
+}

@@ -165,7 +165,7 @@ internal fun DocumentsCard(onOpen: (Long) -> Unit) {
                     Text(
                         doc.expiry?.let { if (soon) "scade " + it.format(docDate) else "scade " + it.year } ?: "senza scadenza",
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (soon) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (soon) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

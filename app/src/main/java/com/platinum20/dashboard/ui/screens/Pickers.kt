@@ -5,6 +5,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,9 +25,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,9 +33,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,7 +58,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -85,35 +80,21 @@ fun dueLabel(dueAt: Long): String {
 
 fun longDate(date: LocalDate): String = date.format(longDayFormat).replaceFirstChar { it.uppercase() }
 
-/** I DatePicker di Material lavorano in millisecondi UTC a mezzanotte. */
-private fun LocalDate.toPickerMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-private fun Long.fromPickerMillis(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
-
-@OptIn(ExperimentalMaterial3Api::class)
+/** Il giorno da solo (scadenza di un documento, arrivo di un pacco, inizio di un evento di tutto il giorno). */
 @Composable
 fun DatePickDialog(initial: LocalDate, onDismiss: () -> Unit, onConfirm: (LocalDate) -> Unit) {
-    val state = rememberDatePickerState(initialSelectedDateMillis = initial.toPickerMillis())
-    DatePickerDialog(
+    var date by remember { mutableStateOf(initial) }
+    val today = remember { LocalDate.now() }
+    CanvasDialog(
         onDismissRequest = onDismiss,
-        confirmButton = {
-            ConfirmButton(
-                onClick = { state.selectedDateMillis?.let { onConfirm(it.fromPickerMillis()) } },
-                enabled = state.selectedDateMillis != null,
-            ) { Text("OK") }
-        },
+        title = { Text("Quale giorno") },
+        text = { DayChooser(date, today) { date = it } },
+        confirmButton = { ConfirmButton(onClick = { onConfirm(date) }) { Text(PickerDays.confirmLabel(date, null, today)) } },
         dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
-        // Di vetro come le altre finestre.
-        modifier = Modifier.glassDialog(MaterialTheme.shapes.extraLarge),
-        shape = MaterialTheme.shapes.extraLarge,
-        tonalElevation = 0.dp,
-        colors = DatePickerDefaults.colors(containerColor = Color.Transparent),
-    ) {
-        DatePicker(state = state, colors = DatePickerDefaults.colors(containerColor = Color.Transparent))
-    }
+    )
 }
 
-/** Prima il giorno, poi l'ora. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Giorno e ora nello stesso fumetto (Antonio, dicembre 2026): prima erano due finestre, il mese e poi l'orologio. */
 @Composable
 fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) -> Unit) {
     val zone = ZoneId.systemDefault()
@@ -121,37 +102,37 @@ fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) 
         initial?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDateTime() }
             ?: LocalDateTime.now().plusHours(1).withMinute(0)
     }
-    var date by remember { mutableStateOf<LocalDate?>(null) }
-    val timeState = rememberTimePickerState(initialHour = start.hour, initialMinute = start.minute, is24Hour = true)
-
-    val picked = date
-    if (picked == null) {
-        DatePickDialog(initial = start.toLocalDate(), onDismiss = onDismiss, onConfirm = { date = it })
-    } else {
-        CanvasDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(longDate(picked)) },
-            text = { TimePicker(state = timeState) },
-            confirmButton = {
-                ConfirmButton(onClick = {
-                    onConfirm(picked.atTime(timeState.hour, timeState.minute).atZone(zone).toInstant().toEpochMilli())
-                }) { Text("OK") }
-            },
-            dismissButton = { DismissButton(onClick = { date = null }) { Text("Indietro") } },
-        )
-    }
+    val today = remember { LocalDate.now() }
+    var date by remember { mutableStateOf(start.toLocalDate()) }
+    var time by remember { mutableStateOf(start.toLocalTime().withSecond(0).withNano(0)) }
+    CanvasDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Quando") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                DayChooser(date, today) { date = it }
+                Spacer(Modifier.height(8.dp))
+                TimeChooser(time) { time = it }
+            }
+        },
+        confirmButton = {
+            ConfirmButton(onClick = { onConfirm(date.atTime(time).atZone(zone).toInstant().toEpochMilli()) }) {
+                Text(PickerDays.confirmLabel(date, time, today), maxLines = 1)
+            }
+        },
+        dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
+    )
 }
 
-/** Solo l'ora (l'avviso di un'abitudine). */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Solo l'ora (l'avviso di un'abitudine): le rotelle e gli orari veloci. */
 @Composable
 fun TimePickDialog(initial: LocalTime, onDismiss: () -> Unit, title: String = "Avviso alle", onConfirm: (LocalTime) -> Unit) {
-    val timeState = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
+    var time by remember { mutableStateOf(initial.withSecond(0).withNano(0)) }
     CanvasDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { TimePicker(state = timeState) },
-        confirmButton = { ConfirmButton(onClick = { onConfirm(LocalTime.of(timeState.hour, timeState.minute)) }) { Text("OK") } },
+        text = { TimeChooser(time) { time = it } },
+        confirmButton = { ConfirmButton(onClick = { onConfirm(time) }) { Text("Alle " + time.format(timeFormat)) } },
         dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
     )
 }
