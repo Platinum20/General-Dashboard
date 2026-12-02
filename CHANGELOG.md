@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.679.0
+**La Guida di Canvas spiega tutta l'app**
+- La guida passa da cinque a quattordici pagine: il + e la voce, la Home e le sue card, Agenda, Da fare e abitudini, le note, musica e video, News, Cerca, posta e documenti, SIM e turni, meteo e notifiche, widget e scorciatoie, impostazioni
+- Ogni pagina dice i gesti, cosa c'è nei fumetti, i segni e i colori, con esempi da provare
+- Le domande che il + sa capire, i biglietti, i documenti, la sveglia con la radio, i widget: tutto quello che prima non era scritto da nessuna parte
+- Chi ha già la guida la riceve aggiornata nelle stesse note, senza emoji; le pagine nuove si aggiungono da sole
+
 ## 1.677.0
 **Home e Da fare: ogni riga dice di più**
 - Da fare: tenendo premuto «Importante» la cosa sale in cima con un «!» arancio; sotto il nome il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in arancio, «da 12 giorni» per quelle che aspettano

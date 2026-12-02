@@ -799,7 +799,7 @@ class NoteEditorDeviceCheck {
 
     /** La guida (2026-11-26): ogni nota da cima a fondo, per vedere tabelle che vanno a capo, colonne e spazi. */
     private fun guideNote(i: Int) {
-        val ids = com.platinum20.dashboard.notes.ExampleNotes.GuideIds(1, 2, 3, 4, 5)
+        val ids = com.platinum20.dashboard.notes.ExampleNotes.GuidePage.entries.associateWith { it.ordinal + 1L }
         val n = com.platinum20.dashboard.notes.ExampleNotes.guide(ids, System.currentTimeMillis(), "", "", "")[i]
         open(n.text, "guida_$i")
         settle(1500)
