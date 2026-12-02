@@ -70,17 +70,18 @@ class LooseItemsTest {
         val items = looseItems(groups, notes, today)
         assertEquals(
             // La nota fissata va in cima a tutto, sopra anche le cose da fare (2026-11-13).
-            listOf("note-14", "task-1", "note-13", "saved-10", "note-12", "task-2"),
+            listOf("note-14", "task-1", "note-13", "saved-10", "article-11", "note-12", "task-2"),
             items.map { it.key },
         )
         assertEquals(LooseKind.PHOTO, items[2].kind)
         assertEquals("Foto · scade a marzo", items[2].line)
-        // I media salvati stanno anche in Appunti, con la copertina (2026-11-21); gli articoli solo in News.
+        // I media salvati stanno anche in Appunti, con la copertina (2026-11-21); dal 2 dic anche gli articoli.
         assertEquals(LooseKind.SAVED, items[3].kind)
         assertEquals("img", items[3].image)
         assertEquals("Veritasium", items[3].line)
         assertTrue(items[3] in items.jottings())
         assertTrue(items.none { it.key == "note-10" || it.key == "note-11" || it.key == "saved-11" })
+        assertEquals("Il ponte", items.first { it.key == "article-11" }.title)
         assertTrue(items.last().done)
         // Ogni riga ha al massimo una riga sotto.
         assertTrue(items.all { it.line == null || '\n' !in it.line!! })
