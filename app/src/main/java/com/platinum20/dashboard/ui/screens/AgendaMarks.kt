@@ -19,14 +19,12 @@ internal object AgendaMarks {
     fun weekOf(day: LocalDate): LocalDate = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
     /**
-     * «SETTIMANA DEL 7» sopra il primo giorno di una settimana nuova (idea R2-8); null se [previous] è della
-     * stessa settimana o non c'è. Il mese si scrive solo se il lunedì è di un altro mese ("DEL 30 NOVEMBRE").
+     * «SETTIMANA 49» sopra il primo giorno di una settimana nuova (idea R2-8): il numero della settimana dell'anno
+     * (ISO, da lunedì, Antonio 2026-12-02). Null se [previous] è della stessa settimana o non c'è.
      */
     fun weekLabel(day: LocalDate, previous: LocalDate?): String? {
         if (previous == null || weekOf(day) == weekOf(previous)) return null
-        val monday = weekOf(day)
-        val month = if (monday.month != day.month) " " + monday.month.getDisplayName(java.time.format.TextStyle.FULL, Locale.ITALIAN) else ""
-        return ("Settimana del ${monday.dayOfMonth}$month").uppercase(Locale.ITALIAN)
+        return "SETTIMANA " + day.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)
     }
 
     /** Da quanto tempo libero in su vale la pena dirlo, fra due impegni (idea 7). */

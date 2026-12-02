@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.676.0
+**La settimana col suo numero**
+- In Agenda la settimana nuova si chiama col suo numero dell'anno («SETTIMANA 49») e ha un pallino suo, più grande di quello del giorno e più piccolo di quello del mese
+
 ## 1.675.0
 **Pagine e bolle: si vede da dove viene e dove porta**
 - Sistemato: l'Agenda si chiudeva scorrendo in su o in giù (quando compariva la pillola «Oggi»)

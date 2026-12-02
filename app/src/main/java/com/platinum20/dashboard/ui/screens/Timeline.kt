@@ -262,7 +262,7 @@ fun TimelineRow(
     // Fra un giorno e l'altro un filo sottile: si capisce dove finisce un giorno. Dove c'è già un segno, no.
     // Il giorno su una riga sua, con il divisorio sulla stessa riga: "———— Ieri ●" (Antonio). Così la linea non
     // passa sopra il titolo della prima cosa del giorno. Dove c'è già un segno (mese, PIÙ AVANTI) niente filo.
-    // La settimana nuova: più leggera del mese, senza pallino. Dove c'è già il mese, no.
+    // La settimana nuova: più leggera del mese, col suo pallino medio. Dove c'è già il mese, no.
     if (headed && !monthShown && !laterShown && entry.span != LongSpan.END_JOINED) entry.week?.let { TimelineWeekMarker(it, start = start, line = line, top = top) }
     if (headed && !dayOnMarker) TimelineDayHeader(
         entry.dayLabel!!, start, line, top,
@@ -638,6 +638,8 @@ private val TRIP_STROKE = 4.dp
  */
 private val DAY_DOT = 8.dp
 private val MONTH_DOT = 12.dp
+/** La settimana: più grande del giorno, più piccolo del mese. */
+private val WEEK_DOT = 10.dp
 
 /** La linea del mese: più spessa di quella dei giorni (1 dp). */
 private val MONTH_RULE = 3.dp
@@ -704,7 +706,8 @@ private fun TimelineWeekMarker(label: String, start: Dp, line: Color, top: Boole
         Modifier.fillMaxWidth().height(24.dp).padding(start = start, end = start).semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TimelineGutter(Modifier.fillMaxHeight(), line, dot = null, top = top, bottom = true)
+        // Un pallino fra quello del giorno e quello del mese (Antonio, 2026-12-02): si vede dove comincia la settimana.
+        TimelineGutter(Modifier.fillMaxHeight(), line, dot = dim to WEEK_DOT, top = top, bottom = true)
         Spacer(Modifier.width(6.dp))
         Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, letterSpacing = 0.8.sp),
             color = dim, maxLines = 1)
