@@ -1,0 +1,27 @@
+
+com.platinum20.dashboard.HomeV3Check:.
+
+Time: 15.655
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.HomeV3Check:.
+
+Time: 12.287
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-02 00:53:08.374  4100  4461 I AgendaCheck: shot v3-dynamic-scuro
+12-02 00:53:09.976  4100  4461 I AgendaCheck: shot v3-canvas-scuro
+12-02 00:53:11.496  4100  4461 I AgendaCheck: shot v3-amoled-scuro
+12-02 00:53:11.497  4100  4461 I AgendaCheck: done
+12-02 00:53:27.963  4792  4831 I AgendaCheck: shot v3-dynamic-chiaro
+12-02 00:53:29.649  4792  4831 I AgendaCheck: shot v3-canvas-chiaro
+12-02 00:53:31.352  4792  4831 I AgendaCheck: shot v3-amoled-chiaro
+12-02 00:53:31.356  4792  4831 I AgendaCheck: done
