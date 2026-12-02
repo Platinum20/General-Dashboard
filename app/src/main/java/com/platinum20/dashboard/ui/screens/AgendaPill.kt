@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 
 /**
@@ -26,7 +29,11 @@ internal fun AgendaPill(text: String, modifier: Modifier = Modifier, onClick: ()
         modifier = modifier
             .bouncyPress(0.94f)
             .clip(shape)
-            .glass(shape)
+            // Niente vetro: la pillola sta dentro la pagina, e il vetro che legge la pagina sotto (backdrop del NavHost)
+            // leggeva sé stesso e faceva chiudere l'app appena compariva (1.674.0). Card piena col suo bordo.
+            .shadow(6.dp, shape)
+            .background(MaterialTheme.colorScheme.card, shape)
+            .border(glassRim(), shape)
             .clickable { haptic(Haptic.TICK); onClick() }
             .padding(horizontal = 16.dp, vertical = 9.dp),
     )

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.675.0
+**Pagine e bolle: si vede da dove viene e dove porta**
+- Sistemato: l'Agenda si chiudeva scorrendo in su o in giù (quando compariva la pillola «Oggi»)
+- In cima alla pagina di un impegno il tipo e da dove viene («Treno · Google», «Evento · Sul telefono»)
+- Accanto alla freccia indietro il nome della pagina dove torni («Agenda», «Cerca»)
+- Il luogo di un impegno, di un promemoria o del punto di ritiro di un pacco si tocca e apre il percorso in Google Maps (in blu con ↗)
+- Treni: un regionale senza posto lo dice («senza posto»); se il biglietto non è nella posta lo vedi in arancio prima di partire
+- Pacchi: sulla pagina il punto di ritiro, la fascia oraria, il reso e lo stesso stato dell'Agenda
+- Nelle bolle un pallino col colore della cosa; Elimina dice cosa porta via con sé («Elimina anche 3 foto e un vocale»)
+- Dopo un salvataggio col + il messaggio dice dove è finita la cosa («In Agenda · dom 6 · Dentista ›») e toccandolo la apri; accanto ad Annulla un anello mostra quanto tempo resta
+
 ## 1.674.0
 **Agenda: si capisce tutto a colpo d'occhio**
 - Sotto ogni impegno, sempre nello stesso ordine: annullato (barrato, in arancio) o da confermare, durata, luogo o «🎥 online», con chi, «↻ ogni lunedì» e «🔔 30 min prima»

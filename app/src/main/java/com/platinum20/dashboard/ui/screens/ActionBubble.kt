@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -78,7 +79,12 @@ internal enum class BubbleSlot {
 internal enum class BubbleGroup { SEGNA, CAMBIA, VAI, CREA, METTI }
 
 /** La testata: che cosa hai premuto ("NOTA") e il suo nome, scritto una volta sola. */
-internal data class BubbleHead(val kind: String, val name: String = "")
+internal data class BubbleHead(
+    val kind: String,
+    val name: String = "",
+    /** Il colore della cosa (calendario, tipo), come pallino davanti (idea 48): si riconosce prima di leggere. 0 = niente. */
+    val color: Int = 0,
+)
 
 /** Una scelta del fumetto: una riga, una fila di chip ([chips]) o un tasto della barra ([slot]). */
 internal data class BubbleAction(
@@ -102,6 +108,8 @@ internal data class BubbleAction(
     val dots: Boolean = false,
     /** Il tocco non chiude il fumetto: lo trasforma (Condividi, Indietro). */
     val stay: Boolean = false,
+    /** Sotto la barra, sempre: cosa porta via con sé (Elimina, idea R3-30). */
+    val also: String? = null,
     val onClick: () -> Unit = {},
 )
 
@@ -166,8 +174,8 @@ internal object Slot {
     fun back() = BubbleAction(Icons.AutoMirrored.Outlined.ArrowBack, "Indietro", slot = BubbleSlot.MAIN, stay = true) { ActionBubble.back() }
     fun copy(onClick: () -> Unit) = BubbleAction(Icons.Outlined.ContentCopy, "Copia", slot = BubbleSlot.SEND, onClick = onClick)
     /** [confirm] solo per ciò che non si può annullare: allora si tocca due volte ("Ancora"). */
-    fun delete(confirm: String? = null, onClick: () -> Unit) =
-        BubbleAction(Icons.Outlined.Delete, "Elimina", danger = true, slot = BubbleSlot.AWAY, confirm = confirm, onClick = onClick)
+    fun delete(confirm: String? = null, also: String? = null, onClick: () -> Unit) =
+        BubbleAction(Icons.Outlined.Delete, "Elimina", danger = true, slot = BubbleSlot.AWAY, confirm = confirm, also = also, onClick = onClick)
     /** Esce da qui ma resta altrove (una playlist, la coda, un posto). */
     fun remove(confirm: String? = null, onClick: () -> Unit) =
         BubbleAction(Icons.Outlined.RemoveCircleOutline, "Togli", danger = true, slot = BubbleSlot.AWAY, confirm = confirm, onClick = onClick)
@@ -379,11 +387,13 @@ internal fun BoxScope.ActionBubbleLayer() {
         if (layout.bar.isNotEmpty()) {
             if (index > 0 || lastHead != null) RowDivider()
             Appear(index) { BubbleBar(layout.bar, armed) { run(it) } }
-            armed?.confirm?.let { line ->
+            // Il secondo tocco in rosso; altrimenti, tenue, cosa porta via Elimina (idea R3-30).
+            val warn = armed?.confirm
+            (warn ?: layout.bar.firstNotNullOfOrNull { it.also })?.let { line ->
                 Text(
                     line,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
+                    color = if (warn != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End,
@@ -398,6 +408,13 @@ internal fun BoxScope.ActionBubbleLayer() {
 @Composable
 private fun BubbleHeadLine(head: BubbleHead) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (head.color != 0) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(androidx.compose.ui.graphics.Color(head.color)),
+            )
+            androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+        }
         Text(
             head.kind.uppercase(),
             style = MaterialTheme.typography.labelMedium,

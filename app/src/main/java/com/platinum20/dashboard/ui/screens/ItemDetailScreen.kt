@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.platinum20.dashboard.Routes
 import com.platinum20.dashboard.capture.CaptureFeedback
@@ -100,6 +101,19 @@ internal fun taskLines(t: TaskItem, now: LocalDateTime, zone: ZoneId = ZoneId.sy
 
 private val hourFormat = DateTimeFormatter.ofPattern("H:mm")
 
+/** La riga piccola sopra la data nella pagina di un pacco: «Amazon · in viaggio», «In ritardo da 2 giorni», «Reso». */
+internal fun parcelPageStatus(p: com.platinum20.dashboard.notes.Parcel, today: LocalDate): String {
+    if (p.delivered) return "Arrivato"
+    val carrier = p.carrier.takeIf { it != com.platinum20.dashboard.notes.Carrier.OTHER }?.label
+    parcelStatus(p.copy(window = null, pickup = null), past = false, today = today).takeIf { it.urgent }?.line?.let { return it }
+    val state = when {
+        p.pickup != null -> "al punto di ritiro"
+        p.returning -> "reso in viaggio"
+        else -> "in viaggio"
+    }
+    return listOfNotNull(carrier, state).joinToString(" · ").replaceFirstChar { it.uppercase() }
+}
+
 /** Le righe della scheda per ogni tipo; null se la cosa non c'è più. Pura, per i test. */
 fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = LocalDateTime.now()): ItemDetail? {
     val today = now.toLocalDate()
@@ -113,12 +127,19 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                         LineKind.WHEN,
                         when {
                             p.deliveredOn != null -> "Arrivato il " + p.deliveredOn.format(shortDate)
-                            p.expected != null -> "Arriva " + longDate(p.expected).replaceFirstChar { it.lowercase() }
+                            p.pickup != null -> "Da ritirare"
+                            // Il reso "torna", il pacco "arriva"; con la fascia della notifica (idea 23).
+                            p.expected != null -> (if (p.returning) "Torna " else "Arriva ") +
+                                longDate(p.expected).replaceFirstChar { it.lowercase() } + (p.window?.let { ", $it" } ?: "")
                             else -> "Data di arrivo non nota"
                         },
                     ),
+                    // Dove ritirarlo, sulla pagina come sulla riga (idea 21).
+                    p.pickup?.takeIf { !p.delivered && it.isNotBlank() }?.let { DetailLine(LineKind.PLACE, it) },
                     DetailLine(LineKind.CODE, p.code.takeIf { it.isNotBlank() }?.let { "$it · ${p.carrier.label}" } ?: "Nessun codice"),
-                    DetailLine(LineKind.STATUS, if (p.delivered) "Arrivato" else "In viaggio"),
+                    // Sopra la data: chi lo porta e com'è messo, senza ripetere fascia, punto di ritiro e codice che
+                    // stanno già sotto (in ritardo e fermo in arancio come in Agenda).
+                    DetailLine(LineKind.STATUS, parcelPageStatus(p, today)),
                 ),
             )
         }
@@ -229,7 +250,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         // La pagina del corriere si apre dentro Canvas, non nel browser.
         // Le azioni che prima stavano tenendo premuta la riga (Antonio, 2026-11-11): qui, con un tocco.
         // "Altro" = il fumetto del tieni premuto, senza Apri (ci sei già).
-        head = detail?.let { BubbleHead(kind.metaLabel(), it.title) },
+        head = detail?.let { BubbleHead(kind.metaLabel(), it.title, kind.dot().toArgb()) },
         more = listOfNotNull(
             tracking?.let { open -> act(BubbleGroup.VAI, Icons.Outlined.LocalShipping, "Traccia la spedizione", "dove si trova adesso, in Canvas", onClick = open) },
             task?.let { snoozeAction(it) },
@@ -261,11 +282,21 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
             rest.forEachIndexed { i, line ->
                 if (i > 0) RowDivider()
                 when (val edit = lineEdit(kind, id, data, line.kind)) {
-                    null -> DetailRow(line.kind.icon(), line.text)
+                    // Il punto di ritiro del pacco porta in Maps (idea R2-5).
+                    null -> if (line.kind == LineKind.PLACE) {
+                        val place = line.text.removePrefix("Da ritirare · ")
+                        DetailLinkRow(line.kind.icon(), line.text) { openDirections(context, place) }
+                    } else DetailRow(line.kind.icon(), line.text)
                     is LineEdit.Tap -> DetailTapRow(line.kind.icon(), line.text, onClick = { picker = edit.picker ?: run { edit.onClick(); null } }, onClear = edit.onClear)
                     // Le note con punti e voci da spuntare, come le note lunghe (1.555).
                     is LineEdit.Field -> if (line.kind == LineKind.NOTES) DetailRichRow("$kind-$id-${line.kind}", line.kind.icon(), edit.value, edit.placeholder, edit.onCommit)
-                    else DetailFieldRow("$kind-$id-${line.kind}", line.kind.icon(), edit.value, edit.placeholder, edit.number, edit.prose, edit.onCommit)
+                    else DetailFieldRow(
+                        "$kind-$id-${line.kind}", line.kind.icon(), edit.value, edit.placeholder, edit.number, edit.prose, edit.onCommit,
+                        // Il luogo scritto si apre in Maps con la freccia a destra (idea R2-5).
+                        trailing = if (line.kind == LineKind.PLACE && DetailMarks.isPlace(edit.value)) {
+                            { DirectionsButton { openDirections(context, edit.value) } }
+                        } else null,
+                    )
                 }
             }
         }

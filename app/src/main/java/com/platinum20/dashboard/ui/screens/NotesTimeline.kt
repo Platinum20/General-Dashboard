@@ -337,7 +337,9 @@ internal fun trainPageRows(stops: TripStops, trip: com.platinum20.dashboard.cale
     (if (trip.from == null) "Per ${stops.to}" else "${stops.from} → ${stops.to}") + trip.via.takeIf { it.isNotEmpty() }?.let { " · cambio a " + andList(it) }.orEmpty(),
     // Il biglietto su una riga ("Intercity 605 · Carrozza 7 · Posto 16A"), il binario o terminal e gate su una sua:
     // tutto insieme andava a capo (Antonio, 1.670).
-    com.platinum20.dashboard.calendar.Trips.ticketLine(trip.copy(terminal = null, gate = null)),
+    // Un regionale senza carrozza e posto: lo dice, così non si cerca un posto che non c'è (idea 62).
+    com.platinum20.dashboard.calendar.Trips.ticketLine(trip.copy(terminal = null, gate = null))
+        ?.let { if (DetailMarks.unreserved(trip)) "$it · senza posto" else it },
     listOfNotNull(platform?.let { "Binario $it" }, trip.terminal?.let { "Terminal $it" }, trip.gate?.let { "Gate $it" })
         .joinToString(" · ").ifEmpty { null },
 )

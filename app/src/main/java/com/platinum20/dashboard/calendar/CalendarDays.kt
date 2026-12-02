@@ -27,6 +27,8 @@ data class EventDetail(
     val rrule: String = "",
     /** Gli avvisi dell'evento, in minuti prima: la stessa riga "Avviso" di promemoria e date. */
     val reminders: List<Int> = emptyList(),
+    /** Il tipo di account del calendario ("com.google", "LOCAL"…): da dove viene, nella riga piccola in alto. */
+    val accountType: String = "",
 )
 
 data class CalendarInfo(

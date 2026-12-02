@@ -652,7 +652,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                         sendDetail = when (photos.size) { 0 -> "WhatsApp, Gmail e le altre app"; 1 -> "il testo e la foto"; else -> "il testo e le ${photos.size} foto" },
                     ) { NotePhotoFiles.share(context, out, photos) }
                 },
-                Slot.delete {
+                Slot.delete(also = DetailMarks.alsoLine(photos.size, DetailMarks.audioCount(text))) {
                     deleted = true
                     id?.let { n ->
                         NotesStore.note(n)?.let(DeletedNote::put)

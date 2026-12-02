@@ -90,8 +90,24 @@ internal fun DetailPage(
                     .statusBarsPadding()
                     .padding(start = 4.dp, end = 24.dp, top = 4.dp),
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
+                // Accanto alla freccia il nome della pagina dove si torna (idea R3-29): "‹ Agenda", "‹ Cerca".
+                val back = rememberBackLabel()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = back?.let { "Torna a $it" } ?: "Indietro")
+                    }
+                    back?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                                .clickable(onClick = onBack)
+                                .padding(horizontal = 4.dp, vertical = 6.dp),
+                        )
+                    }
                 }
                 meta?.let {
                     Text(
@@ -155,13 +171,30 @@ internal fun DetailPage(
     }
 }
 
+/** Il NavController per le pagine che devono guardare la pila (la freccia col nome della pagina prima). */
+val LocalNavController = androidx.compose.runtime.staticCompositionLocalOf<androidx.navigation.NavController?> { null }
+
+/** Il nome della pagina sotto questa nella pila, letto una volta all'apertura; null fuori dal NavHost. */
+@Composable
+private fun rememberBackLabel(): String? {
+    val nav = LocalNavController.current ?: return null
+    val entry = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current as? androidx.navigation.NavBackStackEntry
+        ?: return null
+    return androidx.compose.runtime.remember(entry.id) {
+        val stack = nav.currentBackStack.value
+        val i = stack.indexOfFirst { it.id == entry.id }
+        DetailMarks.backLabel(stack.getOrNull(i - 1)?.destination?.route)
+    }
+}
+
 /** Il titolo grande col pallino colorato davanti (il colore del calendario, o del tipo). */
 @Composable
 fun DetailTitle(title: String, dot: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
         Spacer(Modifier.width(12.dp))
-        Text(title.ifBlank { "(Senza titolo)" }, style = MaterialTheme.typography.headlineSmall)
+        // Il colore scritto: senza, fuori da una Surface il titolo veniva nero sul fondo scuro.
+        Text(title.ifBlank { "(Senza titolo)" }, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -246,6 +279,47 @@ fun DetailTapRow(icon: ImageVector, text: String, onClick: () -> Unit, onClear: 
             }
         }
     }
+}
+
+/**
+ * Una riga che porta altrove (idea R2-5): testo nel colore delle azioni e "↗" a destra, così si vede che si tocca
+ * (luogo → Maps, numero → chiamata).
+ */
+@Composable
+fun DetailLinkRow(icon: ImageVector, text: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().bouncyPress(0.98f).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(
+            text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+            maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text("↗", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** La "↗" in fondo a una riga che si scrive: porta il luogo in Maps senza toccare il testo. */
+@Composable
+fun DirectionsButton(onClick: () -> Unit) {
+    androidx.compose.material3.TextButton(onClick = onClick) {
+        Text("Mappa ↗", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Il percorso fino a [place] in Google Maps; senza Maps, qualunque app di mappe; senza nessuna, un messaggio. */
+fun openDirections(context: android.content.Context, place: String) {
+    val maps = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(DetailMarks.directionsUrl(place)))
+        .setPackage("com.google.android.apps.maps")
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    val geo = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("geo:0,0?q=" + android.net.Uri.encode(place.trim())))
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(maps) }
+        .recoverCatching { context.startActivity(geo) }
+        .onFailure { com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Nessuna app di mappe sul telefono") }
 }
 
 /** Una riga in cui si scrive (importo, codice del pacco): si salva da sola quando smetti di scrivere. */

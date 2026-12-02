@@ -1,13 +1,13 @@
 name: Verifica Agenda
 
-# Su un emulatore Android vero: le righe dell'Agenda (AgendaSegniCheck) in ogni tema, chiaro e scuro,
+# Su un emulatore Android vero: le verifiche delle versioni (AgendaSegniCheck, DettagliCheck…) in ogni tema, chiaro e scuro,
 # foto e resoconto nel ramo "screenshots" sotto agenda-check/<run>.
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude/**"]
-    paths:
-      - ".github/workflows/agendacheck.yml"
+    inputs:
+      test:
+        description: "La classe androidTest da provare (AgendaSegniCheck, DettagliCheck, …)"
+        default: "AgendaSegniCheck"
 
 permissions:
   contents: write
@@ -51,9 +51,9 @@ jobs:
             adb shell settings put global hide_error_dialogs 1 || true
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             adb shell cmd uimode night yes || true
-            timeout 400 adb shell am instrument -w -e class com.platinum20.dashboard.AgendaSegniCheck com.platinum20.dashboard.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt || true
+            timeout 400 adb shell am instrument -w -e class com.platinum20.dashboard.${{ inputs.test || 'AgendaSegniCheck' }} com.platinum20.dashboard.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt || true
             adb shell cmd uimode night no || true
-            timeout 400 adb shell am instrument -w -e class com.platinum20.dashboard.AgendaSegniCheck com.platinum20.dashboard.test/androidx.test.runner.AndroidJUnitRunner | tee -a instrument.txt || true
+            timeout 400 adb shell am instrument -w -e class com.platinum20.dashboard.${{ inputs.test || 'AgendaSegniCheck' }} com.platinum20.dashboard.test/androidx.test.runner.AndroidJUnitRunner | tee -a instrument.txt || true
             (cat instrument.txt; echo; echo ---- log; adb logcat -d -s AgendaCheck:V AndroidRuntime:E) > glasscheck.txt || true
             mkdir -p shots && adb pull /sdcard/Android/data/com.platinum20.dashboard/files/agenda-check shots/ || true
       - name: Risultato

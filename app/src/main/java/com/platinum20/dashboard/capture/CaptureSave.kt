@@ -19,6 +19,8 @@ internal data class CaptureResult(
     val message: String,
     val dueAt: Long? = null,
     val undo: (() -> Unit)? = null,
+    /** Dove è finita: toccando il messaggio si apre lì (idea 81). */
+    val open: com.platinum20.dashboard.OpenRequest? = null,
 )
 
 /** Un'abitudine scritta a parole: "ogni giorno leggere", "palestra 3 volte a settimana alle 19". */
@@ -75,12 +77,17 @@ internal object CaptureSave {
         }
     }
 
+    /** La scheda di una cosa appena salvata, per aprirla dal fumetto. */
+    internal fun item(kind: com.platinum20.dashboard.ui.screens.ItemKind, id: Long) =
+        com.platinum20.dashboard.OpenRequest(com.platinum20.dashboard.OpenRequest.ITEM, id.toString(), kind.name)
+
     fun save(mode: CaptureMode, text: String, now: LocalDateTime = LocalDateTime.now()): CaptureResult {
         if (text.isBlank()) return CaptureResult(false, "Scrivi qualcosa")
         return when (mode) {
             CaptureMode.NOTE -> {
                 val id = NotesStore.saveNote(null, text.trim())
-                CaptureResult(true, "Nota salvata", undo = id?.let { { NotesStore.deleteNote(it) } })
+                CaptureResult(true, "In Appunti · nota salvata", undo = id?.let { { NotesStore.deleteNote(it) } },
+                    open = id?.let { com.platinum20.dashboard.OpenRequest(com.platinum20.dashboard.OpenRequest.NOTE, it.toString()) })
             }
             CaptureMode.PARCEL -> {
                 val code = Carrier.findCode(text).orEmpty()
@@ -90,22 +97,26 @@ internal object CaptureSave {
                 val entry = QuickParse.parse(firstLine, now)
                 val title = (if (entry.due != null) entry.text else firstLine).take(60)
                 val id = NotesStore.addParcel(title.ifEmpty { "Pacco" }, code, entry.due?.toLocalDate())
-                CaptureResult(true, "Pacco aggiunto" + if (code.isNotEmpty()) " · ${Carrier.detect(code).label}" else "", undo = { NotesStore.deleteParcel(id) })
+                CaptureResult(true, "In Agenda · pacco" + if (code.isNotEmpty()) " · ${Carrier.detect(code).label}" else "", undo = { NotesStore.deleteParcel(id) },
+                    open = item(com.platinum20.dashboard.ui.screens.ItemKind.PARCEL, id))
             }
             CaptureMode.HABIT -> {
                 val h = habitOf(text, now) ?: return CaptureResult(false, "Scrivi cosa vuoi fare")
                 val id = NotesStore.saveHabit(null, h.title, h.perWeek, h.remindAt)
-                CaptureResult(true, "Abitudine: ${h.title}", undo = id?.let { { NotesStore.deleteHabit(it) } })
+                CaptureResult(true, "In Da fare · abitudine: ${h.title}", undo = id?.let { { NotesStore.deleteHabit(it) } },
+                    open = id?.let { item(com.platinum20.dashboard.ui.screens.ItemKind.HABIT, it) })
             }
             CaptureMode.DATE -> {
                 val d = dateOf(text, now) ?: return CaptureResult(false, "Scrivi anche il giorno: es. 12 marzo")
                 val id = NotesStore.saveDate(null, d.title, d.date, d.yearly)
-                CaptureResult(true, "Data: ${d.title} · ${longDate(d.date)}", undo = id?.let { { NotesStore.deleteTask(it) } })
+                CaptureResult(true, "In Agenda · ${longDate(d.date)} · ${d.title}", undo = id?.let { { NotesStore.deleteTask(it) } },
+                    open = id?.let { item(com.platinum20.dashboard.ui.screens.ItemKind.TASK, it) })
             }
             CaptureMode.TASK -> {
                 val task = NotesStore.addTask(text) ?: return CaptureResult(false, "Scrivi qualcosa")
                 val due = task.dueAt
-                CaptureResult(true, if (due != null) "Promemoria: ${dueLabel(due)}" else "Promemoria salvato", due, undo = { NotesStore.deleteTask(task.id) })
+                CaptureResult(true, if (due != null) "In Agenda · ${dueLabel(due)}" else "In Da fare · ${task.text}", due, undo = { NotesStore.deleteTask(task.id) },
+                    open = item(com.platinum20.dashboard.ui.screens.ItemKind.TASK, task.id))
             }
             CaptureMode.EVENT -> CaptureResult(false, "Gli eventi si salvano nel calendario")
         }
