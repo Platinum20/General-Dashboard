@@ -24,7 +24,8 @@ object WeatherText {
     fun tomorrowLine(d: DailyPoint): String {
         val sky = WeatherCodes.description(d.code).lowercase()
         val wet = wet(d.code)
-        val amount = rainAmount(d.precipitationSum)?.let { " ($it)" }.orEmpty()
+        // Solo «(forte)»: «pioggia debole 60% (moderata)» si contraddiceva.
+        val amount = rainAmount(d.precipitationSum)?.takeIf { it == "forte" }?.let { " ($it)" }.orEmpty()
         val rain = when {
             d.precipitationProbability < 40 -> ""
             wet -> " ${d.precipitationProbability}%$amount"
@@ -46,7 +47,7 @@ object WeatherText {
 
     /**
      * La cosa del meteo che cambia i piani adesso, una sola, in quest'ordine: un temporale in arrivo «⚡ temporale
-     * alle 17» (arancio), la pioggia che smette «smette verso le 17», il vento forte «💨 45 km/h», l'alba o il
+     * alle 17» (arancio), la pioggia che smette «smette verso le 17», il vento forte «vento 45 km/h», l'alba o il
      * tramonto nell'ora prima «tramonto 16:34». Null se niente.
      */
     fun nowNote(

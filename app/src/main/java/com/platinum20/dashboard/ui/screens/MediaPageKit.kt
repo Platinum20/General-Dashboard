@@ -112,8 +112,8 @@ internal fun MediaHero(
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf((tint ?: bg).copy(alpha = 0.55f), Color.Transparent))))
         }
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-            if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp, top = 4.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Indietro")
+            if (onBack != null) Box(Modifier.padding(start = 4.dp, top = 4.dp)) {
+                BackArrow(onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack)
             }
             when (style) {
                 HeroStyle.PHOTO -> Spacer(Modifier.height(MediaPage.HERO_PHOTO - 150.dp))

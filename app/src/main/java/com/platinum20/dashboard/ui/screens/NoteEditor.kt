@@ -692,7 +692,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                         .statusBarsPadding()
                         .padding(start = 4.dp, end = 24.dp, top = 4.dp),
                 ) {
-                    IconButton(onClick = onBack) {
+                    // Col nome della pagina dove si torna; mentre si cerca nella nota la casella prende il posto.
+                    if (finding == null) BackArrow(onBack) else IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
                     }
                     finding?.let { query ->

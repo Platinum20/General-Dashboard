@@ -14,6 +14,8 @@
 - Agenda: la pillola «Oggi» sta al centro, alla stessa altezza del +
 - Gli impegni in Agenda hanno due righe: sopra durata, si ripete e avviso; sotto luogo, con chi e anniversario
 - Niente emoji nelle righe: al loro posto simboli semplici o parole
+- Su ogni pagina accanto alla freccia indietro c'è il nome di dove torni («Agenda», «Notifiche», il nome del canale), anche in Media, impostazioni, articoli e note
+- Sistemato: la riga del luogo con «Mappa» era più alta delle altre
 
 ## 1.676.0
 **La settimana col suo numero**
