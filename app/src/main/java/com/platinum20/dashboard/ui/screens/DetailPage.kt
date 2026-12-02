@@ -91,15 +91,17 @@ internal fun DetailPage(
                     .padding(start = 4.dp, end = 24.dp, top = 4.dp),
             ) {
                 // Accanto alla freccia il nome della pagina dove si torna (idea R3-29): "‹ Agenda", "‹ Cerca".
-                BackArrow(onBack)
-                meta?.let {
+                // La riga di cosa è («TRENO · DALLA MAIL») sta a destra sulla riga della freccia (Antonio 2 dic).
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    BackArrow(onBack)
                     Text(
-                        it.uppercase(),
+                        meta?.uppercase().orEmpty(),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 20.dp, top = 4.dp),
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f).padding(start = 12.dp),
                     )
                 }
                 topExtra?.invoke()
