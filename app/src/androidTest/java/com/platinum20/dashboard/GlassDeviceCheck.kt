@@ -48,4 +48,25 @@ class GlassDeviceCheck {
             Log.i("GlassCheck", "done")
         }
     }
+
+    /** Il + aperto con la tastiera vera: niente schiacciato, gettoni interi, lista sotto la barra di stato. */
+    @Test
+    fun composerWithKeyboard() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            Thread.sleep(6000)
+            listOf("" to "10-plus-vuoto", "Prova" to "11-plus-prova", "domani alle 10 dentista" to "12-plus-evento").forEach { (text, name) ->
+                instr.runOnMainSync {
+                    com.platinum20.dashboard.capture.CaptureComposer.clear()
+                    com.platinum20.dashboard.capture.CaptureComposer.open(text)
+                }
+                Thread.sleep(1200)
+                shot("$name-a")
+                Thread.sleep(3500)
+                shot(name)
+                instr.runOnMainSync { com.platinum20.dashboard.capture.CaptureComposer.finish() }
+                Thread.sleep(1500)
+            }
+            Log.i("GlassCheck", "composer done")
+        }
+    }
 }

@@ -444,11 +444,20 @@ internal fun FoundRow(f: Found, query: String, modifier: Modifier = Modifier, bi
         LeadBox(f.lead, if (big) 52 else 40)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(
-                marked(f.title, query, accent),
-                style = if (big) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
+            // Il simbolo della nota davanti al titolo è un'icona vera (2026-12-02): come carattere certi telefoni
+            // non lo sanno disegnare e compare un quadratino vuoto.
+            val (symbol, name) = remember(f.title) { leadSymbol(f.title) }
+            androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                if (symbol != null) {
+                    NoteSymbolMark(symbol, MaterialTheme.colorScheme.onSurface, box = 20.dp)
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    marked(name, query, accent),
+                    style = if (big) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (f.line.isNotBlank()) Text(
                 if (f.lineMarks) marked(f.line, query, accent) else AnnotatedString(f.line),
                 style = MaterialTheme.typography.labelMedium,
@@ -530,4 +539,13 @@ internal object AddFromPlus {
             NotesStore.saveAttached(com.platinum20.dashboard.notes.AttachedNotes.event(e.eventId), e.title, text.trim())
         }
     }
+}
+
+/** Un titolo che comincia con un simbolo delle note ("▯ SIM…"): il simbolo a parte, per disegnarlo come icona. */
+internal fun leadSymbol(title: String): Pair<String?, String> {
+    val t = title.trimStart()
+    val cut = t.indexOf(' ')
+    if (cut <= 0) return null to title
+    val first = t.substring(0, cut)
+    return if (symbolIcon(first) != null) first to t.substring(cut + 1).trimStart() else null to title
 }
