@@ -72,7 +72,9 @@ class DaFareAppuntiTest {
 
     @Test fun laChipAccesaDaSola() {
         assertEquals(CaptureDestination.TODO, CaptureDestination.of(CaptureMode.TASK, "comprare il latte", now))
-        assertEquals(CaptureDestination.CALENDAR, CaptureDestination.of(CaptureMode.TASK, "domani alle 9 chiamare Luca", now))
+        assertEquals(CaptureDestination.TODO, CaptureDestination.of(CaptureMode.TASK, "tra 20 minuti forno", now))
+        assertEquals(CaptureDestination.CALENDAR, CaptureDestination.of(CaptureMode.TASK, "ogni lunedì spesa", now))
+        assertEquals(CaptureDestination.CALENDAR, CaptureDestination.of(CaptureMode.EVENT, "domani alle 9 chiamare Luca", now))
         assertEquals(CaptureDestination.JOTTINGS, CaptureDestination.of(CaptureMode.NOTE, "idea", now))
         assertEquals(CaptureDestination.CALENDAR, CaptureDestination.of(CaptureMode.PARCEL, "scarpe", now))
         assertEquals(CaptureDestination.HABITS, CaptureDestination.of(CaptureMode.HABIT, "ogni giorno leggere", now))
@@ -84,9 +86,11 @@ class DaFareAppuntiTest {
         // Già nel Calendario: resta il tipo capito; da una nota diventa un evento (se manca il quando, lo chiede).
         assertEquals(CaptureMode.PARCEL, CaptureDestination.modeFor(CaptureDestination.CALENDAR, CaptureMode.PARCEL, "scarpe", now))
         assertEquals(CaptureMode.EVENT, CaptureDestination.modeFor(CaptureDestination.CALENDAR, CaptureMode.NOTE, "prova", now))
-        // "Da fare" su un testo con la data: si salva senza data.
-        assertTrue(CaptureDestination.plainTodo(CaptureDestination.TODO, CaptureMode.TASK, "domani alle 9 chiamare Luca", now))
+        // "Da fare" su un testo con il solo giorno: si salva senza data; con l'ora resta con l'avviso.
+        assertTrue(CaptureDestination.plainTodo(CaptureDestination.TODO, CaptureMode.EVENT, "domani chiamare Luca", now))
+        assertFalse(CaptureDestination.plainTodo(CaptureDestination.TODO, CaptureMode.EVENT, "domani alle 9 chiamare Luca", now))
+        assertEquals(CaptureMode.TASK, CaptureDestination.modeFor(CaptureDestination.TODO, CaptureMode.EVENT, "domani alle 9 chiamare Luca", now))
         assertFalse(CaptureDestination.plainTodo(CaptureDestination.TODO, CaptureMode.TASK, "comprare il latte", now))
-        assertFalse(CaptureDestination.plainTodo(null, CaptureMode.TASK, "domani alle 9 chiamare Luca", now))
+        assertFalse(CaptureDestination.plainTodo(null, CaptureMode.EVENT, "domani alle 9 chiamare Luca", now))
     }
 }

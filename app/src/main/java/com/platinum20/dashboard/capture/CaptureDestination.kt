@@ -8,9 +8,11 @@ import java.time.LocalDateTime
  * solo quella giusta e, se sbaglia, se ne tocca un'altra. Il tipo non si chiede mai: si può solo correggere.
  */
 internal enum class CaptureDestination(val label: String) {
+    // 2026-12-02 (Antonio: "non so più come mettere un evento"): Agenda per prima e sempre in vista, anche a campo
+    // vuoto; le chip dicono cosa diventa (evento, cosa da fare, nota, abitudine), non due volte "Appunti".
+    CALENDAR("Evento"),
     TODO("Da fare"),
-    JOTTINGS("Appunti"),
-    CALENDAR("Agenda"),
+    JOTTINGS("Nota"),
     HABITS("Abitudine"),
     ;
 
@@ -19,7 +21,9 @@ internal enum class CaptureDestination(val label: String) {
         fun of(mode: CaptureMode, text: String, now: LocalDateTime = LocalDateTime.now()): CaptureDestination = when (mode) {
             CaptureMode.NOTE -> JOTTINGS
             CaptureMode.HABIT -> HABITS
-            CaptureMode.TASK -> if (QuickParse.parse(text.trim(), now).due == null) TODO else CALENDAR
+            // Una cosa da fare con l'ora che non si ripete (il timer "tra 20 minuti") sta in Appunti; quelle che si
+            // ripetono in Agenda.
+            CaptureMode.TASK -> if (QuickParse.parse(text.trim(), now).repeat == null) TODO else CALENDAR
             CaptureMode.EVENT, CaptureMode.DATE, CaptureMode.PARCEL -> CALENDAR
         }
 
@@ -35,8 +39,11 @@ internal enum class CaptureDestination(val label: String) {
             CALENDAR -> if (of(guessed, text, now) == CALENDAR) guessed else CaptureMode.EVENT
         }
 
-        /** "Da fare" scelto a mano su un testo con una data: si salva com'è, senza data (se no finirebbe nel Calendario). */
+        /**
+         * "Da fare" scelto a mano su un testo con la data: con un'ora scritta resta una cosa da fare con l'avviso (sta in
+         * Appunti, "Domani alle 9"); con il solo giorno si salva com'è, senza data, se no finirebbe in Agenda.
+         */
         fun plainTodo(chosen: CaptureDestination?, guessed: CaptureMode, text: String, now: LocalDateTime = LocalDateTime.now()): Boolean =
-            chosen == TODO && of(guessed, text, now) != TODO
+            chosen == TODO && of(guessed, text, now) != TODO && !QuickParse.parse(text.trim(), now).timed
     }
 }

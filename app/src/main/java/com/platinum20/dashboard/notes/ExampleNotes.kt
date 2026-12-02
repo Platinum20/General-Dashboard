@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v4"
+    private const val GUIDE_V2_KEY = "guide_v5"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -189,14 +189,20 @@ object ExampleNotes {
             3. Tenendo premuto, scorri **in su** per bloccare la voce e lasciare il dito
             4. Scorri **a sinistra** per annullare: il cestino diventa rosso
             ## Dove finisce
-            Sotto il riquadro ci sono quattro gettoni: Da fare, Appunti, Calendario e Abitudine. Canvas ne accende uno da solo, tu lo cambi con un tocco se serve.
+            Sopra il riquadro ci sono sempre quattro gettoni: **Evento**, **Da fare**, **Nota** e **Abitudine**. Mentre scrivi Canvas ne accende uno da solo, tu lo cambi con un tocco se serve.
+            ## Mettere un evento
+            1. Scrivi il quando insieme alla cosa: «domani alle 10 dentista» va in Agenda come evento
+            2. Con il solo giorno («sabato pranzo dalla nonna») è un evento di tutto il giorno
+            3. Senza data: tocca **Evento** prima di inviare, e il + ti chiede il giorno e l'ora
             | Scrivi | Diventa |
             | venerdì alle 20 cena da Luca | un evento in Agenda |
+            | domani alle 10 dentista | un evento in Agenda |
             | compleanno di Marta 12 marzo | una data che torna ogni anno |
             | ogni giorno leggere | un'abitudine |
             | palestra 3 volte a settimana | un'abitudine con l'obiettivo della settimana |
-            | comprare le lampadine | una cosa Da fare |
-            | un testo su più righe | Appunti |
+            | comprare le lampadine | una cosa Da fare, in Appunti |
+            | tra 20 minuti forno | una cosa Da fare con l'avviso |
+            | un testo su più righe | una nota, in Appunti |
             | un codice di spedizione | un pacco da seguire in Agenda |
             | un link di YouTube o Spotify | un video o un brano salvato per dopo |
             !!✦ Mentre scrivi, sopra il riquadro compaiono le cose che hai già: toccane una per aprirla invece di rifarla.
@@ -299,7 +305,7 @@ object ExampleNotes {
             - Sotto il nome, quando serve: il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in {a:arancio}, «da 12 giorni»
             - Tieni premuto › **Importante**: sale in cima con un «!» arancione
             - Due cose uguali lo dicono («c'è due volte») e nel fumetto compare **Unisci**
-            - Con una data diventa un promemoria e va in Agenda, con l'avviso
+            - Dal + con **Da fare** acceso e un'ora («domani alle 9 chiamare Luca») resta qui con l'avviso; se si ripete va in Agenda
             ## Le abitudini
             | Cosa vedi | Vuol dire |
             | il numero accanto | i giorni di fila |
