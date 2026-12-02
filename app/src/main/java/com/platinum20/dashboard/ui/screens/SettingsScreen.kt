@@ -361,7 +361,7 @@ fun SettingsPageScreen(
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection).pageFloor(),
-        topBar = { TopLevelBar(title = page.title, subtitle = "Impostazioni", scrollBehavior = scrollBehavior, onBack = onBack) },
+        topBar = { TopLevelBar(title = page.title, scrollBehavior = scrollBehavior, onBack = onBack) },
     ) { inner ->
         LazyColumn(
             contentPadding = PaddingValues(

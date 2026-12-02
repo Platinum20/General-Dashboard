@@ -113,7 +113,7 @@ fun YouTubeHistoryScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
     Scaffold(
         modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection).pageFloor(),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        topBar = { TopLevelBar(title = "Cronologia", subtitle = "I video che hai guardato", scrollBehavior = barScroll, onBack = onBack) },
+        topBar = { TopLevelBar(title = "Cronologia", scrollBehavior = barScroll, onBack = onBack) },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) { HistoryTab(onPlay) }
     }
@@ -877,7 +877,7 @@ private fun Thumbnail(url: String, modifier: Modifier, large: Boolean = false) {
 fun YouTubePlaylistScreen(playlist: YtPlaylist, onBack: () -> Unit, onPlay: (String) -> Unit) {
     Scaffold(
         modifier = Modifier.pageFloor(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        topBar = { TopLevelBar(title = playlist.title, subtitle = if (playlist.count > 0) "Playlist · ${playlist.count} video" else "Playlist", onBack = onBack) },
+        topBar = { TopLevelBar(title = playlist.title, subtitle = if (playlist.count > 0) "${playlist.count} video" else null, onBack = onBack) },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) { PlaylistVideos(playlist, onPlay) }
     }

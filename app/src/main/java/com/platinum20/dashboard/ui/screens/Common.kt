@@ -456,19 +456,30 @@ fun TopLevelBar(
     if (onBack != null && onTitleClick == null) {
         // Niente da restringere: lo scorrimento va tutto alla pagina.
         if (state != null) androidx.compose.runtime.SideEffect { state.heightOffsetLimit = 0f; state.heightOffset = 0f }
-        TopAppBar(
-            modifier = if (transparent) Modifier else Modifier.pageFloor(),
-            navigationIcon = { BackArrow(onBack) },
-            title = {},
-            actions = {
-                actions()
-                Spacer(Modifier.width(8.dp))
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent,
-            ),
-        )
+        // Il titolo non c'è più (Antonio 2 dic): i numeri e lo stato del sottotitolo («2 oggi · 1 scaduta»,
+        // «letto 2 h fa») restano in una riga piccola sotto la freccia.
+        androidx.compose.foundation.layout.Column(if (transparent) Modifier else Modifier.pageFloor()) {
+            TopAppBar(
+                navigationIcon = { BackArrow(onBack) },
+                title = {},
+                actions = {
+                    actions()
+                    Spacer(Modifier.width(8.dp))
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                ),
+            )
+            if (!subtitle.isNullOrBlank()) Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 6.dp),
+            )
+        }
         return
     }
     // Il nome di dove si torna sta in una riga sua sopra il titolo (accanto alla freccia stringeva il titolo e
