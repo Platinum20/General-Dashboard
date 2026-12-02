@@ -818,9 +818,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                             modifier = Modifier
                                 .padding(end = 10.dp)
                                 .combinedClickable(
-                                    onClickLabel = "Cambia l'emoji",
-                                    onLongClick = { id?.let { nid -> haptic(Haptic.LONG_PRESS); ActionBubble.show(BubbleHead("Emoji della nota", title.text), emojiAction(nid, e)) } },
-                                ) { id?.let { nid -> haptic(Haptic.TICK); ActionBubble.show(BubbleHead("Emoji della nota", title.text), emojiAction(nid, e)) } },
+                                    onClickLabel = "Cambia il simbolo",
+                                    onLongClick = { id?.let { nid -> haptic(Haptic.LONG_PRESS); ActionBubble.show(BubbleHead("Simbolo della nota", title.text), emojiAction(nid, e)) } },
+                                ) { id?.let { nid -> haptic(Haptic.TICK); ActionBubble.show(BubbleHead("Simbolo della nota", title.text), emojiAction(nid, e)) } },
                         )
                     }
                     BasicTextField(
@@ -955,12 +955,12 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
     }
 }
 
-/** Le emoji da scegliere per una nota. */
-private val NOTE_EMOJIS = listOf("📝", "🛒", "🧳", "🍝", "💊", "🏠", "💼", "💡")
+/** I simboli da scegliere per una nota (al posto delle emoji, 2026-12-02). */
+private val NOTE_EMOJIS = com.platinum20.dashboard.notes.NoteSymbols.choices
 
-/** "Emoji" (Antonio 2026-11-24): una fila di bolle piccole che non scorre; ritoccare quella di adesso la toglie. Uguale ovunque. */
+/** "Simbolo" (Antonio 2026-11-24, simboli dal 2026-12-02): una fila di bolle piccole che non scorre; ritoccare quello di adesso lo toglie. */
 internal fun noteEmojiDots(nid: Long, now: String?): BubbleAction = dots(
-    "Emoji",
+    "Simbolo",
     *noteEmojiRow(now).map { e -> BubbleChip(e, selected = e == now, emoji = e) { NotesStore.setNoteEmoji(nid, if (e == now) null else e) } }.toTypedArray(),
 )
 

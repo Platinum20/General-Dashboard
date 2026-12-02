@@ -29,7 +29,7 @@ object NotePdf {
         l.kind to when (l.kind) {
             NoteLines.Kind.BULLET -> "$pad•  $text"
             NoteLines.Kind.NUMBER -> "$pad${l.number}.  $text"
-            NoteLines.Kind.CALLOUT -> NoteLines.calloutEmoji(body.substring(l.start, l.end)) + "  " + text
+            NoteLines.Kind.CALLOUT -> NoteSymbols.callout(NoteLines.calloutEmoji(body.substring(l.start, l.end))) + "  " + text
             NoteLines.Kind.QUOTE -> "“$text”"
             NoteLines.Kind.DIVIDER -> "────────────"
             NoteLines.Kind.TABLE -> NoteTable.cells(body.substring(l.start, l.end)).joinToString("   ·   ")

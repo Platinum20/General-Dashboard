@@ -3,7 +3,7 @@
 ## 1.678.0
 **Sistemati i dettagli di stamattina**
 - Il nome di dove torni sta sopra il titolo grande, non accanto alla freccia: il titolo resta al suo posto e la riga sopra non si taglia più
-- Via le emoji dalle note di esempio e dalla guida, anche da quelle già salvate
+- Le note non hanno più emoji: al loro posto un simbolo semplice che dice la stessa cosa (☰ lista, ✈ viaggio, ✎ nota, ♪ musica…), anche nelle note già salvate e nei riquadri; nella bolla la voce si chiama «Simbolo»
 - Il saluto in Home torna com'era («Buongiorno · dicembre»), senza il prossimo impegno
 - SIM: tolta la riga dei giga al giorno
 - Sistemato: la pillola «Oggi» dell'Agenda non rispondeva al tocco

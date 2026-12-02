@@ -52,7 +52,7 @@ object NoteLines {
     const val QUOTE = "> "
     const val CALLOUT = "!! "
     const val DIVIDER = "---"
-    const val CALLOUT_EMOJI = "💡"
+    const val CALLOUT_EMOJI = "✦"
     private val calloutRx = Regex("""^!!(\S{0,8}) """)
 
     /** L'emoji del riquadro: quella scritta dopo "!!", o la lampadina. */

@@ -136,7 +136,7 @@ object ShareTexts {
                 NoteLines.Kind.HEADING -> content
                 NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.BOARD -> null
                 NoteLines.Kind.DIVIDER -> "———"
-                NoteLines.Kind.CALLOUT -> NoteLines.calloutEmoji(plain.substring(l.start, l.end)) + " " + content
+                NoteLines.Kind.CALLOUT -> com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(plain.substring(l.start, l.end))) + " " + content
                 NoteLines.Kind.PAGE -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(1) ?: it }
                 NoteLines.Kind.BOOKMARK -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(2) ?: it }
                 else -> plain.substring(l.start, l.end)
