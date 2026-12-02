@@ -15,6 +15,35 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
+/**
+ * I segni nelle righe di Spotify (versione 4): «E» per i brani espliciti, «tua» sulle tue playlist, «uscito venerdì»
+ * per un album nuovo. Pura, per i test.
+ */
+object SpMarks {
+    /** In fondo, dopo gli artisti: chi legge il sottotitolo prende gli artisti fino al primo " · ". */
+    fun track(artists: String, explicit: Boolean): String = if (explicit && artists.isNotBlank()) "$artists · E" else artists
+
+    fun owner(name: String, id: String, ownName: String?, ownId: String?): String = when {
+        ownId != null && id == ownId -> "tua"
+        ownName != null && name == ownName -> "tua"
+        else -> name
+    }
+
+    /** «uscito oggi», «uscito ieri», «uscito venerdì» nell'ultima settimana, «uscito il 28 nov» entro un mese, se no l'anno. */
+    fun released(date: String, today: java.time.LocalDate): String {
+        val d = runCatching { java.time.LocalDate.parse(date) }.getOrNull() ?: return date.take(4)
+        val days = java.time.temporal.ChronoUnit.DAYS.between(d, today)
+        return when {
+            days < 0 -> date.take(4)
+            days == 0L -> "uscito oggi"
+            days == 1L -> "uscito ieri"
+            days < 7 -> "uscito " + d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ITALIAN)
+            days < 31 -> "uscito il " + d.dayOfMonth + " " + d.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ITALIAN).trimEnd('.')
+            else -> date.take(4)
+        }
+    }
+}
+
 enum class SpKind { TRACK, ALBUM, PLAYLIST, ARTIST, SHOW, EPISODE }
 
 /** Un elemento di Spotify da mostrare in lista: brano, album, playlist, artista o podcast. */
@@ -66,6 +95,10 @@ class PlaylistLockedException : IOException(
 /** Web API di Spotify: libreria, ascolti e, con Premium, comandi della riproduzione. */
 object SpotifyApi {
     private const val BASE = "https://api.spotify.com/v1/"
+
+    /** Chi sei su Spotify, per dire «tua» sulle tue playlist; null finché il profilo non arriva. */
+    @Volatile var ownName: String? = null
+    @Volatile var ownId: String? = null
 
     /** L'attesa chiesta da Spotify dopo un 429, comune a tutte le chiamate. */
     val limit = SpotifyLimit()
@@ -149,6 +182,8 @@ object SpotifyApi {
 
     suspend fun profile(token: String): SpProfile {
         val me = request(token, "me") ?: JSONObject()
+        ownName = me.optString("display_name").ifBlank { me.optString("id") }.takeIf { it.isNotBlank() }
+        ownId = me.optString("id").takeIf { it.isNotBlank() }
         return SpProfile(me.optString("display_name").ifBlank { me.optString("id") }, me.optString("product") == "premium")
     }
 
@@ -553,9 +588,12 @@ object SpotifyApi {
         }
         val artists = optJSONArray("artists").objects().joinToString(", ") { it.optString("name") }
         val subtitle = when (kind) {
-            SpKind.TRACK -> artists
-            SpKind.ALBUM -> listOf(artists, optString("release_date").take(4)).filter { it.isNotBlank() }.joinToString(" · ")
-            SpKind.PLAYLIST -> optJSONObject("owner")?.optString("display_name").orEmpty().let { owner ->
+            // «E» dopo gli artisti nei brani espliciti (idea 70).
+            SpKind.TRACK -> SpMarks.track(artists, optBoolean("explicit"))
+            // Un album uscito da poco lo dice («uscito venerdì», idea 69); se no l'anno.
+            SpKind.ALBUM -> listOf(artists, SpMarks.released(optString("release_date"), java.time.LocalDate.now())).filter { it.isNotBlank() }.joinToString(" · ")
+            // «tua» al posto del tuo nome sulle playlist che hai fatto tu (idea 34).
+            SpKind.PLAYLIST -> SpMarks.owner(optJSONObject("owner")?.optString("display_name").orEmpty(), optJSONObject("owner")?.optString("id").orEmpty(), ownName, ownId).let { owner ->
                 // Con la nuova API il conteggio sta in "items", prima in "tracks".
                 val total = (optJSONObject("items") ?: optJSONObject("tracks"))?.optInt("total") ?: 0
                 listOf(owner, if (total > 0) "$total brani" else "").filter { it.isNotBlank() }.joinToString(" · ")

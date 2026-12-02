@@ -44,6 +44,12 @@ data class MediaMark(
     val duration: String? = null,
     /** Una diretta in corso: il segno è blu, il colore di "adesso" (1.541). */
     val live: Boolean = false,
+    /** Quanto ne hai visto o sentito (0..1): una barra sottile in fondo alla copertina (versione 4, R3-15). */
+    val progress: Float = 0f,
+    /** Visto fino alla fine: «✓ visto» al posto della durata (idea 97). */
+    val seen: Boolean = false,
+    /** Scaricato sul telefono: «⤓» in alto a destra (R3-16). */
+    val saved: Boolean = false,
 )
 
 /**
@@ -52,6 +58,26 @@ data class MediaMark(
  */
 object MediaMarks {
     const val LIVE = "LIVE"
+    /** «✓ visto» sui video, «✓ sentito» sul resto. */
+    fun seenLabel(type: MediaType): String = if (type == MediaType.VIDEO) "✓ visto" else "✓ sentito"
+
+    /** Il segno di una puntata: durata, quanto ne hai sentito, sentita (idea 33). */
+    fun episode(e: com.platinum20.dashboard.media.podcast.Episode): MediaMark {
+        val pos = com.platinum20.dashboard.media.podcast.PodcastStore.positions.value[e.id] ?: 0L
+        val dur = e.durationSec * 1000
+        return MediaMark(
+            MediaType.PODCAST, minutes(dur),
+            progress = if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f,
+            seen = seen(pos, dur),
+        )
+    }
+    /** La barra di quanto hai visto: da un poco a quasi tutto (oltre = visto). */
+    const val BAR_FROM = 0.02f
+    const val BAR_TO = 0.95f
+
+    /** Visto se sei arrivato oltre [BAR_TO], o agli ultimi 30 secondi. */
+    fun seen(positionMs: Long, durationMs: Long): Boolean =
+        durationMs > 0 && (positionMs >= durationMs * BAR_TO || positionMs >= durationMs - 30_000)
 
     fun of(item: SpItem): MediaMark? = when (item.kind) {
         SpKind.ARTIST -> null
@@ -127,7 +153,22 @@ fun BoxScope.MediaMarkOverlay(mark: MediaMark?, compact: Boolean = false, inset:
             modifier = Modifier.size(if (compact) 11.dp else 14.dp),
         )
     }
-    mark.duration?.let { text ->
+    if (mark.saved) Text(
+        "⤓",
+        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = if (compact) 10.sp else 12.sp),
+        color = Color.White,
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(inset)
+            .background(badge, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = if (compact) 3.dp else 5.dp, vertical = 1.dp),
+    )
+    if (!mark.seen && mark.progress in MediaMarks.BAR_FROM..MediaMarks.BAR_TO) Box(
+        Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.35f)),
+    ) {
+        Box(Modifier.fillMaxWidth(mark.progress).height(3.dp).background(MaterialTheme.colorScheme.primary))
+    }
+    (if (mark.seen) MediaMarks.seenLabel(mark.type) else mark.duration)?.let { text ->
         Text(
             text,
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 9.sp else 11.sp),

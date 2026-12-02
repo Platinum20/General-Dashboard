@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.680.0
+**Media, News, note, posta e Cerca: ogni riga dice di più**
+- Video: la barra di quanto hai visto su ogni copertina, «✓ visto» quando l'hai finito, «⤓» se è scaricato
+- Podcast: le puntate già sentite sono tenui, con «✓ ascoltata»
+- Spotify: «E» sui brani espliciti, ♥ su quelli che ti piacciono, «tua» sulle tue playlist, «uscito venerdì» sugli album nuovi
+- Coda: quanto dura tutta («5 dopo · 1 h 12 min»); nel player «ultimo in coda» quando parte l'ultimo
+- News: «● diretta» in blu, il tema («Sport», «Politica»), «Opinione», «⌖ Bari» per le notizie di qui, «▶ video», «salvata»
+- Note: in alto da dove viene («da ANSA», «dal video»), «appunti dell'evento» e quante versioni vecchie ci sono; nella tabella la prima riga è l'intestazione
+- Posta: le mail della stessa conversazione in una riga («3 mail»), «scade il 15» in arancio, la prima riga del testo, «pacco in Agenda»
+- Cerca: a destra il giorno («ieri», «gio 3») o «aperto ieri» per quello che hai aperto da poco
+- Toccando «2 h fa» (SIM, meteo) vedi l'ora esatta; se una lista ci mette più di 3 secondi lo dice; le pagine vuote spiegano cosa comparirà
+
 ## 1.679.0
 **La Guida di Canvas spiega tutta l'app**
 - La guida passa da cinque a quattordici pagine: il + e la voce, la Home e le sue card, Agenda, Da fare e abitudini, le note, musica e video, News, Cerca, posta e documenti, SIM e turni, meteo e notifiche, widget e scorciatoie, impostazioni

@@ -180,7 +180,7 @@ internal fun QueueDrawerSheet(open: Boolean, onOpen: () -> Unit, onClose: () -> 
                             verticalAlignment = Alignment.Bottom,
                         ) {
                             Text("Coda", style = MaterialTheme.typography.headlineSmall)
-                            QueueLook.count(upcoming.size)?.let {
+                            QueueLook.count(upcoming.size, upcoming.sumOf { it.item.durationMs.coerceAtLeast(0) })?.let {
                                 Text(
                                     it,
                                     style = MaterialTheme.typography.bodyMedium,

@@ -268,7 +268,7 @@ fun MediaNewsScreen(onBack: () -> Unit, onPlayVideo: (String) -> Unit) {
     ) { inner ->
         val count = tips.size
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(Loadable(data = tips, loading = home.loading && count == 0, error = home.error.takeIf { count == 0 }), empty = "Niente da scoprire per ora", spacing = 0.dp, edge = 0.dp) {
+            FeedList(Loadable(data = tips, loading = home.loading && count == 0, error = home.error.takeIf { count == 0 }), empty = "Qui compaiono le novità degli artisti che ascolti", spacing = 0.dp, edge = 0.dp) {
                 // Tutti i video in grande, uguali al primo (1.630, Antonio): niente più righe piccole in mezzo.
                 if (tips.isNotEmpty()) mediaGroup(
                     key = "tips",
@@ -552,7 +552,7 @@ fun SavedMediaScreen(video: Boolean, onBack: () -> Unit, onOpenRoute: (String) -
                 },
             )
         }
-        FeedList(Loadable(data = saved), empty = "Niente di salvato", spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
+        FeedList(Loadable(data = saved), empty = "Qui compaiono video e brani che salvi tenendoli premuti", spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
             if (saved.isNotEmpty()) mediaGroup(
                 key = "saved",
                 title = "",
@@ -584,7 +584,7 @@ private fun EpisodeLine(episode: com.platinum20.dashboard.media.podcast.Episode)
         Modifier.fillMaxWidth().bouncyPress(0.97f).clickable { com.platinum20.dashboard.media.podcast.PodcastStore.play(episode) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Cover(episode.image, MaterialTheme.shapes.medium, 96.dp, MediaMark(MediaType.PODCAST, MediaMarks.minutes(episode.durationSec * 1000)))
+        Cover(episode.image, MaterialTheme.shapes.medium, 96.dp, MediaMarks.episode(episode))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(episode.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -630,7 +630,7 @@ fun MusicAllScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenRoute
         topBar = { TopLevelBar(title = "Cronologia", subtitle = "Ascoltati di recente", scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(state, empty = "Ancora niente ascoltato", spacing = 0.dp, edge = 0.dp) {
+            FeedList(state, empty = "Qui compare quello che ascolti su Spotify, giorno per giorno", spacing = 0.dp, edge = 0.dp) {
                 // La linea del tempo della Cronologia dei video: "Oggi ——— ●", poi i brani con l'ora.
                 HistoryDays.group(played, { it.second.toEpochMilli() }, zone, today).forEach { (day, list) ->
                     item(key = "dh$day") { DayLineHeader(day, now = day == "Oggi") }

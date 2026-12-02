@@ -51,5 +51,5 @@ object SpotifyMixes {
     }
 
     /** Gli artisti di un brano: nel sottotitolo, separati da virgola. */
-    private fun artistsOf(track: SpItem): List<String> = track.subtitle.split(", ").map { it.trim() }.filter { it.isNotBlank() }
+    private fun artistsOf(track: SpItem): List<String> = track.subtitle.substringBefore(" · ").split(", ").map { it.trim() }.filter { it.isNotBlank() }
 }

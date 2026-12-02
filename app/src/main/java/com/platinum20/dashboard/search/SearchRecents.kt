@@ -24,7 +24,7 @@ object SearchRecents {
      * Una cosa aperta da Cerca (2026-11-26, punto 9): sotto il campo vuoto si torna lì con un tocco.
      * [route] = dove si apre (Routes), [icon] = che tipo di cosa è, per l'icona.
      */
-    data class Opened(val title: String, val line: String, val route: String, val icon: String)
+    data class Opened(val title: String, val line: String, val route: String, val icon: String, val at: Long = 0L)
 
     private val _opened = MutableStateFlow<List<Opened>>(emptyList())
     val opened: StateFlow<List<Opened>> = _opened.asStateFlow()
@@ -38,7 +38,7 @@ object SearchRecents {
 
     fun open(item: Opened) {
         if (!::prefs.isInitialized) return
-        _opened.value = addOpened(_opened.value, item)
+        _opened.value = addOpened(_opened.value, item.copy(at = System.currentTimeMillis()))
         prefs.edit().putString(KEY_OPENED, encode(_opened.value)).apply()
     }
 
@@ -75,14 +75,40 @@ object SearchRecents {
         (listOf(item) + list.filterNot { it.route == item.route }).take(MAX_OPENED)
 
     fun encode(list: List<Opened>): String = org.json.JSONArray().apply {
-        list.forEach { o -> put(org.json.JSONObject().put("t", o.title).put("l", o.line).put("r", o.route).put("i", o.icon)) }
+        list.forEach { o -> put(org.json.JSONObject().put("t", o.title).put("l", o.line).put("r", o.route).put("i", o.icon).put("a", o.at)) }
     }.toString()
 
     fun decode(raw: String?): List<Opened> = runCatching {
         val arr = org.json.JSONArray(raw ?: return emptyList())
         (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
-            Opened(o.optString("t"), o.optString("l"), o.getString("r"), o.optString("i"))
+            Opened(o.optString("t"), o.optString("l"), o.getString("r"), o.optString("i"), o.optLong("a"))
         }
     }.getOrDefault(emptyList())
+
+    /**
+     * Il giorno a destra di un risultato (versione 5, idea 44): «oggi», «ieri», «domani», «gio 3» nella settimana
+     * intorno, se no «3 dic» (con l'anno se non è questo).
+     */
+    fun dayLabel(ms: Long, today: java.time.LocalDate, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
+        val d = java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+        val diff = java.time.temporal.ChronoUnit.DAYS.between(today, d)
+        val loc = java.util.Locale.ITALIAN
+        return when {
+            diff == 0L -> "oggi"
+            diff == -1L -> "ieri"
+            diff == 1L -> "domani"
+            diff in -6..6 -> d.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, loc).trimEnd('.') + " " + d.dayOfMonth
+            d.year == today.year -> "${d.dayOfMonth} " + d.month.getDisplayName(java.time.format.TextStyle.SHORT, loc).trimEnd('.')
+            else -> "${d.dayOfMonth} " + d.month.getDisplayName(java.time.format.TextStyle.SHORT, loc).trimEnd('.') + " ${d.year}"
+        }
+    }
+
+    /** «aperto oggi», «aperto ieri», «aperto lun 1» (idea 82); null se è passato più di una settimana. */
+    fun openedLabel(at: Long, today: java.time.LocalDate, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String? {
+        if (at <= 0) return null
+        val d = java.time.Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+        if (java.time.temporal.ChronoUnit.DAYS.between(d, today) > 6) return null
+        return "aperto " + dayLabel(at, today, zone)
+    }
 }

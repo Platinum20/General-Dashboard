@@ -664,7 +664,7 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
             buttons = { if (arranging) CanvasButton("Fine", onClick = { PlaylistManage.arranging.remove(parent.id) }, primary = true, modifier = Modifier.padding(start = 12.dp)) },
         )
     }
-    FeedList(if (note != null) state.copy(error = null) else state, empty = if (note != null) "" else "Vuoto", listState = listState, spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
+    FeedList(if (note != null) state.copy(error = null) else state, empty = if (note != null) "" else "Qui compaiono i brani quando li aggiungi alla playlist", listState = listState, spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
         if (arranging) item(key = "arrange-hint") {
             Text(
                 "Trascina un brano dalla maniglia per spostarlo; toccalo per toglierlo o portarlo in cima.",
@@ -745,8 +745,17 @@ private fun ArrangeRow(item: SpItem, modifier: Modifier, handle: Modifier, onCli
 
 /** Un brano, album o playlist di Spotify nelle liste che mescolano musica e video (1.488): la riga [MediaLine]. */
 @Composable
-internal fun TrackLine(item: SpItem, onClick: () -> Unit) = MediaLine(
-    wide = false, image = item.image, title = item.title, author = item.subtitle, mark = MediaMarks.of(item),
+internal fun TrackLine(item: SpItem, onClick: () -> Unit) {
+    // ♥ dopo gli artisti sui brani che ti piacciono (idea 37).
+    val library by com.platinum20.dashboard.media.spotify.SpotifyStore.library.collectAsState()
+    val likes by com.platinum20.dashboard.media.spotify.SpotifyStore.likes.collectAsState()
+    val liked = item.kind == SpKind.TRACK && (likes[item.id] ?: library.data?.liked?.any { it.id == item.id } ?: false)
+    TrackLineOf(item, if (liked) item.subtitle + " · ♥\uFE0E" else item.subtitle, onClick)
+}
+
+@Composable
+private fun TrackLineOf(item: SpItem, author: String, onClick: () -> Unit) = MediaLine(
+    wide = false, image = item.image, title = item.title, author = author, mark = MediaMarks.of(item),
     click = if (item.kind == SpKind.TRACK || item.kind == SpKind.EPISODE) Modifier.tapOrSave({ SavedLinks.spotify(item) }, onClick) else Modifier.clickable(onClick = onClick),
     round = item.kind == SpKind.ARTIST,
 )

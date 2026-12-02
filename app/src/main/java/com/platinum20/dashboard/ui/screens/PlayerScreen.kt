@@ -391,6 +391,14 @@ private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.da
                 overflow = TextOverflow.Ellipsis,
                 modifier = if (toCreator != null) Modifier.clickable { goToCreator(context, toCreator, inApp!!.openRoute) } else Modifier,
             )
+            // L'ultimo della coda lo dice (idea 76): dopo questo si ferma, a meno che Ripeti non sia acceso.
+            val queue by com.platinum20.dashboard.media.CanvasPlayer.queue.collectAsState()
+            if (queue.entries.size > 1 && !queue.hasNext && !now.live) Text(
+                "ultimo in coda",
+                style = MaterialTheme.typography.labelMedium,
+                color = LocalContentColor.current.copy(alpha = 0.6f),
+                maxLines = 1,
+            )
         }
         if (seed != null) {
             LaunchedEffect(seed.id) { com.platinum20.dashboard.media.spotify.SpotifyStore.checkLiked(seed.id) }
