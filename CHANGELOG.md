@@ -1,9 +1,18 @@
 # Changelog
 
-## 1.681.0
+## 1.683.0
 **Pagine più pulite**
 - Nelle pagine che si aprono dalla Home in alto resta solo la freccia col nome di dove torni («← Home»): niente titolo grande; i numeri utili («2 oggi · 1 scaduta», «letto 2 h fa») restano in una riga piccola sotto la freccia (il Meteo tiene la città, che si tocca per cambiarla)
 - Note: i simboli accanto al titolo, nei riquadri e nei collegamenti «@» stanno al centro delle lettere, non più spostati in alto o in basso
+
+## 1.682.0
+**Sistemato: la nota che saliva e scendeva**
+- Le note con due righe di tabella uguali (come «Impostazioni» della guida) non lampeggiano più: ogni riga si misura una volta sola
+
+## 1.681.0
+**WindTre: basta mail col codice a ogni lettura**
+- Canvas rifà da sola l'accesso a WindTre al massimo una volta ogni 12 ore, quindi al massimo due mail col codice al giorno
+- Nel frattempo riusa la sessione salvata; se è già scaduta la card SIM mostra il dato vecchio con «Rientra»
 
 ## 1.680.0
 **Media, News, note, posta e Cerca: ogni riga dice di più**

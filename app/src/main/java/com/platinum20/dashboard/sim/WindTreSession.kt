@@ -11,5 +11,9 @@ object WindTreSession : WebSession(
     listOf("https://ac.windtre.it", "https://www.windtre.it", "https://apigw.windtre.it", "https://login.windtre.it"),
 )
 
-/** Utente e password WindTre, cifrati: la rilettura nascosta rientra da sola quando la sessione scade ([AutoLogin]). */
-object WindTreAuto : com.platinum20.dashboard.net.AutoLogin("sim_login")
+/**
+ * L'e-mail WindTre, cifrata: la rilettura nascosta rientra da sola quando la sessione scade ([AutoLogin]),
+ * al massimo ogni 12 ore, perché ogni accesso fa arrivare una mail col codice. Fra un accesso e l'altro
+ * si riusa la sessione salvata ([WindTreSession]); se è già finita resta il dato vecchio con "Rientra".
+ */
+object WindTreAuto : com.platinum20.dashboard.net.AutoLogin("sim_login", loginEveryMs = 12 * 60 * 60 * 1000L)

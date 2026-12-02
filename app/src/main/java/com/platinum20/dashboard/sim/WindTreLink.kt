@@ -91,7 +91,9 @@ object WindTreLink {
         }
 
         @JavascriptInterface
-        fun mayFill(): Boolean = WindTreAuto.mayFill().also { SimStore.note(if (it) "compilato e inviato il modulo" else "basta tentativi") }
+        fun mayFill(): Boolean = WindTreAuto.mayFill().also {
+            SimStore.note(if (it) "compilato e inviato il modulo" else if (WindTreAuto.heldBack) "accesso da solo già fatto nelle ultime 12 ore: niente mail" else "basta tentativi")
+        }
 
         @JavascriptInterface
         fun codeSeen() {
