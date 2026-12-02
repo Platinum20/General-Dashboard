@@ -127,53 +127,58 @@ fun MediaLikedScreen(videosOnly: Boolean, onBack: () -> Unit, onPlayVideo: (Stri
         loading = source.loading,
         error = if (source.data == null) source.error else null,
     )
+    val playingKey = rememberPlayingKey()
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    // Una lista semplice come la Cronologia (Antonio 2 dic: "basta una semplice lista"): niente Riproduci tutto, niente
+    // card con un secondo titolo e il numero ripetuto. Il numero e la durata stanno nel titolo della pagina.
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
         topBar = {
             TopLevelBar(
-                title = if (videosOnly) "Video che ti piacciono" else "Brani che ti piacciono",
-                subtitle = if (videosOnly) countLine(0, "", videos.size, "video") else countLine(tracks.size, "brani", 0, ""),
+                title = "Mi piace",
+                subtitle = likedDetail(entries.size, videosOnly, entries.sumOf { it.durationMs() }).ifBlank { null },
                 scrollBehavior = bar, onBack = onBack,
             )
         },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
-            val playingKey = rememberPlayingKey()
-            FeedList(state, empty = if (videosOnly) "Nessun video con il Mi piace" else "Nessun brano che ti piace", spacing = 0.dp, edge = 0.dp) {
-                if (entries.isNotEmpty()) item(key = "play") {
-                    CanvasButton("Riproduci tutto", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onClick = {
-                        val now = System.currentTimeMillis()
-                        CanvasPlayer.playList(context, entries.map { it.resume(now).let { r -> if (videosOnly) r else r.copy(link = LIKED_LINK) } })
-                    }, primary = true)
-                }
-                if (entries.isNotEmpty()) mediaGap("play-gap")
-                // Una card con le righe Canvas (1.563, strada A), come i brani di album e playlist.
-                if (entries.isNotEmpty()) mediaGroup(
-                    key = "liked",
-                    title = if (videosOnly) "Video" else "Brani",
-                    items = entries,
-                    itemKey = { it.key },
-                    trailing = { Text("${entries.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                ) { _, entry ->
-                    when (entry) {
-                        is MixedEntry.Track -> MediaRow(
-                            title = entry.item.title, line = entry.item.subtitle, image = entry.item.image,
-                            trailing = entry.item.durationMs.takeIf { it > 0 }?.let(com.platinum20.dashboard.media.spotify.SpotifyPlaylists::clock),
-                            now = entry.item.uri == playingKey,
-                            click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.spotify(entry.item) }) { playTracks(context, tracks, entry.item, LIKED_LINK) },
-                        )
-                        is MixedEntry.Video -> MediaRow(
-                            title = entry.video.title, line = entry.video.channel, image = entry.video.thumbnail, wide = true,
-                            now = entry.video.id == playingKey,
-                            click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(entry.video) }) { onPlayVideo(entry.video.watchUrl) },
-                        )
+            FeedList(state, empty = if (videosOnly) "Qui compaiono i video col cuore" else "Qui compaiono i brani col cuore", spacing = 0.dp, edge = 0.dp) {
+                entries.forEach { entry ->
+                    item(key = entry.key) {
+                        when (entry) {
+                            is MixedEntry.Track -> MediaRow(
+                                title = entry.item.title, line = entry.item.subtitle, image = entry.item.image,
+                                trailing = entry.item.durationMs.takeIf { it > 0 }?.let(com.platinum20.dashboard.media.spotify.SpotifyPlaylists::clock),
+                                now = entry.item.uri == playingKey,
+                                click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.spotify(entry.item) }) { playTracks(context, tracks, entry.item, LIKED_LINK) },
+                            )
+                            is MixedEntry.Video -> MediaRow(
+                                title = entry.video.title, line = entry.video.channel, image = entry.video.thumbnail, wide = true,
+                                mark = MediaMark(MediaType.VIDEO, MediaMarks.clock(entry.video.durationSec * 1000L)),
+                                now = entry.video.id == playingKey,
+                                click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(entry.video) }) { onPlayVideo(entry.video.watchUrl) },
+                            )
+                        }
                     }
                 }
             }
         }
     }
+}
+
+private fun MixedEntry.durationMs(): Long = when (this) {
+    is MixedEntry.Track -> item.durationMs
+    is MixedEntry.Video -> video.durationSec * 1000L
+}
+
+/** Pura: "12 brani · 48 min" sotto il nome della pagina Mi piace; vuoto se non c'è niente. */
+internal fun likedDetail(count: Int, video: Boolean, totalMs: Long): String = when (count) {
+    0 -> ""
+    else -> listOfNotNull(
+        if (video) "$count video" else if (count == 1) "1 brano" else "$count brani",
+        MediaMarks.minutes(totalMs),
+    ).joinToString(" · ")
 }
 
 /** "412 brani · 86 video"; una parte sola se l'altra è zero, vuoto se tutte e due. */
@@ -446,22 +451,35 @@ internal fun SavedTile(height: androidx.compose.ui.unit.Dp, saved: List<com.plat
  * salvata): il colore suo, il segnalibro in trasparenza e il nome grande in basso, come le copertine dei mix.
  */
 @Composable
-internal fun SavedCover(video: Boolean, big: Boolean, modifier: Modifier = Modifier) {
-    val color = androidx.compose.ui.graphics.Color(if (video) SAVED_VIDEO_COLOR else SAVED_MUSIC_COLOR)
+internal fun SavedCover(video: Boolean, big: Boolean, modifier: Modifier = Modifier) =
+    CollectionCover(
+        androidx.compose.material.icons.Icons.Rounded.Bookmark, if (video) "VIDEO" else "MUSICA", "Salvati",
+        if (video) SAVED_VIDEO_COLOR else SAVED_MUSIC_COLOR, big, modifier,
+    )
+
+/**
+ * La copertina delle raccolte fisse (Salvati, Mi piace, Cronologia), come quelle dei mix: il loro colore, il simbolo
+ * in trasparenza in alto a destra, l'etichetta piccola e il nome grande in basso. La stessa nel banner e nella pagina.
+ */
+@Composable
+internal fun CollectionCover(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    title: String,
+    color: Long,
+    big: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val tint = androidx.compose.ui.graphics.Color(color)
     val white = androidx.compose.ui.graphics.Color.White
-    Box(
-        modifier.background(
-            androidx.compose.ui.graphics.Brush.linearGradient(listOf(color.copy(alpha = 0.75f), color)),
-        ),
-    ) {
+    Box(modifier.background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint.copy(alpha = 0.75f), tint)))) {
         androidx.compose.material3.Icon(
-            androidx.compose.material.icons.Icons.Rounded.Bookmark, contentDescription = null,
-            tint = white.copy(alpha = 0.22f),
-            modifier = Modifier.align(Alignment.TopEnd).padding(if (big) 16.dp else 8.dp).size(if (big) 96.dp else 52.dp),
+            icon, contentDescription = null, tint = white.copy(alpha = 0.22f),
+            modifier = Modifier.align(Alignment.TopEnd).padding(if (big) 16.dp else 8.dp).size(if (big) 96.dp else 44.dp),
         )
         Column(Modifier.align(Alignment.BottomStart).padding(if (big) 16.dp else 10.dp)) {
             Text(
-                if (video) "VIDEO" else "MUSICA",
+                label,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                     letterSpacing = androidx.compose.ui.unit.TextUnit(0.8f, androidx.compose.ui.unit.TextUnitType.Sp),
@@ -469,16 +487,20 @@ internal fun SavedCover(video: Boolean, big: Boolean, modifier: Modifier = Modif
                 color = white.copy(alpha = 0.85f), maxLines = 1,
             )
             Text(
-                "Salvati",
-                style = (if (big) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge)
+                title,
+                style = (if (big) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleMedium)
                     .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
-                color = white, maxLines = 1,
+                color = white, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
-/** I colori fissi delle due playlist Salvati, scuri come quelli dei mix perché la scritta bianca si legga. */
+/** Il colore della copertina Mi piace (come i mix, scuro: la scritta bianca si legge). */
+internal const val LIKED_COLOR = 0xFF93305F
+/** Il colore della copertina Cronologia. */
+internal const val HISTORY_COLOR = 0xFF1F6F62
+
 internal const val SAVED_MUSIC_COLOR = 0xFF2D4F8F
 internal const val SAVED_VIDEO_COLOR = 0xFF9C3F32
 
@@ -534,48 +556,44 @@ internal fun savedListActions(context: android.content.Context, saved: List<com.
  * Casuale, sotto le cose salvate dalla più recente. Un tocco ne apre una ferma, tenendo premuto il fumetto dei media
  * (riproduci, dopo, in coda, togli). Restano anche negli Appunti di Home: è la stessa lista.
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SavedMediaScreen(video: Boolean, onBack: () -> Unit, onOpenRoute: (String) -> Unit) {
     val context = LocalContext.current
     val saved = rememberSavedMedia(video)
-    val playable = remember(saved) { savedPlayable(saved.map { it.item }) }
     val playingKey = rememberPlayingKey()
-    Column(Modifier.fillMaxSize()) {
-        val hero: @Composable () -> Unit = {
-            MediaHero(
+    val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    // Una lista semplice come la Cronologia (Antonio 2 dic): niente copertina grande né Riproduci; il numero in alto.
+    Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
+        topBar = {
+            TopLevelBar(
                 title = "Salvati",
-                image = "",
-                onBack = onBack,
-                line = if (video) "Video da vedere dopo" else "Musica e podcast per dopo",
-                detail = savedCountLine(saved.size, video),
-                onPlay = if (playable.isEmpty()) null else ({ playSaved(context, saved, shuffle = false) {} }),
-                onShuffle = if (playable.size < 2) null else ({ playSaved(context, saved, shuffle = true) {} }),
-                picture = {
-                    SavedCover(video = video, big = true, modifier = Modifier.size(MediaPage.HERO_COVER).clip(MaterialTheme.shapes.large))
-                },
+                subtitle = savedCountLine(saved.size, video).takeIf { saved.isNotEmpty() },
+                scrollBehavior = bar, onBack = onBack,
             )
-        }
-        FeedList(Loadable(data = saved), empty = "Qui compaiono video e brani che salvi tenendoli premuti", spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
-            if (saved.isNotEmpty()) mediaGroup(
-                key = "saved",
-                title = "",
-                items = saved,
-                itemKey = { it.note.id },
-            ) { _, l ->
-                MediaRow(
-                    title = l.item.title,
-                    line = LaterText.subtitle(l.item),
-                    image = l.item.coverImage(),
-                    wide = video,
-                    round = l.item.kind == ResumeKind.RADIO,
-                    mark = MediaMarks.of(l.item.kind, l.item.durationMs),
-                    now = l.item.key == playingKey,
-                    click = Modifier.combinedClickable(
-                        onClick = { com.platinum20.dashboard.capture.SavedLinks.open(context, SavedLink.Media(l.item), onOpenRoute) },
-                        onLongClick = { savedMediaActions(context, l, onOpenRoute) },
-                    ),
-                )
+        },
+    ) { inner ->
+        Column(Modifier.fillMaxSize().padding(inner)) {
+            FeedList(Loadable(data = saved), empty = "Qui compare quello che salvi tenendolo premuto", spacing = 0.dp, edge = 0.dp) {
+                saved.forEach { l ->
+                    item(key = l.note.id) {
+                        MediaRow(
+                            title = l.item.title,
+                            line = LaterText.subtitle(l.item),
+                            image = l.item.coverImage(),
+                            wide = video,
+                            round = l.item.kind == ResumeKind.RADIO,
+                            mark = MediaMarks.of(l.item.kind, l.item.durationMs),
+                            now = l.item.key == playingKey,
+                            click = Modifier.combinedClickable(
+                                onClick = { com.platinum20.dashboard.capture.SavedLinks.open(context, SavedLink.Media(l.item), onOpenRoute) },
+                                onLongClick = { savedMediaActions(context, l, onOpenRoute) },
+                            ),
+                        )
+                    }
+                }
             }
         }
     }

@@ -12,7 +12,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
@@ -295,12 +294,3 @@ internal fun MediaLine(
     }
 }
 
-/**
- * Il tastino quadrato "Scopri" a destra del titolo di una fila di Media (1.488, Antonio: "dei tastini quadrati tutto a
- * destra"). Dal 1.493 (Antonio: "invertire la funzione") apre la lista intera: Musica tutta in verticale, Video la cronologia;
- * il titolo apre Scopri.
- */
-@Composable
-internal fun HistoryButton(onClick: () -> Unit) {
-    BareIconButton(Icons.Outlined.History, "Cronologia", onClick)
-}
