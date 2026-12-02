@@ -2,6 +2,7 @@
 
 ## 1.675.0
 **Pagine e bolle: si vede da dove viene e dove porta**
+- Sistemato: l'Agenda si chiudeva scorrendo in su o in giù (quando compariva la pillola «Oggi»)
 - In cima alla pagina di un impegno il tipo e da dove viene («Treno · Google», «Evento · Sul telefono»)
 - Accanto alla freccia indietro il nome della pagina dove torni («Agenda», «Cerca»)
 - Il luogo di un impegno, di un promemoria o del punto di ritiro di un pacco si tocca e apre il percorso in Google Maps (in blu con ↗)
