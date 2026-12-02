@@ -288,7 +288,7 @@ object ExampleNotes {
             ## Treni e viaggi
             Le mail di viaggio diventano un evento solo: «Treno per Roma», con carrozza e posto. Per i treni il ritardo arriva dal vivo, in arancione, con il binario. Prima di partire c'è la notifica che segue il viaggio fermata per fermata.
             ## Compila da solo
-            Se lo attivi (Impostazioni › Agenda), Canvas legge le notifiche, gli SMS e la posta e mette in Agenda da solo pacchi in arrivo, scadenze, prenotazioni e rinnovi. Pubblicità e banche non le legge. In fondo alla pagina vedi gli ultimi aggiunti, ognuno con Togli.
+            Se lo attivi (Impostazioni › Agenda), Canvas legge le notifiche, gli SMS e la posta e ci trova pacchi in arrivo, scadenze, prenotazioni e rinnovi. Quello che trova aspetta in cima alla card **Appunti** della Home: tocca ✓ per aggiungerlo in Agenda o ✕ per ignorarlo (anche dalla notifica). Pubblicità e banche non le legge. In Impostazioni › Compila da solo vedi gli ultimi aggiunti, ognuno con Togli.
             ${back(ids)}
             #guida
         """.trimIndent()

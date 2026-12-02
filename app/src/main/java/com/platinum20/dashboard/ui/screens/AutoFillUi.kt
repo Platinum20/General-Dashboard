@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -80,11 +81,39 @@ private fun Found.icon(): ImageVector = when (this) {
  * In Oggi: le cose trovate da sole da confermare (o appena salvate, da annullare).
  * Se la funzione è spenta, una volta sola, l'invito ad accenderla.
  */
-/** Una cosa trovata da sola, con Ignora e Aggiungi. Sta nella card "Dalla posta" di Oggi. */
+/**
+ * In cima alla card Appunti della Home: le cose trovate da sole che aspettano te (1.690, Antonio: "farmele accettare
+ * manualmente"). Ogni riga ha Ignora e Aggiungi; tenendola premuta, le stesse due nel fumetto.
+ */
 @Composable
-internal fun SuggestionRow(s: Suggestion, onAccept: () -> Unit, onDismiss: () -> Unit, onUndo: () -> Unit) {
+internal fun WaitingFound(rows: List<Suggestion>) {
+    val haptic = rememberHaptic()
+    rows.forEach { s ->
+        SuggestionRow(
+            s,
+            onAccept = { haptic(Haptic.CONFIRM); AutoFill.accept(s.id) },
+            onDismiss = { haptic(Haptic.TICK); AutoFill.dismiss(s.id) },
+            onUndo = {},
+            onLongClick = {
+                haptic(Haptic.LONG_PRESS)
+                ActionBubble.show(
+                    BubbleHead("Trovato", SuggestionText.title(s.found)),
+                    act(BubbleGroup.CREA, Icons.Outlined.Check, "Aggiungi", if (s.found is Found.Deadline) "va in Agenda come data" else "va in Agenda tra i pacchi") { AutoFill.accept(s.id) },
+                    act(BubbleGroup.METTI, Icons.Outlined.Close, "Ignora", "non lo aggiunge e non lo ripropone") { AutoFill.dismiss(s.id) },
+                )
+            },
+        )
+    }
+}
+
+/** Una cosa trovata da sola, con Ignora e Aggiungi. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+internal fun SuggestionRow(s: Suggestion, onAccept: () -> Unit, onDismiss: () -> Unit, onUndo: () -> Unit, onLongClick: () -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth()
+            .combinedClickable(onClick = onLongClick, onLongClick = onLongClick)
+            .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(s.found.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
@@ -219,7 +248,7 @@ fun AutoFillScreen(onBack: () -> Unit) {
                         title = "Compila da solo",
                         subtitle = when {
                             !enabled -> "Spento"
-                            allowed -> "Acceso · le cose trovate vanno in Note"
+                            allowed -> "Acceso · le cose trovate aspettano in Home"
                             else -> "Manca l'accesso alle notifiche"
                         },
                         onClick = toggle,

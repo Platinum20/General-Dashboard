@@ -71,6 +71,15 @@ object AutoFillRules {
         return Extractor.isPaymentSender(s.app) || (s.found is Found.Deadline && Extractor.isPromo(title))
     }
 
+    /** Le cose trovate che aspettano Aggiungi o Ignora, ancora attuali (una data passata non serve più), le più nuove prima. */
+    fun waiting(list: List<Suggestion>, now: LocalDateTime): List<Suggestion> = list.filter {
+        it.state == SuggestionState.PENDING && when (val f = it.found) {
+            is Found.Deadline -> f.due.isAfter(now)
+            is Found.NewParcel -> f.expected?.isBefore(now.toLocalDate()) != true
+            is Found.Delivered -> false
+        }
+    }.sortedByDescending { it.seenAt }
+
     /** In Oggi: quelle da decidere e quelle salvate da sole nelle ultime 24 ore. */
     fun visible(list: List<Suggestion>, nowMs: Long): List<Suggestion> = list.filter {
         it.state == SuggestionState.PENDING ||
@@ -79,8 +88,8 @@ object AutoFillRules {
 }
 
 /**
- * Compila da solo: le cose trovate in notifiche, SMS e mail si salvano subito in Note,
- * senza chiedere (si annullano dalla notifica). Tutto resta sul telefono.
+ * Compila da solo: le cose trovate in notifiche, SMS e mail aspettano in Home finché non tocchi Aggiungi
+ * (o Ignora). Tutto resta sul telefono.
  */
 object AutoFill {
     private const val FILE = "autofill.json"
@@ -114,8 +123,6 @@ object AutoFill {
             runCatching { tidySaved() }
             prefs.edit().putBoolean(KEY_TIDIED, true).apply()
         }
-        // Dalla 1.191 si salva sempre da solo: quello che aspettava "Aggiungi" in Oggi entra in Note.
-        if (_items.value.any { it.state == SuggestionState.PENDING }) runCatching { acceptAll() }
         // Le pubblicità e le app di banche rimaste in cronologia da prima se ne vanno (quello aggiunto resta).
         val noAds = _items.value.filterNot { it.state != SuggestionState.ADDED && AutoFillRules.isAd(it) }
         if (noAds.size != _items.value.size) update { noAds }
@@ -198,8 +205,8 @@ object AutoFill {
             if (found is Found.NewParcel && found.code.isNotEmpty() &&
                 NotesStore.parcelNews(found.code, found.expected, found.pickup, found.window, found.returning, msg.at.toLocalDate())) continue
             if (!AutoFillRules.isNew(found, _items.value, NotesStore.data.value)) continue
-            // Mai chiedere: si salva subito, dalla notifica o da Impostazioni si può annullare.
-            val item = Suggestion(newId(), found, msg.app, now, state = SuggestionState.ADDED, ref = apply(found), auto = true)
+            // Si aggiunge solo quando lo confermi tu (1.690, Antonio): aspetta nella card Appunti della Home e nella notifica.
+            val item = Suggestion(newId(), found, msg.app, now)
             update { listOf(item) + it }
             added += item
         }
