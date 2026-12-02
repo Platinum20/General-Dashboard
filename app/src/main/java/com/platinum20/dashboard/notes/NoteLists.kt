@@ -36,8 +36,23 @@ object NoteLists {
         .toList()
 
     /** La riga sotto il titolo: "3 da fare su 5 · lista" (dice il tipo, 1.616), "Tutto fatto · 5 di 5". */
-    fun line(row: Row): String =
-        if (row.open == 0) "Tutto fatto · ${row.total} di ${row.total}" else "${row.open} da fare su ${row.total} · lista"
+    /**
+     * La riga sotto la lista (idea R3-9): cosa manca, non solo quante. "Mancano latte, pane e caffè"; con tante voci
+     * "Mancano latte, pane e altre 4"; finita "Tutto fatto · 5 di 5".
+     */
+    fun line(row: Row): String {
+        if (row.open == 0) return "Tutto fatto · ${row.total} di ${row.total}"
+        val names = row.entries.filter { !it.done }.map { it.text }.filter { it.isNotEmpty() }
+        if (names.isEmpty()) return "${row.open} da fare su ${row.total} · lista"
+        val head = if (names.size == 1) "Manca " else "Mancano "
+        return head + when {
+            names.size <= MISSING_SHOWN -> if (names.size == 1) names[0] else names.dropLast(1).joinToString(", ") + " e " + names.last()
+            else -> names.take(MISSING_SHOWN - 1).joinToString(", ") + " e altre ${names.size - MISSING_SHOWN + 1}"
+        }
+    }
+
+    /** Quante voci mancanti si scrivono per nome. */
+    private const val MISSING_SHOWN = 3
 
     /** Quanto è piena la barretta sotto la lista: le voci fatte sul totale. */
     fun progress(row: Row): Float = if (row.total == 0) 0f else (row.total - row.open).toFloat() / row.total

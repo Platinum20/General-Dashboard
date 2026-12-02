@@ -28,8 +28,9 @@ class InvitesTest {
     }
 
     @Test fun riga() {
-        assertEquals("2 cose da sistemare: agenda, compila da solo", Invites.line(listOf(Invite.AGENDA, Invite.AUTOFILL)))
-        assertEquals("1 cosa da sistemare: agenda", Invites.line(listOf(Invite.AGENDA)))
+        assertEquals("Consenti l'agenda · attiva Compila da solo", Invites.line(listOf(Invite.AGENDA, Invite.AUTOFILL)))
+        assertEquals("Rientra in Creators Pro e in WindTre", Invites.line(listOf(Invite.SHIFTS, Invite.SIM)))
+        assertEquals("Consenti l'agenda", Invites.line(listOf(Invite.AGENDA)))
         assertNull(Invites.line(emptyList()))
     }
 

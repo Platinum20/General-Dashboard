@@ -897,6 +897,10 @@ internal data class LooseItem(
     val saved: com.platinum20.dashboard.capture.SavedLinks.Later? = null,
     /** La riga sotto in arancio: una cosa da fare con data già passata ("Ieri alle 09:00"). */
     val urgent: Boolean = false,
+    /** Importante (idea 10): «!» arancio davanti al nome, in cima alle cose da fare. */
+    val important: Boolean = false,
+    /** Un'altra cosa da fare uguale (idea 55): la bolla offre «Unisci». */
+    val twin: Long? = null,
 )
 
 /**
@@ -906,6 +910,51 @@ internal data class LooseItem(
 internal fun todoWhen(dueAt: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
     val at = Instant.ofEpochMilli(dueAt).atZone(zone)
     return com.platinum20.dashboard.today.Upcoming.dayLabel(at.toLocalDate(), today) + " alle " + at.format(DateTimeFormatter.ofPattern("HH:mm"))
+}
+
+/** La riga sotto una cosa da fare in Da fare: il testo e se va in arancio. */
+internal data class TodoLine(val text: String?, val urgent: Boolean = false)
+
+/** Da quanti giorni aspetta una cosa senza data perché si dica (idea R3-6). */
+internal const val TODO_OLD_DAYS = 7L
+
+/** Da quante volte rimandata si dice in arancio (idea 54). */
+internal const val TODO_SNOOZES = 2
+
+/** Due cose da fare uguali (idea 55): lo stesso testo, senza maiuscole, spazi e punti in fondo. */
+internal fun sameTodo(a: String, b: String): Boolean {
+    fun norm(t: String) = t.trim().lowercase(java.util.Locale.ITALIAN).replace(Regex("\\s+"), " ").trimEnd('.', '!', '?')
+    return norm(a).isNotEmpty() && norm(a) == norm(b)
+}
+
+/** L'altra cosa da fare aperta uguale a [t], se c'è (idea 55). */
+internal fun twinOf(t: TaskItem, tasks: List<TaskItem>): TaskItem? =
+    tasks.firstOrNull { it.id != t.id && !it.done && sameTodo(it.text, t.text) }
+
+/**
+ * La riga sotto una cosa da fare (idee R3-6, 11, 53, 54, 55): sempre nello stesso ordine, quando › rimandata ›
+ * c'è due volte › luogo › passi fatti › appunti, e per una senza data «da 12 giorni». In arancio se è già passata o
+ * se è stata rimandata tante volte.
+ */
+internal fun todoLine(t: TaskItem, today: LocalDate, twin: Boolean = false, zone: ZoneId = ZoneId.systemDefault()): TodoLine {
+    if (t.done) return TodoLine(t.notes.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() })
+    val due = t.dueAt
+    val late = due != null && Instant.ofEpochMilli(due).atZone(zone).toLocalDate().isBefore(today)
+    val snoozed = t.snoozes >= TODO_SNOOZES
+    // La prima riga degli appunti conta anche lei: per Checklist la prima riga è il titolo.
+    val steps = com.platinum20.dashboard.notes.Checklist.progress("\n" + t.notes)
+    val note = t.notes.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }?.takeIf { steps == null }
+    val age = java.time.temporal.ChronoUnit.DAYS.between(Instant.ofEpochMilli(t.createdAt).atZone(zone).toLocalDate(), today)
+    val parts = listOfNotNull(
+        due?.let { todoWhen(it, today, zone) },
+        if (snoozed) "rimandata ${t.snoozes} volte" else null,
+        if (twin) "c'è due volte" else null,
+        t.place.trim().takeIf { it.isNotEmpty() }?.let { "📍 $it" },
+        steps?.let { (done, total) -> "$done di $total" },
+        note?.let { "📝 $it" },
+        if (due == null && age >= TODO_OLD_DAYS) "da $age giorni" else null,
+    )
+    return TodoLine(parts.joinToString(" · ").ifEmpty { null }, urgent = late || snoozed)
 }
 
 /**
@@ -920,13 +969,14 @@ internal fun List<LooseItem>.pinnedFirst(): List<LooseItem> = sortedByDescending
  */
 internal fun looseItems(groups: List<DueDay>, notes: List<com.platinum20.dashboard.notes.Note>, today: LocalDate): List<LooseItem> {
     val rows = groups.filter { it.day == today && !it.past && !it.late }.flatMap { g -> g.rows.filter(::isLoose) }.distinctBy { it.key }
+    val tasks = rows.mapNotNull { it.task }
     val todo = rows.filter { it.task != null }.map { r ->
-        val due = r.task!!.dueAt?.takeIf { !r.task.done }
-        LooseItem(r.key, LooseKind.TODO, r.task.text,
-            due?.let { todoWhen(it, today) } ?: r.task.notes.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() },
-            done = r.task.done, row = r, pinned = r.task.pinned,
-            urgent = due != null && Instant.ofEpochMilli(due).atZone(ZoneId.systemDefault()).toLocalDate().isBefore(today))
-    }
+        val t = r.task!!
+        val twin = if (t.done) null else twinOf(t, tasks)
+        val line = todoLine(t, today, twin != null)
+        LooseItem(r.key, LooseKind.TODO, t.text, line.text,
+            done = t.done, row = r, pinned = t.pinned, urgent = line.urgent, important = t.important && !t.done, twin = twin?.id)
+    }.sortedByDescending { it.important }
     val dated = buildList<Pair<Pair<Boolean, Long>, LooseItem>> {
         rows.mapNotNull { r -> r.note?.takeIf { it.archivedAt == null }?.let { r to it } }.forEach { (r, n) ->
             add((n.pinned to n.createdAt) to noteItem(r, n))
@@ -1035,8 +1085,13 @@ internal fun loosePageLine(todo: Boolean, active: Int, archived: Int): String = 
 /** La card mostra solo le cose ancora da fare: le spuntate stanno nell'archivio. */
 internal fun List<LooseItem>.pending(): List<LooseItem> = filterNot { it.done }
 
-/** Il numero a destra del titolo della card "Per dopo". */
-internal fun looseCount(count: Int): String = count.toString()
+/** Il numero a destra del titolo della card Da fare, con la sua parola (idea R2-6): "15 da fare". */
+internal fun looseCount(count: Int): String = "$count da fare"
+
+/** Il numero a destra del titolo della card Agenda (idea R2-6): "9 a dicembre", le cose fino a fine mese. */
+internal fun calendarCountLabel(count: Int, today: LocalDate): String =
+    "$count " + (if (today.monthValue in listOf(4, 8, 10)) "ad " else "a ") +
+        today.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.ITALIAN)
 
 /**
  * Tenendo premuto un giorno dell'Agenda, «Aggiungi in questo giorno» apre il + con la data già scritta, come la

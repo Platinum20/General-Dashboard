@@ -240,8 +240,13 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
+            // Importante (idea 10): il «!» arancio davanti, la cosa sta già in cima.
+            val urgent = Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f)
             Text(
-                item.title,
+                if (item.important) androidx.compose.ui.text.buildAnnotatedString {
+                    withStyle(androidx.compose.ui.text.SpanStyle(color = urgent, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) { append("! ") }
+                    append(item.title)
+                } else androidx.compose.ui.text.AnnotatedString(item.title),
                 style = MaterialTheme.typography.bodyMedium.let { if (item.done) it.copy(textDecoration = TextDecoration.LineThrough) else it },
                 color = if (item.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
