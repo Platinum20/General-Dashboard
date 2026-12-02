@@ -1,0 +1,77 @@
+
+com.platinum20.dashboard.AgendaSegniCheck:.
+
+Time: 20.458
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.AgendaSegniCheck:.
+
+Time: 19.842
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-02 00:52:04.818  4291  4624 I AgendaCheck: Oggi | null | week=null free=null note=null fin=false
+12-02 00:52:04.819  4291  4624 I AgendaCheck: Pacco Cuffie | Amazon · in consegna oggi fra le 14 e le 16 | week=null free=null note=null fin=false
+12-02 00:52:04.820  4291  4624 I AgendaCheck: Turno su Debora | 5 h | week=null free=null note=null fin=true
+12-02 00:52:04.820  4291  4624 I AgendaCheck: Palestra | 1 h 30 min | week=null free=2 h libere note=null fin=false
+12-02 00:52:04.820  4291  4624 I AgendaCheck: Dentista | 1 h · avviso 30 min prima | week=null free=null note=null fin=false
+12-02 00:52:04.820  4291  4624 I AgendaCheck: Riunione progetto | da confermare · 1 h · ↻ ogni mercoledì | week=null free=1 h libera note=null fin=false
+12-02 00:52:04.820  4291  4624 I AgendaCheck: Pacco Scarpe | Da ritirare · Locker Via Roma | week=null free=null note=null fin=false
+12-02 00:52:04.820  4291  4624 I AgendaCheck: Pacco Libro | Fermo da 6 giorni | week=null free=null note=null fin=false
+12-02 00:52:04.820  4291  4624 I AgendaCheck: Colloquio | 1 h | week=null free=null note=libero fin=false
+12-02 00:52:04.820  4291  4624 I AgendaCheck: Cena da Luca | Annullato · 2 h | week=null free=null note=null fin=false
+12-02 00:52:04.820  4291  4624 I AgendaCheck: ↩︎ Reso Giacca | Torna al venditore | week=null free=null note=libero fin=false
+12-02 00:52:04.821  4291  4624 I AgendaCheck: Matrimonio | 5° anniversario | week=null free=null note=null fin=false
+12-02 00:52:04.821  4291  4624 I AgendaCheck: Treno per Roma Termini | 4 h · diretto · ↩︎ ritorno lun 7 | week=null free=null note=libero fin=false
+12-02 00:52:04.821  4291  4624 I AgendaCheck: Treno per Bari Centrale | 4 h 5 min · 1 cambio a Foggia | week=SETTIMANA 50 free=null note=libero fin=false
+12-02 00:52:04.821  4291  4624 I AgendaCheck: Turno su Chiara | 5 h | week=null free=null note=null fin=false
+12-02 00:52:04.821  4291  4624 I AgendaCheck: Cinema | 2 h | week=null free=null note=libero fin=false
+12-02 00:52:07.454  4291  4624 I AgendaCheck: shot dynamic-scuro-1-oggi
+12-02 00:52:09.062  4291  4624 I AgendaCheck: shot dynamic-scuro-2-dopo
+12-02 00:52:10.369  4291  4624 I AgendaCheck: shot dynamic-scuro-3-avanti
+12-02 00:52:11.338  4291  4624 I AgendaCheck: shot dynamic-scuro-4-pillole
+12-02 00:52:13.018  4291  4624 I AgendaCheck: shot canvas-scuro-1-oggi
+12-02 00:52:14.414  4291  4624 I AgendaCheck: shot canvas-scuro-2-dopo
+12-02 00:52:15.709  4291  4624 I AgendaCheck: shot canvas-scuro-3-avanti
+12-02 00:52:16.524  4291  4624 I AgendaCheck: shot canvas-scuro-4-pillole
+12-02 00:52:18.180  4291  4624 I AgendaCheck: shot amoled-scuro-1-oggi
+12-02 00:52:19.614  4291  4624 I AgendaCheck: shot amoled-scuro-2-dopo
+12-02 00:52:20.926  4291  4624 I AgendaCheck: shot amoled-scuro-3-avanti
+12-02 00:52:21.749  4291  4624 I AgendaCheck: shot amoled-scuro-4-pillole
+12-02 00:52:21.749  4291  4624 I AgendaCheck: done
+12-02 00:52:30.962  5195  5396 I AgendaCheck: Oggi | null | week=null free=null note=null fin=false
+12-02 00:52:31.016  5195  5396 I AgendaCheck: Pacco Cuffie | Amazon · in consegna oggi fra le 14 e le 16 | week=null free=null note=null fin=false
+12-02 00:52:31.019  5195  5396 I AgendaCheck: Turno su Debora | 5 h | week=null free=null note=null fin=true
+12-02 00:52:31.020  5195  5396 I AgendaCheck: Palestra | 1 h 30 min | week=null free=2 h libere note=null fin=false
+12-02 00:52:31.020  5195  5396 I AgendaCheck: Dentista | 1 h · avviso 30 min prima | week=null free=null note=null fin=false
+12-02 00:52:31.020  5195  5396 I AgendaCheck: Riunione progetto | da confermare · 1 h · ↻ ogni mercoledì | week=null free=1 h libera note=null fin=false
+12-02 00:52:31.020  5195  5396 I AgendaCheck: Pacco Scarpe | Da ritirare · Locker Via Roma | week=null free=null note=null fin=false
+12-02 00:52:31.020  5195  5396 I AgendaCheck: Pacco Libro | Fermo da 6 giorni | week=null free=null note=null fin=false
+12-02 00:52:31.028  5195  5396 I AgendaCheck: Colloquio | 1 h | week=null free=null note=libero fin=false
+12-02 00:52:31.028  5195  5396 I AgendaCheck: Cena da Luca | Annullato · 2 h | week=null free=null note=null fin=false
+12-02 00:52:31.028  5195  5396 I AgendaCheck: ↩︎ Reso Giacca | Torna al venditore | week=null free=null note=libero fin=false
+12-02 00:52:31.029  5195  5396 I AgendaCheck: Matrimonio | 5° anniversario | week=null free=null note=null fin=false
+12-02 00:52:31.029  5195  5396 I AgendaCheck: Treno per Roma Termini | 4 h · diretto · ↩︎ ritorno lun 7 | week=null free=null note=libero fin=false
+12-02 00:52:31.029  5195  5396 I AgendaCheck: Treno per Bari Centrale | 4 h 5 min · 1 cambio a Foggia | week=SETTIMANA 50 free=null note=libero fin=false
+12-02 00:52:31.030  5195  5396 I AgendaCheck: Turno su Chiara | 5 h | week=null free=null note=null fin=false
+12-02 00:52:31.030  5195  5396 I AgendaCheck: Cinema | 2 h | week=null free=null note=libero fin=false
+12-02 00:52:33.835  5195  5396 I AgendaCheck: shot dynamic-chiaro-1-oggi
+12-02 00:52:35.216  5195  5396 I AgendaCheck: shot dynamic-chiaro-2-dopo
+12-02 00:52:36.458  5195  5396 I AgendaCheck: shot dynamic-chiaro-3-avanti
+12-02 00:52:37.198  5195  5396 I AgendaCheck: shot dynamic-chiaro-4-pillole
+12-02 00:52:38.661  5195  5396 I AgendaCheck: shot canvas-chiaro-1-oggi
+12-02 00:52:39.989  5195  5396 I AgendaCheck: shot canvas-chiaro-2-dopo
+12-02 00:52:41.198  5195  5396 I AgendaCheck: shot canvas-chiaro-3-avanti
+12-02 00:52:41.922  5195  5396 I AgendaCheck: shot canvas-chiaro-4-pillole
+12-02 00:52:43.341  5195  5396 I AgendaCheck: shot amoled-chiaro-1-oggi
+12-02 00:52:44.629  5195  5396 I AgendaCheck: shot amoled-chiaro-2-dopo
+12-02 00:52:45.885  5195  5396 I AgendaCheck: shot amoled-chiaro-3-avanti
+12-02 00:52:46.730  5195  5396 I AgendaCheck: shot amoled-chiaro-4-pillole
+12-02 00:52:46.730  5195  5396 I AgendaCheck: done
