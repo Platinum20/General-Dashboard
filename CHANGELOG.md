@@ -1,12 +1,20 @@
 # Changelog
 
-## 1.687.0
+## 1.688.0
 **Gli eventi dal + tornano in Agenda**
 - Quello che scrivi o detti con un giorno o un'ora («domani alle 10 dentista») diventa un evento in Agenda, non più una cosa negli Appunti
 - Con il solo giorno («sabato pranzo dalla nonna») è un evento di tutto il giorno
 - Sopra il riquadro del + i gettoni ci sono sempre, anche prima di scrivere: Evento, Da fare, Nota, Abitudine. Tocca Evento e il + ti chiede il giorno se manca
 - Il fumetto dopo il salvataggio dice dove è finita davvero: Agenda o Appunti
 - La Guida di Canvas spiega come mettere un evento
+
+## 1.687.0
+**Home di Spotify e YouTube, salvati in fondo ad Appunti**
+- «Scopri» si chiama «Home», sia per la musica sia per i video
+- In cima alla Home tre banner larghi: Mi piace, Salvati e Cronologia; le loro tessere e il tasto Cronologia non stanno più nelle file di Media
+- I video che ti piacciono hanno la loro pagina
+- In Appunti i salvati stanno in fondo, in due gruppi col loro divisore: Media e News
+- La Guida di Canvas spiega le novità
 
 ## 1.686.0
 **Simboli delle note tutti uguali e in colonna**

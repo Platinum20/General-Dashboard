@@ -264,11 +264,12 @@ fun MediaNewsScreen(onBack: () -> Unit, onPlayVideo: (String) -> Unit) {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.sharedItem(SharedKeys.VIDEO, rounded = true).nestedScroll(bar.nestedScrollConnection).pageFloor(),
-        topBar = { TopLevelBar(title = "Scopri", scrollBehavior = bar, onBack = onBack) },
+        topBar = { TopLevelBar(title = "Home", scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         val count = tips.size
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(Loadable(data = tips, loading = home.loading && count == 0, error = home.error.takeIf { count == 0 }), empty = "Qui compaiono le novità degli artisti che ascolti", spacing = 0.dp, edge = 0.dp) {
+            // In cima Mi piace, Salvati e Cronologia (Antonio 2 dic), anche mentre i consigliati arrivano.
+            FeedList(Loadable(data = tips, loading = home.loading && count == 0, error = home.error.takeIf { count == 0 }), empty = "Qui compaiono i video consigliati", spacing = 0.dp, edge = 0.dp, header = { HomeBanners(video = true, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }) {
                 // Tutti i video in grande, uguali al primo (1.630, Antonio): niente più righe piccole in mezzo.
                 if (tips.isNotEmpty()) mediaGroup(
                     key = "tips",
@@ -320,7 +321,7 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.sharedItem(SharedKeys.MUSIC, rounded = true).nestedScroll(bar.nestedScrollConnection).pageFloor(),
-        topBar = { TopLevelBar(title = "Scopri", scrollBehavior = bar, onBack = onBack) },
+        topBar = { TopLevelBar(title = "Home", scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         val tile = coverTileWidth()
         val empty = fresh.isEmpty() && rows.isEmpty() && similarArtists.isEmpty() && similarTracks.isEmpty()
@@ -329,10 +330,12 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
             contentPadding = PaddingValues(top = 8.dp, bottom = listBottom(96.dp)),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            // In cima Mi piace, Salvati e Cronologia (Antonio 2 dic).
+            item(key = "banners") { HomeBanners(video = false, Modifier.padding(horizontal = 16.dp)) }
             if (empty && (releases.loading || discover.loading)) item(key = "loading") { PlaceholderList(Modifier.padding(horizontal = 16.dp), label = "Cerco musica nuova") }
             if (empty && !releases.loading && !discover.loading) item(key = "empty") {
                 Text(
-                    discover.error ?: "Ascolta un po' di musica: Scopri parte da lì",
+                    discover.error ?: "Ascolta un po' di musica: la Home parte da lì",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }

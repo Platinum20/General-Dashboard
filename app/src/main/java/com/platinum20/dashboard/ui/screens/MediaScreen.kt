@@ -294,9 +294,8 @@ fun MediaScreen(
             if (youTubeOn || savedVideos.isNotEmpty()) {
                 item(key = "continue-h") {
                     // Il titolo apre Scopri (la Home di YouTube), il tastino a destra la cronologia (1.493, Antonio).
-                    OpenableHeader("Video", { onOpenRoute(if (youTubeOn) Routes.MEDIA_NEWS else Routes.YOUTUBE_FEED) }, Modifier.padding(horizontal = 16.dp)) {
-                        HistoryButton { onOpenRoute(Routes.YOUTUBE_FEED) }
-                    }
+                    // Cronologia, Mi piace e Salvati stanno in cima alla Home di YouTube (Antonio 2 dic).
+                    OpenableHeader("Video", { onOpenRoute(if (youTubeOn) Routes.MEDIA_NEWS else Routes.YOUTUBE_FEED) }, Modifier.padding(horizontal = 16.dp))
                 }
                 item(key = "continue") {
                     // Schede grandi come nella lista verticale (1.503, Antonio), una per volta con la successiva che spunta.
@@ -305,9 +304,6 @@ fun MediaScreen(
                     Column {
                     LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         // La playlist "Salvati", sempre la prima (2026-11-22, Antonio); senza salvati non c'è.
-                        if (savedVideos.isNotEmpty()) item(key = "saved") {
-                            SavedTile(bigHeight, savedVideos, wide = true) { onOpenRoute(Routes.savedMedia(video = true)) }
-                        }
                         items(subsRow, key = { "sub-" + it.id }) { v ->
                             androidx.compose.foundation.layout.Box(Modifier.width(big)) { VideoCard(v, onClick = { onPlayVideo(v.watchUrl) }) }
                         }

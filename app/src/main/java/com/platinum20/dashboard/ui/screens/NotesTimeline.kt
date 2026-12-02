@@ -1037,6 +1037,18 @@ internal fun articleItem(a: com.platinum20.dashboard.capture.SavedLinks.ToRead):
     image = a.article.image, pinned = a.note.pinned, article = a,
 )
 
+/**
+ * Gli appunti divisi (Antonio 2 dic): prima le note e le foto, poi in fondo, ognuno dopo un divisore, i media salvati
+ * («Media») e gli articoli salvati («News»).
+ */
+internal data class AppuntiParts(val notes: List<LooseItem>, val media: List<LooseItem>, val news: List<LooseItem>)
+
+internal fun List<LooseItem>.appuntiParts(): AppuntiParts = AppuntiParts(
+    notes = filter { it.saved == null && it.article == null },
+    media = filter { it.saved != null },
+    news = filter { it.article != null },
+)
+
 /** La card "Da fare" (1.532, Antonio): solo le cose da spuntare. */
 internal fun List<LooseItem>.todos(): List<LooseItem> = filter { it.kind == LooseKind.TODO }
 

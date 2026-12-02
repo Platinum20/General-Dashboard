@@ -233,7 +233,8 @@ internal fun PerTeRow(onOpen: (SpItem) -> Unit, onOpenMix: (SpMix) -> Unit, onOp
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Il titolo apre Scopri, il tastino a destra la fila intera in verticale (1.493, Antonio: "invertire la funzione").
         // Nella card della Home (1.634) il titolo è quello della card.
-        if (!inCard) OpenableHeader("Musica", onDiscover, Modifier.padding(horizontal = 16.dp)) { HistoryButton(onOpenAll) }
+        // Cronologia, Mi piace e Salvati stanno in cima alla Home di Spotify (Antonio 2 dic), non più qui.
+        if (!inCard) OpenableHeader("Musica", onDiscover, Modifier.padding(horizontal = 16.dp))
         // Nella card il margine sta fuori dallo scorrimento: le copertine spariscono al margine, come in Documenti.
         LazyRow(
             state = rememberRowAtStart(),
@@ -241,7 +242,6 @@ internal fun PerTeRow(onOpen: (SpItem) -> Unit, onOpenMix: (SpMix) -> Unit, onOp
             contentPadding = PaddingValues(horizontal = if (inCard) 0.dp else 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Le cose salvate per dopo, prima di tutto; senza niente di salvato la tessera non c'è (1.490, Antonio).
             // Dal 2026-11-22 (Antonio) tutti dentro la playlist "Salvati", sempre la prima della fila.
-            if (saved.isNotEmpty()) item(key = "saved") { SavedTile(tile, saved, wide = false, onClick = onOpenSaved) }
             items(entries.take(PER_TE_MAX), key = { it.key }) { e ->
                 when (e) {
                     // Un tocco su un mix apre la sua pagina con Riproduci, come una playlist (1.486, Antonio).
@@ -313,8 +313,8 @@ internal fun rememberPerTe(): Pair<List<PerTe>, List<Podcast>> {
             (playlists.data.orEmpty() + library?.albums.orEmpty()).filter { it.kind != SpKind.TRACK }.distinctBy { it.uri }.map { PerTe.Item(it) } +
             podcasts.map { PerTe.Show(it) } +
             artists.map { PerTe.Artist(it.artist, it.at.toEpochMilli()) } +
-            // I brani che ti piacciono sono una tessera come una playlist (1.488, Antonio: "dentro Musica").
-            listOfNotNull(library?.liked?.takeIf { it.isNotEmpty() }?.let { PerTe.Liked(it.size, it.first().image) })
+            // I brani che ti piacciono hanno il loro banner in cima alla Home di Spotify (Antonio 2 dic).
+            emptyList()
         com.platinum20.dashboard.media.MediaMerge.byRecency(all) { e ->
             when (e) {
                 is PerTe.Mix -> heard[mixLink(e.mix)]
