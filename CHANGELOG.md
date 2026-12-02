@@ -5,7 +5,15 @@
 - La guida passa da cinque a quattordici pagine: il + e la voce, la Home e le sue card, Agenda, Da fare e abitudini, le note, musica e video, News, Cerca, posta e documenti, SIM e turni, meteo e notifiche, widget e scorciatoie, impostazioni
 - Ogni pagina dice i gesti, cosa c'è nei fumetti, i segni e i colori, con esempi da provare
 - Le domande che il + sa capire, i biglietti, i documenti, la sveglia con la radio, i widget: tutto quello che prima non era scritto da nessuna parte
-- Chi ha già la guida la riceve aggiornata nelle stesse note, senza emoji; le pagine nuove si aggiungono da sole
+- Chi ha già la guida la riceve aggiornata nelle stesse note, ognuna col suo simbolo; le pagine nuove si aggiungono da sole
+
+## 1.678.0
+**Sistemati i dettagli di stamattina**
+- Il nome di dove torni sta sopra il titolo grande, non accanto alla freccia: il titolo resta al suo posto e la riga sopra non si taglia più
+- Le note non hanno più emoji: al loro posto un simbolo semplice che dice la stessa cosa (☰ lista, ✈ viaggio, ✎ nota, ♪ musica…), anche nelle note già salvate e nei riquadri; nella bolla la voce si chiama «Simbolo»
+- Il saluto in Home torna com'era («Buongiorno · dicembre»), senza il prossimo impegno
+- SIM: tolta la riga dei giga al giorno
+- Sistemato: la pillola «Oggi» dell'Agenda non rispondeva al tocco
 
 ## 1.677.0
 **Home e Da fare: ogni riga dice di più**

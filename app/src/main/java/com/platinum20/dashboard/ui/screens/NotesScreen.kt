@@ -594,30 +594,27 @@ fun NotesScreen(
         }
         val todayItem = if (entries.isEmpty()) null else timelineIndex + maxOf(nowAt, 0)
         val todayPill = AgendaPills.today(firstVisible, todayItem)
+        // Con la barra del + la pillola «Oggi» la disegna la barra, al centro alla stessa altezza del + (Antonio,
+        // 2026-12-02): disegnata qui stava sotto la barra, larga tutto lo schermo, e il tocco non arrivava.
+        val withBar = LocalBarSpace.current > 0.dp
+        val goToday by androidx.compose.runtime.rememberUpdatedState<() -> Unit>({ todayItem?.let { pillScope.launch { listState.animateScrollToItem(it) } } })
+        if (withBar) {
+            LaunchedEffect(todayPill) { BarPill.now = todayPill?.let { BarPill.Pill(it) { goToday() } } }
+            androidx.compose.runtime.DisposableEffect(Unit) { onDispose { BarPill.now = null } }
+        }
         androidx.compose.animation.AnimatedVisibility(
-            visible = todayPill != null,
+            visible = todayPill != null && !withBar,
             enter = androidx.compose.animation.fadeIn(Motion.settle()) + androidx.compose.animation.scaleIn(Motion.lively(), initialScale = 0.9f),
             exit = androidx.compose.animation.fadeOut(Motion.settle()),
-            // Al centro, alla stessa altezza del + (Antonio, 2026-12-02): una riga sola in fondo allo schermo. Il + sta
-            // 10 dp sopra la barra di sistema ed è alto COMPOSER_KEY_DP; senza barra la pillola sta sopra il fondo.
-            modifier = Modifier.align(Alignment.BottomCenter).padding(
-                bottom = if (LocalBarSpace.current > 0.dp) {
-                    androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + PLUS_BOTTOM
-                } else bottomPadding.calculateBottomPadding() + 12.dp,
-            ),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomPadding.calculateBottomPadding() + 12.dp),
         ) {
             var shown by remember { mutableStateOf("Oggi ↑") }
             if (todayPill != null) shown = todayPill
-            Box(Modifier.height(COMPOSER_KEY_DP.dp), contentAlignment = Alignment.Center) {
-                AgendaPill(shown) { todayItem?.let { pillScope.launch { listState.animateScrollToItem(it) } } }
-            }
+            AgendaPill(shown) { goToday() }
         }
         }
     }
 }
-
-/** Quanto sta il + sopra la barra di sistema (il padding in fondo della barra in MainActivity). */
-private val PLUS_BOTTOM = 10.dp
 
 /** Quante righe prima dell'inizio o della fine della linea si legge un altro pezzo di calendario. */
 private const val NEAR_ROWS = 20

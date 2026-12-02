@@ -1115,7 +1115,7 @@ internal fun RichNoteField(
                     when (line.kind) {
                         NoteLines.Kind.QUOTE -> Box(Modifier.padding(start = 6.dp).width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(colors.outline))
                         NoteLines.Kind.CALLOUT -> Text(
-                            NoteLines.calloutEmoji(text.substring(line.start, line.end)),
+                            com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(text.substring(line.start, line.end))),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(start = 4.dp).wrapContentWidth(Alignment.Start, unbounded = true),
                         )
@@ -1289,7 +1289,7 @@ internal fun RichNoteField(
                             val label = NoteFormat.linkAt(raw, 1)?.second?.removePrefix("📄 ") ?: "Pagina"
                             val name = note?.plainTitle?.ifEmpty { null } ?: label
                             NotePageRow(
-                                emoji = note?.emoji ?: "📄",
+                                emoji = note?.emoji ?: com.platinum20.dashboard.notes.NoteSymbols.NOTE,
                                 title = name,
                                 modifier = place,
                                 onOpen = { haptic(Haptic.TICK); openNoteLink(inApp, "${NoteFormat.NOTE_LINK}$id", name) },
@@ -1747,9 +1747,9 @@ private fun markActions(
         )
         else -> listOfNotNull(
             if (line.kind == NoteLines.Kind.CALLOUT) dots(
-                "Emoji",
+                "Simbolo",
                 *CALLOUT_EMOJIS.map { e ->
-                    BubbleChip(e, selected = NoteLines.calloutEmoji(text.substring(line.start, line.end)) == e, emoji = e) { set(NoteLines.setCalloutEmoji(text, line.index, e), line.end) }
+                    BubbleChip(e, selected = com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(text.substring(line.start, line.end))) == e, emoji = e) { set(NoteLines.setCalloutEmoji(text, line.index, e), line.end) }
                 }.toTypedArray(),
             ) else null,
             transformAction(line.kind) { k -> set(NoteLines.renumber(NoteLines.transform(text, line.start, line.start, k)).text) },
@@ -1762,7 +1762,7 @@ private fun markActions(
 }
 
 /** Le emoji da scegliere per il riquadro. */
-private val CALLOUT_EMOJIS = listOf("💡", "⚠️", "📌", "❗", "✅", "🔑", "📞", "❤️")
+private val CALLOUT_EMOJIS = com.platinum20.dashboard.notes.NoteSymbols.callouts
 
 /** Il quadrato vuoto, il quadrato pieno con la spunta (come su Notion, 1.590), o il pallino del punto. */
 @Composable

@@ -38,7 +38,7 @@ class ExampleNotesTest {
 
     @Test
     fun titoliEmojiFotoETag() {
-        assertEquals(listOf("🛒 Spesa", "🎁 Idee regali", "🧳 Weekend a Napoli", "📌 Lavagna della riunione"), notes.map { it.title })
+        assertEquals(listOf("☰ Spesa", "♥\uFE0E Idee regali", "✈\uFE0E Weekend a Napoli", "⚑ Lavagna della riunione"), notes.map { it.title })
         assertEquals("/foto/napoli.jpg", notes[2].cover)
         assertEquals(listOf("/foto/lavagna.jpg"), notes[3].photos)
         assertTrue("regali" in NoteSmart.tags(notes[1].text))
@@ -78,7 +78,7 @@ class ExampleNotesTest {
 
     @Test
     fun guidaIndiceFissatoELinkGiusti() {
-        assertEquals(P.map { it.title }, guide.map { it.title })
+        assertEquals(P.map { it.symbol + " " + it.title }, guide.map { it.title })
         assertTrue(guide[0].pinned && guide.drop(1).none { it.pinned })
         assertEquals(listOf("/foto/home.jpg"), guide[0].photos)
         val pages = NoteLines.parse(guide[0].text).filter { it.kind == NoteLines.Kind.PAGE }
@@ -89,16 +89,22 @@ class ExampleNotesTest {
         guide.forEach { assertTrue(it.title, "guida" in NoteSmart.tags(it.text)) }
     }
 
-    /** Niente emoji nell'app (Antonio, 2026-12-02): né sui titoli né nel testo che si vede. */
+    /** Niente emoji (Antonio, 2026-12-02): ogni pagina col suo simbolo, che la conversione delle emoji lascia stare. */
     @Test
     fun guidaSenzaEmoji() {
-        guide.forEach { n ->
-            assertEquals(null, n.emoji)
+        assertEquals(P.size, P.map { it.symbol }.toSet().size)
+        guide.forEachIndexed { i, n ->
+            assertEquals(P[i].symbol, n.emoji)
+            assertEquals(n.emoji, com.platinum20.dashboard.notes.NoteSymbols.of(n.emoji))
             // I segni interni delle righe speciali (sotto-nota, foto, vocale) non si vedono: si tolgono prima di guardare.
             val shown = n.text.replace(Regex("""\[(📄|🖼|🎙)[^\]]*]\([^)]*\)"""), "")
-            val emoji = shown.codePoints().toArray().filter { c -> c in 0x1F000..0x1FAFF || c == 0xFE0F || c in 0x2600..0x27BF }
+            val emoji = shown.codePoints().toArray().filter { c -> c in 0x1F000..0x1FAFF || c == 0xFE0F }
             assertTrue("${n.plainTitle}: ${emoji.joinToString { Integer.toHexString(it) }}", emoji.isEmpty())
+            n.text.lines().filter { it.startsWith("!!") }.forEach { line ->
+                assertTrue(line, line.substring(2).substringBefore(' ') in com.platinum20.dashboard.notes.NoteSymbols.callouts)
+            }
         }
+        assertEquals(emptyList<Pair<Long, String>>(), ExampleNotes.symbolSwaps(guide))
     }
 
     @Test
@@ -153,5 +159,17 @@ class ExampleNotesTest {
         )
         // Una guida già nuova si ritrova col titolo di adesso.
         assertEquals(g, ExampleNotes.guideOnPhone(guide))
+    }
+
+    @Test
+    fun leNoteDiEsempioNonHannoEmoji() {
+        // Niente emoji nell'app (2026-12-02): ogni emoji diventa il simbolo che dice la stessa cosa.
+        val old = listOf(guide[0].copy(emoji = "🧭"), guide[1].copy(emoji = "➕"), guide[2].copy(emoji = "🌟"), guide[3])
+        assertEquals(
+            listOf(old[0].id to "◎", old[1].id to "+", old[2].id to "✦"),
+            ExampleNotes.symbolSwaps(old),
+        )
+        assertEquals("✓", com.platinum20.dashboard.notes.NoteSymbols.callout("✅"))
+        assertEquals("✦", com.platinum20.dashboard.notes.NoteSymbols.callout("💡"))
     }
 }

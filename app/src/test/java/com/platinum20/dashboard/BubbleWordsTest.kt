@@ -36,7 +36,7 @@ class BubbleWordsTest {
 
     @Test fun emojiSempreOttoConQuellaDiAdesso() {
         assertEquals(8, noteEmojiRow(null).size)
-        assertEquals(noteEmojiRow(null), noteEmojiRow("🛒"))
+        assertEquals(noteEmojiRow(null), noteEmojiRow("☰"))
         val r = noteEmojiRow("🐶")
         assertEquals(8, r.size)
         assertEquals("🐶", r.last())
