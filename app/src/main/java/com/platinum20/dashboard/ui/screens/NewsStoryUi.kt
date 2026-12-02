@@ -33,7 +33,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.withStyle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -85,6 +87,28 @@ fun rememberStories(items: List<NewsItem>, readable: Set<String>?, hidden: Set<S
         value = withContext(Dispatchers.Default) { NewsStories.group(items, readable, hidden) }
     }
     return stories
+}
+
+/**
+ * La riga sotto il titolo con i segni davanti (versione 4): «● diretta» in blu, poi tema, ⌖ luogo, ▶ video, salvata,
+ * poi la fonte e quando. Salvata = il link sta in una nota (Da fare o Appunti).
+ */
+@Composable
+internal fun newsMeta(story: NewsStory, rest: String): androidx.compose.ui.text.AnnotatedString {
+    val notes by com.platinum20.dashboard.notes.NotesStore.data.collectAsState()
+    val lead = story.headline
+    val saved = remember(notes, lead.link) { notes.notes.any { lead.link in it.text } }
+    val words = com.platinum20.dashboard.news.NewsMarks.words(lead, saved)
+    val live = story.items.any { com.platinum20.dashboard.news.NewsMarks.live(it) }
+    val blue = MaterialTheme.colorScheme.primary
+    return androidx.compose.ui.text.buildAnnotatedString {
+        if (live) {
+            withStyle(androidx.compose.ui.text.SpanStyle(color = blue)) { append(com.platinum20.dashboard.news.NewsMarks.LIVE) }
+            append(" · ")
+        }
+        words.forEach { append(it); append(" · ") }
+        append(rest)
+    }
 }
 
 /** "ANSA, AGI e altre 2 · 20 min fa": chi ne parla e quando, in una riga sola. */
@@ -179,7 +203,7 @@ fun StoryLead(story: NewsStory, read: Boolean, onOpen: (NewsItem) -> Unit, onLon
             modifier = Modifier.padding(horizontal = 4.dp).sharedItem(newsSharedKey(lead.link, SharedRows.PAGE)),
         )
         Text(
-            story.metaLine(),
+            newsMeta(story, story.metaLine()),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -239,7 +263,7 @@ fun StoryRow(
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    NewsStories.metaLine(story, story.newest?.let { relativeTime(it) }),
+                    newsMeta(story, NewsStories.metaLine(story, story.newest?.let { relativeTime(it) })),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

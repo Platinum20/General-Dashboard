@@ -125,7 +125,8 @@ private fun EpisodeLine(episode: Episode, now: PodcastNow?, savedMs: Long, today
                 Text(
                     episode.title,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (playing) accent else MaterialTheme.colorScheme.onSurface,
+                    // Le puntate già sentite tenui (idea 33): si vede subito cosa manca.
+                    color = if (playing) accent else if (finished) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     fontWeight = if (playing) FontWeight.SemiBold else null,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -133,7 +134,7 @@ private fun EpisodeLine(episode: Episode, now: PodcastNow?, savedMs: Long, today
                 Text(
                     listOf(
                         EpisodeDate.label(episode.publishedAt, today),
-                        if (finished) "ascoltata" else PodcastProgress.label(episode.durationSec, if (started) savedMs else 0),
+                        if (finished) "✓ ascoltata" else PodcastProgress.label(episode.durationSec, if (started) savedMs else 0),
                     ).filter { it.isNotBlank() }.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

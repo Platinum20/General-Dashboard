@@ -81,11 +81,13 @@ internal object QueueLook {
         return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
     }
 
-    /** Il numero accanto al titolo "Coda". */
-    fun count(upcoming: Int): String? = when (upcoming) {
+    /** Il numero accanto al titolo "Coda", con quanto dura tutto (idea 75): "5 dopo · 1 h 12 min". */
+    fun count(upcoming: Int, totalMs: Long = 0): String? = when (upcoming) {
         0 -> null
-        1 -> "1 dopo"
-        else -> "$upcoming dopo"
+        else -> listOfNotNull(
+            if (upcoming == 1) "1 dopo" else "$upcoming dopo",
+            MediaMarks.minutes(totalMs),
+        ).joinToString(" · ")
     }
 }
 
@@ -305,7 +307,8 @@ internal fun QueuePopup(open: Boolean, onClose: () -> Unit, bottomExtra: Dp = 0.
         open = open,
         onClose = onClose,
         title = "Coda",
-        subtitle = QueueLook.count(upcoming.size),
+        // La radio non finisce: conta solo chi ha una durata.
+        subtitle = QueueLook.count(upcoming.size, upcoming.sumOf { it.item.durationMs.coerceAtLeast(0) }),
         fixedHeight = 0.78f,
         sideShare = 0.62f,
         sideMax = 680.dp,

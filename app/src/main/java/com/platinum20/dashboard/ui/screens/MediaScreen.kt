@@ -425,7 +425,7 @@ internal fun EpisodeTile(episode: com.platinum20.dashboard.media.podcast.Episode
     MediaTile(
         size, wide = false, image = episode.image, title = episode.title, author = episode.podcastTitle,
         date = com.platinum20.dashboard.media.MediaStories.episodeAgo(episode, System.currentTimeMillis()),
-        mark = MediaMark(MediaType.PODCAST, MediaMarks.minutes(episode.durationSec * 1000)),
+        mark = MediaMarks.episode(episode),
         click = Modifier.clickable { PodcastStore.play(episode) },
     )
 }

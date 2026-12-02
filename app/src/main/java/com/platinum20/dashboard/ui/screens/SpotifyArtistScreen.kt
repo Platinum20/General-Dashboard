@@ -120,7 +120,7 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     trailing = { if (popular.size > SpotifyArtist.POPULAR_SHORT) MoreToggle(showAll) { showAll = !showAll } },
                 ) { i, track ->
                     // Con altri artisti si vede con chi è; da solo basta il titolo.
-                    val others = track.subtitle.split(", ").filter { it.isNotBlank() && !it.equals(name, ignoreCase = true) }
+                    val others = track.subtitle.substringBefore(" · ").split(", ").filter { it.isNotBlank() && !it.equals(name, ignoreCase = true) }
                     // I Popolari vengono da album diversi: ognuno con la sua copertina (giro 2).
                     MediaRow(
                         title = track.title,

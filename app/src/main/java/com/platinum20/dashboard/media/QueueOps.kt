@@ -188,5 +188,5 @@ object QueueFill {
     }
 
     private fun artistsOf(item: ResumeItem): List<String> =
-        item.subtitle.split(", ").map { it.trim() }.filter { it.isNotBlank() }
+        item.subtitle.substringBefore(" · ").split(", ").map { it.trim() }.filter { it.isNotBlank() }
 }

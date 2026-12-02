@@ -584,7 +584,7 @@ private fun EpisodeLine(episode: com.platinum20.dashboard.media.podcast.Episode)
         Modifier.fillMaxWidth().bouncyPress(0.97f).clickable { com.platinum20.dashboard.media.podcast.PodcastStore.play(episode) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Cover(episode.image, MaterialTheme.shapes.medium, 96.dp, MediaMark(MediaType.PODCAST, MediaMarks.minutes(episode.durationSec * 1000)))
+        Cover(episode.image, MaterialTheme.shapes.medium, 96.dp, MediaMarks.episode(episode))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(episode.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)

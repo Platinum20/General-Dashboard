@@ -572,7 +572,7 @@ internal fun VideoTile(video: YtVideo, height: Dp, onClick: () -> Unit) {
         title = v.title, author = v.channel, date = videoDate(v),
         mark = videoMark(v),
         click = Modifier.tapOrSave({ SavedLinks.youtube(v) }, onClick),
-    ) { WatchedBar(v, Modifier.align(Alignment.BottomCenter)) }
+    )
 }
 
 /** Un video in una lista che mescola musica e video (1.488): la stessa riga [MediaLine] dei brani. */
@@ -583,7 +583,7 @@ internal fun VideoLine(video: YtVideo, onClick: () -> Unit, author: String? = nu
         wide = true, image = v.thumbnail, title = v.title, author = author ?: listOfNotNull(v.channel.takeIf { it.isNotBlank() }, videoDate(v)).joinToString(" · "),
         mark = videoMark(v),
         click = Modifier.tapOrSave({ SavedLinks.youtube(v) }, onClick),
-    ) { WatchedBar(v, Modifier.align(Alignment.BottomCenter)) }
+    )
 }
 
 /** Quando è uscito: "3 ore fa", o il testo di YouTube se la data precisa manca; null se non si sa. */
@@ -611,7 +611,14 @@ internal fun videoBadgeText(video: YtVideo): String? = when {
 }
 
 /** Il segno sulla copertina di un video: tipo, durata o diretta (blu se in corso). */
-internal fun videoMark(video: YtVideo): MediaMark = MediaMark(MediaType.VIDEO, videoBadgeText(video), live = video.live)
+internal fun videoMark(video: YtVideo): MediaMark {
+    // Quanto ne hai visto, «✓ visto» e «⤓» scaricato (versione 4): dalla cronologia dell'app e dai download.
+    val h = YtHistory.items.value[video.id]
+    val progress = h?.progress ?: (video.watchedPercent / 100f)
+    val seen = h?.let { MediaMarks.seen(it.positionMs, it.durationMs) } ?: (video.watchedPercent >= 95)
+    val saved = com.platinum20.dashboard.media.SavedDownloads.localVideo(video.id) != null
+    return MediaMark(MediaType.VIDEO, videoBadgeText(video), live = video.live, progress = progress, seen = seen && !video.live, saved = saved)
+}
 
 /** Titolo e riga del canale di [VideoCard]; [fixed] = occupa sempre due righe di titolo. */
 @Composable
