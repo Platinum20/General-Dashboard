@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.682.0
+**Sistemato: la nota che saliva e scendeva**
+- Le note con due righe di tabella uguali (come «Impostazioni» della guida) non lampeggiano più: ogni riga si misura una volta sola
+
 ## 1.680.0
 **Media, News, note, posta e Cerca: ogni riga dice di più**
 - Video: la barra di quanto hai visto su ogni copertina, «✓ visto» quando l'hai finito, «⤓» se è scaricato

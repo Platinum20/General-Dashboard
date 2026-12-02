@@ -431,8 +431,14 @@ internal fun RichNoteField(
     // pezzo disegnato sopra, la chiave è il testo della riga.
     var blockSp by remember { mutableStateOf(mapOf<String, Float>()) }
     // [extra] = gli sp in più che la riga ha comunque (l'ultima riga della tabella col + sotto): non si contano.
-    fun fit(key: String, linePx: Float, needPx: Int, extra: Float = 0f) {
+    // Una riga si misura una volta per disegno del testo (2026-12-02): due righe uguali (le intestazioni di due tabelle
+    // "| Pagina | Cosa ci trovi |" nella guida) hanno la stessa chiave, e la seconda misurava con l'altezza già cambiata
+    // dalla prima: la nota saliva e scendeva senza fermarsi. [on] = il disegno su cui si è misurato; con la stessa
+    // altezza da raggiungere non si rifà, con un'altra sì (una foto che finisce di caricarsi).
+    val fitOn = remember { FitOnce() }
+    fun fit(key: String, linePx: Float, needPx: Int, extra: Float = 0f, on: Any? = null) {
         if (needPx <= 0 || linePx <= 0f) return
+        if (on != null && !fitOn.first(key, on, needPx)) return
         val cur = blockSp[key] ?: BREATH_SIZE.value
         val own = linePx * cur / (cur + extra)
         if (kotlin.math.abs(needPx - own) < 3f) return
@@ -1258,7 +1264,7 @@ internal fun RichNoteField(
                 val place = Modifier
                     .offset { IntOffset(0, top.toInt()) }
                     .fillMaxWidth()
-                    .onSizeChanged { fit(raw, bottom - top, it.height) }
+                    .onSizeChanged { fit(raw, bottom - top, it.height, on = l) }
                     .padding(top = gap)
                 androidx.compose.runtime.key("b${line.index}:${line.kind}") {
                     when (line.kind) {
@@ -1462,7 +1468,7 @@ internal fun RichNoteField(
                     tableFitOn[block.first] = l
                     rows.forEachIndexed { i, row ->
                         val tallRow = active && i == rows.lastIndex
-                        fit(text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f)
+                        fit(text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f, on = l)
                     }
                 }
                 val heights = heightsNow.mapIndexed { i, h -> if (i == 0) (h - air).coerceAtLeast(1f) else h }
@@ -2612,5 +2618,21 @@ private fun Modifier.tapWatch(onDown: (androidx.compose.ui.geometry.Offset) -> U
                 return@awaitEachGesture
             }
         }
+    }
+}
+
+/**
+ * Una misura per riga e per disegno del testo (2026-12-02): due righe con lo stesso testo condividono l'altezza, e la
+ * seconda che misurava sullo stesso disegno rimetteva in moto la prima, all'infinito. Pura, per i test.
+ */
+internal class FitOnce {
+    private val seen = HashMap<String, Pair<Any, Int>>()
+
+    /** Vero la prima volta che [key] chiede [needPx] sul disegno [on]; falso se l'ha già chiesto. */
+    fun first(key: String, on: Any, needPx: Int): Boolean {
+        val last = seen[key]
+        if (last != null && last.first === on && last.second == needPx) return false
+        seen[key] = on to needPx
+        return true
     }
 }
