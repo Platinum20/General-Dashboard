@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.684.0
+**Tutto sulla riga della freccia**
+- Meteo: la città sta in alto a destra, sulla stessa riga della freccia; toccala per cambiarla
+- Nelle altre pagine i numeri e lo stato («2 oggi · 1 scaduta», «letto 2 h fa») stanno a destra della freccia, non più in una riga sotto
+
 ## 1.683.0
 **Pagine più pulite**
 - Nelle pagine che si aprono dalla Home in alto resta solo la freccia col nome di dove torni («← Home»): niente titolo grande; i numeri utili («2 oggi · 1 scaduta», «letto 2 h fa») restano in una riga piccola sotto la freccia (il Meteo tiene la città, che si tocca per cambiarla)

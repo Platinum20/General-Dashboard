@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -439,7 +441,7 @@ fun TopLevelBar(
     // segue il dito senza scatti e il titolo rimpicciolisce in modo continuo, mai di colpo.
     val rangePx = with(density) { TopBarCollapse.RANGE_DP.dp.toPx() }
     val state = scrollBehavior?.state
-    if (state != null && (onBack == null || onTitleClick != null)) {
+    if (state != null && onBack == null) {
         androidx.compose.runtime.SideEffect { if (state.heightOffsetLimit != -rangePx) state.heightOffsetLimit = -rangePx }
     }
     val forced by androidx.compose.animation.core.animateFloatAsState(
@@ -453,33 +455,57 @@ fun TopLevelBar(
     // Le pagine con la freccia: niente titolo grande né riga sopra, solo «← Home» con le azioni a destra (Antonio,
     // 2026-12-02: "lascia solo il tasto indietro e il nome della sezione dove stai tornando, in tutte"). Il Meteo
     // tiene il titolo perché toccandolo si cambia città.
-    if (onBack != null && onTitleClick == null) {
+    if (onBack != null) {
         // Niente da restringere: lo scorrimento va tutto alla pagina.
         if (state != null) androidx.compose.runtime.SideEffect { state.heightOffsetLimit = 0f; state.heightOffset = 0f }
-        // Il titolo non c'è più (Antonio 2 dic): i numeri e lo stato del sottotitolo («2 oggi · 1 scaduta»,
-        // «letto 2 h fa») restano in una riga piccola sotto la freccia.
-        androidx.compose.foundation.layout.Column(if (transparent) Modifier else Modifier.pageFloor()) {
-            TopAppBar(
-                navigationIcon = { BackArrow(onBack) },
-                title = {},
-                actions = {
-                    actions()
-                    Spacer(Modifier.width(8.dp))
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
-            )
-            if (!subtitle.isNullOrBlank()) Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 6.dp),
-            )
-        }
+        // Una riga sola (Antonio 2 dic): a sinistra la freccia col nome di dove torni, a destra i numeri e lo stato
+        // («2 oggi · 1 scaduta») o, nel Meteo, la città da toccare per cambiarla.
+        TopAppBar(
+            modifier = if (transparent) Modifier else Modifier.pageFloor(),
+            navigationIcon = { BackArrow(onBack) },
+            title = {},
+            actions = {
+                if (onTitleClick != null) {
+                    Row(
+                        Modifier
+                            .widthIn(max = 220.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClickLabel = "Cambia", onClick = onTitleClick)
+                            .padding(start = 8.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Icon(
+                            Icons.Filled.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.outline,
+                            modifier = Modifier.padding(start = 2.dp).size(22.dp),
+                        )
+                    }
+                } else if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 220.dp).padding(start = 8.dp, end = 8.dp),
+                    )
+                }
+                actions()
+                Spacer(Modifier.width(8.dp))
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+            ),
+        )
         return
     }
     // Il nome di dove si torna sta in una riga sua sopra il titolo (accanto alla freccia stringeva il titolo e
