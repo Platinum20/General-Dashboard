@@ -3,6 +3,7 @@
 ## 1.681.0
 **Pagine più pulite**
 - Nelle pagine che si aprono dalla Home in alto resta solo la freccia col nome di dove torni («← Home»): niente titolo grande né riga sopra (il Meteo tiene la città, che si tocca per cambiarla)
+- Note: i simboli accanto al titolo, nei riquadri e nei collegamenti «@» stanno al centro delle lettere, non più spostati in alto o in basso
 
 ## 1.680.0
 **Media, News, note, posta e Cerca: ogni riga dice di più**

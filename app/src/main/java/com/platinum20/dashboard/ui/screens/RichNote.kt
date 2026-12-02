@@ -822,7 +822,7 @@ internal fun RichNoteField(
                                 .size(size),
                         ) {
                             when {
-                                mark?.emoji != null -> Text(mark.emoji, fontSize = with(density) { (fontPx * 0.82f).toSp() }, maxLines = 1)
+                                mark?.emoji != null -> SymbolGlyph(mark.emoji, size = with(density) { (fontPx * 0.82f).toSp() }, color = colors.onSurface, modifier = Modifier.fillMaxSize())
                                 else -> Icon(mark?.icon ?: Icons.AutoMirrored.Outlined.Notes, contentDescription = null, tint = colors.primary, modifier = Modifier.fillMaxSize())
                             }
                         }
@@ -1114,11 +1114,20 @@ internal fun RichNoteField(
                 ) {
                     when (line.kind) {
                         NoteLines.Kind.QUOTE -> Box(Modifier.padding(start = 6.dp).width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(colors.outline))
-                        NoteLines.Kind.CALLOUT -> Text(
-                            com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(text.substring(line.start, line.end))),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 4.dp).wrapContentWidth(Alignment.Start, unbounded = true),
-                        )
+                        // Il simbolo al centro delle lettere della prima riga (come le icone delle "@"), non sulla linea di base.
+                        NoteLines.Kind.CALLOUT -> Box(Modifier.fillMaxHeight()) {
+                            val fontPx = with(density) { if (textStyle.fontSize.isSp) textStyle.fontSize.toPx() else 16.sp.toPx() }
+                            val cy = l.getLineBaseline(first) - fontPx * 0.36f - top
+                            SymbolGlyph(
+                                com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(text.substring(line.start, line.end))),
+                                size = with(density) { (fontPx * 0.95f).toSp() },
+                                color = colors.onSurface,
+                                modifier = Modifier
+                                    .padding(start = 4.dp)
+                                    .offset { IntOffset(0, (cy - fontPx / 2f).toInt()) }
+                                    .size(with(density) { fontPx.toDp() }),
+                            )
+                        }
                         else -> Box(Modifier.fillMaxWidth().height(1.5.dp).background(colors.outlineVariant))
                     }
                 }

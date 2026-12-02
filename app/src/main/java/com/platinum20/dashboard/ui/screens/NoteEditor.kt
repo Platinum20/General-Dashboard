@@ -813,14 +813,22 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                             ) { id?.let { nid -> haptic(Haptic.TICK); ActionBubble.show(BubbleHead("Copertina"), *coverActions(nid, path)) } },
                     )
                 }
+                var titleBase by remember { mutableStateOf<Float?>(null) }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.Top) {
                     // L'emoji della nota: a sinistra del titolo, sulla stessa riga; tocco o tieni premuto = cambiala.
                     current?.emoji?.let { e ->
-                        Text(
+                        // Il simbolo al centro delle lettere della prima riga del titolo, non sulla sua linea di base.
+                        val glyphBox = with(LocalDensity.current) {
+                            val fontPx = titleStyle.fontSize.toPx()
+                            (2f * ((titleBase ?: fontPx * 1.1f) - fontPx * 0.36f)).coerceAtLeast(fontPx).toDp()
+                        }
+                        SymbolGlyph(
                             e,
-                            fontSize = 26.sp,
+                            size = 24.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier
                                 .padding(end = 10.dp)
+                                .size(width = 30.dp, height = glyphBox)
                                 .combinedClickable(
                                     onClickLabel = "Cambia il simbolo",
                                     onLongClick = { id?.let { nid -> haptic(Haptic.LONG_PRESS); ActionBubble.show(BubbleHead("Simbolo della nota", title.text), emojiAction(nid, e)) } },
@@ -845,6 +853,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                             if (cut < 0) typed() else save()
                         },
                         textStyle = titleStyle,
+                        onTextLayout = { if (it.lineCount > 0) titleBase = it.getLineBaseline(0) },
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         decorationBox = { field ->
