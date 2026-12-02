@@ -26,10 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.verticalScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.platinum20.dashboard.Routes
@@ -88,23 +84,19 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
         val last = remember { mutableStateOf(found) }
         if (found.isNotEmpty()) last.value = found
         val shape = RoundedCornerShape(24.dp)
-        // Mai sotto la barra di stato (2026-12-02, foto di Antonio: l'ora copriva «GIÀ IN CANVAS"): alta al più lo spazio
-        // fra la barra di stato e il riquadro sopra la tastiera; se non basta, si scorre dentro.
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        val screen = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
-        val top = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
-        val ime = with(density) { WindowInsets.ime.getBottom(this).toDp() }
-        val room = (screen.dp - top - ime - COMPOSER_ROOM_DP.dp).coerceAtLeast(120.dp)
+        // Alta quanto lo spazio che il riquadro le lascia sotto la barra di stato (MainActivity): se non basta si scorre
+        // dentro, invece di schiacciare il riquadro (2026-12-02, foto di Antonio).
         Column(
-            Modifier.fillMaxWidth().padding(bottom = 8.dp).heightIn(max = room).glass(shape)
-                .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+            Modifier.fillMaxWidth().padding(bottom = 14.dp).glass(shape)
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(vertical = 6.dp),
         ) {
             Text(
                 "GIÀ IN CANVAS",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 18.dp, top = 12.dp, bottom = 2.dp),
+                modifier = Modifier.padding(start = 18.dp, top = 12.dp, bottom = 6.dp),
             )
             last.value.forEach { (f, target) ->
                 val long = when (target) {
@@ -132,9 +124,6 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
         }
     }
 }
-
-/** Quanto resta per il riquadro del + e il margine sopra la tastiera, sotto la lista. */
-private const val COMPOSER_ROOM_DP = 220
 
 /** Il fumetto di un risultato nel +: "Aggiungi qui" (quello scritto va in fondo) e Apri. */
 private fun addBubble(f: Found, context: android.content.Context, add: () -> Boolean) {

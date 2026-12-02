@@ -291,8 +291,8 @@ internal fun CaptureComposerInput(modifier: Modifier = Modifier, onSend: () -> U
         reveal.animateTo(1f, tween(220))
     }
     val appear = Modifier.graphicsLayer { alpha = reveal.value }
-    Column(modifier.padding(start = 10.dp, end = 10.dp, top = 18.dp, bottom = 10.dp)) {
-        CaptureDestinationChips(text.text, Modifier.padding(start = 6.dp, bottom = 8.dp).then(appear))
+    Column(modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 10.dp)) {
+        CaptureDestinationChips(text.text, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp).then(appear))
         // Copiato da poco e campo vuoto: una chip "Incolla" in cima (1.641, Antonio). Si guarda solo l'ora della copia,
         // non il testo: leggerlo farebbe comparire l'avviso di Android a ogni apertura; si legge quando la tocchi.
         val clipboard = LocalContext.current.getSystemService(android.content.ClipboardManager::class.java)
@@ -398,7 +398,8 @@ internal fun CaptureComposerInput(modifier: Modifier = Modifier, onSend: () -> U
             exit = fadeOut(tween(Motion.EXIT_MS)) + androidx.compose.animation.scaleOut(tween(Motion.EXIT_MS), targetScale = 0.6f),
             modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = CLEAR_LIFT_DP.dp).then(appear),
         ) {
-            ComposerKey(Icons.Rounded.Close, "Cancella tutto") {
+            // Solo la X, senza bollino (Antonio, 2026-12-02).
+            ComposerKey(Icons.Rounded.Close, "Cancella tutto", plain = true) {
                 haptic(Haptic.TICK)
                 CaptureComposer.clear()
             }
@@ -539,8 +540,8 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
             remember(text) { com.platinum20.dashboard.capture.CaptureWhen.needed(com.platinum20.dashboard.capture.CaptureDestination.CALENDAR, text) }
         androidx.compose.foundation.layout.Column(modifier) {
             androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth().padding(end = 6.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
             ) {
                 com.platinum20.dashboard.capture.CaptureDestination.entries.forEach { d ->
                     val on = d == lit
@@ -548,7 +549,7 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
                     Box(
                         Modifier
                             .weight(if (on && day != null) 1.7f else 1f)
-                            .height(36.dp)
+                            .height(40.dp)
                             .bouncyPress(0.94f)
                             .clip(androidx.compose.foundation.shape.CircleShape)
                             .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.card)

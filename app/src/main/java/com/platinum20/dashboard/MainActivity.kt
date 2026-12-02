@@ -770,8 +770,10 @@ private fun CanvasNavBar(
                         dragScope.launch { pullDown.snapTo((pullDown.value + d).coerceAtLeast(0f)) }
                     }
                     // Scrivendo, sopra il riquadro le cose che hai già (idea 11, 2026-11-26).
-                    androidx.compose.foundation.layout.Column {
-                    if (mode == BAR_WRITE) com.platinum20.dashboard.ui.screens.CaptureMatches(Modifier.fillMaxWidth())
+                    // Il riquadro prende prima il suo posto, la lista quello che avanza fino alla barra di stato (2026-12-02,
+                    // Antonio: "è tutto schiacciato", la lista lunga stringeva i tasti e finiva sotto l'ora).
+                    androidx.compose.foundation.layout.Column(Modifier.statusBarsPadding().padding(top = 8.dp)) {
+                    if (mode == BAR_WRITE) com.platinum20.dashboard.ui.screens.CaptureMatches(Modifier.fillMaxWidth().weight(1f, fill = false))
                     Surface(
                         shape = shape,
                         color = androidx.compose.ui.graphics.Color.Transparent,
