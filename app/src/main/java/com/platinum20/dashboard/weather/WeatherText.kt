@@ -56,7 +56,7 @@ object WeatherText {
         val stormNow = WeatherCodes.kind(current.code) == WeatherCodes.Kind.STORM
         if (!stormNow) hourly.filter { it.time.isAfter(now) && !it.time.isAfter(now.plusHours(STORM_HOURS.toLong())) }
             .firstOrNull { WeatherCodes.kind(it.code) == WeatherCodes.Kind.STORM }
-            ?.let { return Note("⚡ temporale alle ${it.time.hour}", urgent = true) }
+            ?.let { return Note("ϟ temporale alle ${it.time.hour}", urgent = true) }
         val raining = current.precipitation >= 0.1 || wet(current.code)
         if (raining) {
             val upcoming = nowcast.filter { !it.first.isBefore(now) }
@@ -64,7 +64,7 @@ object WeatherText {
                 ?: hourly.firstOrNull { it.time.isAfter(now) && !wet(it.code) && it.precipitationProbability < 40 }?.time
             stop?.takeIf { it.isBefore(now.plusHours(12)) }?.let { return Note("smette verso le ${it.format(clock)}") }
         }
-        if (current.windSpeed >= WIND_STRONG) return Note("💨 ${current.windSpeed.toInt()} km/h")
+        if (current.windSpeed >= WIND_STRONG) return Note("vento ${current.windSpeed.toInt()} km/h")
         today?.sunset?.takeIf { it.isAfter(now) && !it.isAfter(now.plusHours(1)) }?.let { return Note("tramonto ${it.format(clock)}") }
         today?.sunrise?.takeIf { it.isAfter(now) && !it.isAfter(now.plusHours(1)) }?.let { return Note("alba ${it.format(clock)}") }
         return null

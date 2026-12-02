@@ -138,8 +138,8 @@ internal fun showHabits(habits: List<Habit>, today: java.time.LocalDate, open: (
                 icon = if (done) Icons.Filled.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
                 title = h.title,
                 detail = when {
-                    done -> "fatta oggi" + (flame?.let { " · 🔥 $it" } ?: "")
-                    flame != null -> "🔥 $flame giorni"
+                    done -> "fatta oggi" + (flame?.let { " · $it di fila" } ?: "")
+                    flame != null -> "$flame giorni di fila"
                     else -> "manca oggi"
                 },
                 group = BubbleGroup.SEGNA,
@@ -154,7 +154,7 @@ internal fun showHabits(habits: List<Habit>, today: java.time.LocalDate, open: (
 internal fun showHabit(h: Habit, today: java.time.LocalDate, open: (Habit) -> Unit) {
     val done = h.isDone(today)
     ActionBubble.show(
-        BubbleHead("Abitudine", h.title + (habitFlame(h, today)?.let { " · 🔥 $it" } ?: "")),
+        BubbleHead("Abitudine", h.title + (habitFlame(h, today)?.let { " · $it di fila" } ?: "")),
         BubbleAction(
             if (done) Icons.Outlined.CheckBoxOutlineBlank else Icons.Outlined.OutlinedCheckBoxIcon,
             if (done) "Togli da oggi" else "Fatto",

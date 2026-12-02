@@ -97,7 +97,7 @@ internal object AgendaMarks {
                 today.plusDays(1) -> "domani"
                 else -> day.format(shortDay).replace(".", "")
             }
-            out[go.eventId to go.begin] = "↩ ritorno $label"
+            out[go.eventId to go.begin] = "↩︎ ritorno $label"
         }
         return out
     }

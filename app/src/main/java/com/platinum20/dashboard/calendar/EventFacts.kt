@@ -38,7 +38,7 @@ object EventFacts {
         else -> "con ${names[0]}, ${names[1]} e altri ${names.size - 2}"
     }
 
-    /** "🔔 30 min prima": il primo avviso che arriva (quello più lontano dall'inizio); null senza avvisi. */
+    /** "avviso 30 min prima": il primo avviso che arriva (quello più lontano dall'inizio); null senza avvisi. */
     fun alertLine(minutes: List<Int>): String? {
         val m = minutes.filter { it >= 0 }.maxOrNull() ?: return null
         val text = when {
@@ -48,7 +48,7 @@ object EventFacts {
             m > 60 -> "${m / 60} h ${m % 60} min prima"
             else -> "$m min prima"
         }
-        return "🔔 $text"
+        return "avviso $text"
     }
 
     /**
@@ -109,7 +109,7 @@ object EventFacts {
     fun isOnline(location: String, description: String): Boolean =
         meeting.containsMatchIn(location) || meeting.containsMatchIn(description)
 
-    /** Il luogo è solo il link della chiamata: al suo posto si scrive "🎥 online". */
+    /** Il luogo è solo il link della chiamata: al suo posto si scrive "online". */
     fun placeIsLink(location: String): Boolean {
         val l = location.trim()
         return l.isEmpty() || meeting.containsMatchIn(l) || l.startsWith("http", ignoreCase = true)

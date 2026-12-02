@@ -77,7 +77,7 @@ object AttachedNotes {
     }
 
     /** La riga della notifica dal vivo e del calendario: "📝 Portare badge e caricatore". */
-    fun line(body: String): String? = open(body).firstOrNull()?.let { "📝 ${it.text}" }
+    fun line(body: String): String? = open(body).firstOrNull()?.let { "✎ ${it.text}" }
 
     /** "2 cose aperte" / "1 cosa aperta". */
     fun leftCount(n: Int): String = if (n == 1) "1 cosa aperta" else "$n cose aperte"
@@ -90,7 +90,7 @@ object AttachedNotes {
         val all = bodies.flatMap { b -> open(b).map { it.text } }.distinct()
         if (all.isEmpty()) return null
         val shown = all.take(max).joinToString(", ")
-        return "📝 Oggi: $shown" + if (all.size > max) ", …" else ""
+        return "✎ Oggi: $shown" + if (all.size > max) ", …" else ""
     }
 
     /** Il testo della nota attaccata: il titolo della cosa sulla prima riga (si trova cercando), poi gli appunti. */

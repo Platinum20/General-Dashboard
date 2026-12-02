@@ -32,11 +32,11 @@ class HomeDaFareV3Test {
 
     @Test fun laRigaDiUnaCosaDaFare() {
         val old = TaskItem(1, "Tagliando", createdAt = ms(today.minusDays(12)), place = "Decathlon")
-        assertEquals("📍 Decathlon · da 12 giorni", todoLine(old, today, zone = zone).text)
+        assertEquals("⌖ Decathlon · da 12 giorni", todoLine(old, today, zone = zone).text)
         val steps = TaskItem(2, "Trasloco", createdAt = ms(today), notes = "[x] scatole\n[ ] furgone\n[x] chiavi\n[ ] luce")
         assertEquals("2 di 4", todoLine(steps, today, zone = zone).text)
         val notes = TaskItem(3, "Regalo", createdAt = ms(today), notes = "libro di cucina")
-        assertEquals("📝 libro di cucina", todoLine(notes, today, zone = zone).text)
+        assertEquals("✎ libro di cucina", todoLine(notes, today, zone = zone).text)
     }
 
     @Test fun rimandataTanteVolteInArancio() {
@@ -90,9 +90,9 @@ class HomeDaFareV3Test {
         fun hour(h: Int, code: Int, p: Int = 0) = HourlyPoint(today.atTime(h, 0), 12.0, code, p, true)
         val day = DailyPoint(today, 3, 14.0, 8.0, 20, 0.0, today.atTime(7, 10), today.atTime(16, 34), 20.0, 1.0)
         val storm = WeatherText.nowNote(cur(3), listOf(hour(15, 3), hour(17, 95)), day, emptyList(), now)!!
-        assertEquals("⚡ temporale alle 17", storm.text)
+        assertEquals("ϟ temporale alle 17", storm.text)
         assertTrue(storm.urgent)
-        assertEquals("💨 45 km/h", WeatherText.nowNote(cur(3, wind = 45.0), listOf(hour(15, 3)), day, emptyList(), now)?.text)
+        assertEquals("vento 45 km/h", WeatherText.nowNote(cur(3, wind = 45.0), listOf(hour(15, 3)), day, emptyList(), now)?.text)
         val rain = WeatherText.nowNote(cur(63, rain = 1.0), listOf(hour(15, 63, 80), hour(16, 63, 70), hour(17, 3, 10)), day, emptyList(), now)
         assertEquals("smette verso le 17:00", rain?.text)
         assertEquals("tramonto 16:34", WeatherText.nowNote(cur(0), emptyList(), day, emptyList(), today.atTime(16, 0))?.text)

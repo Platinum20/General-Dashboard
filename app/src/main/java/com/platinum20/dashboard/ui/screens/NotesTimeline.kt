@@ -462,11 +462,11 @@ internal fun eventState(e: CalendarEvent): String? = when {
     else -> null
 }
 
-/** Il luogo, o «🎥 online» se è una videochiamata e il luogo è solo il link (idea 3). */
+/** Il luogo, o «online» se è una videochiamata e il luogo è solo il link (idea 3). */
 internal fun placeLine(e: CalendarEvent): String? {
     val place = e.location.trim()
     if (com.platinum20.dashboard.calendar.EventFacts.isOnline(place, e.description) &&
-        com.platinum20.dashboard.calendar.EventFacts.placeIsLink(place)) return "🎥 online"
+        com.platinum20.dashboard.calendar.EventFacts.placeIsLink(place)) return "online"
     return place.takeIf { it.isNotEmpty() && !it.startsWith("http", ignoreCase = true) }
 }
 
@@ -571,7 +571,7 @@ internal fun timelineEntries(
                 // Pacchi e rinnovo SIM sono eventi del giorno (Antonio): stessa riga e stesso filtro degli eventi.
                 // Un reso torna indietro: «↩ Reso …» al posto di «Pacco …» (idea 63).
                 r.parcel != null -> com.platinum20.dashboard.today.BriefKind.EVENT to
-                    ((if (r.parcel.returning) "↩ Reso " else "Pacco ") + r.parcel.title.removePrefix("Pacco ").ifBlank { r.parcel.title })
+                    ((if (r.parcel.returning) "↩︎ Reso " else "Pacco ") + r.parcel.title.removePrefix("Pacco ").ifBlank { r.parcel.title })
                 r.simRenewal -> com.platinum20.dashboard.today.BriefKind.EVENT to com.platinum20.dashboard.today.Upcoming.SIM_RENEWAL
                 else -> com.platinum20.dashboard.today.BriefKind.FREE to ""
             }
@@ -949,9 +949,9 @@ internal fun todoLine(t: TaskItem, today: LocalDate, twin: Boolean = false, zone
         due?.let { todoWhen(it, today, zone) },
         if (snoozed) "rimandata ${t.snoozes} volte" else null,
         if (twin) "c'è due volte" else null,
-        t.place.trim().takeIf { it.isNotEmpty() }?.let { "📍 $it" },
+        t.place.trim().takeIf { it.isNotEmpty() }?.let { "⌖ $it" },
         steps?.let { (done, total) -> "$done di $total" },
-        note?.let { "📝 $it" },
+        note?.let { "✎ $it" },
         if (due == null && age >= TODO_OLD_DAYS) "da $age giorni" else null,
     )
     return TodoLine(parts.joinToString(" · ").ifEmpty { null }, urgent = late || snoozed)
