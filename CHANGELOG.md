@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.681.0
+**Pagine più pulite**
+- Nelle pagine che si aprono dalla Home in alto resta solo la freccia col nome di dove torni («← Home»): niente titolo grande né riga sopra (il Meteo tiene la città, che si tocca per cambiarla)
+
 ## 1.680.0
 **Media, News, note, posta e Cerca: ogni riga dice di più**
 - Video: la barra di quanto hai visto su ogni copertina, «✓ visto» quando l'hai finito, «⤓» se è scaricato
