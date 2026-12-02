@@ -478,6 +478,8 @@ object Routes {
         "media/playlist/${Uri.encode(p.id)}?title=${Uri.encode(p.title)}&count=${p.count}"
     /** I brani che ti piacciono (1.488): Mi piace diviso in brani e video. */
     const val LIKED_TRACKS = "media/liked/tracks"
+    /** I video che ti piacciono (2 dic): dal banner in cima alla Home di YouTube. */
+    const val LIKED_VIDEOS = "media/liked/videos"
     /** Un mix di Per te come pagina sua, con Riproduci (1.486). */
     const val MEDIA_MIX = "media/mix/{id}"
     fun mix(id: String) = "media/mix/${Uri.encode(id)}"
@@ -1600,6 +1602,13 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
                     onOpen = { navController.navigate(Routes.spotifyItem(it)) },
                 )
                 }
+            }
+            composable(Routes.LIKED_VIDEOS) {
+                com.platinum20.dashboard.ui.screens.MediaLikedScreen(
+                    videosOnly = true,
+                    onBack = { navController.popBackStack() },
+                    onPlayVideo = { navController.navigate(Routes.youtubeWatch(it)) },
+                )
             }
             composable(Routes.LIKED_TRACKS) {
                 com.platinum20.dashboard.ui.screens.MediaLikedScreen(
