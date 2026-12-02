@@ -133,7 +133,9 @@ internal fun LaterCard(
     }
     val notesBelow = remember(jottings, lists) { jottings.withoutLists(lists.map { it.noteId }.toSet()) }
     // Le abitudini di oggi ancora da fare contano come le altre cose da fare, e ogni lista aperta come una.
-    val count = items.size + habits.count { !it.isDone(today) } + lists.count { it.open > 0 }
+    val found by com.platinum20.dashboard.autofill.AutoFill.items.collectAsState()
+    val waiting = remember(found) { com.platinum20.dashboard.autofill.AutoFillRules.waiting(found, now) }
+    val count = items.size + habits.count { !it.isDone(today) } + lists.count { it.open > 0 } + waiting.size
     val shown = items.take(HOME_TODO_MAX)
     val more = items.size - shown.size
     val haptic = rememberHaptic()
@@ -168,8 +170,13 @@ internal fun LaterCard(
             if (count > 0) Text(looseCount(count), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp))
         })
         Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-            if (items.isEmpty() && habits.isEmpty() && lists.isEmpty() && notesBelow.isEmpty()) {
+            if (waiting.isEmpty() && items.isEmpty() && habits.isEmpty() && lists.isEmpty() && notesBelow.isEmpty()) {
                 Text(kind.empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+            // 0. Le cose trovate da sole (notifiche, SMS, posta): entrano solo se tocchi Aggiungi.
+            if (waiting.isNotEmpty()) {
+                WaitingFound(waiting)
+                if (shown.isNotEmpty() || habits.isNotEmpty() || lists.isNotEmpty() || notesBelow.isNotEmpty()) RowDivider(Modifier.padding(vertical = 6.dp))
             }
             // 1. Le cose da fare.
             shown.forEach { rowFor(it) }

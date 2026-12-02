@@ -36,6 +36,24 @@ class AutoFillExtractorTest {
     @Test fun codiceNo() = nothing("SMS", SourceKind.SMS, "Poste", "Il codice OTP per il pagamento di 12,00 € è 123456")
     @Test fun chatIgnorate() = nothing("WhatsApp", SourceKind.CHAT, "Luca", "Ho pagato 30€ la pizza, mi dai 15 €?")
 
+    // --- Pubblicità: non si rilevano affatto (Antonio) ---
+
+    @Test fun mailDellaBancaNo() = nothing("Gmail", SourceKind.MAIL, "Revolut", "Fine prova Metal\nLa prova termina il 28 ottobre 2026")
+    @Test fun mailDiConioNo() = nothing("Gmail", SourceKind.MAIL, "Team Conio", "Il Conio Black Friday scade\nL'offerta scade il 30/11/2026")
+    @Test fun blackFridayNo() = nothing("Gmail", SourceKind.MAIL, "Negozio", "Il Black Friday è quasi arrivato\nSconti fino al 29 novembre 2026")
+    @Test fun omaggioSmsNo() = nothing("Messaggi", SourceKind.SMS, "Profumeria", "Ti aspettiamo con un omaggio, scade il 22/11/2026")
+    @Test fun gratisNo() = nothing("Spotify", SourceKind.MAIL, "Goditi 2 mesi di Premium gratis", "Goditi 2 mesi di Premium gratis\nOfferta valida fino al 9 novembre 2026")
+    @Test fun percentualeNo() = nothing("Gmail", SourceKind.MAIL, "Negozio", "Sei nel 23% dei nostri migliori\nPremio entro il 4/11/2026, scade presto")
+    @Test fun offertaLuceSiTiene() {
+        val d = find("Gmail", SourceKind.MAIL, "Enel Energia", "La tua offerta luce scade\nIl rinnovo è il 15/11/2026")
+        assertTrue(d.toString(), d.single() is Found.Deadline)
+    }
+    @Test fun mittenteBanca() {
+        assertTrue(Extractor.isPaymentSender("Revolut"))
+        assertTrue(Extractor.isPaymentSender("Team Conio", "hello@conio.com"))
+        assertTrue(!Extractor.isPaymentSender("Enel Energia", "noreply@enel.it"))
+    }
+
     // --- Pacchi ---
 
     @Test fun pacoPosteConData() {

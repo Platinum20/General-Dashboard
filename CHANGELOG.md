@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.690.0
+**Compila da solo: decidi tu, e niente pubblicità**
+- Quello che Canvas trova (pacchi, scadenze, rinnovi) non entra più da solo: aspetta in cima alla card Appunti della Home, con ✓ Aggiungi e ✕ Ignora (anche tenendo premuto o dalla notifica)
+- Le pubblicità (Black Friday, omaggi, sconti, gratis, "invita e guadagna") non vengono più rilevate: né dalle notifiche, né dagli SMS, né dalla posta
+- Le mail delle banche e delle app di pagamento (come Revolut e Conio) non si leggono più, come già succedeva per le loro notifiche
+- In Impostazioni › Compila da solo restano solo le cose aggiunte davvero, ognuna con Togli: gli scartati non si vedono più
+
 ## 1.689.0
 **Il + con più respiro**
 - Il riquadro del + non si schiaccia più: i tasti restano tondi e c'è più spazio fra gettoni, testo e tasti

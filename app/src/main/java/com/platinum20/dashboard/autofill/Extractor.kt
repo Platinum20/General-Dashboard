@@ -91,6 +91,9 @@ object Extractor {
     fun extract(msg: Incoming): List<Found> {
         // Chat e app di banche o pagamenti non si leggono affatto.
         if (msg.kind == SourceKind.CHAT || msg.kind == SourceKind.PAYMENT) return emptyList()
+        // Banche e pagamenti anche quando il nome del pacchetto non lo dice: il nome dell'app (Revolut, Conio)
+        // o il mittente della mail (titolo della notifica di Gmail) bastano. Lì ci sono solo offerte.
+        if (isPaymentSender(msg.app) || (msg.kind == SourceKind.MAIL && isPaymentSender(msg.title))) return emptyList()
         val full = clean("${msg.title}\n${msg.text}")
         if (full.isBlank()) return emptyList()
         val out = mutableListOf<Found>()
@@ -167,6 +170,8 @@ object Extractor {
 
     private fun deadline(msg: Incoming, text: String): Found.Deadline? {
         if (msg.kind == SourceKind.PAYMENT) return null
+        // L'oggetto è il titolo (posta) o la prima riga del testo (notifica di Gmail, SMS).
+        if (isPromo(msg.title + "\n" + msg.text.lineSequence().firstOrNull().orEmpty())) return null
         val trigger = renewalWords.find(text) ?: billWords.find(text) ?: bookingWords.find(text) ?: return null
         val renewal = renewalWords.containsMatchIn(text)
         // La data va cercata vicino alla parola chiave, non in tutta la mail.
@@ -182,6 +187,15 @@ object Extractor {
             .firstOrNull { it.isNotEmpty() && it.length <= 24 && !it.equals(subject, true) && !genericApps.matches(it) }
         return Found.Deadline(shortTitle(subject, from, renewal).ifEmpty { msg.app }, parsed)
     }
+
+    /** Oggetti da pubblicità: offerte e inviti non sono scadenze vere ("Il Black Friday è quasi arrivato"). */
+    private val promoWords = rx(
+        "black friday|cyber monday|gratis|omaggio|in regalo|scont[oi]|promo(?:zion[ei])?|coupon|cashback|" +
+            "invita|guadagna|vantaggi|\\d+ ?%"
+    )
+
+    /** Vero se il titolo o l'oggetto è quello di una pubblicità: non diventa una data. */
+    fun isPromo(subject: String): Boolean = promoWords.containsMatchIn(subject)
 
     private val genericApps = Regex("gmail|outlook|posta|mail|e-?mail|messaggi|sms|yahoo mail|proton ?mail", RegexOption.IGNORE_CASE)
     private val subjectPrefix = Regex(
@@ -305,7 +319,14 @@ object Extractor {
         "unicredit", "bper", "ingdirect", "postepay", "bancoposta", "nexi", "amex", "americanexpress", "mediolanum", "widiba",
         "credem", "bnl", "isybank", "buddybank", "illimity", "webank", "chebanca", "it.mps.", "bancasella", "bancobpm", "youapp", "bunq", "com.wise",
         "transferwise", "curve", "lydia", "monzo", "vivid", "trade.republic", "traderepublic", "tinaba", "flowe", "paysafe", "klarna", "scalapay",
+        "conio",
     )
+
+    /** Banche e pagamenti nel mittente di una mail ("Revolut", "Team Conio", "no-reply@revolut.com"): non si leggono. */
+    fun isPaymentSender(vararg names: String): Boolean {
+        val words = names.flatMap { it.lowercase().split(Regex("[^a-z0-9]+")) }.filter { it.isNotEmpty() }.toSet()
+        return paymentHints.any { it in words }
+    }
 
     /** Il tipo di app dal nome del pacchetto: chat, banche e pagamenti si ignorano, negozi e corrieri si leggono. */
     fun kindOf(packageName: String): SourceKind {
