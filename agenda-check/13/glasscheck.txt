@@ -1,0 +1,45 @@
+
+com.platinum20.dashboard.TopRowCheck:.
+
+Time: 31.217
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.TopRowCheck:.
+
+Time: 27.445
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-02 09:26:10.078  3708  4109 I AgendaCheck: shot dynamic-scuro-1-nota
+12-02 09:26:12.895  3708  4109 I AgendaCheck: shot dynamic-scuro-2-pacco
+12-02 09:26:14.795  3708  4109 I AgendaCheck: shot dynamic-scuro-3-lista
+12-02 09:26:16.461  3708  4109 I AgendaCheck: shot dynamic-scuro-4-meteo
+12-02 09:26:18.610  3708  4109 I AgendaCheck: shot canvas-scuro-1-nota
+12-02 09:26:20.592  3708  4109 I AgendaCheck: shot canvas-scuro-2-pacco
+12-02 09:26:22.204  3708  4109 I AgendaCheck: shot canvas-scuro-3-lista
+12-02 09:26:23.752  3708  4109 I AgendaCheck: shot canvas-scuro-4-meteo
+12-02 09:26:25.678  3708  4109 I AgendaCheck: shot amoled-scuro-1-nota
+12-02 09:26:27.883  3708  4109 I AgendaCheck: shot amoled-scuro-2-pacco
+12-02 09:26:29.503  3708  4109 I AgendaCheck: shot amoled-scuro-3-lista
+12-02 09:26:31.146  3708  4109 I AgendaCheck: shot amoled-scuro-4-meteo
+12-02 09:26:31.146  3708  4109 I AgendaCheck: done
+12-02 09:26:44.776  5138  5185 I AgendaCheck: shot dynamic-chiaro-1-nota
+12-02 09:26:46.875  5138  5185 I AgendaCheck: shot dynamic-chiaro-2-pacco
+12-02 09:26:48.680  5138  5185 I AgendaCheck: shot dynamic-chiaro-3-lista
+12-02 09:26:50.477  5138  5185 I AgendaCheck: shot dynamic-chiaro-4-meteo
+12-02 09:26:52.561  5138  5185 I AgendaCheck: shot canvas-chiaro-1-nota
+12-02 09:26:54.564  5138  5185 I AgendaCheck: shot canvas-chiaro-2-pacco
+12-02 09:26:56.166  5138  5185 I AgendaCheck: shot canvas-chiaro-3-lista
+12-02 09:26:57.741  5138  5185 I AgendaCheck: shot canvas-chiaro-4-meteo
+12-02 09:26:59.535  5138  5185 I AgendaCheck: shot amoled-chiaro-1-nota
+12-02 09:27:01.221  5138  5185 I AgendaCheck: shot amoled-chiaro-2-pacco
+12-02 09:27:02.693  5138  5185 I AgendaCheck: shot amoled-chiaro-3-lista
+12-02 09:27:04.194  5138  5185 I AgendaCheck: shot amoled-chiaro-4-meteo
+12-02 09:27:04.194  5138  5185 I AgendaCheck: done
