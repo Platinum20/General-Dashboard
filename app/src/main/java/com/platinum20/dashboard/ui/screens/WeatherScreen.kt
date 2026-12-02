@@ -488,7 +488,7 @@ internal fun WeatherNowCompact(forecast: Forecast, loading: Boolean, bottom: Dp 
             }
             Freshness.label(forecast.fetchedAt, minute)?.let { age ->
                 Spacer(Modifier.size(8.dp))
-                Text(age, style = MaterialTheme.typography.labelSmall, color = content.copy(alpha = 0.6f), maxLines = 1)
+                ExactTimeText(age, forecast.fetchedAt, MaterialTheme.typography.labelSmall, content.copy(alpha = 0.6f))
             }
         }
     }

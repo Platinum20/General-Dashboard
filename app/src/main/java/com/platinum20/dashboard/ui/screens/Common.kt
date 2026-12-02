@@ -1143,7 +1143,11 @@ fun PlaceholderLine(fraction: Float, height: Dp = 12.dp, modifier: Modifier = Mo
  * allo schermo, così l'occhio è già dove compariranno le cose. [thumb] = con la miniatura a sinistra.
  */
 @Composable
-fun PlaceholderList(modifier: Modifier = Modifier, rows: Int = 6, thumb: Boolean = true, label: String = "Carico…") {
+fun PlaceholderList(
+    modifier: Modifier = Modifier, rows: Int = 6, thumb: Boolean = true, label: String = "Carico…",
+    /** Dopo 3 secondi una riga lo dice (versione 5, idea 85): le righe grigie ferme non sembrano rotte. */
+    slow: String = "Ci metto un po', il sito è lento",
+) {
     val widths = listOf(0.86f, 0.7f, 0.78f, 0.62f, 0.82f, 0.68f)
     // Senza rete le righe grigie resterebbero lì per sempre: lo dice una riga sopra (1.402).
     val online by com.platinum20.dashboard.net.Online.online.collectAsState()
@@ -1163,6 +1167,11 @@ fun PlaceholderList(modifier: Modifier = Modifier, rows: Int = 6, thumb: Boolean
             .semantics(mergeDescendants = true) { contentDescription = label },
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(18.dp),
     ) {
+        var late by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { kotlinx.coroutines.delay(SLOW_MS); late = true }
+        androidx.compose.animation.AnimatedVisibility(late, enter = androidx.compose.animation.fadeIn(Motion.settle())) {
+            Text(slow, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         repeat(rows) { i ->
             androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
                 if (thumb) {
@@ -1405,3 +1414,30 @@ object BarHide {
         }
     }
 }
+
+/**
+ * «2 h fa» che toccato diventa l'ora esatta, «oggi alle 20:58» (versione 5, idea 89); un altro tocco torna com'era.
+ * [text] è la scritta di sempre (può avere davanti "Letto"), [at] il momento.
+ */
+@Composable
+internal fun ExactTimeText(text: String, at: Long, style: androidx.compose.ui.text.TextStyle, color: Color, modifier: Modifier = Modifier) {
+    var exact by remember(at) { mutableStateOf(false) }
+    Text(
+        if (exact) (if (text.startsWith("Letto")) "Letto " else "") + exactTime(at, java.time.LocalDate.now()) else text,
+        style = style,
+        color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).clickable(onClickLabel = "Ora esatta") { exact = !exact },
+    )
+}
+
+/** Pura: «oggi alle 20:58», «ieri alle 7:05», «lun 1 alle 9:00», «3 nov alle 9:00». */
+internal fun exactTime(at: Long, today: java.time.LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
+    val t = Instant.ofEpochMilli(at).atZone(zone)
+    val day = com.platinum20.dashboard.search.SearchRecents.dayLabel(at, today, zone)
+    return day + " alle " + t.format(java.time.format.DateTimeFormatter.ofPattern("H:mm"))
+}
+
+/** Dopo quanto una lista che carica dice che ci vuole un po'. */
+internal const val SLOW_MS = 3_000L

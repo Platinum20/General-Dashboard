@@ -90,7 +90,8 @@ internal fun NoteTableBlock(
                         Modifier
                             .fillMaxWidth()
                             .height(heights.getOrElse(r) { heights.last() })
-                            .drawBehind { if (r > 0) drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) },
+                            // Sotto l'intestazione un filo più marcato (idea 39): la prima riga si legge come i nomi delle colonne.
+                            .drawBehind { if (r > 0) drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), (if (r == 1) 2.dp else 1.dp).toPx()) },
                     ) {
                         row.forEachIndexed { c, cell ->
                             TableCell(
@@ -149,7 +150,7 @@ private fun RowScope.TableCell(
     var cellLayout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
     val style = MaterialTheme.typography.bodyMedium.copy(
         color = colors.onSurface,
-        fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal,
+        fontWeight = if (r == 0) FontWeight.Bold else FontWeight.Normal,
     )
     Box(
         Modifier

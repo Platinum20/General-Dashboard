@@ -676,6 +676,10 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                 else -> "Nuova nota"
             },
             if (pinned) "fissata" else null,
+            // Di chi sono gli appunti, da dove viene la nota e quante versioni vecchie ha (versione 5: R3-23, 98, 79).
+            com.platinum20.dashboard.notes.NoteOrigin.about((current ?: opened)?.about),
+            com.platinum20.dashboard.notes.NoteOrigin.from(text),
+            (current ?: opened)?.id?.let { com.platinum20.dashboard.notes.NoteOrigin.versions(com.platinum20.dashboard.notes.NoteVersions.of(it).size) },
             // Il conteggio delle parole non serve (proposta 8): resta solo quante voci sono fatte.
             Checklist.progressLabel(text),
             NotePhotos.label(photos.size),

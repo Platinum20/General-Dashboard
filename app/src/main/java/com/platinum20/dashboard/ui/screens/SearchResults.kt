@@ -40,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -107,6 +108,8 @@ internal data class Found(
     val recent: SearchRecents.Opened? = null,
     /** La riga va colorata dove c'è la parola (no per date, orari, mittenti). */
     val lineMarks: Boolean = false,
+    /** Quando è (modificata, scade, inizia, arrivata): il giorno a destra della riga (idea 44). */
+    val whenMs: Long? = null,
     val onLong: (() -> Unit)? = null,
     val onOpen: () -> Unit,
 ) {
@@ -172,6 +175,7 @@ internal class Finder(
                         hit.score, strong,
                         recent = if (saved) null else SearchRecents.Opened(title, "Nota", Routes.noteEdit(n.id), "note"),
                         lineMarks = hit.line != null,
+                        whenMs = n.updatedAt,
                         onLong = { showNoteBubble(context, n, openRoute = ::go) },
                     ) {
                         // Trovata in una riga del testo: la nota si apre lì, con la parola colorata.
@@ -196,6 +200,7 @@ internal class Finder(
                     Found(
                         "t${t.id}", t.text, line, Lead.Mark(icon), hit.score, strong,
                         recent = SearchRecents.Opened(t.text, if (date) "Data" else "Promemoria", Routes.noteItem(ItemKind.TASK, t.id), if (date) "date" else "task"),
+                        whenMs = t.dueAt,
                         onLong = { rowActions(DueRow("t${t.id}", null, 0L, task = t)) },
                     ) { openItem(ItemKind.TASK, t.id) }
                 }
@@ -238,6 +243,7 @@ internal class Finder(
             if (e.allDay) Lead.Mark(Icons.Outlined.Event) else Lead.Clock(time),
             score, score > 0 && SearchMatch.strong(e.title, query),
             recent = SearchRecents.Opened(e.title, longDate(day), Routes.calendarEvent(e.eventId, e.begin, e.end), "event"),
+            whenMs = e.begin,
             onLong = { rowActions(DueRow("e${e.eventId}@${e.begin}", day, e.begin, event = e)) },
         ) { nav?.openEvent?.invoke(e) }
     }
@@ -245,9 +251,10 @@ internal class Finder(
     fun mail(m: MailMessage, score: Int, query: String): Found {
         val title = m.subject.ifBlank { "(senza oggetto)" }
         return Found(
-            "m${m.id}", title, m.from + " · " + relativeTime(Instant.ofEpochMilli(m.at)),
+            "m${m.id}", title, m.from,
             Lead.Mark(Icons.Outlined.Mail), score, SearchMatch.strong(title, query),
             recent = SearchRecents.Opened(title, "Mail da " + m.from, Routes.mail(m.id), "mail"),
+            whenMs = m.at,
             onLong = { bubbleOpen("Mail", title) { go(Routes.mail(m.id)) } },
         ) { go(Routes.mail(m.id)) }
     }
@@ -448,6 +455,15 @@ internal fun FoundRow(f: Found, query: String, modifier: Modifier = Modifier, bi
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
+        }
+        // A destra: «aperto ieri» se l'hai aperto da poco (idea 82), se no il giorno della cosa (idea 44).
+        val opened by SearchRecents.opened.collectAsState()
+        val today = java.time.LocalDate.now()
+        val right = f.recent?.route?.let { r -> opened.firstOrNull { it.route == r }?.let { SearchRecents.openedLabel(it.at, today) } }
+            ?: f.whenMs?.takeIf { it > 0 }?.let { SearchRecents.dayLabel(it, today) }
+        right?.let {
+            Spacer(Modifier.width(8.dp))
+            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }

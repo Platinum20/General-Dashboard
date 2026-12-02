@@ -479,7 +479,7 @@ private fun PlaylistVideos(playlist: YtPlaylist, onPlay: (String) -> Unit) {
     val all by YouTubeStore.playlistItems.collectAsState()
     val state = all[playlist.id] ?: Loadable(loading = true)
     LaunchedEffect(playlist.id) { YouTubeStore.loadPlaylist(context, playlist.id) }
-    FeedList(state, empty = "Playlist vuota") {
+    FeedList(state, empty = "Qui compaiono i video quando li aggiungi alla playlist") {
         items(state.data.orEmpty(), key = { it.id }) { video ->
             VideoRow(video, onClick = { onPlay(video.watchUrl + "&list=" + playlist.id) })
         }
@@ -770,7 +770,7 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
         }
         val playingKey = rememberPlayingKey()
         val today = remember { java.time.LocalDate.now() }
-        FeedList(state, empty = "Ancora nessun video guardato", spacing = 0.dp, edge = 0.dp) {
+        FeedList(state, empty = "Qui compaiono i video che guardi, con il punto dove eri", spacing = 0.dp, edge = 0.dp) {
             // La linea del tempo del Calendario (giro 2, 1.566): "Oggi ——— ●", poi le righe sullo sfondo.
             HistoryDays.group(watched, { it.watchedAt }, java.time.ZoneId.systemDefault(), today).forEach { (day, list) ->
                 item(key = "dh$day") { DayLineHeader(day, now = day == "Oggi", onLongClick = { confirmClear = true }) }

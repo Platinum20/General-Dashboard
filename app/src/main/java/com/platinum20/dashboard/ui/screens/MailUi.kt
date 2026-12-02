@@ -46,6 +46,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -163,9 +164,12 @@ fun FromMailCard(onOpenMail: (String) -> Unit) {
                     if (imap) askPassword = true else connect.start()
                 },
             )
-            mail.take(MAX_HOME_MAIL).forEachIndexed { index, m ->
+            // Una conversazione è una riga sola, con quante mail sono (idea 26).
+            val notesData by com.platinum20.dashboard.notes.NotesStore.data.collectAsState()
+            val codes = remember(notesData) { notesData.parcels.map { it.code.trim() }.filter { it.isNotEmpty() } }
+            com.platinum20.dashboard.mail.MailMarks.threads(mail).take(MAX_HOME_MAIL).forEachIndexed { index, (m, count) ->
                 if (index > 0 || consent) RowDivider()
-                MailRow(m, onClick = { haptic(Haptic.TICK); onOpenMail(m.id) }, onLongClick = {
+                MailRow(m, count, com.platinum20.dashboard.mail.MailMarks.parcel(m, codes), onClick = { haptic(Haptic.TICK); onOpenMail(m.id) }, onLongClick = {
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
                         BubbleHead("Mail", m.subject.ifBlank { m.from }),
@@ -226,7 +230,9 @@ private fun SenderDot(from: String) {
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun MailRow(m: MailMessage, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun MailRow(m: MailMessage, count: Int, parcel: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val due = remember(m.id) { com.platinum20.dashboard.mail.MailMarks.due(m.subject + "\n" + m.snippet + "\n" + m.body, java.time.LocalDate.now()) }
+    val first = remember(m.id) { com.platinum20.dashboard.mail.MailMarks.firstLine(m) }
     Row(
         Modifier.fillMaxWidth().combinedClickable(onLongClick = onLongClick, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -235,7 +241,10 @@ private fun MailRow(m: MailMessage, onClick: () -> Unit, onLongClick: () -> Unit
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             // Non letta in grassetto, letta normale (idea R3-13): come nella posta, si vede cosa è nuovo.
-            Text(m.from, style = MaterialTheme.typography.bodyLarge, fontWeight = if (m.unread) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (count > 1) "${m.from} · $count mail" else m.from,
+                style = MaterialTheme.typography.bodyLarge, fontWeight = if (m.unread) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
             Text(
                 m.subject,
                 style = MaterialTheme.typography.labelMedium,
@@ -244,13 +253,22 @@ private fun MailRow(m: MailMessage, onClick: () -> Unit, onLongClick: () -> Unit
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            // La prima riga del testo, tenue (idea 66): dall'oggetto spesso non si capisce.
+            first?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         Spacer(Modifier.width(12.dp))
-        Text(
-            relativeTime(Instant.ofEpochMilli(m.at)),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                relativeTime(Instant.ofEpochMilli(m.at)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // «scade il 15» in arancio (idea 64); «pacco in Agenda» se il codice è già lì (idea 95).
+            due?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Urgent.current, maxLines = 1) }
+                ?: if (parcel) Text("pacco in Agenda", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) else Unit
+        }
     }
 }
 

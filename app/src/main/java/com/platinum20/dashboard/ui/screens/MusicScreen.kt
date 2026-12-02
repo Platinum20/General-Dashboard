@@ -664,7 +664,7 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
             buttons = { if (arranging) CanvasButton("Fine", onClick = { PlaylistManage.arranging.remove(parent.id) }, primary = true, modifier = Modifier.padding(start = 12.dp)) },
         )
     }
-    FeedList(if (note != null) state.copy(error = null) else state, empty = if (note != null) "" else "Vuoto", listState = listState, spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
+    FeedList(if (note != null) state.copy(error = null) else state, empty = if (note != null) "" else "Qui compaiono i brani quando li aggiungi alla playlist", listState = listState, spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
         if (arranging) item(key = "arrange-hint") {
             Text(
                 "Trascina un brano dalla maniglia per spostarlo; toccalo per toglierlo o portarlo in cima.",
