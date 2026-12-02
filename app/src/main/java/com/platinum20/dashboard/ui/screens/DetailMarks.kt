@@ -19,7 +19,7 @@ internal object DetailMarks {
         return when {
             r == Routes.HOME -> "Home"
             r == Routes.NOTES -> "Agenda"
-            r == Routes.LATER_ARCHIVE -> "Da fare"
+            r == Routes.LATER_ARCHIVE -> "Appunti"
             r == Routes.JOTTINGS_ARCHIVE -> "Appunti"
             r.startsWith(Routes.SEARCH) -> "Cerca"
             r == Routes.NEWS -> "News"

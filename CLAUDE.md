@@ -125,6 +125,8 @@ unique. Tours (`ScreenshotTour`, `YouTubeTour`, …) and `LiveChecks` run only w
 - No tab bar: only Home + the "+"; Settings = gear on Home.
 - Rejected, don't re-add: calendar fast scroll / day scrubber, hold+drag on the Calendar card, filter chips,
   stories row in Media, auto diary ("La linea che ricorda"), YouTube Music, One UI ProgressStyle notification.
+- GUIDE RULE: any change to something the Guida di Canvas explains (names, gestures, bubbles, signs) updates `notes/ExampleNotes.kt` in the SAME version and bumps `GUIDE_V2_KEY` (rename a page via `GuidePage.old`).
+- Salva = bookmark (lands in Appunti); Mi piace = heart (stays in its section). The "Da fare" card/page is named "Appunti".
 - Mockups for him: PRIMA vs DOPO side by side, rows stacked vertically, readable on a phone, in
   `/mnt/project-files/<topic>/`.
 
