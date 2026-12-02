@@ -22,10 +22,12 @@ object NoteSymbols {
     const val MUSIC = "♪"
     // Le pagine della guida (2026-12-02): un simbolo per parte dell'app.
     const val TODO = "☐"
-    const val NEWS = "▤"
+    const val NEWS = "▥"
     const val SEARCH = "⌕"
     const val MAIL = "✉\uFE0E"
-    const val SIM = "◐"
+    const val SIM = "▯"
+    /** Il simbolo di "SIM, turni e account" nella guida 1.679: chi ce l'ha ancora vede la stessa icona. */
+    const val OLD_SIM = "◐"
     const val WEATHER = "☂\uFE0E"
     const val WIDGET = "▣"
     const val SETTINGS = "⚙\uFE0E"
@@ -33,7 +35,7 @@ object NoteSymbols {
     /** La fila da scegliere nella bolla "Simbolo". */
     val choices = listOf(NOTE, LIST, TRIP, FOOD, HEALTH, HOME, WORK, IDEA)
 
-    private val all = (choices + listOf(GIFT, PIN, GUIDE, PLUS, CALENDAR, MUSIC, TODO, NEWS, SEARCH, MAIL, SIM, WEATHER, WIDGET, SETTINGS)).toSet()
+    private val all = (choices + listOf(GIFT, PIN, GUIDE, PLUS, CALENDAR, MUSIC, TODO, NEWS, SEARCH, MAIL, SIM, WEATHER, WIDGET, SETTINGS, OLD_SIM)).toSet()
 
     /** Ogni emoji di prima col simbolo che dice la stessa cosa. */
     private val fromEmoji = mapOf(

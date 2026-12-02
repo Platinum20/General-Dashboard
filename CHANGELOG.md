@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.685.0
+**Simboli delle note tutti uguali e in colonna**
+- I simboli delle note sono icone dello stesso stile, a contorno e della stessa misura: niente più segni pieni accanto a segni vuoti
+- Nelle sotto-note, nel titolo, nei riquadri e nella card Da fare il simbolo sta in un riquadro di larghezza fissa, così i titoli partono tutti dallo stesso punto
+- «SIM, turni e account» ha l'icona della SIM; News ha il suo giornale, diverso da Lavoro
+
 ## 1.684.0
 **Tutto sulla riga della freccia**
 - Meteo: la città sta in alto a destra, sulla stessa riga della freccia; toccala per cambiarla

@@ -541,7 +541,8 @@ private fun BubbleDots(chips: List<BubbleChip>, onPick: (BubbleChip) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     when {
-                        c.emoji != null -> Text(c.emoji, style = MaterialTheme.typography.titleMedium)
+                        c.emoji != null -> symbolIcon(c.emoji)?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp)) }
+                            ?: Text(c.emoji, style = MaterialTheme.typography.titleMedium)
                         c.icon != null -> Icon(c.icon, contentDescription = null, tint = ink, modifier = Modifier.size(19.dp))
                         c.color == null -> Text(c.label, style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1)
                     }
@@ -599,7 +600,8 @@ internal fun BubbleChipCell(c: BubbleChip, named: Boolean, modifier: Modifier, i
             horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
         ) {
             if (showIcon) {
-                if (c.emoji != null) Text(c.emoji, style = MaterialTheme.typography.titleMedium)
+                if (c.emoji != null) symbolIcon(c.emoji)?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(19.dp)) }
+                    ?: Text(c.emoji, style = MaterialTheme.typography.titleMedium)
                 else c.icon?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(19.dp)) }
             }
             if (showText && c.emoji == null) {
