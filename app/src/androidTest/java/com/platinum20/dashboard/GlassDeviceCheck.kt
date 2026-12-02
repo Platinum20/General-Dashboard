@@ -59,6 +59,8 @@ class GlassDeviceCheck {
                     com.platinum20.dashboard.capture.CaptureComposer.clear()
                     com.platinum20.dashboard.capture.CaptureComposer.open(text)
                 }
+                Thread.sleep(1200)
+                shot("$name-a")
                 Thread.sleep(3500)
                 shot(name)
                 instr.runOnMainSync { com.platinum20.dashboard.capture.CaptureComposer.finish() }
