@@ -108,7 +108,8 @@ class AgendaSegniTest {
         val e = CalendarEvent(5, "Riunione", at(today.plusDays(2), 10), at(today.plusDays(2), 11), false, "Ufficio", 0,
             tentative = true, rrule = "FREQ=WEEKLY", guests = listOf("Marco", "Sara"), alertMinutes = listOf(30))
         val s = tripStops(e, today, zone, live = null)!!
-        assertEquals("da confermare · 1 h · Ufficio · con Marco e Sara · ↻ ogni giovedì · avviso 30 min prima", s.middle)
+        assertEquals("da confermare · 1 h · ↻ ogni giovedì · avviso 30 min prima", s.middle)
+        assertEquals("Ufficio · con Marco e Sara", s.below)
         assertNull(s.late)
         assertFalse(s.struck)
         // Annullato: barrato, «Annullato» in arancio, niente avviso.

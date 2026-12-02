@@ -91,7 +91,9 @@ class TripsTest {
         assertEquals("Turno Morning", row.from)
         assertEquals("12:00", row.arriveAt)
         assertEquals("", row.to)
-        assertEquals("5 h · Ufficio", row.middle)
+        // Due righe (Antonio, 2026-12-02): sopra il tempo, sotto il luogo.
+        assertEquals("5 h", row.middle)
+        assertEquals("Ufficio", row.below)
         // Lo spazio fra inizio e fine è uguale per tutti, corto o lungo.
         assertEquals(TripStops.MID_DP, row.midDp(), 0.01f)
         assertEquals(row.midDp(), row.copy(end = row.begin + 15 * 60_000L).midDp(), 0.01f)

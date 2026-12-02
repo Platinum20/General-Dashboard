@@ -12,6 +12,7 @@
 - SIM: quanti giga puoi usare al giorno fino al rinnovo
 - La posta non letta in grassetto; la riga arancione usa gli stessi verbi della bolla («Rientra in Creators Pro e in WindTre»)
 - Agenda: la pillola «Oggi» sta al centro, alla stessa altezza del +
+- Gli impegni in Agenda hanno due righe: sopra durata, si ripete e avviso; sotto luogo, con chi e anniversario
 - Niente emoji nelle righe: al loro posto simboli semplici o parole
 
 ## 1.676.0

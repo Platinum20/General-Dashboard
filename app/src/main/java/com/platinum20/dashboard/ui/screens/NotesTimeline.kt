@@ -428,19 +428,21 @@ internal fun tripStops(
         to = listOfNotNull("Fine".takeIf { labels }, endDay).joinToString(" · "),
         // Il luogo sta già nella sua riga sulla pagina dell'evento.
         // Per un turno: durata, icona e "Da solo"/"In doppio con …"; sotto, su una riga sua, il venduto (Antonio).
-        // Gli altri eventi, sempre in quest'ordine (riepilogo del 1 dicembre): stato › durata › luogo o online ›
-        // con chi › si ripete › avviso. Annullato in arancio ([TripStops.late]).
+        // Gli altri eventi su due righe (Antonio, 2026-12-02): sopra il tempo, stato › durata › si ripete › avviso;
+        // sotto le informazioni, luogo o online › con chi › anniversario. Annullato in arancio ([TripStops.late]).
         middle = if (creators.isNotEmpty()) duration
         else if (labels) duration
-        else listOfNotNull(eventState(event), event.facts(zone).anniversary, duration, placeLine(event),
-            com.platinum20.dashboard.calendar.EventFacts.withLine(event.guests),
+        else listOfNotNull(eventState(event), duration,
             event.facts(zone).repeat, com.platinum20.dashboard.calendar.EventFacts.alertLine(event.alertMinutes).takeIf { !event.cancelled },
         ).joinToString(" · "),
         late = "Annullato".takeIf { event.cancelled && !labels },
         struck = event.cancelled && !labels,
         people = event.people.takeIf { creators.isNotEmpty() },
         extra = if (creators.isNotEmpty()) com.platinum20.dashboard.shifts.ShiftParse.company(event.mates.map(com.platinum20.dashboard.shifts.ShiftParse::firstName)) else "",
-        below = event.location.trim().takeIf { creators.isNotEmpty() && it.isNotEmpty() },
+        below = if (creators.isNotEmpty()) event.location.trim().takeIf { it.isNotEmpty() }
+        else if (labels) null
+        else listOfNotNull(placeLine(event), com.platinum20.dashboard.calendar.EventFacts.withLine(event.guests), event.facts(zone).anniversary)
+            .joinToString(" · ").ifEmpty { null },
         begin = event.begin,
         end = event.end,
     )
