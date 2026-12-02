@@ -7,7 +7,6 @@ import com.platinum20.dashboard.sim.Allowance
 import com.platinum20.dashboard.sim.SimStatus
 import com.platinum20.dashboard.today.Greeting
 import com.platinum20.dashboard.ui.screens.calendarCountLabel
-import com.platinum20.dashboard.ui.screens.gigaPerDay
 import com.platinum20.dashboard.ui.screens.habitTodoLine
 import com.platinum20.dashboard.ui.screens.sameTodo
 import com.platinum20.dashboard.ui.screens.todoLine
@@ -65,23 +64,6 @@ class HomeDaFareV3Test {
     @Test fun numeriConLaParola() {
         assertEquals("9 a dicembre", calendarCountLabel(9, today))
         assertEquals("3 ad aprile", calendarCountLabel(3, LocalDate.of(2027, 4, 1)))
-    }
-
-    @Test fun ilSalutoDiceLaProssimaCosa() {
-        val now = ms(today, 15)
-        val events = listOf(
-            com.platinum20.dashboard.calendar.CalendarEvent(1, "Pranzo", ms(today, 13), ms(today, 14), false, "", 0),
-            com.platinum20.dashboard.calendar.CalendarEvent(2, "Dentista", ms(today, 18), ms(today, 19), false, "", 0),
-        )
-        assertEquals("alle 18:00 Dentista", Greeting.nextToday(events, now, zone))
-        assertEquals("Buon pomeriggio · alle 18:00 Dentista", Greeting.subtitle(15, today, Greeting.nextToday(events, now, zone)))
-        assertEquals("Buon pomeriggio · dicembre", Greeting.subtitle(15, today, null))
-    }
-
-    @Test fun gigaAlGiorno() {
-        val s = SimStatus(data = Allowance(12.0, 50.0), renewal = today.plusDays(8))
-        assertEquals("circa 1,5 GB al giorno fino al 10", gigaPerDay(s, today))
-        assertNull(gigaPerDay(SimStatus(data = Allowance(0.0, unlimited = true), renewal = today.plusDays(3)), today))
     }
 
     @Test fun meteoChe() {

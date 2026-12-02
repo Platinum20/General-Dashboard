@@ -377,10 +377,7 @@ fun HomeScreen(
             // La data fa da titolo, il saluto sta piccolo sopra; scorrendo resta solo "Martedì 10".
             TopLevelBar(
                 title = today,
-                subtitle = Greeting.subtitle(
-                    minute.hour, minute.toLocalDate(),
-                    Greeting.nextToday(agenda.today.orEmpty(), minute.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()),
-                ),
+                subtitle = Greeting.subtitle(minute.hour, minute.toLocalDate()),
                 scrollBehavior = scrollBehavior,
                 // L'ingranaggio sulla riga del titolo (1.634, Antonio): le Impostazioni non si aprono più tirando giù il +.
                 actions = {

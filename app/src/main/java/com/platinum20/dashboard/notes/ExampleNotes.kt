@@ -24,6 +24,12 @@ object ExampleNotes {
     /** 2026-11-26: l'emoji del "Tasto +" era un + grigio; chi ha già la guida la riceve cambiata, una volta. */
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     private const val OLD_PLUS_EMOJI = "➕"
+    private const val NO_EMOJI_KEY = "no_emoji_v1"
+    /** Le note che hanno ancora un'emoji, col simbolo che la sostituisce. */
+    fun symbolSwaps(notes: List<Note>): List<Pair<Long, String>> = notes.mapNotNull { n ->
+        val e = n.emoji ?: return@mapNotNull null
+        NoteSymbols.of(e)?.takeIf { it != e }?.let { n.id to it }
+    }
     const val PLUS_EMOJI = "✍️"
 
     /** Gli id delle quattro note: servono per i link tra una nota e l'altra. */
@@ -91,13 +97,13 @@ object ExampleNotes {
             appendLine("Collegata al viaggio:")
             append("[📄 Weekend a Napoli](nota:${ids.trip})")
         }
-        fun note(id: Long, text: String, ago: Int, emoji: String, photos: List<String> = emptyList(), cover: String? = null) =
+        fun note(id: Long, text: String, ago: Int, emoji: String?, photos: List<String> = emptyList(), cover: String? = null) =
             Note(id, text, now - ago * minute, createdAt = now - ago * minute, photos = photos, emoji = emoji, cover = cover)
         return listOf(
-            note(ids.shopping, shopping, 1, "🛒"),
-            note(ids.gifts, gifts, 2, "🎁"),
-            note(ids.trip, trip, 3, "🧳", cover = cover.ifEmpty { null }),
-            note(ids.board, board, 4, "📌", photos = listOfNotNull(photo.ifEmpty { null })),
+            note(ids.shopping, shopping, 1, NoteSymbols.LIST),
+            note(ids.gifts, gifts, 2, NoteSymbols.GIFT),
+            note(ids.trip, trip, 3, NoteSymbols.TRIP, cover = cover.ifEmpty { null }),
+            note(ids.board, board, 4, NoteSymbols.PIN, photos = listOfNotNull(photo.ifEmpty { null })),
         )
     }
 
@@ -201,7 +207,7 @@ object ExampleNotes {
             appendLine("  - Le righe rientrano fino a quattro livelli")
             appendLine("    - Così")
             appendLine("> La citazione, per una frase da tenere a mente.")
-            appendLine("!!💡 Il riquadro: un'emoji davanti e il testo in evidenza.")
+            appendLine("!!✦ Il riquadro: un simbolo davanti e il testo in evidenza.")
             appendLine("---")
             appendLine("## Le righe si spostano")
             appendLine("Tieni la maniglia ⋮⋮ accanto alla riga: su e giù la sposti, di lato la rientri.")
@@ -244,14 +250,14 @@ object ExampleNotes {
             Torna alla [Guida di Canvas](nota:${ids.hub})
             #guida
         """.trimIndent()
-        fun note(id: Long, text: String, ago: Int, emoji: String, photos: List<String> = emptyList(), cover: String? = null, pinned: Boolean = false) =
+        fun note(id: Long, text: String, ago: Int, emoji: String?, photos: List<String> = emptyList(), cover: String? = null, pinned: Boolean = false) =
             Note(id, text, now - ago * minute, pinned = pinned, createdAt = now - ago * minute, photos = photos, emoji = emoji, cover = cover)
         return listOf(
-            note(ids.hub, hub, 0, "🧭", photos = listOfNotNull(map.ifEmpty { null }), cover = cover.ifEmpty { null }, pinned = true),
-            note(ids.plus, plus, 1, PLUS_EMOJI),
-            note(ids.agenda, agenda, 2, "📅"),
-            note(ids.notes, notes, 3, "📝"),
-            note(ids.media, media, 4, "🎧"),
+            note(ids.hub, hub, 0, NoteSymbols.GUIDE, photos = listOfNotNull(map.ifEmpty { null }), cover = cover.ifEmpty { null }, pinned = true),
+            note(ids.plus, plus, 1, NoteSymbols.PLUS),
+            note(ids.agenda, agenda, 2, NoteSymbols.CALENDAR),
+            note(ids.notes, notes, 3, NoteSymbols.NOTE),
+            note(ids.media, media, 4, NoteSymbols.MUSIC),
         )
     }
 
@@ -265,6 +271,14 @@ object ExampleNotes {
     fun seedOnce(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         seedGuideOnce(context)
+        // Niente emoji nell'app (Antonio, 2026-12-02): ogni emoji delle note diventa il simbolo che dice la stessa cosa.
+        if (!prefs.getBoolean(NO_EMOJI_KEY, false)) {
+            prefs.edit().putBoolean(NO_EMOJI_KEY, true).apply()
+            runCatching {
+                NotesStore.init(context)
+                symbolSwaps(NotesStore.data.value.notes).forEach { (id, symbol) -> NotesStore.setNoteEmoji(id, symbol) }
+            }
+        }
         if (prefs.getBoolean(KEY, false)) return
         prefs.edit().putBoolean(KEY, true).apply()
         runCatching {
@@ -287,7 +301,7 @@ object ExampleNotes {
             prefs.edit().putBoolean(GUIDE_FIX_KEY, true).apply()
             runCatching {
                 NotesStore.init(context)
-                plusNoteToFix(NotesStore.data.value.notes)?.let { NotesStore.setNoteEmoji(it, PLUS_EMOJI) }
+                plusNoteToFix(NotesStore.data.value.notes)?.let { NotesStore.setNoteEmoji(it, NoteSymbols.PLUS) }
             }
             return
         }

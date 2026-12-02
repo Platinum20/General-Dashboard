@@ -38,7 +38,7 @@ class ExampleNotesTest {
 
     @Test
     fun titoliEmojiFotoETag() {
-        assertEquals(listOf("🛒 Spesa", "🎁 Idee regali", "🧳 Weekend a Napoli", "📌 Lavagna della riunione"), notes.map { it.title })
+        assertEquals(listOf("☰ Spesa", "♥\uFE0E Idee regali", "✈\uFE0E Weekend a Napoli", "⚑ Lavagna della riunione"), notes.map { it.title })
         assertEquals("/foto/napoli.jpg", notes[2].cover)
         assertEquals(listOf("/foto/lavagna.jpg"), notes[3].photos)
         assertTrue("regali" in NoteSmart.tags(notes[1].text))
@@ -76,7 +76,7 @@ class ExampleNotesTest {
 
     @Test
     fun guidaIndiceFissatoELinkGiusti() {
-        assertEquals(listOf("🧭 Guida di Canvas", "✍️ Il tasto +", "📅 Agenda e Da fare", "📝 Le note, tutto quello che sanno fare", "🎧 Musica, video e Cerca"), guide.map { it.title })
+        assertEquals(listOf("◎ Guida di Canvas", "+ Il tasto +", "▦ Agenda e Da fare", "✎ Le note, tutto quello che sanno fare", "♪ Musica, video e Cerca"), guide.map { it.title })
         assertTrue(guide[0].pinned && guide.drop(1).none { it.pinned })
         assertEquals(listOf("/foto/home.jpg"), guide[0].photos)
         val pages = NoteLines.parse(guide[0].text).filter { it.kind == NoteLines.Kind.PAGE }
@@ -113,5 +113,17 @@ class ExampleNotesTest {
         // Se l'ha già cambiata, o è un'altra nota col +, non si tocca.
         assertEquals(null, ExampleNotes.plusNoteToFix(guide))
         assertEquals(null, ExampleNotes.plusNoteToFix(listOf(old.copy(text = "Il tasto + del telecomando"))))
+    }
+
+    @Test
+    fun leNoteDiEsempioNonHannoEmoji() {
+        // Niente emoji nell'app (2026-12-02): ogni emoji diventa il simbolo che dice la stessa cosa.
+        val old = listOf(guide[0].copy(emoji = "🧭"), guide[1].copy(emoji = "➕"), guide[2].copy(emoji = "🌟"), guide[3])
+        assertEquals(
+            listOf(old[0].id to "◎", old[1].id to "+", old[2].id to "✦"),
+            ExampleNotes.symbolSwaps(old),
+        )
+        assertEquals("✓", com.platinum20.dashboard.notes.NoteSymbols.callout("✅"))
+        assertEquals("✦", com.platinum20.dashboard.notes.NoteSymbols.callout("💡"))
     }
 }

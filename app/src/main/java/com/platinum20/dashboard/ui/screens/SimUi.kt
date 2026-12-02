@@ -163,11 +163,6 @@ internal fun SimPanel(s: SimStatus, big: Boolean = false, faded: Boolean = false
             Spacer(Modifier.height(6.dp))
             SimBar(if (a.unlimited) 1f else a.fraction ?: 0f, barColor, track, height = if (big) 5.dp else 4.dp)
         }
-        // Se bastano (idea 57): «circa 1,5 GB al giorno fino al 9», sotto la barra dei giga.
-        if (i == 0 && !big) gigaPerDay(s, java.time.LocalDate.now())?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodySmall, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
     }
     // In fondo, sulla stessa riga: credito a sinistra, rinnovo a destra (Antonio).
     if (s.credit != null || s.renewal != null) {
@@ -189,13 +184,6 @@ internal fun SimPanel(s: SimStatus, big: Boolean = false, faded: Boolean = false
  * Quanti giga puoi usare al giorno fino al rinnovo (idea 57): «circa 1,5 GB al giorno fino al 9». Null senza rinnovo,
  * con giga illimitati o finiti.
  */
-internal fun gigaPerDay(s: SimStatus, today: LocalDate): String? {
-    val data = s.data?.takeIf { !it.unlimited && it.left > 0.0 } ?: return null
-    val renewal = s.renewal?.takeIf { it.isAfter(today) } ?: return null
-    val days = java.time.temporal.ChronoUnit.DAYS.between(today, renewal).coerceAtLeast(1)
-    return "circa " + gbLabel(data.left / days) + " al giorno fino al " + renewal.dayOfMonth
-}
-
 /** Una riga del blocco SIM: nome, valore e, per giga/minuti/SMS, quanto resta. */
 internal data class SimRow(val name: String, val value: String, val meter: Allowance?)
 

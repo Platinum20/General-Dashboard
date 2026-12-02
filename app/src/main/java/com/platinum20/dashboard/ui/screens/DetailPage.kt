@@ -190,7 +190,7 @@ fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: android
 
 /** Il nome della pagina sotto questa nella pila, letto una volta all'apertura; null fuori dal NavHost. */
 @Composable
-private fun rememberBackLabel(): String? {
+internal fun rememberBackLabel(): String? {
     val nav = LocalNavController.current ?: return null
     val entry = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current as? androidx.navigation.NavBackStackEntry
         ?: return null
