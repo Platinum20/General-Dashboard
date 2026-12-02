@@ -99,7 +99,7 @@ enum class LooseCardKind(
     val empty: String,
     internal val mode: CaptureMode,
 ) {
-    TODO("Da fare", "Tutto fatto.", CaptureMode.TASK),
+    TODO("Appunti", "Tutto fatto.", CaptureMode.TASK),
     JOTTINGS("Appunti", "Nessun appunto.", CaptureMode.NOTE),
 }
 
@@ -158,7 +158,7 @@ internal fun LaterCard(
     CanvasCard(Modifier.fillMaxWidth().sharedItem(SharedKeys.LATER, rounded = true).captureTarget(kind.mode), onClick = onOpen, onLongClick = {
         // Tenendo premuta la card (regola della pressione lunga, 2026-11-25): scrivere una cosa o aprire tutto.
         ActionBubble.show(
-            BubbleHead("Da fare"),
+            BubbleHead("Appunti"),
             act(BubbleGroup.CREA, Icons.Outlined.Add, "Scrivi una cosa", "da fare, una nota o una data: la riconosce da sola") { com.platinum20.dashboard.capture.CaptureComposer.open() },
             Slot.open(onOpen),
         )

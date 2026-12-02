@@ -2,7 +2,7 @@ package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.material.icons.outlined.Podcasts
 import androidx.compose.material.icons.outlined.WatchLater
@@ -161,7 +161,7 @@ internal fun HomeVideoCard(open: (String) -> Unit) {
 /** Pura: il fumetto della card Musica tenuta premuta. */
 internal fun musicCardActions(open: (String) -> Unit): Array<BubbleAction> = arrayOf(
     act(BubbleGroup.VAI, Icons.Outlined.History, "Cronologia", "gli ultimi brani ascoltati su Spotify") { open(Routes.MUSIC_ALL) },
-    act(BubbleGroup.VAI, Icons.Outlined.FavoriteBorder, "Brani che ti piacciono", "quelli col cuore su Spotify") { open(Routes.LIKED_TRACKS) },
+    act(BubbleGroup.VAI, Icons.Outlined.BookmarkBorder, "Brani che ti piacciono", "quelli salvati su Spotify") { open(Routes.LIKED_TRACKS) },
     act(BubbleGroup.VAI, Icons.Outlined.Radio, "Radio", "le stazioni preferite e le ultime sentite") { open(Routes.RADIO) },
     act(BubbleGroup.VAI, Icons.Outlined.Podcasts, "Podcast", "quelli che segui") { open(Routes.PODCAST) },
     Slot.open { open(Routes.MUSIC_DISCOVER) },

@@ -9,8 +9,8 @@ import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.QueueMusic
@@ -229,7 +229,7 @@ private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = 
         val alarm = com.platinum20.dashboard.media.radio.RadioAlarm.settings.value
         val already = alarm.enabled && alarm.station?.id == station.id
         listOf(
-            act(BubbleGroup.SEGNA, if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (fav) "Fra le preferite" else "Preferita", if (fav) "toccala per toglierla" else "fra le tue radio") {
+            act(BubbleGroup.SEGNA, if (fav) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (fav) "Fra le preferite" else "Preferita", if (fav) "toccala per toglierla" else "fra le tue radio") {
                 com.platinum20.dashboard.media.radio.RadioStore.toggleFavorite(station)
             },
             // Sveglia con questa radio (1.529): all'ora già scelta, Annulla rimette com'era.

@@ -106,7 +106,11 @@ internal fun newsMeta(story: NewsStory, rest: String): androidx.compose.ui.text.
             withStyle(androidx.compose.ui.text.SpanStyle(color = blue)) { append(com.platinum20.dashboard.news.NewsMarks.LIVE) }
             append(" · ")
         }
-        words.forEach { append(it); append(" · ") }
+        // «salvata» è il segnalibro, come ovunque nell'app (Antonio 2 dic).
+        words.forEach { w ->
+            if (w == com.platinum20.dashboard.news.NewsMarks.SAVED) with(SavedMark) { appendSaved() } else append(w)
+            append(" · ")
+        }
         append(rest)
     }
 }
@@ -204,6 +208,7 @@ fun StoryLead(story: NewsStory, read: Boolean, onOpen: (NewsItem) -> Unit, onLon
         )
         Text(
             newsMeta(story, story.metaLine()),
+            inlineContent = SavedMark.inline,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -264,6 +269,7 @@ fun StoryRow(
                 Spacer(Modifier.height(3.dp))
                 Text(
                     newsMeta(story, NewsStories.metaLine(story, story.newest?.let { relativeTime(it) })),
+                    inlineContent = SavedMark.inline,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

@@ -64,8 +64,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
@@ -411,8 +411,8 @@ private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.da
                 }
             }) {
                 Icon(
-                    if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = if (liked) "Togli dai Mi piace" else "Mi piace",
+                    if (liked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    contentDescription = if (liked) "Togli dai salvati" else "Salva",
                     tint = if (liked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
                 )
             }

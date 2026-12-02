@@ -52,7 +52,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import com.platinum20.dashboard.media.PlaySource
 import androidx.compose.material.icons.filled.Pause
@@ -254,7 +254,7 @@ internal fun PerTeRow(onOpen: (SpItem) -> Unit, onOpenMix: (SpMix) -> Unit, onOp
                         tile, wide = false, image = "", title = "Brani che ti piacciono", author = "${e.count} brani", date = null,
                         mark = null, click = Modifier.clickable(onClick = onOpenLiked),
                     ) {
-                        Icon(Icons.Filled.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+                        Icon(Icons.Filled.Bookmark, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
                     }
                     is PerTe.Artist -> MediaTile(
                         tile, wide = false, image = e.artist.image, title = e.artist.title, author = "Artista", date = null,
@@ -746,18 +746,19 @@ private fun ArrangeRow(item: SpItem, modifier: Modifier, handle: Modifier, onCli
 /** Un brano, album o playlist di Spotify nelle liste che mescolano musica e video (1.488): la riga [MediaLine]. */
 @Composable
 internal fun TrackLine(item: SpItem, onClick: () -> Unit) {
-    // ♥ dopo gli artisti sui brani che ti piacciono (idea 37).
+    // Il segnalibro sulla copertina dei brani salvati su Spotify (idea 37; cuore → segnalibro, Antonio 2 dic).
     val library by com.platinum20.dashboard.media.spotify.SpotifyStore.library.collectAsState()
     val likes by com.platinum20.dashboard.media.spotify.SpotifyStore.likes.collectAsState()
     val liked = item.kind == SpKind.TRACK && (likes[item.id] ?: library.data?.liked?.any { it.id == item.id } ?: false)
-    TrackLineOf(item, if (liked) item.subtitle + " · ♥\uFE0E" else item.subtitle, onClick)
+    TrackLineOf(item, item.subtitle, onClick, saved = liked)
 }
 
 @Composable
-private fun TrackLineOf(item: SpItem, author: String, onClick: () -> Unit) = MediaLine(
+private fun TrackLineOf(item: SpItem, author: String, onClick: () -> Unit, saved: Boolean = false) = MediaLine(
     wide = false, image = item.image, title = item.title, author = author, mark = MediaMarks.of(item),
     click = if (item.kind == SpKind.TRACK || item.kind == SpKind.EPISODE) Modifier.tapOrSave({ SavedLinks.spotify(item) }, onClick) else Modifier.clickable(onClick = onClick),
     round = item.kind == SpKind.ARTIST,
+    overlay = { if (saved) SavedBadge(Modifier.align(Alignment.BottomEnd)) },
 )
 
 @Composable

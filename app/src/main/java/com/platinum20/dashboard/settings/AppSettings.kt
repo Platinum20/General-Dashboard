@@ -29,7 +29,7 @@ enum class HomeCard(val label: String, val description: String) {
     // 1.490: le cose senza scadenza escono dal Calendario in una card loro (Antonio, 2026-11-12).
     // Il nome resta LATER per le preferenze salvate. Dalla 1.616 una card sola con gli appunti (Antonio, 2026-11-24):
     // "Appunti" (JOTTINGS) non c'è più, chi l'aveva salvata la perde senza toccare il resto.
-    LATER("Da fare", "Cose da spuntare, liste e appunti"),
+    LATER("Appunti", "Cose da spuntare, liste, note e salvati"),
     SIM("SIM", "Giga, minuti e rinnovo"),
     DOCS("Documenti", "Carta d'identità, patente e scadenze"),
     // Il nome resta MAIL per le preferenze salvate. Dalla 1.191 solo le mail importanti: le cose trovate si salvano da sole.
