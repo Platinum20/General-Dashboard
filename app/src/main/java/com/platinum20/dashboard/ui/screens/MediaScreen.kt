@@ -232,7 +232,7 @@ fun MediaScreen(
             TopLevelBar(
                 onBack = onBack,
                 title = "Media",
-                subtitle = com.platinum20.dashboard.media.MediaFresh.mediaLine(freshVideos, freshEpisodes) ?: "Video, musica e podcast",
+                subtitle = com.platinum20.dashboard.media.MediaFresh.mediaLine(freshVideos, freshEpisodes),
                 scrollBehavior = scrollBehavior,
             )
         },

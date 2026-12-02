@@ -439,7 +439,7 @@ fun TopLevelBar(
     // segue il dito senza scatti e il titolo rimpicciolisce in modo continuo, mai di colpo.
     val rangePx = with(density) { TopBarCollapse.RANGE_DP.dp.toPx() }
     val state = scrollBehavior?.state
-    if (state != null) {
+    if (state != null && (onBack == null || onTitleClick != null)) {
         androidx.compose.runtime.SideEffect { if (state.heightOffsetLimit != -rangePx) state.heightOffsetLimit = -rangePx }
     }
     val forced by androidx.compose.animation.core.animateFloatAsState(
@@ -449,6 +449,38 @@ fun TopLevelBar(
         collapsed != null -> forced
         state != null -> TopBarCollapse.fraction(state.heightOffset, rangePx)
         else -> 0f
+    }
+    // Le pagine con la freccia: niente titolo grande né riga sopra, solo «← Home» con le azioni a destra (Antonio,
+    // 2026-12-02: "lascia solo il tasto indietro e il nome della sezione dove stai tornando, in tutte"). Il Meteo
+    // tiene il titolo perché toccandolo si cambia città.
+    if (onBack != null && onTitleClick == null) {
+        // Niente da restringere: lo scorrimento va tutto alla pagina.
+        if (state != null) androidx.compose.runtime.SideEffect { state.heightOffsetLimit = 0f; state.heightOffset = 0f }
+        // Il titolo non c'è più (Antonio 2 dic): i numeri e lo stato del sottotitolo («2 oggi · 1 scaduta»,
+        // «letto 2 h fa») restano in una riga piccola sotto la freccia.
+        androidx.compose.foundation.layout.Column(if (transparent) Modifier else Modifier.pageFloor()) {
+            TopAppBar(
+                navigationIcon = { BackArrow(onBack) },
+                title = {},
+                actions = {
+                    actions()
+                    Spacer(Modifier.width(8.dp))
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                ),
+            )
+            if (!subtitle.isNullOrBlank()) Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 6.dp),
+            )
+        }
+        return
     }
     // Il nome di dove si torna sta in una riga sua sopra il titolo (accanto alla freccia stringeva il titolo e
     // tagliava la riga sopra, foto di Antonio 2 dic); col titolo ridotto sparisce e resta la freccia.

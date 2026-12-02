@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.683.0
+**Pagine più pulite**
+- Nelle pagine che si aprono dalla Home in alto resta solo la freccia col nome di dove torni («← Home»): niente titolo grande; i numeri utili («2 oggi · 1 scaduta», «letto 2 h fa») restano in una riga piccola sotto la freccia (il Meteo tiene la città, che si tocca per cambiarla)
+- Note: i simboli accanto al titolo, nei riquadri e nei collegamenti «@» stanno al centro delle lettere, non più spostati in alto o in basso
+
 ## 1.682.0
 **Sistemato: la nota che saliva e scendeva**
 - Le note con due righe di tabella uguali (come «Impostazioni» della guida) non lampeggiano più: ogni riga si misura una volta sola

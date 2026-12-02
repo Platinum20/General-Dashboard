@@ -122,7 +122,7 @@ fun VideoPlayerScreen(
         uri?.let(play)
     }
     Scaffold(
-        topBar = { TopLevelBar(title = "Sul telefono", subtitle = "File, link e video registrati", onBack = onBack) },
+        topBar = { TopLevelBar(title = "Sul telefono", onBack = onBack) },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
             run {

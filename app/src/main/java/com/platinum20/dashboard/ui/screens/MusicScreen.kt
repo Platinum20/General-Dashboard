@@ -205,7 +205,7 @@ fun PodcastsScreen(onBack: () -> Unit) {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection).pageFloor(),
-        topBar = { TopLevelBar(title = "I tuoi podcast", subtitle = "Podcast", scrollBehavior = barScroll, onBack = onBack) },
+        topBar = { TopLevelBar(title = "I tuoi podcast", scrollBehavior = barScroll, onBack = onBack) },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
             FollowedPodcasts(onOpen = { podcast = it })
