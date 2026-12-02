@@ -15,8 +15,6 @@ import androidx.compose.material.icons.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Radio
-import androidx.compose.material.icons.rounded.ThumbUp
-import androidx.compose.material.icons.rounded.ThumbUpOffAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -205,14 +203,14 @@ private fun queueCollection(context: Context, item: ResumeItem, next: Boolean) {
     }
 }
 
-/** Le righe dei tasti della pagina del media: Mi piace per un video, Preferita e sveglia per una radio, Segui per l'episodio. */
+/** Le righe dei tasti della pagina del media: Mi piace (cuore) per video, brani e radio, la sveglia per una radio, Segui per il podcast. */
 private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = when (media.kind) {
     ResumeKind.YOUTUBE -> {
         val liked = com.platinum20.dashboard.media.youtube.YtFavorites.items.value.any { it.id == media.key }
         listOf(
             act(
                 BubbleGroup.SEGNA,
-                if (liked) Icons.Rounded.ThumbUp else Icons.Rounded.ThumbUpOffAlt,
+                if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 if (liked) "Ti piace" else "Mi piace",
                 if (liked) "toccalo per toglierlo" else "fra i video che ti piacciono",
             ) {
@@ -229,7 +227,7 @@ private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = 
         val alarm = com.platinum20.dashboard.media.radio.RadioAlarm.settings.value
         val already = alarm.enabled && alarm.station?.id == station.id
         listOf(
-            act(BubbleGroup.SEGNA, if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (fav) "Fra le preferite" else "Preferita", if (fav) "toccala per toglierla" else "fra le tue radio") {
+            act(BubbleGroup.SEGNA, if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (fav) "Ti piace" else "Mi piace", if (fav) "toccalo per toglierlo" else "fra le tue radio preferite") {
                 com.platinum20.dashboard.media.radio.RadioStore.toggleFavorite(station)
             },
             // Sveglia con questa radio (1.529): all'ora già scelta, Annulla rimette com'era.
@@ -256,6 +254,17 @@ private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = 
         listOf(
             act(BubbleGroup.SEGNA, Icons.Rounded.AddCircleOutline, "Segui il podcast", if (following) "già lo segui: toccalo per smettere" else "i nuovi episodi in Musica") {
                 com.platinum20.dashboard.media.podcast.PodcastStore.toggleFollow(podcast)
+            },
+        )
+    }.orEmpty()
+    // Un brano di Spotify (Antonio 2 dic): Mi piace col cuore come video e radio, finisce in «Brani che ti piacciono».
+    ResumeKind.SPOTIFY -> media.key.split(":").takeIf { it.size == 3 && it[1] == "track" && it[2].isNotBlank() }?.let { parts ->
+        val id = parts[2]
+        val store = com.platinum20.dashboard.media.spotify.SpotifyStore
+        val liked = store.likes.value[id] == true
+        listOf(
+            act(BubbleGroup.SEGNA, if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (liked) "Ti piace" else "Mi piace", if (liked) "toccalo per toglierlo" else "fra i brani che ti piacciono") {
+                bubbleScope.launch { store.toggleLiked(id)?.let { CaptureFeedback.tell(context, it) } }
             },
         )
     }.orEmpty()

@@ -5,6 +5,7 @@
 - «Da fare» si chiama «Appunti»: dentro ci sono le cose da fare, le abitudini, le liste, le note e tutto quello che salvi
 - Anche gli articoli salvati dalle News compaiono in Appunti, con la foto; toccandoli si aprono nel lettore
 - Salva = segnalibro (finisce in Appunti), mi piace = cuore (resta nella sua sezione): nelle News «salvata» è il segnalibro
+- Nelle bolle di video, radio e brani Spotify la stessa riga «Mi piace» col cuore; nei brani Spotify è nuova e li mette in «Brani che ti piacciono»
 - Note, eventi, pacchi e articoli: la riga piccola che dice cosa è sta a destra sulla riga della freccia; il titolo resta com'è
 - La freccia in alto ha il colore del tema anche nelle note e nei dettagli (col tema scuro era nera)
 - Scopri di Spotify: tenendo premuto un brano di «Brani simili» lo salvi, come nelle altre file
