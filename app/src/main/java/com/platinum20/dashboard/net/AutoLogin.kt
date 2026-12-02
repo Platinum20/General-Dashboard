@@ -142,7 +142,7 @@ open class AutoLogin(
         private const val KEY_AUTO = "autoLoginAt"
 
         /** È passato abbastanza dall'ultimo accesso fatto da solo? (0 = nessun limite.) */
-        internal fun loginDue(lastLogin: Long, now: Long, every: Long) = every <= 0 || now - lastLogin >= every || now < lastLogin
+        internal fun loginDue(lastLogin: Long, now: Long, every: Long) = every <= 0 || lastLogin <= 0L || now - lastLogin >= every || now < lastLogin
 
         /** È ora di riprovare da soli un accesso scaduto? */
         internal fun retryDue(lastTry: Long, now: Long, every: Long = RETRY_EXPIRED_MS) = now - lastTry >= every

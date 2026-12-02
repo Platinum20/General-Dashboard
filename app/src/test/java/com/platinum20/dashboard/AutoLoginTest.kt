@@ -167,5 +167,6 @@ class AutoLoginTest {
         assertTrue(free.mayFill())
         assertTrue(AutoLogin.loginDue(5L, 6L, 0L))
         assertFalse(AutoLogin.loginDue(5L, 6L, 10L))
+        assertTrue(AutoLogin.loginDue(0L, 6L, 10L))
     }
 }
