@@ -5,6 +5,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
@@ -12,6 +14,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
+
+/**
+ * La pillola che una pagina mette al centro della riga del + (la «Oggi ↑» dell'Agenda). La disegna la barra, sopra
+ * la pagina: disegnata dalla pagina stava sotto la barra larga tutto lo schermo e il tocco non arrivava (Antonio, 2 dic).
+ */
+object BarPill {
+    data class Pill(val text: String, val onClick: () -> Unit)
+    var now by androidx.compose.runtime.mutableStateOf<Pill?>(null)
+}
 
 /**
  * Una pillola di vetro che galleggia sulla lista (idee 86 e 87): «Oggi ↑», «↑ 2 nuove». Blu perché è un'azione:

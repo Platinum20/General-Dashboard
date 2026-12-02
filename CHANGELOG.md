@@ -6,6 +6,7 @@
 - Via le emoji dalle note di esempio e dalla guida, anche da quelle già salvate
 - Il saluto in Home torna com'era («Buongiorno · dicembre»), senza il prossimo impegno
 - SIM: tolta la riga dei giga al giorno
+- Sistemato: la pillola «Oggi» dell'Agenda non rispondeva al tocco
 
 ## 1.677.0
 **Home e Da fare: ogni riga dice di più**
