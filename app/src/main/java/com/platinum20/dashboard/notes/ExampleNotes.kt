@@ -24,6 +24,8 @@ object ExampleNotes {
     /** 2026-11-26: l'emoji del "Tasto +" era un + grigio; chi ha già la guida la riceve cambiata, una volta. */
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     private const val OLD_PLUS_EMOJI = "➕"
+    /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
+    private const val GUIDE_V2_KEY = "guide_v2"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
     /** Le note che hanno ancora un'emoji, col simbolo che la sostituisce. */
     fun symbolSwaps(notes: List<Note>): List<Pair<Long, String>> = notes.mapNotNull { n ->
@@ -107,99 +109,217 @@ object ExampleNotes {
         )
     }
 
-    /** Gli id delle cinque note della guida (2026-11-26): l'indice e le quattro pagine. */
-    data class GuideIds(val hub: Long, val plus: Long, val agenda: Long, val notes: Long, val media: Long)
+    /**
+     * Le pagine della guida (2026-12-02, Antonio: "voglio che spieghi veramente ogni singola cosa dell'app"): l'indice
+     * e una nota per parte dell'app. [old] = il titolo che la pagina aveva nella prima guida (1.655), così chi l'ha già
+     * sul telefono la riceve riscritta nella stessa nota invece che doppia.
+     */
+    enum class GuidePage(val title: String, val symbol: String, val old: String? = null) {
+        HUB("Guida di Canvas", NoteSymbols.GUIDE, "Guida di Canvas"),
+        PLUS("Il tasto + e la voce", NoteSymbols.PLUS, "Il tasto +"),
+        HOME("La Home e le sue card", NoteSymbols.HOME),
+        AGENDA("Agenda", NoteSymbols.CALENDAR, "Agenda e Da fare"),
+        TODO("Da fare e abitudini", NoteSymbols.TODO),
+        NOTES("Le note, tutto quello che sanno fare", NoteSymbols.NOTE, "Le note, tutto quello che sanno fare"),
+        MEDIA("Musica, video, radio e podcast", NoteSymbols.MUSIC, "Musica, video e Cerca"),
+        NEWS("News e lettore", NoteSymbols.NEWS),
+        SEARCH("Cerca", NoteSymbols.SEARCH),
+        MAIL("Posta, documenti e biglietti", NoteSymbols.MAIL),
+        ACCOUNTS("SIM, turni e account", NoteSymbols.SIM),
+        WEATHER("Meteo e notifiche", NoteSymbols.WEATHER),
+        WIDGETS("Widget e scorciatoie", NoteSymbols.WIDGET),
+        SETTINGS("Impostazioni", NoteSymbols.SETTINGS),
+    }
+
+    /** La riga che apre una pagina della guida (una sotto-nota). */
+    private fun pageLink(ids: Map<GuidePage, Long>, p: GuidePage) = NoteLines.pageLine(p.title, ids.getValue(p))
+
+    /** "Torna alla Guida di Canvas", in fondo a ogni pagina. */
+    private fun back(ids: Map<GuidePage, Long>) = "Torna alla [Guida di Canvas](nota:${ids.getValue(GuidePage.HUB)})"
 
     /**
-     * La guida di Canvas (Antonio, 2026-11-26: "note esempio che spiegano come funzionano alcune sezioni"): un indice
-     * fissato con le sotto-note, più una nota per sezione. Ognuna usa pezzi diversi dell'editor, così insieme li mostrano
-     * tutti (titoli, liste, rientri, spunte, bacheca, tabelle, colonne, riquadri, citazioni, colori, link, date e codici
-     * che si toccano, #guida, foto, copertina, vocale). Solo la bacheca dell'Agenda ha voci aperte: le altre non
-     * riempiono "Da fare". [map] e [cover] sono i disegni, [chime] il vocale (vuoti = senza).
+     * Il testo di ogni pagina della guida. Ognuna usa pezzi diversi dell'editor, così insieme li mostrano tutti
+     * (titoli, liste, rientri, spunte, bacheca, tabelle, colonne, riquadri, citazioni, colori, link, date e codici
+     * che si toccano, #guida, foto, vocale). Solo la bacheca di "Da fare e abitudini" ha voci aperte: le altre non
+     * riempiono la card Da fare. Niente emoji (Antonio, 2026-12-02): nei riquadri i simboli di [NoteSymbols.callouts]. [map] il disegno della
+     * Home, [chime] il vocale (vuoti = senza).
      */
-    fun guide(ids: GuideIds, now: Long, map: String, cover: String, chime: String): List<Note> {
-        val minute = 60_000L
+    fun guideTexts(ids: Map<GuidePage, Long>, map: String, chime: String): Map<GuidePage, String> {
         val hub = buildString {
-            appendLine("Guida di Canvas")
-            appendLine("Canvas è **una Home sola** con il tasto **+** in basso a destra: niente schede, tutto parte da qui.")
+            appendLine(GuidePage.HUB.title)
+            appendLine("Canvas è **una Home sola** con il tasto **+** in basso a destra: niente schede, niente menu. Tutto parte da qui e ci torna.")
             if (map.isNotEmpty()) appendLine(NoteLines.imageLine(map).replace("🖼 Foto", "🖼 La Home"))
-            appendLine("!!🧭 Queste note sono la guida. Tocca #guida per vederle tutte insieme, e cancellale quando non servono più.")
-            appendLine("## Le pagine della guida")
-            appendLine("[📄 Il tasto +](nota:${ids.plus})")
-            appendLine("[📄 Agenda e Da fare](nota:${ids.agenda})")
-            appendLine("[📄 Le note, tutto quello che sanno fare](nota:${ids.notes})")
-            appendLine("[📄 Musica, video e Cerca](nota:${ids.media})")
-            appendLine("## Tre gesti che valgono ovunque")
+            appendLine("!!✦ Queste note sono la guida: una pagina per ogni parte dell'app. Tocca #guida per vederle tutte insieme, e cancellale quando non servono più.")
+            appendLine("## Le pagine")
+            GuidePage.entries.drop(1).forEach { appendLine(pageLink(ids, it)) }
+            appendLine("## I gesti che valgono ovunque")
             appendLine("| Gesto | Dove | Cosa fa |")
-            appendLine("| Tira giù | qualsiasi pagina | apre Cerca |")
-            appendLine("| Tieni premuto | una riga, una card | il fumetto con le scelte |")
+            appendLine("| Tocca | una card, una riga | la apre |")
+            appendLine("| Tieni premuto | qualsiasi cosa con delle scelte | il fumetto in basso con tutte le scelte |")
+            appendLine("| Tira giù | in cima a una pagina | apre Cerca |")
+            appendLine("| Trascina la pagina | mentre scrivi | chiude la tastiera |")
             appendLine("| Indietro | una pagina aperta | torna nella sua card |")
+            appendLine("## Il fumetto")
+            appendLine("Ogni menu e ogni conferma è un fumetto di vetro in basso al centro:")
+            appendLine("- In cima il nome, poi le righe con le azioni (ognuna dice in una riga cosa fa)")
+            appendLine("- Sotto i gettoni per scegliere, e in fondo i tasti grandi")
+            appendLine("  - {r:Elimina} è sempre l'ultimo a destra e chiede un secondo tocco: _Tocca ancora_")
+            appendLine("  - **Condividi** si trasforma nello stesso fumetto: PDF, Copia, Manda a…")
+            appendLine("- Non si chiude da solo: lo chiudi tu, con Indietro o toccando fuori")
+            appendLine("## I colori dicono una cosa sola")
+            appendLine("| Colore | Vuol dire |")
+            appendLine("| {b:blu} | adesso, e le azioni |")
+            appendLine("| {a:arancio} | attenzione: in ritardo, scaduto, da sistemare |")
+            appendLine("| {r:rosso} | elimina |")
+            appendLine("Tutto il resto è inchiostro. Una pagina ha un solo blocco colorato, il più importante.")
             appendLine("---")
-            appendLine("‖ **Rotella** in alto nella Home: le impostazioni ‖ **Card della Home**: Impostazioni › Home, per sceglierle e metterle in ordine ‖")
-            appendLine("> Ogni card si apre con un tocco e diventa la sua pagina; Indietro la rimette al suo posto.")
+            appendLine("‖ **Rotella** in alto nella Home: le impostazioni ‖ **Riga arancione** in cima alla Home: c'è qualcosa da sistemare ‖")
+            appendLine("> I dati vecchi lo dicono sempre, con accanto Aggiorna o Rientra.")
             append("#guida")
         }
         val plus = """
-            Il tasto +
+            ${GuidePage.PLUS.title}
             Un tasto solo, in basso a destra: scrivi o parli e Canvas capisce da solo **che cosa è**. Non ti chiede mai il tipo.
             ## I gesti
-            1. **Tocca**: si apre il riquadro per scrivere; la freccia salva, la X lo svuota
-            2. **Tieni premuto**: parli, e quello che dici finisce nel riquadro (non parte da solo)
+            1. **Tocca**: il + si apre nel riquadro per scrivere e diventa la freccia; tocca la freccia per salvare
+            2. **Tieni premuto**: parli, e quello che dici finisce nel riquadro (non parte mai da solo, prima lo rileggi)
             3. Tenendo premuto, scorri **in su** per bloccare la voce e lasciare il dito
-            4. Scorri **a sinistra** per annullare
+            4. Scorri **a sinistra** per annullare: il cestino diventa rosso
             ## Dove finisce
-            Sotto il riquadro ci sono Da fare, Appunti, Calendario e Abitudine: Canvas ne accende una da sola, tu la cambi con un tocco se serve.
+            Sotto il riquadro ci sono quattro gettoni: Da fare, Appunti, Calendario e Abitudine. Canvas ne accende uno da solo, tu lo cambi con un tocco se serve.
             | Scrivi | Diventa |
             | venerdì alle 20 cena da Luca | un evento in Agenda |
             | compleanno di Marta 12 marzo | una data che torna ogni anno |
             | ogni giorno leggere | un'abitudine |
+            | palestra 3 volte a settimana | un'abitudine con l'obiettivo della settimana |
             | comprare le lampadine | una cosa Da fare |
             | un testo su più righe | Appunti |
-            | un codice di spedizione | un pacco da seguire |
-            !!🔎 Mentre scrivi, sopra il riquadro compaiono le cose che hai già: toccane una per aprirla invece di rifarla.
+            | un codice di spedizione | un pacco da seguire in Agenda |
+            | un link di YouTube o Spotify | un video o un brano salvato per dopo |
+            !!✦ Mentre scrivi, sopra il riquadro compaiono le cose che hai già: toccane una per aprirla invece di rifarla.
+            ## Fagli una domanda
+            Se scrivi una domanda, il + risponde da solo con quello che c'è sul telefono, e un tasto Apri:
+            - quando ho il prossimo turno? quante ore ho lavorato questo mese?
+            - quando parte il treno? quanti giga mi restano?
+            - piove domani? quando scade la patente?
+            - dov'è il pacco? cosa ho sabato?
             ## Anche con una foto
             - Dal + aggiungi una foto: Canvas legge il testo
               - Biglietti, volantini, appunti scritti a mano
+              - Una carta d'identità o una patente diventa un documento, con la sua scadenza
               - Se non trova niente da fare, la foto diventa una nota
+            ## Riconosce le canzoni
+            Tieni premuto il + vicino alla musica senza dire niente: dopo qualche secondo Canvas riconosce il brano e lo mette nella playlist Spotify «Sentite da Canvas». Serve il token AudD in Impostazioni › Media.
             Dopo ogni salvataggio, nel fumetto in basso c'è _Annulla_: ~~la paura di sbagliare~~ si rimedia con un tocco.
-            Torna alla [Guida di Canvas](nota:${ids.hub})
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        val home = """
+            ${GuidePage.HOME.title}
+            La Home risponde a una domanda: **cosa mi serve sapere adesso?** In alto il saluto con il mese, a destra la rotella delle impostazioni.
+            ## Le card, dall'alto
+            | Card | Cosa mostra |
+            | Adesso | il meteo e le cose che contano ora: il prossimo impegno, la pioggia, quello scaduto |
+            | Media | quello che suona, o da dove riprendere |
+            | Agenda | oggi e domani, e quante cose restano fino a fine mese |
+            | Da fare | le cose da spuntare, le abitudini, le liste e gli appunti |
+            | SIM | giga, minuti, credito e quando si rinnova |
+            | Documenti | carta d'identità, patente e le loro scadenze |
+            | Dalla posta | le mail importanti non lette |
+            | News | le notizie nuove dall'ultima visita |
+            | Musica | mix, playlist, radio e podcast |
+            | Video | i nuovi video dei canali che segui |
+            !!✦ Una card vuota si nasconde da sola: se oggi non hai niente, OGGI sparisce e resta domani.
+            ## Come si usano
+            - **Tocca** il titolo o la card: diventa la sua pagina; Indietro la rimette al suo posto
+            - **Tieni premuta** una card per le sue scorciatoie, per esempio:
+              - Meteo: Aggiorna adesso, Cambia località
+              - News: Ascolta, Segna come lette
+              - Musica: Cronologia, Brani che ti piacciono, Radio, Podcast
+              - Video: Cronologia, Da vedere dopo
+            - Dalla sera, Adesso guarda già a domani
+            ## La riga arancione
+            Compare in cima solo quando c'è qualcosa da fare per te, con le parole giuste: «Rientra in Creators Pro», «Consenti l'agenda», «Attiva Compila da solo». Toccala e ti porta lì.
+            ## Sceglile tu
+            Impostazioni › Home › **Card della Home**: accendi o spegni ogni card e trascinale nell'ordine che vuoi. Ripristina rimette l'ordine iniziale.
+            > Dietro le pagine c'è l'alone: cambia con l'ora del giorno e con il cielo, se piove diventa grigio.
+            ${back(ids)}
             #guida
         """.trimIndent()
         val agenda = """
-            Agenda e Da fare
-            Un calendario solo per tutto: eventi, turni, treni, promemoria e pacchi.
+            ${GuidePage.AGENDA.title}
+            Un calendario solo per tutto: eventi del telefono, turni, treni, voli, promemoria con data, compleanni e pacchi.
             ## Come si legge
             - La linea a sinistra è il tempo, il segno {b:blu} è **adesso**
-            - Sotto OGGI c'è tutto quello di oggi, anche quello già finito
+            - Sotto OGGI c'è tutto quello di oggi, anche quello già finito, in ordine di ora
             - Gli eventi con l'ora si leggono come un treno: partenza, durata, arrivo
-            - Il mese mostra solo il mese in corso; per quelli prima scorri indietro
-            ## Cosa va dove
-            | Cosa | Dove la trovi |
-            | Ha una data | Agenda |
-            | Da fare, senza data | Da fare, in Home |
-            | Un'idea, un elenco | Appunti, in Home |
-            | Si ripete ogni giorno | in cima a Da fare |
-            !!🔥 Le abitudini contano i giorni di fila. Spuntata oggi, resta grigia fino a domani.
-            ## Appunti attaccati
-            Ogni evento, turno o treno ha il suo blocco **Appunti**: quello che scrivi lì compare nella riga dell'Agenda con 📝 e ti torna nella notifica.
+            - La riga in mezzo dice, in quest'ordine: stato, durata, luogo, con chi, se si ripete, l'avviso
+            - Un evento di più giorni ha due righe, Inizio e Fine, legate da una linea
+            - Il mese mostra solo il mese in corso
+            ## I segni piccoli
+            | Segno | Vuol dire |
+            | SETTIMANA 49 | comincia una settimana nuova (il numero è quello dell'anno) |
+            | 2 h libere | il tempo libero fra due impegni, da un'ora in su |
+            | pallino {r:rosso} | due cose nello stesso momento |
+            | libero | nelle settimane di turni, il giorno senza turno |
+            | ritorno | il treno di andata sa quando torni |
+            | Appunti | ci sono note attaccate a quell'evento |
+            ## Le pillole
+            - «Oggi ↑» o «Oggi ↓» compare quando ti allontani: un tocco e torni a oggi
+            - «↑ 2 nuove» quando arriva qualcosa sopra lo schermo
+            ## Tieni premuto una riga
+            Il fumetto cambia con quello che è:
+            - Promemoria: Fatto, Rimanda a domani, Importante, Modifica, Elimina
+            - Pacco: Traccia la spedizione (dentro Canvas), Segna consegnato
+            - Evento: Apri, Modifica (titolo, orario, luogo, avviso), Biglietto, Elimina
+            ## La pagina di un evento
+            In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Appunti**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
             > Per esempio "portare il caricabatterie" sul treno di domani mattina.
+            ## Treni e viaggi
+            Le mail di viaggio diventano un evento solo: «Treno per Roma», con carrozza e posto. Per i treni il ritardo arriva dal vivo, in arancione, con il binario. Prima di partire c'è la notifica che segue il viaggio fermata per fermata.
+            ## Compila da solo
+            Se lo attivi (Impostazioni › Agenda), Canvas legge le notifiche, gli SMS e la posta e mette in Agenda da solo pacchi in arrivo, scadenze, prenotazioni e rinnovi.
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        val todo = """
+            ${GuidePage.TODO.title}
+            Quello che non ha una data vive nella card **Da fare** della Home, in quest'ordine:
+            1. Le abitudini, in cima
+            2. Le cose da spuntare (le prime cinque, le altre con «altre N ›»)
+            3. Le liste delle note con voci aperte
+            4. Sotto una linea sottile: appunti, foto e video o brani salvati
+            ## Le cose da fare
+            - Il quadratino si spunta con un tocco, anche dal widget
+            - Sotto il nome, quando serve: il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in {a:arancio}, «da 12 giorni»
+            - Tieni premuto › **Importante**: sale in cima con un «!» arancione
+            - Due cose uguali lo dicono («c'è due volte») e nel fumetto compare **Unisci**
+            - Con una data diventa un promemoria e va in Agenda, con l'avviso
+            ## Le abitudini
+            | Cosa vedi | Vuol dire |
+            | il numero accanto | i giorni di fila |
+            | grigia | fatta oggi, torna domani |
+            | arancione | non ancora fatta, dopo le 20 |
+            Tieni premuta un'abitudine: Fatta oggi, Apri, Elimina. Nella sua pagina ci sono gli ultimi giorni e l'ora del promemoria.
+            ## L'archivio
+            Tocca il titolo DA FARE: si apre la pagina intera con tutto, anche quello fatto e archiviato.
             ## Prova la bacheca
             Le spunte sotto la bacheca diventano schede: tocca una scheda per spostarla in un'altra colonna.
             [bacheca]
             [ ] Scrivi "venerdì alle 20 cena da Luca" nel +
             [-] Tieni premuto un evento dell'Agenda
             [x] Apri la guida
-            Torna alla [Guida di Canvas](nota:${ids.hub})
+            ${back(ids)}
             #guida
         """.trimIndent()
         val notes = buildString {
-            appendLine("Le note, tutto quello che sanno fare")
-            appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato.")
+            appendLine(GuidePage.NOTES.title)
+            appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## La barra sopra la tastiera")
-            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, foto, vocale, disegno, sotto-nota")
+            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, foto, vocale, disegno, sotto-nota, un'altra nota")
             appendLine("2. Annulla e rifai")
             appendLine("3. Elenco puntato, numerato e spunte")
-            appendLine("4. **Aa** apre la riga dei formati, la tastiera si chiude con l'ultimo tasto")
+            appendLine("4. **Aa** apre la riga dei formati; l'ultimo tasto chiude la tastiera")
             appendLine("## I formati")
             appendLine("- **Grassetto**, _corsivo_, ~~barrato~~ ed ==evidenziato==")
             appendLine("- Testo colorato: {r:rosso}, {b:blu}, {v:verde}, {p:viola}; oppure lo sfondo: {A:arancio}, {G:giallo}")
@@ -214,52 +334,240 @@ object ExampleNotes {
             appendLine("## Le parti che si toccano")
             appendLine("- Una data a parole, come domani alle 9: un tocco e va in Agenda")
             appendLine("- Un codice come wifi: CanvasCasa24 si copia con un tocco")
-            appendLine("- Le #etichette raccolgono le note dello stesso tema")
-            appendLine("- Con @ colleghi un'altra nota o un evento, come la [Guida di Canvas](nota:${ids.hub})")
+            appendLine("- Le #etichette raccolgono le note dello stesso tema in una pagina")
+            appendLine("- Con @ colleghi un'altra nota o un evento, come la [Guida di Canvas](nota:${ids.getValue(GuidePage.HUB)})")
+            appendLine("- Un codice di spedizione diventa un pacco da seguire")
+            appendLine("- Le righe con un brano diventano una playlist su Spotify")
             if (chime.isNotEmpty()) {
                 appendLine("## Un vocale")
                 appendLine("[🎙 Audio 0:03](${NoteAudio.SCHEME}$chime)")
             }
-            appendLine("## E poi")
-            appendLine("‖ **Altro**, in basso: Ricordamelo sulla riga, il posto, le versioni di prima ‖ **Condividi**: PDF, copia, manda a qualcuno ‖")
+            appendLine("## Le foto")
+            appendLine("Il testo dentro le foto si legge e si cerca. Il fumetto di una foto: Ruota, Metti per prima (diventa la copertina), Copia il testo nella nota.")
+            appendLine("## Altro, in basso")
+            appendLine("| Voce | Cosa fa |")
+            appendLine("| Ricordamelo | un avviso sulla riga dove sei |")
+            appendLine("| Il posto | quando ci arrivi, la notifica con la lista |")
+            appendLine("| Cerca nella nota | le parole trovate si colorano |")
+            appendLine("| Vai a un titolo | salta a un titoletto |")
+            appendLine("| Ascolta | te la legge la voce delle News |")
+            appendLine("| Versioni | i testi di prima, da rimettere |")
+            appendLine("| Nel widget Nota | la nota sulla schermata del telefono |")
+            appendLine("| Duplica, Archivia | una copia nuova, o fuori dalla card |")
+            appendLine("‖ **Condividi**: PDF, copia, manda a qualcuno ‖ **Togli le fatte**: via le spunte già fatte ‖")
+            appendLine("## Note attaccate")
+            appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Appunti, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
             appendLine("[x] Una lista con tutte le spunte fatte non finisce in Da fare")
             appendLine("[x] Una con voci aperte sì, e da lì si spunta senza aprirla")
+            appendLine(back(ids))
             append("#guida")
         }
         val media = """
-            Musica, video e Cerca
+            ${GuidePage.MEDIA.title}
             ## Il player
-            Uno solo per tutto: Spotify, YouTube, radio e podcast passano dalla **stessa coda**.
-            - La card Riprendi, in Home, riparte da dove eri e dice cosa viene dopo
-            - Il mini player si sposta nei quattro angoli
-              - Spinto di lato diventa una linguetta sul bordo
-              - Trascinato sul + si chiude
-            - I titoli di YouTube restano nella lingua originale
+            Uno solo per tutto: Spotify, YouTube, radio e podcast passano dalla **stessa coda**. Suona una cosa alla volta.
+            - La card Media, in Home, riparte da dove eri e dice cosa viene dopo
+            - La coda è un foglio di vetro in basso: tiralo su per vederla tutta, trascina i brani per riordinarli
+            - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale, Salva nelle note
+            - Casuale e Ripeti (un brano o tutta la coda) stanno nel player
+            ## Il mini player
+            - Si sposta nei quattro angoli, spinto di lato diventa una linguetta sul bordo
+            - Trascinato sul + si chiude: non ha un tasto per chiudere
+            ## La musica
+            - Il testo della canzone con il tasto Testo; a volume zero compare da solo
+            - I mix Per te, Discover Weekly, Daily Mix e le radio dei brani (serve la chiave Last.fm)
+            - Le tue playlist: crea, rinomina, riordina e togli brani
+            - Le radio, con la sveglia che suona la tua stazione preferita
+            - I podcast che segui, con gli episodi salvati da ascoltare anche senza rete
+            ## I video di YouTube
+            | Cosa | Come |
+            | titoli | sempre nella lingua originale |
+            | qualità e velocità | Impostazioni del video, nel player |
+            | schermo intero | scorri in su sul video |
+            | volume | a schermo intero, su e giù col dito |
+            | pezzi da saltare | SponsorBlock li salta da solo, con «Non saltare» |
+            | il momento migliore | Vai al momento clou |
+            | Mi piace e Non mi piace | con la stima di quanti non piace |
+            | commenti, descrizione, correlati | sotto il video |
+            Le tue liste restano uguali fra Canvas e YouTube, nei due sensi. Le anteprime aspettano con il conto alla rovescia.
+            !!✦ Se esci dall'app mentre un video suona, resta in un riquadro sopra le altre app.
             ## Annota un minuto
-            Mentre guardi un video, nel fumetto del player c'è **Annota**: nasce una nota con il minuto, e toccandolo il video riparte da lì.
-            ## Cerca
-            Tira giù qualsiasi pagina e scrivi.
+            Mentre guardi o ascolti, nel fumetto del player c'è **Annota al minuto**: nasce una nota con il minuto, e toccandolo riparte da lì.
+            ## Da altre app
+            Un link di YouTube, un video o un audio condiviso con «Guarda in Canvas» si apre nel player di Canvas.
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        val news = """
+            ${GuidePage.NEWS.title}
+            Le News rispondono a una domanda: **cos'è successo da quando ho guardato l'ultima volta?**
+            - In cima le storie nuove, poi la riga ULTIMA VISITA e sotto quelle già viste
+            - Una storia raccoglie la stessa notizia da più giornali gratuiti: «ANSA, AGI e altre 2»
+            - Le notizie aperte diventano più chiare
+            ## Il lettore
+            Tocca una notizia: si legge dentro Canvas, senza pubblicità, con i minuti di lettura e «Le altre fonti su questa storia».
+            1. **Ascolta**: te la legge una voce italiana, scaricata sul telefono
+            2. Tieni premuto il testo › **Salva negli Appunti**: la frase va in una nota «Dalle news»
+            3. **Altro**: Aggiungi a una nota, Salva come PDF, Condividi
+            ## Tieni premuto
+            - una notizia: Ascolta, Segna come letta, Nascondi la fonte
+            - la card News in Home: Ascolta, Segna come lette
+            > In Impostazioni › News scegli la voce di lettura e le fonti da nascondere.
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        val search = """
+            ${GuidePage.SEARCH.title}
+            Tira giù qualsiasi pagina e scrivi: Cerca guarda **ovunque**.
             1. Le parole vanno in qualsiasi ordine, anche con un errore di battitura
-            2. Prima le tue cose (note, eventi, playlist), poi il resto
+            2. In cima il risultato migliore, poi i gruppi: prima le tue cose, poi il resto
             3. Capisce anche il tempo: domani, venerdì, marzo
+            4. Una riga sola di filtri per restringere: Agenda, Musica, Video, Posta…
             | Scrivi | Trovi |
             | luca cena | la cena da Luca, anche se hai scritto il contrario |
             | venerdì | tutto quello che hai venerdì |
             | spesa latte | la nota Spesa, sulla riga del latte |
-            !!↩️ Tornando indietro Cerca ricorda i risultati: non devi riscrivere niente.
-            Torna alla [Guida di Canvas](nota:${ids.hub})
+            | patente | il documento e la sua scadenza |
+            | notifiche | la riga giusta delle impostazioni |
+            ## Dove cerca
+            - Sul telefono: note (anche il testo nelle foto), Agenda, turni, posta, documenti, biglietti, etichette e persone, impostazioni
+            - In rete: Spotify, YouTube, radio e podcast; senza rete cerca solo sul telefono
+            !!✓ Tornando indietro Cerca ricorda i risultati, e a campo vuoto mostra le ricerche recenti e le cose aperte da poco.
+            ${back(ids)}
             #guida
         """.trimIndent()
-        fun note(id: Long, text: String, ago: Int, emoji: String?, photos: List<String> = emptyList(), cover: String? = null, pinned: Boolean = false) =
-            Note(id, text, now - ago * minute, pinned = pinned, createdAt = now - ago * minute, photos = photos, emoji = emoji, cover = cover)
-        return listOf(
-            note(ids.hub, hub, 0, NoteSymbols.GUIDE, photos = listOfNotNull(map.ifEmpty { null }), cover = cover.ifEmpty { null }, pinned = true),
-            note(ids.plus, plus, 1, NoteSymbols.PLUS),
-            note(ids.agenda, agenda, 2, NoteSymbols.CALENDAR),
-            note(ids.notes, notes, 3, NoteSymbols.NOTE),
-            note(ids.media, media, 4, NoteSymbols.MUSIC),
+        val mail = """
+            ${GuidePage.MAIL.title}
+            ## La posta
+            Canvas legge Gmail **solo in lettura**, direttamente, senza server in mezzo (serve la password per app di Google, in Impostazioni › Account).
+            - La card **Dalla posta** mostra solo le mail importanti non lette; si leggono dentro Canvas
+            - Dalle mail nuove escono da sole le cose da tenere: pacchi, scadenze, prenotazioni, viaggi, turni
+            ## I biglietti
+            Il QR di un biglietto arrivato per mail si salva sul telefono: nella pagina dell'evento c'è **Biglietto**, e la seconda volta si apre subito, anche senza rete.
+            ## I documenti
+            Fotografa un documento dal +: Canvas lo riconosce da solo.
+            ‖ **Riconosce**: carta d'identità, patente, tessera sanitaria, passaporto, libretto, assicurazione, permesso di soggiorno ‖ **Nella card**: fronte e retro, il numero, la scadenza ‖
+            Tieni premuto un documento: Mostra (a tutto schermo, fronte e retro), Copia il numero, Aggiungi la scadenza, PDF, Ruota.
+            !!✦ Il + risponde anche a «quando scade la patente?».
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        val accounts = """
+            ${GuidePage.ACCOUNTS.title}
+            ## La SIM
+            La card SIM legge WindTre da sola: giga, minuti, credito, roaming UE e il giorno del rinnovo.
+            - Dopo qualche giorno impara quanto usi e ti dice se **ti bastano** fino al rinnovo
+            - Il widget SIM mostra lo stesso anello sulla schermata
+            ## I turni
+            I turni di Creators Pro entrano in Agenda come «Turno su» e i nomi di chi lavora con te.
+            1. Nella pagina del turno: orari, colleghi, quanto hai venduto e guadagnato, il minimo garantito
+            2. Prima di iniziare arriva la notifica dal vivo, con i tasti per una sveglia di 5, 10 o 15 minuti
+            3. Durante il turno il guadagno cresce nella notifica
+            4. Chiedi al +: «quante ore ho lavorato questo mese?»
+            ## Gli account
+            Impostazioni › Account ha una riga per ogni collegamento: WindTre, Creators Pro, Gmail, Spotify, YouTube.
+            | Stato | Cosa fai |
+            | Collegato | niente, si aggiorna da solo |
+            | {a:Da sistemare} | Rientra o Ricollega, con un tocco |
+            | Da collegare | Collega |
+            !!✦ Se l'accesso scade, Canvas prova a rientrare da solo con i dati salvati nel telefono (cifrati). Solo se non ci riesce compare la riga arancione in Home.
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        val weather = """
+            ${GuidePage.WEATHER.title}
+            ## Il meteo
+            Tocca Adesso in Home: si apre la pagina del meteo con le prossime ore, i prossimi giorni, vento, umidità, indice UV, qualità dell'aria, alba e tramonto.
+            - Tieni premuto: Aggiorna adesso, Cambia località (la tua posizione o una città)
+            - La località si sceglie anche in Impostazioni › Home
+            ## Le notifiche
+            | Notifica | Quando |
+            | del mattino | all'ora che scegli: meteo, la giornata e le cose da fare |
+            | sta per piovere | dalle 7 alle 23, quando la pioggia è vicina |
+            | promemoria | all'ora dell'avviso, con Fatto e Rimanda |
+            | abitudine | all'ora del suo promemoria |
+            | viaggio dal vivo | prima e durante un treno o un volo, con ritardo e fermate |
+            | turno dal vivo | prima e durante il turno |
+            | appunti | dopo un evento, se è rimasto qualcosa da fare |
+            | posto | quando arrivi dove una nota ti aspetta |
+            | aggiornamento | quando c'è una versione nuova di Canvas |
+            > Ognuna si accende e si spegne in Impostazioni › Notifiche, dove c'è anche la sveglia con la radio.
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        val widgets = """
+            ${GuidePage.WIDGETS.title}
+            ## I widget
+            Tieni premuto sulla schermata del telefono › Widget › Canvas.
+            | Widget | Cosa mostra |
+            | Oggi | il meteo delle prossime ore e la prossima cosa |
+            | Agenda | oggi e i prossimi giorni |
+            | Da fare | cose da fare e abitudini, da spuntare col dito |
+            | Nota | una nota scelta, con le spunte |
+            | News | le storie nuove dall'ultima visita |
+            | SIM | giga rimasti e rinnovo |
+            | Meteo | la temperatura adesso e le prossime ore |
+            | Scrivi | scrivi o detta al volo, come il + |
+            Ogni riga di un widget apre la cosa giusta dentro Canvas.
+            ## Le scorciatoie
+            - Tieni premuta l'icona di Canvas: **Promemoria** e **Nota**
+            - Nella tendina in alto, le impostazioni rapide: «Promemoria al volo» e «Nota Canvas»
+            - Da qualsiasi app, Condividi › **Salva in Canvas**: un testo, un link o una foto finiscono dove servono
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        val settings = """
+            ${GuidePage.SETTINGS.title}
+            La rotella in alto nella Home. Qui ci sono solo le cose che si sistemano una volta.
+            ## Aspetto
+            - Tre temi: **Canvas**, **Material You** (i colori dello sfondo del telefono) e **Puro**; chiaro o scuro segue il telefono
+            - L'alone dietro le pagine: Spento, Fisso o Vivo (con il risparmio energetico torna Fisso)
+            ## Le sezioni
+            | Pagina | Cosa ci trovi |
+            | Home | quali card e in che ordine, la località del meteo |
+            | Agenda | Compila da solo: notifiche, SMS e posta |
+            | News | la voce di lettura e le fonti |
+            | Media | coda automatica, Musica simile, Riconosci canzoni, qualità e filtri dei video (Shorts, dirette, per membri), SponsorBlock, Scarica i salvati |
+            ## L'app
+            | Pagina | Cosa ci trovi |
+            | Notifiche | mattino, pioggia, viaggio e turno dal vivo, sveglia con la radio, aggiornamenti |
+            | Account | WindTre, Creators Pro, Gmail, Spotify, YouTube |
+            | Rete e backup | scarica solo col Wi-Fi, blocco pubblicità, esporta e ripristina il backup |
+            | Informazioni | le novità di ogni versione, gli aggiornamenti, le licenze |
+            !!✓ Canvas si aggiorna da sola: quando esce una versione nuova si chiude, si riapre aggiornata e ti dice cosa c'è di nuovo.
+            ${back(ids)}
+            #guida
+        """.trimIndent()
+        return mapOf(
+            GuidePage.HUB to hub, GuidePage.PLUS to plus, GuidePage.HOME to home, GuidePage.AGENDA to agenda,
+            GuidePage.TODO to todo, GuidePage.NOTES to notes, GuidePage.MEDIA to media, GuidePage.NEWS to news,
+            GuidePage.SEARCH to search, GuidePage.MAIL to mail, GuidePage.ACCOUNTS to accounts, GuidePage.WEATHER to weather,
+            GuidePage.WIDGETS to widgets, GuidePage.SETTINGS to settings,
         )
     }
+
+    /** La guida come note nuove: l'indice fissato in cima con disegno e copertina, poi le pagine in ordine. */
+    fun guide(ids: Map<GuidePage, Long>, now: Long, map: String, cover: String, chime: String): List<Note> {
+        val minute = 60_000L
+        val texts = guideTexts(ids, map, chime)
+        return GuidePage.entries.mapIndexed { i, p ->
+            val hub = p == GuidePage.HUB
+            Note(
+                ids.getValue(p), texts.getValue(p), now - i * minute, pinned = hub, createdAt = now - i * minute, emoji = p.symbol,
+                photos = if (hub) listOfNotNull(map.ifEmpty { null }) else emptyList(),
+                cover = if (hub) cover.ifEmpty { null } else null,
+            )
+        }
+    }
+
+    /**
+     * Le pagine della guida già sul telefono (2026-12-02): una nota con #guida il cui titolo è quello di adesso o
+     * quello della prima guida. Così si riscrivono al loro posto (stesso id, stessi link) invece di doppiarle.
+     */
+    fun guideOnPhone(notes: List<Note>): Map<GuidePage, Long> = GuidePage.entries.mapNotNull { p ->
+        notes.firstOrNull { n -> "#guida" in n.text && (n.plainTitle == p.title || (p.old != null && n.plainTitle == p.old)) }
+            ?.let { p to it.id }
+    }.toMap()
 
     /** Le due cose da fare senza data (quelle da spuntare in "Da fare"). */
     fun todos(firstId: Long, now: Long): List<TaskItem> = listOf(
@@ -293,36 +601,34 @@ object ExampleNotes {
         }
     }
 
-    /** La guida, una volta sola: se la cancella non torna. */
+    /**
+     * La guida, una volta per versione. La 2 (2026-12-02) riscrive al loro posto le pagine che ha già, mette a ognuna il
+     * suo simbolo e aggiunge quelle che mancano: anche a chi l'aveva cancellata, perché la guida nuova l'ha chiesta lui.
+     */
     private fun seedGuideOnce(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getBoolean(GUIDE_KEY, false)) {
-            if (prefs.getBoolean(GUIDE_FIX_KEY, false)) return
-            prefs.edit().putBoolean(GUIDE_FIX_KEY, true).apply()
-            runCatching {
-                NotesStore.init(context)
-                plusNoteToFix(NotesStore.data.value.notes)?.let { NotesStore.setNoteEmoji(it, NoteSymbols.PLUS) }
-            }
-            return
-        }
-        prefs.edit().putBoolean(GUIDE_KEY, true).putBoolean(GUIDE_FIX_KEY, true).apply()
+        if (prefs.getBoolean(GUIDE_V2_KEY, false)) return
+        prefs.edit().putBoolean(GUIDE_KEY, true).putBoolean(GUIDE_FIX_KEY, true).putBoolean(GUIDE_V2_KEY, true).apply()
         runCatching {
             NotesStore.init(context)
-            val base = System.nanoTime() + 100
-            val ids = GuideIds(base, base + 1, base + 2, base + 3, base + 4)
             val dir = File(context.filesDir, "note-photos").apply { mkdirs() }
             val map = runCatching { save(homeMap(), File(dir, "guida-home.jpg")) }.getOrDefault("")
-            val cover = runCatching { save(guideCover(), File(dir, "guida-copertina.jpg")) }.getOrDefault("")
             val chime = runCatching {
                 File(context.filesDir, "note-audio/guida-campanello.wav").apply { parentFile?.mkdirs(); writeBytes(chimeWav()) }.absolutePath
             }.getOrDefault("")
-            NotesStore.addExamples(guide(ids, System.currentTimeMillis(), map, cover, chime), emptyList())
+            val found = guideOnPhone(NotesStore.data.value.notes)
+            val base = System.nanoTime() + 100
+            val ids = GuidePage.entries.associateWith { p -> found[p] ?: (base + p.ordinal) }
+            val texts = guideTexts(ids, map, chime)
+            found.forEach { (p, id) ->
+                NotesStore.editNoteText(id) { texts.getValue(p) }
+                NotesStore.setNoteEmoji(id, p.symbol)
+            }
+            val cover = if (GuidePage.HUB in found) "" else runCatching { save(guideCover(), File(dir, "guida-copertina.jpg")) }.getOrDefault("")
+            val fresh = guide(ids, System.currentTimeMillis(), map, cover, chime).filter { it.id !in found.values }
+            if (fresh.isNotEmpty()) NotesStore.addExamples(fresh, emptyList())
         }
     }
-
-    /** La nota "Il tasto +" della guida con l'emoji vecchia, se c'è ancora (e lui non l'ha cambiata). */
-    fun plusNoteToFix(notes: List<Note>): Long? =
-        notes.firstOrNull { it.emoji == OLD_PLUS_EMOJI && it.text.startsWith("Il tasto +") && "#guida" in it.text }?.id
 
     /**
      * Il vocale della guida: tre note che salgono (do, mi, sol) e l'accordo, poco più di tre secondi. Un WAV fatto a mano
