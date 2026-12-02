@@ -153,6 +153,7 @@ object SpotifyPlayer : ExternalBackend {
         SpotifyAuth.init(context)
         if (webView != null) return
         val app = context.applicationContext
+        com.platinum20.dashboard.diag.DiagLog.event("web", "Spotify: si apre il player nascosto")
         webView = createMediaWebView(MutableContextWrapper(app), MediaService.SPOTIFY, blockAds = false) { null }.also {
             page++
             pageError = null

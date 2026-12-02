@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit
 class MailWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "MailWorker")
         MailStore.init(applicationContext)
         if (!MailStore.connected()) return Result.success()
         val result = runCatching { MailStore.sync(applicationContext) }

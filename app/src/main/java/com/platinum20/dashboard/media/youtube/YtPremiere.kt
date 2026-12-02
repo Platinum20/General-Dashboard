@@ -142,6 +142,7 @@ object YtPremiere {
 class PremiereReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     @SuppressLint("MissingPermission")
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "PremiereReminderWorker")
         val context = applicationContext
         val id = inputData.getString(KEY_ID) ?: return Result.success()
         if (!MorningWorker.canNotify(context)) return Result.success()

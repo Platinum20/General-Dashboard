@@ -82,6 +82,7 @@ object NoteNotify {
 class LeftoverWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     @SuppressLint("MissingPermission")
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "LeftoverWorker")
         val context = applicationContext
         NotesStore.init(context)
         val key = inputData.getString(KEY) ?: return Result.success()

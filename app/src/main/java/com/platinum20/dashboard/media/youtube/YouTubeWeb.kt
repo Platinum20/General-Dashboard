@@ -118,6 +118,8 @@ object YouTubeWeb {
         if (Regex("""[?&]hl=""").containsMatchIn(url)) url else url + (if ('?' in url) "&" else "?") + "hl=it&gl=IT"
 
     private suspend fun page(context: Context, path: String, requireLogin: Boolean): Page = lock.withLock {
+        // Una pagina intera di youtube.com in un WebView nascosto: costa CPU, nel registro per capire il calore.
+        com.platinum20.dashboard.diag.DiagLog.event("web", "YouTube nascosto: $path")
         val raw = withTimeoutOrNull(30_000) { withContext(Dispatchers.Main) { load(context.applicationContext, inItalian(SITE + path)) } }
             ?: throw IOException("YouTube non risponde, riprova")
         val page = withContext(Dispatchers.Default) { parse(raw) }
@@ -239,6 +241,8 @@ object YouTubeWeb {
 
     /** Apre la pagina del tuo account e la chiude alla fine di [block]; errore se non hai fatto l'accesso. */
     suspend fun <T> withAccount(context: Context, block: suspend (AccountPage) -> T): T = lock.withLock {
+        val started = android.os.SystemClock.elapsedRealtime()
+        com.platinum20.dashboard.diag.DiagLog.event("web", "YouTube nascosto: pagina dell'account (sync)")
         val webView = withTimeoutOrNull(40_000) { withContext(Dispatchers.Main) { open(context.applicationContext, inItalian("$SITE/feed/playlists")) } }
             ?: throw IOException("YouTube non risponde, riprova")
         try {
@@ -248,6 +252,7 @@ object YouTubeWeb {
             block(page)
         } finally {
             withContext(Dispatchers.Main + NonCancellable) { webView.stopLoading(); webView.destroy() }
+            com.platinum20.dashboard.diag.DiagLog.event("web", "YouTube nascosto chiuso dopo ${android.os.SystemClock.elapsedRealtime() - started} ms")
         }
     }
 

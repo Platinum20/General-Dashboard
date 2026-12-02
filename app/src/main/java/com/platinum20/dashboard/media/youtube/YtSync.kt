@@ -461,6 +461,7 @@ object YtSync {
         sent[id] = state
         writeWatched(p, sent)
         if (!active()) return
+        com.platinum20.dashboard.diag.DiagLog.event("sync", "segno su YouTube il punto ${positionMs / 1000}s di $id")
         scope.launch {
             mutex.withLock {
                 runCatching {

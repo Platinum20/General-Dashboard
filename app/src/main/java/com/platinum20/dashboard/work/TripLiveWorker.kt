@@ -46,6 +46,7 @@ import java.util.concurrent.TimeUnit
 class TripLiveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "TripLiveWorker")
         val context = applicationContext
         AppSettings.init(context)
         // L'ultimo ritardo letto, anche da un giro precedente o prima di un riavvio: senza rete restano quegli orari.

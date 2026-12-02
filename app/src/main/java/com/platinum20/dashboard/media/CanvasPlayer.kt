@@ -496,6 +496,7 @@ object CanvasPlayer {
         com.platinum20.dashboard.news.RecapSpeaker.pause()
     }
 
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun build(context: Context): ExoPlayer = ExoPlayer.Builder(context)
         // Si parte dalla qualità più alta e si scende solo se la rete non regge (stima iniziale alta).
         .setBandwidthMeter(DefaultBandwidthMeter.Builder(context).setInitialBitrateEstimate(20_000_000).build())
@@ -516,6 +517,8 @@ object CanvasPlayer {
         .build()
         .also { player ->
             exo = player
+            // Decoder, risoluzione, superficie e fotogrammi persi nel registro per il debug.
+            player.addAnalyticsListener(com.platinum20.dashboard.diag.DiagExo)
             player.addListener(object : Player.Listener {
                 override fun onEvents(player: Player, events: Player.Events) = publish()
 

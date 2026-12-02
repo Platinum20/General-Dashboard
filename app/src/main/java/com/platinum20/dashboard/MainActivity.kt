@@ -316,6 +316,27 @@ class MainActivity : ComponentActivity() {
         (com.platinum20.dashboard.ui.screens.FullscreenVolume.active &&
             com.platinum20.dashboard.ui.screens.FullscreenVolume.isVolumeKey(keyCode)) || super.onKeyUp(keyCode, event)
 
+    /**
+     * Registro per il debug: app in primo piano o no, e quanti fotogrammi disegna la finestra (FrameMetrics
+     * conta quelli fatti, non ne chiede altri: un'animazione che non si ferma mai si vede da qui).
+     */
+    private fun watchForDiag() {
+        val frames = android.view.Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
+            com.platinum20.dashboard.diag.DiagLog.frame(metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION))
+        }
+        val handler = android.os.Handler(android.os.HandlerThread("CanvasDiagFrames").apply { start() }.looper)
+        lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_START -> com.platinum20.dashboard.diag.DiagLog.setForeground(true)
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> com.platinum20.dashboard.diag.DiagLog.setForeground(false)
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> runCatching { window.addOnFrameMetricsAvailableListener(frames, handler) }
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> runCatching { window.removeOnFrameMetricsAvailableListener(frames) }
+                androidx.lifecycle.Lifecycle.Event.ON_DESTROY -> handler.looper.quitSafely()
+                else -> Unit
+            }
+        })
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Un solo caricatore di immagini che sa anche fare i fotogrammi dei video del telefono (1.493).
@@ -323,6 +344,8 @@ class MainActivity : ComponentActivity() {
             coil3.ImageLoader.Builder(ctx).components { add(coil3.video.VideoFrameDecoder.Factory()) }.build()
         }
         AppSettings.init(this)
+        com.platinum20.dashboard.diag.DiagLog.init(this)
+        watchForDiag()
         com.platinum20.dashboard.trips.TrainLive.init(this)
         // Le note di esempio (2026-11-24): una volta sola, per vedere Home e editor pieni.
         com.platinum20.dashboard.notes.ExampleNotes.seedOnce(this)
@@ -1130,7 +1153,15 @@ private fun AppRoot(openRequest: OpenRequest?, onOpenHandled: () -> Unit) {
     val navController = rememberNavController()
     DisposableEffect(navController) {
         tourNavigate = { navController.navigate(it) }
-        onDispose { tourNavigate = null }
+        // Le pagine aperte nel registro per il debug: quale pagina c'era quando il telefono scaldava.
+        val diag = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+            com.platinum20.dashboard.diag.DiagLog.event("pagina", destination.route.orEmpty())
+        }
+        navController.addOnDestinationChangedListener(diag)
+        onDispose {
+            tourNavigate = null
+            navController.removeOnDestinationChangedListener(diag)
+        }
     }
     val context = LocalContext.current
     // Link, pagine e calendario si aprono sempre dentro l'app.

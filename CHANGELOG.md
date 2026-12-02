@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.692.0
+**Registro per il debug**
+- In Impostazioni › Informazioni c'è il Registro per il debug: Canvas segna cosa fa (pagine aperte, video, lavori in sottofondo) e ogni 15 secondi la temperatura della batteria, quanto lavora il processore e quanti fotogrammi disegna
+- Toccalo per salvarlo nei Download o mandarlo: serve a capire perché YouTube scalda il telefono
+- Svuota lo fa ripartire da zero, così la prova contiene solo quello che conta
+
 ## 1.691.0
 **Mi piace, Salvati e Cronologia uno accanto all'altro**
 - In cima alla Home di Spotify e di YouTube, Mi piace, Salvati e Cronologia sono tre copertine quadrate come i mix, una accanto all'altra

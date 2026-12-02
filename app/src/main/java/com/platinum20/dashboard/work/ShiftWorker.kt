@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit
 class ShiftWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "ShiftWorker")
         ShiftStore.init(applicationContext)
         if (!ShiftStore.linked.value) {
             cancel(applicationContext)
