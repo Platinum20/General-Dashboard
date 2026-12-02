@@ -1,5 +1,8 @@
 package com.platinum20.dashboard.ui.screens
 
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Gradient
 import androidx.compose.foundation.background
@@ -632,7 +635,7 @@ private fun DiagLogItem() {
     fun notice(text: String) = com.platinum20.dashboard.capture.CaptureFeedback.show(
         com.platinum20.dashboard.capture.CaptureNotice(
             com.platinum20.dashboard.capture.CaptureMode.NOTE, text, undo = null,
-            icon = androidx.compose.material.icons.Icons.Outlined.Share, fly = false,
+            icon = Icons.Outlined.Share, fly = false,
         ),
     )
     fun export(then: (String) -> Unit) {
@@ -644,20 +647,20 @@ private fun DiagLogItem() {
     val open = {
         ActionBubble.show(
             BubbleHead("Registro", "per il debug"),
-            act(BubbleGroup.SEGNA, androidx.compose.material.icons.Icons.Outlined.SaveAlt, "Salva nei Download", "un file .txt da allegare in chat") {
+            act(BubbleGroup.SEGNA, Icons.Outlined.SaveAlt, "Salva nei Download", "un file .txt da allegare in chat") {
                 export { text ->
                     val where = saveTextToDownloads(context, stampedName("canvas-registro"), text)
                     notice(if (where != null) "Salvato in " + where.substringAfterLast('/') else "Non sono riuscito a salvarlo")
                 }
             },
-            act(BubbleGroup.METTI, androidx.compose.material.icons.Icons.Outlined.Share, "Manda a…", "WhatsApp, Gmail e le altre app") {
+            act(BubbleGroup.METTI, Icons.Outlined.Share, "Manda a…", "WhatsApp, Gmail e le altre app") {
                 export { text -> runCatching { shareTextFile(context, stampedName("canvas-registro"), text) } }
             },
             Slot.clear(confirm = "Tocca ancora: il registro ricomincia da zero") { com.platinum20.dashboard.diag.DiagLog.clear() },
         )
     }
     SettingsItem(
-        icon = androidx.compose.material.icons.Icons.Outlined.BugReport,
+        icon = Icons.Outlined.BugReport,
         accent = TileAccent.NEUTRAL,
         title = "Registro per il debug",
         subtitle = SettingsLines.DIAG,
