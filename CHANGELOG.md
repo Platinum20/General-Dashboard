@@ -2,7 +2,7 @@
 
 ## 1.690.0
 **Niente più pubblicità in Compila da solo**
-- Le pubblicità (Black Friday, offerte, omaggi, sconti, inviti e premi) non vengono più rilevate: né dalle notifiche, né dagli SMS, né dalla posta
+- Le pubblicità (Black Friday, omaggi, sconti, gratis, "invita e guadagna") non vengono più rilevate: né dalle notifiche, né dagli SMS, né dalla posta
 - Le mail delle banche e delle app di pagamento (come Revolut e Conio) non si leggono più, come già succedeva per le loro notifiche
 - In Impostazioni › Compila da solo restano solo le cose aggiunte davvero, ognuna con Togli: gli scartati non si vedono più
 

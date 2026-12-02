@@ -190,8 +190,8 @@ object Extractor {
 
     /** Oggetti da pubblicità: offerte e inviti non sono scadenze vere ("Il Black Friday è quasi arrivato"). */
     private val promoWords = rx(
-        "black friday|cyber monday|gratis|omaggio|in regalo|scont[oi]|offert[ae]|promo(?:zion[ei])?|coupon|cashback|" +
-            "invit[oa]|invita|guadagna|vantaggi|esclusiv[oa]|\\d+ ?%"
+        "black friday|cyber monday|gratis|omaggio|in regalo|scont[oi]|promo(?:zion[ei])?|coupon|cashback|" +
+            "invita|guadagna|vantaggi|\\d+ ?%"
     )
 
     /** Vero se il titolo o l'oggetto è quello di una pubblicità: non diventa una data. */
