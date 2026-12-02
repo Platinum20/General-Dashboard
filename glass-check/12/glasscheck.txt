@@ -1,0 +1,45 @@
+
+com.platinum20.dashboard.GlassListCheck:.
+
+Time: 21.413
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.GlassDeviceCheck:..
+
+Time: 93.017
+
+OK (2 tests)
+
+
+
+---- log
+--------- beginning of main
+12-02 14:02:18.925  1069  1761 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:19.300  1069  1761 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:20.106   831   883 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:22.165  1069  1761 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:24.628   831   883 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:25.656  1069  1761 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:25.666  1069  1761 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:28.907  1069  1761 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:30.249  1069  1761 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:35.318   831   883 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:02:44.526  3488  3860 I GlassCheck: shot a-1-in-cima
+12-02 14:02:47.218  3488  3860 I GlassCheck: shot a-2-scorsa
+12-02 14:02:50.529  3488  3860 I GlassCheck: shot b-1-in-cima
+12-02 14:02:52.675  3488  3860 I GlassCheck: shot b-2-scorsa
+12-02 14:02:55.254  3488  3860 I GlassCheck: shot c-1-in-cima
+12-02 14:02:57.585  3488  3860 I GlassCheck: shot c-2-scorsa
+12-02 14:02:58.608  3488  3860 I GlassCheck: list done
+12-02 14:03:31.574  4759  4937 I GlassCheck: shot 10-plus-vuoto
+12-02 14:03:43.818  4759  4937 I GlassCheck: shot 11-plus-prova
+12-02 14:04:00.944  4759  4937 I GlassCheck: shot 12-plus-evento
+12-02 14:04:03.666  4759  4937 I GlassCheck: composer done
+12-02 14:04:29.973  4759  4937 I GlassCheck: shot 01-home
+12-02 14:04:33.780  4759  4937 I GlassCheck: shot 02-bubble
+12-02 14:04:33.780  4759  4937 I GlassCheck: bubble shown, app alive
+12-02 14:04:36.015  4759  4937 I GlassCheck: shot 03-after
+12-02 14:04:36.016  4759  4937 I GlassCheck: done
