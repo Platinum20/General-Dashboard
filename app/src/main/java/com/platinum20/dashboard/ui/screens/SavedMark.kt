@@ -13,16 +13,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 
 /**
- * Il segno unico di «salvato» (Antonio 2 dic): il segnalibro, lo stesso del tasto Salva. Vale per i brani
- * salvati su Spotify, le radio preferite, le notizie e i video salvati; niente più cuori.
+ * Il segno di «salvato» (Antonio 2 dic): il segnalibro, lo stesso del tasto Salva; quello che salvi finisce in
+ * Appunti. Il «mi piace» (Spotify, YouTube, radio preferite) resta il cuore e resta nella sua sezione.
  */
 object SavedMark {
     /** Il nome del segno dentro una riga di testo (AnnotatedString con [inline]). */
@@ -44,16 +38,3 @@ private fun BookmarkGlyph() {
     Icon(Icons.Filled.Bookmark, contentDescription = "salvato", tint = LocalContentColor.current, modifier = Modifier.fillMaxSize())
 }
 
-/** Il segnalibro sulla copertina (brani salvati), sullo stesso fondo scuro degli altri segni delle copertine. */
-@Composable
-fun SavedBadge(modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Box(
-        modifier
-            .padding(4.dp)
-            .size(18.dp)
-            .background(Color.Black.copy(alpha = 0.66f), CircleShape),
-        contentAlignment = androidx.compose.ui.Alignment.Center,
-    ) {
-        Icon(Icons.Filled.Bookmark, contentDescription = "salvato", tint = Color.White, modifier = Modifier.size(12.dp))
-    }
-}

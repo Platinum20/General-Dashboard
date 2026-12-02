@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -147,7 +147,7 @@ private fun StationLine(station: RadioStation, now: RadioNow?) {
             RadioStore.toggleFavorite(station)
         }) {
             Icon(
-                if (favorite) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 contentDescription = if (favorite) "Togli dalle preferite" else "Aggiungi alle preferite",
                 tint = if (favorite) accent else MaterialTheme.colorScheme.onSurfaceVariant,
             )

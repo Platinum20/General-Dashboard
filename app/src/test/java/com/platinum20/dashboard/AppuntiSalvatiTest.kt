@@ -1,0 +1,24 @@
+package com.platinum20.dashboard
+
+import com.platinum20.dashboard.capture.SavedLink
+import com.platinum20.dashboard.capture.SavedLinks
+import com.platinum20.dashboard.notes.Note
+import com.platinum20.dashboard.ui.screens.LooseKind
+import com.platinum20.dashboard.ui.screens.articleItem
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Gli articoli salvati dalle News compaiono anche in Appunti (Antonio 2 dic): titolo, fonte, foto. */
+class AppuntiSalvatiTest {
+    @Test
+    fun articoloSalvatoInAppunti() {
+        val article = SavedLink.Article("https://www.ansa.it/a.html", "ANSA", "Il treno nuovo", "https://img/x.jpg")
+        val note = Note(7, SavedLinks.noteText(article), updatedAt = 1)
+        val entry = SavedLinks.toRead(listOf(note)).single()
+        val item = articleItem(entry)
+        assertEquals(LooseKind.SAVED, item.kind)
+        assertEquals("Il treno nuovo", item.title)
+        assertEquals("ANSA", item.line)
+        assertEquals("https://img/x.jpg", item.image)
+    }
+}

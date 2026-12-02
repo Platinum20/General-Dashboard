@@ -139,10 +139,11 @@ internal fun LaterCard(
     val haptic = rememberHaptic()
     val rowActions = rememberRowActions()
     val (savedOpen, savedLong) = rememberSavedTaps()
+    val (articleOpen, articleLong) = rememberArticleTaps()
     val rowFor: @Composable (LooseItem) -> Unit = { item ->
         val onClick = {
             haptic(Haptic.TICK)
-            item.saved?.let(savedOpen) ?: item.row?.let(open)
+            item.saved?.let(savedOpen) ?: item.article?.let(articleOpen) ?: item.row?.let(open)
             Unit
         }
         LooseRow(
@@ -150,7 +151,7 @@ internal fun LaterCard(
             scope = SharedRows.HOME,
             onClick = onClick,
             // Tenendo premuto: il fumetto con le sue azioni, come nel Calendario (Antonio, 2026-11-12).
-            onLongClick = { item.saved?.let { haptic(Haptic.LONG_PRESS); savedLong(it) } ?: item.row?.let { haptic(Haptic.LONG_PRESS); rowActions(it) } ?: onClick() },
+            onLongClick = { item.saved?.let { haptic(Haptic.LONG_PRESS); savedLong(it) } ?: item.article?.let { haptic(Haptic.LONG_PRESS); articleLong(it) } ?: item.row?.let { haptic(Haptic.LONG_PRESS); rowActions(it) } ?: onClick() },
             onTick = item.row?.task?.let { task -> { haptic(Haptic.TICK); NotesStore.toggleTask(task.id) } },
         )
     }
@@ -475,6 +476,20 @@ private fun rememberSavedTaps(): Pair<(SavedLinks.Later) -> Unit, (SavedLinks.La
     }
 }
 
+/** Un articolo salvato in Appunti: tocco = si apre nel lettore (ed esce dai salvati, con Annulla), tieni premuto = il fumetto della notizia. */
+@Composable
+private fun rememberArticleTaps(): Pair<(SavedLinks.ToRead) -> Unit, (SavedLinks.ToRead) -> Unit> {
+    val context = LocalContext.current
+    val inApp = LocalInAppNav.current
+    return remember(context, inApp) {
+        val read: (SavedLinks.ToRead) -> Unit = { entry ->
+            SavedLinks.open(context, entry.article) { inApp?.openRoute?.invoke(it) }
+            SavedLinks.forget(entry.note, "Letto: tolto dai salvati")
+        }
+        Pair(read, { entry: SavedLinks.ToRead -> savedArticleActions(context, entry) { read(entry) } })
+    }
+}
+
 private fun looseIcon(item: LooseItem) = when (item.kind) {
     LooseKind.PARCEL -> Icons.Outlined.Inventory2
     LooseKind.SAVED -> Icons.Rounded.PlayArrow
@@ -508,6 +523,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     val openItem = rememberOpenItem()
     val rowActions = rememberRowActions()
     val (savedOpen, savedLong) = rememberSavedTaps()
+    val (articleOpen, articleLong) = rememberArticleTaps()
     val haptic = rememberHaptic()
     // Si apre sulla linea ADESSO: sopra c'è il passato, come nel Calendario.
     val marker = groups.sumOf { it.items.size + 1 }
@@ -517,8 +533,8 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     val rowFor: @Composable (LooseItem) -> Unit = { item ->
         LooseRow(
             item,
-            onClick = { haptic(Haptic.TICK); item.saved?.let(savedOpen) ?: item.row?.let(open) },
-            onLongClick = { haptic(Haptic.LONG_PRESS); item.saved?.let(savedLong) ?: item.row?.let(rowActions) },
+            onClick = { haptic(Haptic.TICK); item.saved?.let(savedOpen) ?: item.article?.let(articleOpen) ?: item.row?.let(open) },
+            onLongClick = { haptic(Haptic.LONG_PRESS); item.saved?.let(savedLong) ?: item.article?.let(articleLong) ?: item.row?.let(rowActions) },
             onTick = item.row?.task?.let { task -> { haptic(Haptic.TICK); NotesStore.toggleTask(task.id) } },
         )
     }
