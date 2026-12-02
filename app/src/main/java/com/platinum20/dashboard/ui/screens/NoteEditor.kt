@@ -697,7 +697,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                         .padding(start = 4.dp, end = 24.dp, top = 4.dp),
                 ) {
                     // Col nome della pagina dove si torna; mentre si cerca nella nota la casella prende il posto.
-                    if (finding == null) BackArrow(onBack) else IconButton(onClick = onBack) {
+                    if (finding != null) IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
                     }
                     finding?.let { query ->
@@ -729,8 +729,16 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                     // "Salvata ora" entra dal basso e quella di prima esce in alto (2026-11-24, proposta 4); mentre detti il
                     // testo cambia sul posto, senza movimento a ogni parola.
                     val metaKey = when { dictation.listening -> "detta"; recordingSince != null -> "registra"; arranging -> "ordine"; justSaved -> "salvata"; else -> "nota" }
-                    if (finding == null) androidx.compose.animation.AnimatedContent(
+                    // La riga sta a destra sulla riga della freccia (Antonio 2 dic), come nelle altre pagine.
+                    if (finding == null) Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                    ) {
+                    BackArrow(onBack)
+                    androidx.compose.animation.AnimatedContent(
                         targetState = metaKey to meta.uppercase(),
+                        modifier = Modifier.weight(1f).padding(start = 12.dp),
+                        contentAlignment = Alignment.CenterEnd,
                         contentKey = { it.first },
                         transitionSpec = {
                             (androidx.compose.animation.fadeIn(Motion.settle()) + androidx.compose.animation.slideInVertically(Motion.settle()) { it / 2 }) togetherWith
@@ -744,8 +752,10 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                             color = if (dictation.listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 10.dp),
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                    }
                     }
                 }
             },

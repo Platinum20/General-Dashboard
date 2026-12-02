@@ -367,7 +367,8 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
                         MediaTile(
                             tile, wide = false, image = track.image, title = track.title, author = track.subtitle.substringBefore(" · "),
                             date = null, mark = MediaMarks.of(track),
-                            click = Modifier.clickable { playTracks(context, similarTracks, track) },
+                            // Tieni premuto = come le altre file (Antonio 2 dic: qui non faceva niente).
+                            click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.spotify(track) }) { playTracks(context, similarTracks, track) },
                         )
                     }
                 }

@@ -899,6 +899,8 @@ internal data class LooseItem(
     val saved: com.platinum20.dashboard.capture.SavedLinks.Later? = null,
     /** Il simbolo della nota (2026-12-02): si disegna nel riquadro a sinistra, non più davanti al titolo. */
     val symbol: String? = null,
+    /** Un articolo salvato dalle News (Antonio 2 dic): sta anche in Appunti, con la sua foto; si apre nel lettore. */
+    val article: com.platinum20.dashboard.capture.SavedLinks.ToRead? = null,
     /** La riga sotto in arancio: una cosa da fare con data già passata ("Ieri alle 09:00"). */
     val urgent: Boolean = false,
     /** Importante (idea 10): «!» arancio davanti al nome, in cima alle cose da fare. */
@@ -985,9 +987,13 @@ internal fun looseItems(groups: List<DueDay>, notes: List<com.platinum20.dashboa
         rows.mapNotNull { r -> r.note?.takeIf { it.archivedAt == null }?.let { r to it } }.forEach { (r, n) ->
             add((n.pinned to n.createdAt) to noteItem(r, n))
         }
-        // I media salvati (2026-11-21, Antonio): oltre che in Media anche in Appunti, con la copertina. Gli articoli restano in News.
+        // I media salvati (2026-11-21, Antonio): oltre che in Media anche in Appunti, con la copertina. Dal 2 dic anche
+        // gli articoli salvati dalle News: tutto quello che salvi finisce qui.
         com.platinum20.dashboard.capture.SavedLinks.later(notes.filter { it.archivedAt == null }).forEach { l ->
             add((l.note.pinned to l.note.createdAt) to savedItem(l))
+        }
+        com.platinum20.dashboard.capture.SavedLinks.toRead(notes.filter { it.archivedAt == null }).forEach { a ->
+            add((a.note.pinned to a.note.createdAt) to articleItem(a))
         }
     }.sortedWith(compareByDescending<Pair<Pair<Boolean, Long>, LooseItem>> { it.first.first }.thenByDescending { it.first.second }).map { it.second }
     return (todo.filter { !it.done } + dated + todo.filter { it.done }).distinctBy { it.key }.pinnedFirst()
@@ -1024,6 +1030,11 @@ private fun savedItem(l: com.platinum20.dashboard.capture.SavedLinks.Later): Loo
     "saved-${l.note.id}", LooseKind.SAVED, l.item.title.ifBlank { LaterText.subtitle(l.item) }, LaterText.subtitle(l.item),
     image = l.item.coverImage(),
     pinned = l.note.pinned, saved = l,
+)
+
+internal fun articleItem(a: com.platinum20.dashboard.capture.SavedLinks.ToRead): LooseItem = LooseItem(
+    "article-${a.note.id}", LooseKind.SAVED, a.article.title.ifBlank { a.article.source }, a.article.source.ifBlank { "Articolo" },
+    image = a.article.image, pinned = a.note.pinned, article = a,
 )
 
 /** La card "Da fare" (1.532, Antonio): solo le cose da spuntare. */

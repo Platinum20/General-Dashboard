@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -108,24 +109,18 @@ fun ArticleScreen(
         topBar = {
             Column {
                 TopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                sourceName,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                            )
-                            Text(
-                                pageTitle?.takeIf { it.isNotBlank() } ?: Uri.parse(currentUrl).host.orEmpty(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    },
+                    // La fonte a destra sulla riga della freccia, su una riga (Antonio 2 dic).
+                    title = {},
                     navigationIcon = { BackArrow(onBack) },
                     actions = {
+                        Text(
+                            sourceName.ifBlank { pageTitle?.takeIf { it.isNotBlank() } ?: Uri.parse(currentUrl).host.orEmpty() },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 200.dp).padding(start = 8.dp),
+                        )
                         IconButton(onClick = { shareLink(context, currentUrl, pageTitle) }) {
                             Icon(Icons.Outlined.Share, contentDescription = "Condividi")
                         }

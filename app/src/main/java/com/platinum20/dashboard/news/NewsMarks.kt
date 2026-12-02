@@ -48,8 +48,11 @@ object NewsMarks {
         if (opinion(item)) "Opinione" else topic(item),
         local(item)?.let { "⌖ $it" },
         "▶ video".takeIf { video(item) },
-        "salvata".takeIf { saved },
+        SAVED.takeIf { saved },
     )
 
     const val LIVE = "● diretta"
+
+    /** La parola che nella riga diventa il segnalibro. */
+    const val SAVED = "salvata"
 }

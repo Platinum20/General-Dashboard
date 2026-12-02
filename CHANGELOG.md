@@ -1,10 +1,21 @@
 # Changelog
 
-## 1.685.0
+## 1.686.0
 **Simboli delle note tutti uguali e in colonna**
 - I simboli delle note sono icone dello stesso stile, a contorno e della stessa misura: niente più segni pieni accanto a segni vuoti
-- Nelle sotto-note, nel titolo, nei riquadri e nella card Da fare il simbolo sta in un riquadro di larghezza fissa, così i titoli partono tutti dallo stesso punto
+- Nelle sotto-note, nel titolo, nei riquadri e in Appunti il simbolo sta in un riquadro di larghezza fissa, così i titoli partono tutti dallo stesso punto
 - «SIM, turni e account» ha l'icona della SIM; News ha il suo giornale, diverso da Lavoro
+
+## 1.685.0
+**Appunti, segnalibro e righe in alto**
+- «Da fare» si chiama «Appunti»: dentro ci sono le cose da fare, le abitudini, le liste, le note e tutto quello che salvi
+- Anche gli articoli salvati dalle News compaiono in Appunti, con la foto; toccandoli si aprono nel lettore
+- Salva = segnalibro (finisce in Appunti), mi piace = cuore (resta nella sua sezione): nelle News «salvata» è il segnalibro
+- Nelle bolle di video, radio e brani Spotify la stessa riga «Mi piace» col cuore; nei brani Spotify è nuova e li mette in «Brani che ti piacciono»
+- La Guida di Canvas si aggiorna da sola con i nomi e i segni nuovi
+- Note, eventi, pacchi e articoli: la riga piccola che dice cosa è sta a destra sulla riga della freccia; il titolo resta com'è
+- La freccia in alto ha il colore del tema anche nelle note e nei dettagli (col tema scuro era nera)
+- Scopri di Spotify: tenendo premuto un brano di «Brani simili» lo salvi, come nelle altre file
 
 ## 1.684.0
 **Tutto sulla riga della freccia**

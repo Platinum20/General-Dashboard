@@ -91,15 +91,17 @@ internal fun DetailPage(
                     .padding(start = 4.dp, end = 24.dp, top = 4.dp),
             ) {
                 // Accanto alla freccia il nome della pagina dove si torna (idea R3-29): "‹ Agenda", "‹ Cerca".
-                BackArrow(onBack)
-                meta?.let {
+                // La riga di cosa è («TRENO · DALLA MAIL») sta a destra sulla riga della freccia (Antonio 2 dic).
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    BackArrow(onBack)
                     Text(
-                        it.uppercase(),
+                        meta?.uppercase().orEmpty(),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 20.dp, top = 4.dp),
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f).padding(start = 12.dp),
                     )
                 }
                 topExtra?.invoke()
@@ -169,7 +171,8 @@ fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: android
             Icon(
                 icon ?: Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = back?.let { "Torna a $it" } ?: "Indietro",
-                tint = if (tint == Color.Unspecified) androidx.compose.material3.LocalContentColor.current else tint,
+                // Fuori da una TopAppBar il colore del contenuto è nero anche col tema scuro: la freccia usa l'inchiostro del tema.
+                tint = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint,
             )
         }
         back?.let {
