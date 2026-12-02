@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit
  * Rilegge la SIM con l'app chiusa, ogni 3 ore ([SimStore.KEEP_MS]), quando Android lo permette.
  * Niente più sveglia a riposo né lettura ogni mezz'ora per tenere viva la sessione: se scade, Canvas
  * rientra da sola ([com.platinum20.dashboard.net.AutoLogin]). Era la voce più pesante sulla batteria.
- * I turni li rilegge [ShiftWorker]. Con l'accesso scaduto si riprova da soli ogni 6 ore ([WindTreLink.shouldRead]).
+ * I turni li rilegge [ShiftWorker]. Con l'accesso scaduto si riprova da soli al massimo ogni 12 ore ([WindTreLink.shouldRead], [WindTreAuto]).
  */
 class KeepAliveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
