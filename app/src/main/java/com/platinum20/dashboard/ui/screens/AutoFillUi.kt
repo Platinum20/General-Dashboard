@@ -266,9 +266,10 @@ fun AutoFillScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            val recent = items.filter { it.state != SuggestionState.PENDING }.take(15)
+            // Solo quello che è entrato davvero: gli scartati restano nascosti (servono solo a non riproporli).
+            val recent = items.filter { it.state == SuggestionState.ADDED }.take(15)
             if (recent.isNotEmpty()) {
-                item { SettingsHeader("Ultimi trovati") }
+                item { SettingsHeader("Ultimi aggiunti") }
                 item {
                     SettingsGroup {
                         recent.forEachIndexed { index, s ->
@@ -276,8 +277,8 @@ fun AutoFillScreen(onBack: () -> Unit) {
                             SettingsItem(
                                 icon = s.found.icon(),
                                 title = SuggestionText.title(s.found),
-                                subtitle = (if (s.state == SuggestionState.ADDED) "Aggiunto · " else "Ignorato · ") + SuggestionText.detail(s),
-                                trailing = if (s.state == SuggestionState.ADDED && s.ref != null) {
+                                subtitle = SuggestionText.detail(s),
+                                trailing = if (s.ref != null) {
                                     { DangerButton(onClick = { AutoFill.undo(s.id) }) { Text("Togli") } }
                                 } else null,
                             )
