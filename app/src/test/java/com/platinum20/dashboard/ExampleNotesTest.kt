@@ -60,9 +60,11 @@ class ExampleNotesTest {
         assertEquals(data.notes.map { it.text }, NotesStore.parse(NotesStore.serialize(data)).notes.map { it.text })
     }
 
-    // ---- La guida (2026-11-26) ----
-    private val g = ExampleNotes.GuideIds(200, 201, 202, 203, 204)
+    // ---- La guida (2026-11-26, ampliata il 2026-12-02) ----
+    private val P = ExampleNotes.GuidePage.entries
+    private val g = P.associateWith { 200L + it.ordinal }
     private val guide = ExampleNotes.guide(g, 1_000_000_000L, "/foto/home.jpg", "/foto/copertina.jpg", "/audio/campanello.wav")
+    private fun page(p: ExampleNotes.GuidePage) = guide[p.ordinal]
 
     @Test
     fun guidaUsaTuttiIBlocchi() {
@@ -76,24 +78,43 @@ class ExampleNotesTest {
 
     @Test
     fun guidaIndiceFissatoELinkGiusti() {
-        assertEquals(listOf("◎ Guida di Canvas", "+ Il tasto +", "▦ Agenda e Da fare", "✎ Le note, tutto quello che sanno fare", "♪ Musica, video e Cerca"), guide.map { it.title })
+        assertEquals(P.map { it.symbol + " " + it.title }, guide.map { it.title })
         assertTrue(guide[0].pinned && guide.drop(1).none { it.pinned })
         assertEquals(listOf("/foto/home.jpg"), guide[0].photos)
         val pages = NoteLines.parse(guide[0].text).filter { it.kind == NoteLines.Kind.PAGE }
             .map { NoteLines.pageId(guide[0].text.substring(it.start, it.end)) }
-        assertEquals(listOf(g.plus, g.agenda, g.notes, g.media), pages)
-        guide.drop(1).forEach { assertTrue(it.title, "nota:${g.hub}" in NoteFormat.mentionUrls(it.text)) }
+        assertEquals(P.drop(1).map { g.getValue(it) }, pages)
+        val hub = g.getValue(ExampleNotes.GuidePage.HUB)
+        guide.drop(1).forEach { assertTrue(it.title, "nota:$hub" in NoteFormat.mentionUrls(it.text)) }
         guide.forEach { assertTrue(it.title, "guida" in NoteSmart.tags(it.text)) }
     }
 
+    /** Niente emoji (Antonio, 2026-12-02): ogni pagina col suo simbolo, che la conversione delle emoji lascia stare. */
     @Test
-    fun guidaSoloLAgendaInDaFare() {
-        assertEquals(listOf(g.agenda), NoteLists.rows(guide).map { it.noteId })
+    fun guidaSenzaEmoji() {
+        assertEquals(P.size, P.map { it.symbol }.toSet().size)
+        guide.forEachIndexed { i, n ->
+            assertEquals(P[i].symbol, n.emoji)
+            assertEquals(n.emoji, com.platinum20.dashboard.notes.NoteSymbols.of(n.emoji))
+            // I segni interni delle righe speciali (sotto-nota, foto, vocale) non si vedono: si tolgono prima di guardare.
+            val shown = n.text.replace(Regex("""\[(📄|🖼|🎙)[^\]]*]\([^)]*\)"""), "")
+            val emoji = shown.codePoints().toArray().filter { c -> c in 0x1F000..0x1FAFF || c == 0xFE0F }
+            assertTrue("${n.plainTitle}: ${emoji.joinToString { Integer.toHexString(it) }}", emoji.isEmpty())
+            n.text.lines().filter { it.startsWith("!!") }.forEach { line ->
+                assertTrue(line, line.substring(2).substringBefore(' ') in com.platinum20.dashboard.notes.NoteSymbols.callouts)
+            }
+        }
+        assertEquals(emptyList<Pair<Long, String>>(), ExampleNotes.symbolSwaps(guide))
+    }
+
+    @Test
+    fun guidaSoloDaFareNellaCard() {
+        assertEquals(listOf(g.getValue(ExampleNotes.GuidePage.TODO)), NoteLists.rows(guide).map { it.noteId })
     }
 
     @Test
     fun guidaDateECodiciSiToccano() {
-        val smart = NoteSmart.find(guide[3].text)
+        val smart = NoteSmart.find(page(ExampleNotes.GuidePage.NOTES).text)
         assertTrue(smart.any { it.kind == NoteSmart.Kind.CODE && it.value == "CanvasCasa24" })
         assertTrue(smart.any { it.kind == NoteSmart.Kind.DATE && it.value.startsWith("domani alle 9") })
     }
@@ -106,13 +127,38 @@ class ExampleNotesTest {
         assertEquals(3.2, seconds, 0.01)
     }
 
+    /** Le domande d'esempio della pagina del + hanno davvero una risposta. */
     @Test
-    fun guidaVecchiaPrendeLEmojiNuova() {
-        val old = guide[1].copy(emoji = "➕")
-        assertEquals(old.id, ExampleNotes.plusNoteToFix(listOf(guide[0], old)))
-        // Se l'ha già cambiata, o è un'altra nota col +, non si tocca.
-        assertEquals(null, ExampleNotes.plusNoteToFix(guide))
-        assertEquals(null, ExampleNotes.plusNoteToFix(listOf(old.copy(text = "Il tasto + del telecomando"))))
+    fun domandeDellaGuidaCapite() {
+        val ask = com.platinum20.dashboard.capture.Ask
+        mapOf(
+            "quando ho il prossimo turno?" to com.platinum20.dashboard.capture.AskKind.NEXT_SHIFT,
+            "quante ore ho lavorato questo mese?" to com.platinum20.dashboard.capture.AskKind.MONTH_SHIFTS,
+            "quando parte il treno?" to com.platinum20.dashboard.capture.AskKind.NEXT_TRAIN,
+            "quanti giga mi restano?" to com.platinum20.dashboard.capture.AskKind.SIM,
+            "piove domani?" to com.platinum20.dashboard.capture.AskKind.WEATHER,
+            "quando scade la patente?" to com.platinum20.dashboard.capture.AskKind.DOCUMENT,
+            "dov'è il pacco?" to com.platinum20.dashboard.capture.AskKind.PARCEL,
+            "cosa ho sabato?" to com.platinum20.dashboard.capture.AskKind.AGENDA,
+        ).forEach { (q, kind) -> assertEquals(q, kind, ask.parse(q, java.time.LocalDate.of(2026, 12, 2))?.kind) }
+        assertTrue(page(ExampleNotes.GuidePage.PLUS).text.contains("quante ore ho lavorato questo mese?"))
+    }
+
+    @Test
+    fun guidaVecchiaSiRiscriveAlSuoPosto() {
+        // La prima guida (1.655): cinque note con questi titoli, l'emoji davanti.
+        val old = listOf("Guida di Canvas", "Il tasto +", "Agenda e Da fare", "Le note, tutto quello che sanno fare", "Musica, video e Cerca")
+            .mapIndexed { i, t -> com.platinum20.dashboard.notes.Note(900L + i, "$t\ntesto\n#guida", 1L, emoji = "x") }
+        val found = ExampleNotes.guideOnPhone(old + com.platinum20.dashboard.notes.Note(990L, "Il tasto +\nsenza etichetta", 1L))
+        assertEquals(
+            mapOf(
+                ExampleNotes.GuidePage.HUB to 900L, ExampleNotes.GuidePage.PLUS to 901L, ExampleNotes.GuidePage.AGENDA to 902L,
+                ExampleNotes.GuidePage.NOTES to 903L, ExampleNotes.GuidePage.MEDIA to 904L,
+            ),
+            found,
+        )
+        // Una guida già nuova si ritrova col titolo di adesso.
+        assertEquals(g, ExampleNotes.guideOnPhone(guide))
     }
 
     @Test
