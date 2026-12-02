@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.689.0
+**Il + con i gettoni interi**
+- I quattro gettoni sopra il riquadro del + (Evento, Da fare, Nota, Abitudine) stanno sempre tutti interi, larghi uguali
+- Se tocchi Evento su un testo senza giorno, sotto c'è scritto che inviando ti chiede il giorno e l'ora
+- «Già in Canvas» non va più sotto l'ora del telefono: se le cose trovate non ci stanno, si scorrono
+- Nei risultati il simbolo delle note è un'icona vera: niente più quadratino vuoto accanto a «SIM, turni e account»
+
 ## 1.688.0
 **Gli eventi dal + tornano in Agenda**
 - Quello che scrivi o detti con un giorno o un'ora («domani alle 10 dentista») diventa un evento in Agenda, non più una cosa negli Appunti

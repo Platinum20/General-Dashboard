@@ -533,34 +533,57 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
         // In Agenda la chip dice anche il giorno capito ("Evento · Domani"): si vede subito se ha letto bene.
         val day = row?.takeIf { lit == com.platinum20.dashboard.capture.CaptureDestination.CALENDAR && CaptureComposer.chosen == null }
             ?.detail?.substringBefore(" · ")?.takeIf { it.isNotBlank() && !it.startsWith("Scrivi") }
-        androidx.compose.foundation.lazy.LazyRow(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-            items(com.platinum20.dashboard.capture.CaptureDestination.entries.size) { i ->
-                val d = com.platinum20.dashboard.capture.CaptureDestination.entries[i]
-                val on = d == lit
-                androidx.compose.material3.FilterChip(
-                    selected = on,
-                    onClick = {
-                        haptic(Haptic.TICK)
-                        // Toccando quella già scelta (da Canvas o a mano) si torna all'automatico.
-                        CaptureComposer.chosen = if (d == auto || d == CaptureComposer.chosen) null else d
-                    },
-                    label = { Text(if (on && day != null) "${d.label} · $day" else d.label, style = MaterialTheme.typography.labelLarge, maxLines = 1) },
-                    shape = androidx.compose.foundation.shape.CircleShape,
-                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.card,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                    border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = on,
-                        borderColor = MaterialTheme.colorScheme.outlineVariant,
-                        selectedBorderColor = Color.Transparent,
-                    ),
-                    modifier = Modifier.bouncyPress(0.94f).semantics { contentDescription = if (on) "Diventa: ${d.label}" else "Fallo diventare: ${d.label}" },
-                )
+        // I quattro gettoni stanno sempre tutti interi (2026-12-02, foto di Antonio: «Abitudine» tagliato sul bordo):
+        // larghi uguali, quello acceso un po' di più quando dice anche il giorno.
+        val asksDay = CaptureComposer.chosen == com.platinum20.dashboard.capture.CaptureDestination.CALENDAR &&
+            remember(text) { com.platinum20.dashboard.capture.CaptureWhen.needed(com.platinum20.dashboard.capture.CaptureDestination.CALENDAR, text) }
+        androidx.compose.foundation.layout.Column(modifier) {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().padding(end = 6.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+            ) {
+                com.platinum20.dashboard.capture.CaptureDestination.entries.forEach { d ->
+                    val on = d == lit
+                    val label = if (on && day != null) "${d.label} · $day" else d.label
+                    Box(
+                        Modifier
+                            .weight(if (on && day != null) 1.7f else 1f)
+                            .height(36.dp)
+                            .bouncyPress(0.94f)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.card)
+                            .then(
+                                if (on) Modifier else Modifier.border(
+                                    1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape,
+                                ),
+                            )
+                            .clickable {
+                                haptic(Haptic.TICK)
+                                // Toccando quella già scelta (da Canvas o a mano) si torna all'automatico.
+                                CaptureComposer.chosen = if (d == auto || d == CaptureComposer.chosen) null else d
+                            }
+                            .semantics { contentDescription = if (on) "Diventa: ${d.label}" else "Fallo diventare: ${d.label}" }
+                            .padding(horizontal = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
+            // Evento scelto a mano su un testo senza giorno: si dice subito cosa succede inviando.
+            if (asksDay) Text(
+                "Inviando ti chiedo il giorno e l'ora",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+            )
         }
     }
 }
