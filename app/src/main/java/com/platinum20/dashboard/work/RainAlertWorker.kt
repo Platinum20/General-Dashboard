@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit
 class RainAlertWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "RainAlertWorker")
         val context = applicationContext
         AppSettings.init(context)
         if (!AppSettings.rainAlert.value) return Result.success()

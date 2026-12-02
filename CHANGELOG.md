@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.691.0
+**Registro per il debug**
+- In Impostazioni › Informazioni c'è il Registro per il debug: Canvas segna cosa fa (pagine aperte, video, lavori in sottofondo) e ogni 15 secondi la temperatura della batteria, quanto lavora il processore e quanti fotogrammi disegna
+- Toccalo per salvarlo nei Download o mandarlo: serve a capire perché YouTube scalda il telefono
+- Svuota lo fa ripartire da zero, così la prova contiene solo quello che conta
+
 ## 1.690.0
 **Compila da solo: decidi tu, e niente pubblicità**
 - Quello che Canvas trova (pacchi, scadenze, rinnovi) non entra più da solo: aspetta in cima alla card Appunti della Home, con ✓ Aggiungi e ✕ Ignora (anche tenendo premuto o dalla notifica)

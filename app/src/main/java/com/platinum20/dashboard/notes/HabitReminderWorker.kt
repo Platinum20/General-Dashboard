@@ -63,6 +63,7 @@ class HabitReminderWorker(context: Context, params: WorkerParameters) : Coroutin
 
     @SuppressLint("MissingPermission")
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "HabitReminderWorker")
         val context = applicationContext
         NotesStore.init(context)
         val id = inputData.getLong(KEY_ID, -1L)

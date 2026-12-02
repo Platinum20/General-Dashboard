@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit
 class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "RefreshWorker")
         DiskCache.init(applicationContext)
         runCatching { NotesStore.init(applicationContext) }
         val weather = runCatching { WeatherStore.fetch(applicationContext, freshLocation = false) }

@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit
 class SavedDownloadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "SavedDownloadWorker")
         runCatching { SavedDownloads.sync(applicationContext) }
         return Result.success()
     }

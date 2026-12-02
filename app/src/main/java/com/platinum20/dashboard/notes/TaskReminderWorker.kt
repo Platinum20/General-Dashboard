@@ -29,6 +29,7 @@ class TaskReminderWorker(context: Context, params: WorkerParameters) : Coroutine
 
     @SuppressLint("MissingPermission")
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "TaskReminderWorker")
         val context = applicationContext
         NotesStore.init(context)
         val id = inputData.getLong(KEY_ID, -1L)

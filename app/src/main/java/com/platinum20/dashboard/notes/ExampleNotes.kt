@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v6"
+    private const val GUIDE_V2_KEY = "guide_v7"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -551,7 +551,8 @@ object ExampleNotes {
             | Notifiche | mattino, pioggia, viaggio e turno dal vivo, sveglia con la radio, aggiornamenti |
             | Account | WindTre, Creators Pro, Gmail, Spotify, YouTube |
             | Rete e backup | scarica solo col Wi-Fi, blocco pubblicità, esporta e ripristina il backup |
-            | Informazioni | le novità di ogni versione, gli aggiornamenti, le licenze |
+            | Informazioni | le novità di ogni versione, gli aggiornamenti, le licenze, il registro per il debug |
+            !!✱ Qualcosa non va (il telefono scalda, un video si blocca)? Informazioni › **Registro per il debug**: tocca **Svuota**, usa l'app come sempre per qualche minuto, poi **Salva nei Download** e manda il file in chat.
             !!✓ Canvas si aggiorna da sola: quando esce una versione nuova si chiude, si riapre aggiornata e ti dice cosa c'è di nuovo.
             ${back(ids)}
             #guida

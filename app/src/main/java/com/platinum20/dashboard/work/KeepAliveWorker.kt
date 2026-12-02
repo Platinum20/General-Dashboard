@@ -37,6 +37,7 @@ import java.util.concurrent.TimeUnit
 class KeepAliveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "KeepAliveWorker")
         val app = applicationContext
         SimStore.init(app)
         ShiftStore.init(app)

@@ -174,9 +174,10 @@ internal object SettingsLines {
     const val HIDE_MEMBERS = "Niente video solo per abbonati"
     const val LASTFM_OFF = "Serve la chiave gratis di Last.fm"
     const val LASTFM_ON = "Discover Weekly, Daily Mix, radio"
+    const val DIAG = "Da mandare quando qualcosa non va"
     /** Quanto ci sta accanto a un interruttore o a un valore breve ("Da attivare"). */
     const val MAX = 34
-    val all = listOf(SONG_ID_OFF, SONG_ID_ON, HIDE_MEMBERS, LASTFM_OFF, LASTFM_ON)
+    val all = listOf(SONG_ID_OFF, SONG_ID_ON, HIDE_MEMBERS, LASTFM_OFF, LASTFM_ON, DIAG)
 }
 
 /** Le righe del menu dicono com'è adesso, in una riga sola: così non serve aprirle per saperlo. */
@@ -598,6 +599,8 @@ private fun InfoBlock() {
             showChevron = true,
             onClick = { showLicenses = true },
         )
+        RowDivider()
+        DiagLogItem()
     }
     if (showLicenses) {
         CanvasDialog(
@@ -616,6 +619,52 @@ private fun InfoBlock() {
             confirmButton = { DismissButton(onClick = { showLicenses = false }) { Text("OK") } },
         )
     }
+}
+
+/**
+ * Il registro per il debug (1.691): un file con cosa fa l'app, la temperatura e la CPU mentre la usi,
+ * da salvare nei Download e mandare in chat quando qualcosa non va (YouTube che scalda il telefono).
+ */
+@Composable
+private fun DiagLogItem() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    fun notice(text: String) = com.platinum20.dashboard.capture.CaptureFeedback.show(
+        com.platinum20.dashboard.capture.CaptureNotice(
+            com.platinum20.dashboard.capture.CaptureMode.NOTE, text, undo = null,
+            icon = androidx.compose.material.icons.Icons.Outlined.Share, fly = false,
+        ),
+    )
+    fun export(then: (String) -> Unit) {
+        scope.launch {
+            val text = runCatching { com.platinum20.dashboard.diag.DiagLog.export(context) }.getOrNull()
+            if (text == null) notice("Non sono riuscito a leggere il registro") else then(text)
+        }
+    }
+    val open = {
+        ActionBubble.show(
+            BubbleHead("Registro", "per il debug"),
+            act(BubbleGroup.SEGNA, androidx.compose.material.icons.Icons.Outlined.SaveAlt, "Salva nei Download", "un file .txt da allegare in chat") {
+                export { text ->
+                    val where = saveTextToDownloads(context, stampedName("canvas-registro"), text)
+                    notice(if (where != null) "Salvato in " + where.substringAfterLast('/') else "Non sono riuscito a salvarlo")
+                }
+            },
+            act(BubbleGroup.METTI, androidx.compose.material.icons.Icons.Outlined.Share, "Manda a…", "WhatsApp, Gmail e le altre app") {
+                export { text -> runCatching { shareTextFile(context, stampedName("canvas-registro"), text) } }
+            },
+            Slot.clear(confirm = "Tocca ancora: il registro ricomincia da zero") { com.platinum20.dashboard.diag.DiagLog.clear() },
+        )
+    }
+    SettingsItem(
+        icon = androidx.compose.material.icons.Icons.Outlined.BugReport,
+        accent = TileAccent.NEUTRAL,
+        title = "Registro per il debug",
+        subtitle = SettingsLines.DIAG,
+        showChevron = true,
+        onClick = open,
+        onLongClick = open,
+    )
 }
 
 /** Titolo del gruppo fuori, righe dentro una card. */

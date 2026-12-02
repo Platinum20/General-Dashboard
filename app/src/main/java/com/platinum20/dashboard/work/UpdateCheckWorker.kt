@@ -37,6 +37,7 @@ import java.util.concurrent.TimeUnit
 class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "UpdateCheckWorker")
         val context = applicationContext
         AppSettings.init(context)
         if (!AppSettings.updateNotify.value) return Result.success()

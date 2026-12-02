@@ -36,6 +36,7 @@ class PlayerService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        com.platinum20.dashboard.diag.DiagLog.init(this)
         CanvasPlayer.init(this)
         // La notifica del player usa la stessa icona piccola delle altre (non la nota di Media3).
         setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_notification) })
