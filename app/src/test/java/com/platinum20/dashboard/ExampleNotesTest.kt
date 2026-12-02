@@ -114,4 +114,12 @@ class ExampleNotesTest {
         assertEquals(null, ExampleNotes.plusNoteToFix(guide))
         assertEquals(null, ExampleNotes.plusNoteToFix(listOf(old.copy(text = "Il tasto + del telecomando"))))
     }
+
+    @Test
+    fun leNoteDiEsempioNonHannoEmoji() {
+        // Niente emoji nell'app (2026-12-02): la guida nasce senza, e quelle vecchie messe da Canvas si tolgono.
+        assertTrue(guide.all { it.emoji == null })
+        val old = listOf(guide[0].copy(emoji = "🧭"), guide[1].copy(emoji = "➕"), guide[2].copy(emoji = "🌟"))
+        assertEquals(listOf(old[0].id, old[1].id), ExampleNotes.seededEmojiToClear(old))
+    }
 }

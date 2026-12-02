@@ -450,14 +450,19 @@ fun TopLevelBar(
         state != null -> TopBarCollapse.fraction(state.heightOffset, rangePx)
         else -> 0f
     }
-    val barHeight = TopBarCollapse.height(fraction).dp
+    // Il nome di dove si torna sta in una riga sua sopra il titolo (accanto alla freccia stringeva il titolo e
+    // tagliava la riga sopra, foto di Antonio 2 dic); col titolo ridotto sparisce e resta la freccia.
+    val backLabel = if (onBack != null) rememberBackLabel() else null
+    val barHeight = (TopBarCollapse.height(fraction) + if (backLabel != null) TopBarCollapse.BACK_LINE_DP * (1f - fraction) else 0f).dp
     val titleScale = TopBarCollapse.titleScale(fraction)
     TopAppBar(
         // Il fondo è quello della pagina, alone compreso, disegnato in coordinate dello schermo: scorrendo sotto il
         // titolo il contenuto sparisce come prima, ma senza una fascia piatta sopra l'alone (1.646).
         modifier = if (transparent) Modifier else Modifier.pageFloor(),
         navigationIcon = {
-            if (onBack != null) BackArrow(onBack)
+            if (onBack != null) IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel?.let { "Torna a $it" } ?: "Indietro")
+            }
         },
         title = {
             // Niente pulsanti, ma chi usa TalkBack trova ricerca e impostazioni tra le azioni del titolo.
@@ -476,6 +481,19 @@ fun TopLevelBar(
                     )
                 },
             ) {
+                if (backLabel != null && fraction < 1f) {
+                    Text(
+                        backLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .collapseHeight { 1f - fraction }
+                            .graphicsLayer { alpha = 1f - fraction }
+                            .clickable(onClick = onBack!!),
+                    )
+                }
                 if (line != null && fraction < 1f) {
                     // Quando cambia ("3 nuove" → "5 nuove") la riga nuova sale e la vecchia svanisce.
                     AnimatedContent(
@@ -558,6 +576,8 @@ private fun Modifier.collapseHeight(factor: () -> Float): Modifier = this.then(
  */
 object TopBarCollapse {
     const val EXPANDED_DP = 84
+    /** La riga in più col nome di dove si torna, sopra il titolo. */
+    const val BACK_LINE_DP = 22f
     const val COLLAPSED_DP = 52
     const val RANGE_DP = EXPANDED_DP - COLLAPSED_DP
 

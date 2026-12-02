@@ -189,11 +189,18 @@ internal fun SimPanel(s: SimStatus, big: Boolean = false, faded: Boolean = false
  * Quanti giga puoi usare al giorno fino al rinnovo (idea 57): «circa 1,5 GB al giorno fino al 9». Null senza rinnovo,
  * con giga illimitati o finiti.
  */
+/** Sotto questi giga al giorno la riga serve. */
+internal const val GIGA_TIGHT = 3.0
+
 internal fun gigaPerDay(s: SimStatus, today: LocalDate): String? {
     val data = s.data?.takeIf { !it.unlimited && it.left > 0.0 } ?: return null
     val renewal = s.renewal?.takeIf { it.isAfter(today) } ?: return null
     val days = java.time.temporal.ChronoUnit.DAYS.between(today, renewal).coerceAtLeast(1)
-    return "circa " + gbLabel(data.left / days) + " al giorno fino al " + renewal.dayOfMonth
+    // Solo quando i giga sono pochi per i giorni che mancano: "31 GB al giorno" non diceva niente (Antonio, 2 dic).
+    val perDay = data.left / days
+    if (perDay >= GIGA_TIGHT) return null
+    val d = renewal.dayOfMonth
+    return "circa " + gbLabel(perDay) + " al giorno fino " + (if (d == 1 || d == 8 || d == 11) "all'$d" else "al $d")
 }
 
 /** Una riga del blocco SIM: nome, valore e, per giga/minuti/SMS, quanto resta. */

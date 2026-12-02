@@ -26,16 +26,30 @@ object Greeting {
      * La riga piccola sopra: il saluto e il mese, che il titolo corto non dice ("Buonanotte · novembre"). Con un
      * impegno ancora da venire oggi, al posto del mese quello (idea R3-14): "Buonasera · alle 18:00 Dentista".
      */
-    fun subtitle(hour: Int, day: java.time.LocalDate, next: String? = null): String =
-        forHour(hour) + " · " + (next ?: day.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.ITALIAN))
+    fun subtitle(hour: Int, day: java.time.LocalDate, next: String? = null): String {
+        val head = forHour(hour) + " · "
+        // Sta in una riga (foto di Antonio, 2 dic: "Turno su Debora e C..."): si taglia a parola intera.
+        return head + (next?.let { cutWords(it, SUBTITLE_MAX - head.length) }
+            ?: day.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.ITALIAN))
+    }
 
-    /** Il prossimo impegno di oggi con un'ora, per il saluto: "alle 18:00 Dentista"; null se non c'è. */
+    /** Quanto ci sta nella riga sopra il titolo della Home. */
+    const val SUBTITLE_MAX = 40
+
+    /** [s] entro [max] caratteri, tagliato all'ultima parola intera con "…". */
+    fun cutWords(s: String, max: Int): String {
+        if (s.length <= max) return s
+        val cut = s.take(max - 1).substringBeforeLast(' ').trimEnd()
+        return (if (cut.length < max / 2) s.take(max - 1).trimEnd() else cut) + "…"
+    }
+
+    /** Il prossimo impegno di oggi con un'ora, per il saluto: "18:00 Dentista"; null se non c'è. */
     fun nextToday(events: List<com.platinum20.dashboard.calendar.CalendarEvent>, nowMs: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String? {
         val today = java.time.Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
         val next = events.filter { !it.allDay && !it.cancelled && it.begin > nowMs && java.time.Instant.ofEpochMilli(it.begin).atZone(zone).toLocalDate() == today }
             .minByOrNull { it.begin } ?: return null
         val at = java.time.Instant.ofEpochMilli(next.begin).atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
-        return "alle $at " + com.platinum20.dashboard.ui.screens.RowText.event(next)
+        return "$at " + com.platinum20.dashboard.ui.screens.RowText.event(next)
     }
 
 }

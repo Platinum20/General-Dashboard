@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.678.0
+**Sistemati i dettagli di stamattina**
+- Il nome di dove torni sta sopra il titolo grande, non accanto alla freccia: il titolo resta al suo posto e la riga sopra non si taglia più
+- Via le emoji dalle note di esempio e dalla guida, anche da quelle già salvate
+- Il saluto in Home sta in una riga («Buongiorno · 12:00 Turno su Debora e…»)
+- SIM: «fino all'8» e non «fino al 8»; i giga al giorno compaiono solo quando sono pochi
+
 ## 1.677.0
 **Home e Da fare: ogni riga dice di più**
 - Da fare: tenendo premuto «Importante» la cosa sale in cima con un «!» arancio; sotto il nome il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in arancio, «da 12 giorni» per quelle che aspettano
