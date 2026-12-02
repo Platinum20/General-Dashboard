@@ -63,4 +63,20 @@ class AutoFillRulesTest {
         )
         assertEquals(listOf(2L), AutoFillRules.prune(list, nowMs).map { it.id })
     }
+
+    @Test fun pubblicitaDaTogliere() {
+        assertTrue(AutoFillRules.isAd(Suggestion(1, Found.Deadline("Il Black Friday è quasi arrivato", now.plusDays(3)), "Gmail", nowMs)))
+        assertTrue(AutoFillRules.isAd(Suggestion(2, Found.Deadline("Antonio", now.plusDays(3)), "Revolut", nowMs)))
+        assertFalse(AutoFillRules.isAd(Suggestion(3, visita, "Gmail", nowMs)))
+    }
+
+    @Test fun aspettanoConferma() {
+        val list = listOf(
+            Suggestion(1, visita, "Gmail", nowMs - 1000, SuggestionState.PENDING),
+            Suggestion(2, Found.Deadline("Passata", now.minusDays(1)), "Gmail", nowMs, SuggestionState.PENDING),
+            Suggestion(3, visita, "Gmail", nowMs, SuggestionState.ADDED),
+            Suggestion(4, Found.Deadline("Nuova", now.plusDays(1)), "Gmail", nowMs, SuggestionState.PENDING),
+        )
+        assertEquals(listOf(4L, 1L), AutoFillRules.waiting(list, now).map { it.id })
+    }
 }

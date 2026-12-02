@@ -6,6 +6,12 @@
 - Le pagine Mi piace e Salvati sono una lista semplice, come la Cronologia: niente Riproduci tutto e niente copertina grande
 - Una pagina per Spotify e una per YouTube, mai mischiate
 - La card Musica e la card Video in Home non hanno più il simbolo della cronologia né la riga Cronologia tenendole premute
+## 1.690.0
+**Compila da solo: decidi tu, e niente pubblicità**
+- Quello che Canvas trova (pacchi, scadenze, rinnovi) non entra più da solo: aspetta in cima alla card Appunti della Home, con ✓ Aggiungi e ✕ Ignora (anche tenendo premuto o dalla notifica)
+- Le pubblicità (Black Friday, omaggi, sconti, gratis, "invita e guadagna") non vengono più rilevate: né dalle notifiche, né dagli SMS, né dalla posta
+- Le mail delle banche e delle app di pagamento (come Revolut e Conio) non si leggono più, come già succedeva per le loro notifiche
+- In Impostazioni › Compila da solo restano solo le cose aggiunte davvero, ognuna con Togli: gli scartati non si vedono più
 
 ## 1.689.0
 **Il + con più respiro**
