@@ -91,8 +91,9 @@ object Extractor {
     fun extract(msg: Incoming): List<Found> {
         // Chat e app di banche o pagamenti non si leggono affatto.
         if (msg.kind == SourceKind.CHAT || msg.kind == SourceKind.PAYMENT) return emptyList()
-        // Le mail delle banche (notifica di Gmail: il mittente è il titolo; posta letta: è l'app) sono solo offerte.
-        if (msg.kind == SourceKind.MAIL && isPaymentSender(msg.app, msg.title)) return emptyList()
+        // Banche e pagamenti anche quando il nome del pacchetto non lo dice: il nome dell'app (Revolut, Conio)
+        // o il mittente della mail (titolo della notifica di Gmail) bastano. Lì ci sono solo offerte.
+        if (isPaymentSender(msg.app) || (msg.kind == SourceKind.MAIL && isPaymentSender(msg.title))) return emptyList()
         val full = clean("${msg.title}\n${msg.text}")
         if (full.isBlank()) return emptyList()
         val out = mutableListOf<Found>()

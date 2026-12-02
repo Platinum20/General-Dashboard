@@ -61,6 +61,16 @@ object AutoFillRules {
         return list.filter { it.seenAt >= limit || it.state == SuggestionState.PENDING }
     }
 
+    /** Una pubblicità o una cosa da un'app di banca: non si rileva più (Antonio, 1.690). */
+    fun isAd(s: Suggestion): Boolean {
+        val title = when (val f = s.found) {
+            is Found.NewParcel -> f.title
+            is Found.Deadline -> f.title
+            is Found.Delivered -> ""
+        }
+        return Extractor.isPaymentSender(s.app) || (s.found is Found.Deadline && Extractor.isPromo(title))
+    }
+
     /** In Oggi: quelle da decidere e quelle salvate da sole nelle ultime 24 ore. */
     fun visible(list: List<Suggestion>, nowMs: Long): List<Suggestion> = list.filter {
         it.state == SuggestionState.PENDING ||
@@ -106,6 +116,9 @@ object AutoFill {
         }
         // Dalla 1.191 si salva sempre da solo: quello che aspettava "Aggiungi" in Oggi entra in Note.
         if (_items.value.any { it.state == SuggestionState.PENDING }) runCatching { acceptAll() }
+        // Le pubblicità e le app di banche rimaste in cronologia da prima se ne vanno (quello aggiunto resta).
+        val noAds = _items.value.filterNot { it.state != SuggestionState.ADDED && AutoFillRules.isAd(it) }
+        if (noAds.size != _items.value.size) update { noAds }
     }
 
     /**

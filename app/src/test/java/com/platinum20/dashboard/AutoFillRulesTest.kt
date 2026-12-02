@@ -63,4 +63,10 @@ class AutoFillRulesTest {
         )
         assertEquals(listOf(2L), AutoFillRules.prune(list, nowMs).map { it.id })
     }
+
+    @Test fun pubblicitaDaTogliere() {
+        assertTrue(AutoFillRules.isAd(Suggestion(1, Found.Deadline("Il Black Friday è quasi arrivato", now.plusDays(3)), "Gmail", nowMs)))
+        assertTrue(AutoFillRules.isAd(Suggestion(2, Found.Deadline("Antonio", now.plusDays(3)), "Revolut", nowMs)))
+        assertFalse(AutoFillRules.isAd(Suggestion(3, visita, "Gmail", nowMs)))
+    }
 }
