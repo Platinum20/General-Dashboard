@@ -2,7 +2,6 @@ package com.platinum20.dashboard.capture
 
 import android.content.Context
 import com.platinum20.dashboard.calendar.CalendarRepository
-import com.platinum20.dashboard.calendar.QuickEvent
 import com.platinum20.dashboard.notes.NotesStore
 
 /**
@@ -46,11 +45,11 @@ internal object VoiceCapture {
         if (CaptureDestination.plainTodo(chosen, guessed, text)) {
             NotesStore.init(context)
             val task = NotesStore.addTodo(text) ?: return Outcome.NeedsDialog
-            return Outcome.Saved(CaptureMode.TASK, "In Da fare · ${task.text}", { NotesStore.deleteTask(task.id) },
+            return Outcome.Saved(CaptureMode.TASK, "In Appunti · da fare: ${task.text}", { NotesStore.deleteTask(task.id) },
                 CaptureSave.item(com.platinum20.dashboard.ui.screens.ItemKind.TASK, task.id))
         }
         if (mode == CaptureMode.EVENT) {
-            val draft = QuickEvent.parse(text) ?: return Outcome.NeedsDialog
+            val draft = CaptureGuess.eventDraft(text) ?: return Outcome.NeedsDialog
             if (!CalendarRepository.canWrite(context)) return Outcome.NeedsDialog
             val calendar = CalendarRepository.writableCalendars(context).firstOrNull() ?: return Outcome.NeedsDialog
             val id = CalendarRepository.save(context, draft.toDraft(calendar.id)) ?: return Outcome.NeedsDialog

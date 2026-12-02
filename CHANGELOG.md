@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.687.0
+**Gli eventi dal + tornano in Agenda**
+- Quello che scrivi o detti con un giorno o un'ora («domani alle 10 dentista») diventa un evento in Agenda, non più una cosa negli Appunti
+- Con il solo giorno («sabato pranzo dalla nonna») è un evento di tutto il giorno
+- Sopra il riquadro del + i gettoni ci sono sempre, anche prima di scrivere: Evento, Da fare, Nota, Abitudine. Tocca Evento e il + ti chiede il giorno se manca
+- Il fumetto dopo il salvataggio dice dove è finita davvero: Agenda o Appunti
+- La Guida di Canvas spiega come mettere un evento
+
 ## 1.686.0
 **Simboli delle note tutti uguali e in colonna**
 - I simboli delle note sono icone dello stesso stile, a contorno e della stessa misura: niente più segni pieni accanto a segni vuoti

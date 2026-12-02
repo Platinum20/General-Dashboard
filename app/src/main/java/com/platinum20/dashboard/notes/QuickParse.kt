@@ -37,7 +37,17 @@ enum class Repeat(val label: String) {
 }
 
 /** Un promemoria scritto a parole, già diviso in testo, scadenza e ripetizione. */
-data class QuickEntry(val text: String, val due: LocalDateTime?, val repeat: Repeat?)
+/**
+ * [timed] = nel testo c'è un'ora vera ("alle 9", "stasera", "tra 20 minuti"): senza, l'ora di [due] è solo un ripiego
+ * (le 9) e il "+" ne fa una cosa di tutto il giorno. [relative] = "tra 20 minuti": un timer, non un appuntamento.
+ */
+data class QuickEntry(
+    val text: String,
+    val due: LocalDateTime?,
+    val repeat: Repeat?,
+    val timed: Boolean = false,
+    val relative: Boolean = false,
+)
 
 /**
  * Capisce le date scritte come si parla: "domani alle 9 dentista", "venerdì 18:30 palestra",
@@ -215,7 +225,7 @@ object QuickParse {
         }
         val r = repeat
         if (r != null && due != null && !due.isAfter(now)) due = r.nextAfter(due, now)
-        return QuickEntry(text, due, repeat)
+        return QuickEntry(text, due, repeat, timed = exact != null || clock != null || part != null, relative = exact != null)
     }
 
     private fun dayOf(word: String): DayOfWeek =

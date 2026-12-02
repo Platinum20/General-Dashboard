@@ -1,6 +1,5 @@
 package com.platinum20.dashboard.capture
 
-import com.platinum20.dashboard.calendar.QuickEvent
 import com.platinum20.dashboard.notes.QuickParse
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -37,7 +36,7 @@ internal object CapturePreview {
         val mode = CaptureGuess.guess(clean, now)
         val today = now.toLocalDate()
         return when (mode) {
-            CaptureMode.EVENT -> QuickEvent.parse(clean, now)?.let { e ->
+            CaptureMode.EVENT -> CaptureGuess.eventDraft(clean, now)?.let { e ->
                 CapturePreviewRow(
                     CALENDAR,
                     if (e.allDay) cap(e.start.toLocalDate().format(shortDay)) else e.start.format(hour),
@@ -50,7 +49,8 @@ internal object CapturePreview {
                 val due = e.due
                 if (due == null) CapturePreviewRow(TODO, "", e.text.ifBlank { clean }, "Da fare, senza data", mode)
                 else CapturePreviewRow(
-                    CALENDAR,
+                    // Il timer "tra 20 minuti" sta in Appunti; quelle che si ripetono in Agenda.
+                    if (e.repeat == null) TODO else CALENDAR,
                     due.format(hour),
                     e.text.ifBlank { clean },
                     dayLine(due.toLocalDate(), today) + (e.repeat?.let { " · " + it.label.lowercase() } ?: " · avviso all'ora"),
@@ -88,9 +88,9 @@ internal object CapturePreview {
     }
 
     const val CALENDAR = "Va in Agenda"
-    const val TODO = "Va in Da fare"
+    const val TODO = "Va in Appunti, da fare"
     const val JOTTINGS = "Va negli Appunti"
-    const val HABITS = "Va nelle abitudini"
+    const val HABITS = "Va in Appunti, abitudine"
 
     private fun dayLine(day: LocalDate, today: LocalDate): String = when (day) {
         today -> "Oggi"

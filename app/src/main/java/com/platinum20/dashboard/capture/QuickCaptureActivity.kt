@@ -54,7 +54,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.rememberCoroutineScope
 import com.platinum20.dashboard.calendar.CalendarRepository
-import com.platinum20.dashboard.calendar.QuickEvent
 import com.platinum20.dashboard.calendar.QuickEventDraft
 import com.platinum20.dashboard.notes.Carrier
 import java.time.format.DateTimeFormatter
@@ -167,7 +166,7 @@ class QuickCaptureActivity : ComponentActivity() {
 }
 
 internal enum class CaptureMode(val label: String, val title: String, val hint: String) {
-    TASK("Promemoria", "Promemoria al volo", "Es. domani alle 9 chiamare il dentista"),
+    TASK("Da fare", "Cosa da fare", "Es. comprare il latte"),
     NOTE("Nota", "Nuova nota", "Scrivi… la prima riga fa da titolo"),
     HABIT("Abitudine", "Nuova abitudine", "Es. ogni giorno leggere 20 pagine"),
     DATE("Data", "Data da ricordare", "Es. compleanno di Marta 12 marzo"),
@@ -186,7 +185,7 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
     val focus = remember { FocusRequester() }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onClose() }
     val scope = rememberCoroutineScope()
-    val event = remember(text, mode) { if (mode == CaptureMode.EVENT) QuickEvent.parse(text) else null }
+    val event = remember(text, mode) { if (mode == CaptureMode.EVENT) CaptureGuess.eventDraft(text) else null }
 
     fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     // Salvato: nell'app il fumetto di Canvas che vola dove è finito; fuori (condivisione) un avviso normale.
@@ -299,7 +298,7 @@ internal fun CapturePreview(mode: CaptureMode, text: String) {
             Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
         CaptureMode.EVENT -> if (text.isNotBlank()) {
-            val event = remember(text) { QuickEvent.parse(text) }
+            val event = remember(text) { CaptureGuess.eventDraft(text) }
             Text(
                 event?.let { "${eventLine(it)} · ${it.title}" } ?: "Scrivi anche quando: es. domani alle 15",
                 style = MaterialTheme.typography.labelMedium,

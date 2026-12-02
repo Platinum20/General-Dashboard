@@ -517,7 +517,7 @@ private fun TrayTile(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
 }
 
 /**
- * Sopra la barra del "+", mentre si scrive (1.532, Antonio scelta A): dove andrà, come fila di chip. Canvas accende da
+ * Sopra la barra del "+" (1.532, Antonio scelta A): cosa diventa, come fila di chip. Canvas accende da
  * sola quella giusta; toccandone un'altra si corregge (vince fino a quando si chiude). Niente bolla trasparente sopra
  * la pagina: prima l'anteprima copriva il Calendario e sembrava rotta. Dettando non c'è (si salva appena si lascia).
  */
@@ -526,20 +526,14 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
     val haptic = rememberHaptic()
     val row = remember(text) { com.platinum20.dashboard.capture.CapturePreview.of(text) }
     val auto = remember(text, row) { row?.let { com.platinum20.dashboard.capture.CaptureDestination.of(it.mode, text) } }
-    // L'ultima scelta resta mentre la fila sparisce, così non si svuota a metà animazione.
-    var last by remember { mutableStateOf(auto) }
-    if (auto != null) last = auto
-    AnimatedVisibility(
-        visible = auto != null,
-        enter = fadeIn(Motion.lively()) + expandVertically(Motion.lively(), expandFrom = Alignment.Bottom),
-        exit = fadeOut(tween(Motion.EXIT_MS)) + shrinkVertically(Motion.settle(), shrinkTowards = Alignment.Bottom),
-        modifier = modifier,
-    ) {
-        val lit = CaptureComposer.chosen ?: last ?: return@AnimatedVisibility
-        // Nel Calendario la chip dice anche il giorno capito ("Calendario · Domani"): si vede subito se ha letto bene.
+    // Sempre in vista, anche a campo vuoto (2026-12-02, Antonio non trovava più come mettere un evento): toccando
+    // "Evento" prima di scrivere, quello che scrivi va in Agenda, e se manca il giorno lo chiede il fumetto.
+    run {
+        val lit = CaptureComposer.chosen ?: auto
+        // In Agenda la chip dice anche il giorno capito ("Evento · Domani"): si vede subito se ha letto bene.
         val day = row?.takeIf { lit == com.platinum20.dashboard.capture.CaptureDestination.CALENDAR && CaptureComposer.chosen == null }
             ?.detail?.substringBefore(" · ")?.takeIf { it.isNotBlank() && !it.startsWith("Scrivi") }
-        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.lazy.LazyRow(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
             items(com.platinum20.dashboard.capture.CaptureDestination.entries.size) { i ->
                 val d = com.platinum20.dashboard.capture.CaptureDestination.entries[i]
                 val on = d == lit
@@ -547,8 +541,8 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
                     selected = on,
                     onClick = {
                         haptic(Haptic.TICK)
-                        // Toccando quella già scelta da Canvas si torna all'automatico.
-                        CaptureComposer.chosen = if (d == auto) null else d
+                        // Toccando quella già scelta (da Canvas o a mano) si torna all'automatico.
+                        CaptureComposer.chosen = if (d == auto || d == CaptureComposer.chosen) null else d
                     },
                     label = { Text(if (on && day != null) "${d.label} · $day" else d.label, style = MaterialTheme.typography.labelLarge, maxLines = 1) },
                     shape = androidx.compose.foundation.shape.CircleShape,
@@ -564,7 +558,7 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
                         borderColor = MaterialTheme.colorScheme.outlineVariant,
                         selectedBorderColor = Color.Transparent,
                     ),
-                    modifier = Modifier.bouncyPress(0.94f).semantics { contentDescription = if (on) "Va in ${d.label}" else "Metti in ${d.label}" },
+                    modifier = Modifier.bouncyPress(0.94f).semantics { contentDescription = if (on) "Diventa: ${d.label}" else "Fallo diventare: ${d.label}" },
                 )
             }
         }

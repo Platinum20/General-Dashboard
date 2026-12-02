@@ -41,12 +41,13 @@ class CaptureHintsTest {
         assertTrue(s.toString(), s == null || !s.startsWith("Spesa"))
     }
 
-    @Test fun promemoriaConIlQuando() {
-        assertEquals("Promemoria · domani 9:00", line("domani alle 9 chiamare il dentista"))
+    @Test fun conIlQuandoEUnEvento() {
+        assertEquals("Evento · domani 9:00", line("domani alle 9 chiamare il dentista"))
+        assertEquals("Evento · domani · tutto il giorno", line("domani dentista"))
     }
 
-    @Test fun promemoriaSenzaDataSoloIlTipo() {
-        assertEquals("Promemoria", line("comprare il latte"))
+    @Test fun daFareSenzaDataSoloIlTipo() {
+        assertEquals("Da fare", line("comprare il latte"))
     }
 
     @Test fun eventoColGiorno() {

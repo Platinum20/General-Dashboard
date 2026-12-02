@@ -16,10 +16,26 @@ class CaptureGuessTest {
         assertEquals(CaptureMode.TASK, guess("benzina 40 euro"))
     }
 
-    @Test fun orariNonSonoSpese() {
-        assertEquals(CaptureMode.TASK, guess("domani alle 9 chiamare il dentista"))
+    @Test fun conLaDataEUnEvento() {
+        // 2026-12-02 (Antonio): qualsiasi cosa con un giorno o un'ora va in Agenda, non negli Appunti.
+        assertEquals(CaptureMode.EVENT, guess("domani alle 9 chiamare il dentista"))
+        assertEquals(CaptureMode.EVENT, guess("alle 12.30 ritirare la giacca"))
+        assertEquals(CaptureMode.EVENT, guess("sabato pranzo dalla nonna"))
+        assertEquals(CaptureMode.EVENT, guess("15 novembre bollo auto"))
         assertEquals(CaptureMode.TASK, guess("comprare 3 libri"))
-        assertEquals(CaptureMode.TASK, guess("alle 12.30 ritirare la giacca"))
+        // Il timer e quello che si ripete restano cose da fare.
+        assertEquals(CaptureMode.TASK, guess("tra 20 minuti forno"))
+        assertEquals(CaptureMode.TASK, guess("ogni lunedì alle 9 spesa"))
+    }
+
+    @Test fun senzaOraTuttoIlGiorno() {
+        val d = CaptureGuess.eventDraft("sabato pranzo dalla nonna", now)!!
+        assertEquals(true, d.allDay)
+        assertEquals(java.time.LocalDate.of(2026, 10, 24), d.start.toLocalDate())
+        val t = CaptureGuess.eventDraft("domani alle 9 dentista", now)!!
+        assertEquals(false, t.allDay)
+        assertEquals(9, t.start.hour)
+        assertEquals(false, CaptureGuess.eventDraft("stasera cinema", now)!!.allDay)
     }
 
     @Test fun eventi() {

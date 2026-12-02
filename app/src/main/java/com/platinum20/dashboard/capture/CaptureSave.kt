@@ -103,7 +103,7 @@ internal object CaptureSave {
             CaptureMode.HABIT -> {
                 val h = habitOf(text, now) ?: return CaptureResult(false, "Scrivi cosa vuoi fare")
                 val id = NotesStore.saveHabit(null, h.title, h.perWeek, h.remindAt)
-                CaptureResult(true, "In Da fare · abitudine: ${h.title}", undo = id?.let { { NotesStore.deleteHabit(it) } },
+                CaptureResult(true, "In Appunti · abitudine: ${h.title}", undo = id?.let { { NotesStore.deleteHabit(it) } },
                     open = id?.let { item(com.platinum20.dashboard.ui.screens.ItemKind.HABIT, it) })
             }
             CaptureMode.DATE -> {
@@ -115,7 +115,13 @@ internal object CaptureSave {
             CaptureMode.TASK -> {
                 val task = NotesStore.addTask(text) ?: return CaptureResult(false, "Scrivi qualcosa")
                 val due = task.dueAt
-                CaptureResult(true, if (due != null) "In Agenda · ${dueLabel(due)}" else "In Da fare · ${task.text}", due, undo = { NotesStore.deleteTask(task.id) },
+                // Dice dove sta davvero: con l'ora e senza ripetersi sta in Appunti (1.668), quelle che si ripetono in Agenda.
+                val message = when {
+                    due == null -> "In Appunti · da fare: ${task.text}"
+                    task.tickable -> "In Appunti · da fare · ${dueLabel(due)}"
+                    else -> "In Agenda · ${dueLabel(due)}"
+                }
+                CaptureResult(true, message, due, undo = { NotesStore.deleteTask(task.id) },
                     open = item(com.platinum20.dashboard.ui.screens.ItemKind.TASK, task.id))
             }
             CaptureMode.EVENT -> CaptureResult(false, "Gli eventi si salvano nel calendario")
