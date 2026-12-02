@@ -166,10 +166,10 @@ class AgendaSegniTest {
 
     @Test fun settimana() {
         val mon = LocalDate.of(2026, 12, 7)
-        assertEquals("SETTIMANA DEL 7", AgendaMarks.weekLabel(LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 5)))
+        assertEquals("SETTIMANA 50", AgendaMarks.weekLabel(LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 5)))
         assertNull(AgendaMarks.weekLabel(LocalDate.of(2026, 12, 9), mon))
         assertNull(AgendaMarks.weekLabel(mon, null))
-        assertEquals("SETTIMANA DEL 30 NOVEMBRE", AgendaMarks.weekLabel(LocalDate.of(2026, 12, 2), LocalDate.of(2026, 11, 27)))
+        assertEquals("SETTIMANA 49", AgendaMarks.weekLabel(LocalDate.of(2026, 12, 2), LocalDate.of(2026, 11, 27)))
     }
 
     @Test fun oreLibere() {
@@ -217,7 +217,7 @@ class AgendaSegniTest {
         // Ore libere solo davanti, e non fra due cose che si accavallano.
         assertNull(byText.getValue("Dentista").freeBefore)
         // La settimana nuova sopra martedì 8.
-        assertEquals("SETTIMANA DEL 7", byText.getValue("Cena").week)
+        assertEquals("SETTIMANA 50", byText.getValue("Cena").week)
         // Nella card in Home niente segni.
         val home = timelineEntries(groups, today, zone, nowMs = nowMs).map { it.first }
         assertNull(home.first { it.text == "Cena" }.week)
