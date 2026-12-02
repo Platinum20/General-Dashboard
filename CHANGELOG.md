@@ -6,6 +6,13 @@
 - Toccalo per salvarlo nei Download o mandarlo: serve a capire perché YouTube scalda il telefono
 - Svuota lo fa ripartire da zero, così la prova contiene solo quello che conta
 
+## 1.691.0
+**Mi piace, Salvati e Cronologia uno accanto all'altro**
+- In cima alla Home di Spotify e di YouTube, Mi piace, Salvati e Cronologia sono tre copertine quadrate come i mix, una accanto all'altra
+- Le pagine Mi piace e Salvati sono una lista semplice, come la Cronologia: niente Riproduci tutto e niente copertina grande
+- Una pagina per Spotify e una per YouTube, mai mischiate
+- La card Musica e la card Video in Home non hanno più il simbolo della cronologia né la riga Cronologia tenendole premute
+
 ## 1.690.0
 **Compila da solo: decidi tu, e niente pubblicità**
 - Quello che Canvas trova (pacchi, scadenze, rinnovi) non entra più da solo: aspetta in cima alla card Appunti della Home, con ✓ Aggiungi e ✕ Ignora (anche tenendo premuto o dalla notifica)
