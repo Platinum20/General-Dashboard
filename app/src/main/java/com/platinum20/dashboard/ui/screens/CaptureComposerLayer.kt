@@ -535,7 +535,7 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
         val day = row?.takeIf { lit == com.platinum20.dashboard.capture.CaptureDestination.CALENDAR && CaptureComposer.chosen == null }
             ?.detail?.substringBefore(" · ")?.takeIf { it.isNotBlank() && !it.startsWith("Scrivi") }
         // I quattro gettoni stanno sempre tutti interi (2026-12-02, foto di Antonio: «Abitudine» tagliato sul bordo):
-        // larghi uguali, quello acceso un po' di più quando dice anche il giorno.
+        // larghi uguali; il giorno capito sta nella riga sotto.
         val asksDay = CaptureComposer.chosen == com.platinum20.dashboard.capture.CaptureDestination.CALENDAR &&
             remember(text) { com.platinum20.dashboard.capture.CaptureWhen.needed(com.platinum20.dashboard.capture.CaptureDestination.CALENDAR, text) }
         androidx.compose.foundation.layout.Column(modifier) {
@@ -545,10 +545,10 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
             ) {
                 com.platinum20.dashboard.capture.CaptureDestination.entries.forEach { d ->
                     val on = d == lit
-                    val label = if (on && day != null) "${d.label} · $day" else d.label
+                    val label = d.label
                     Box(
                         Modifier
-                            .weight(if (on && day != null) 1.7f else 1f)
+                            .weight(1f)
                             .height(40.dp)
                             .bouncyPress(0.94f)
                             .clip(androidx.compose.foundation.shape.CircleShape)
@@ -577,13 +577,20 @@ internal fun CaptureDestinationChips(text: String, modifier: Modifier = Modifier
                     }
                 }
             }
-            // Evento scelto a mano su un testo senza giorno: si dice subito cosa succede inviando.
-            if (asksDay) Text(
-                "Inviando ti chiedo il giorno e l'ora",
+            // Sotto, una riga: quando l'ha capito ("In Agenda · Domani · 10:00–11:00"), così i gettoni restano interi;
+            // Evento scelto a mano su un testo senza giorno: cosa succede inviando.
+            val line = when {
+                asksDay -> "Inviando ti chiedo il giorno e l'ora"
+                day != null -> "In Agenda · " + row?.detail
+                else -> null
+            }
+            if (line != null) Text(
+                line,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 6.dp, top = 8.dp),
             )
         }
     }

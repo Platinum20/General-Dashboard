@@ -5,6 +5,7 @@
 - Il riquadro del + non si schiaccia più: i tasti restano tondi e c'è più spazio fra gettoni, testo e tasti
 - I quattro gettoni sopra il riquadro del + (Evento, Da fare, Nota, Abitudine) stanno sempre tutti interi, larghi uguali
 - Se tocchi Evento su un testo senza giorno, sotto c'è scritto che inviando ti chiede il giorno e l'ora
+- Quando scrivi un evento, sotto i gettoni una riga dice quando l'ha capito: «In Agenda · Domani · 10:00–11:00»
 - «Già in Canvas» non va più sotto l'ora del telefono: se le cose trovate non ci stanno, si scorrono
 - La X che svuota il testo è solo la X, senza il bollino dietro
 - Nei risultati il simbolo delle note è un'icona vera: niente più quadratino vuoto accanto a «SIM, turni e account»
