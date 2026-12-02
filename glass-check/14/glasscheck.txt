@@ -1,0 +1,102 @@
+
+com.platinum20.dashboard.GlassListCheck:.
+
+Time: 24.617
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.GlassDeviceCheck:..
+
+Time: 105.119
+
+OK (2 tests)
+
+
+
+---- log
+--------- beginning of main
+12-02 14:23:46.571  1094  1929 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:47.346  1094  1929 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:47.680   834   903 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:50.279  1094  1929 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:50.287  1094  1929 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:51.734  1094  1929 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:51.798  1094  1929 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:53.840   834   903 E OpenGLRenderer: Unable to match the desired swap behavior.
+--------- beginning of crash
+12-02 14:23:54.364  1756  2277 F libc    : Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x7db91cb69573 in tid 2277 (BG Thread #3), pid 1756 (earchbox:search)
+12-02 14:23:54.790  1094  1929 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:57.638  1094  1929 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:23:59.242  3121  3121 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-02 14:23:59.242  3121  3121 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-02 14:23:59.242  3121  3121 F DEBUG   : Revision: '0'
+12-02 14:23:59.242  3121  3121 F DEBUG   : ABI: 'x86_64'
+12-02 14:23:59.242  3121  3121 F DEBUG   : Timestamp: 2026-12-02 14:23:56.015882409+0000
+12-02 14:23:59.242  3121  3121 F DEBUG   : Process uptime: 12s
+12-02 14:23:59.242  3121  3121 F DEBUG   : Cmdline: com.google.android.googlequicksearchbox:search
+12-02 14:23:59.242  3121  3121 F DEBUG   : pid: 1756, tid: 2277, name: BG Thread #3  >>> com.google.android.googlequicksearchbox:search <<<
+12-02 14:23:59.242  3121  3121 F DEBUG   : uid: 10131
+12-02 14:23:59.242  3121  3121 F DEBUG   : signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x00007db91cb69573
+12-02 14:23:59.242  3121  3121 F DEBUG   :     rax 0000000000000000  rbx 0000000000000003  rcx 3a8e4077da315cd8  rdx 0000000000000000
+12-02 14:23:59.242  3121  3121 F DEBUG   :     r8  ffffffffffffffff  r9  00007ffd465600a0  r10 0000000000004d08  r11 0000000000000217
+12-02 14:23:59.242  3121  3121 F DEBUG   :     r12 00007db90d9424aa  r13 00007db912285344  r14 00007db9d2631d10  r15 0000000000000000
+12-02 14:23:59.242  3121  3121 F DEBUG   :     rdi 00007db9215faf20  rsi 0000000000000000
+12-02 14:23:59.243  3121  3121 F DEBUG   :     rbp 00007db912285230  rsp 00007db912285080  rip 00007db91cb69573
+12-02 14:23:59.243  3121  3121 F DEBUG   : 34 total frames
+12-02 14:23:59.243  3121  3121 F DEBUG   : backtrace:
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #00 pc 00000000028a2573  /data/app/~~IYl7hOP4VeLcLWjxMuNL2g==/com.google.android.trichromelibrary_567263637-dnIxzYa7BVgXrORXVTLjAQ==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #01 pc 00000000028a0377  /data/app/~~IYl7hOP4VeLcLWjxMuNL2g==/com.google.android.trichromelibrary_567263637-dnIxzYa7BVgXrORXVTLjAQ==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (Java_J_N_M81WqFvs+87) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #04 pc 00000000001824aa  /data/app/~~YhPC5aRB0QQUbD6IMchc2g==/com.google.android.webview-c07IBPQ41QwWWalowv6XFA==/WebViewGoogle.apk (gP.d+210)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #06 pc 000000000018239e  /data/app/~~YhPC5aRB0QQUbD6IMchc2g==/com.google.android.webview-c07IBPQ41QwWWalowv6XFA==/WebViewGoogle.apk (gP.b+38)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~YhPC5aRB0QQUbD6IMchc2g==/com.google.android.webview-c07IBPQ41QwWWalowv6XFA==/WebViewGoogle.apk (ta.<init>+18)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #10 pc 000000000026df8a  /data/app/~~YhPC5aRB0QQUbD6IMchc2g==/com.google.android.webview-c07IBPQ41QwWWalowv6XFA==/WebViewGoogle.apk (com.android.webview.chromium.WebViewChromiumFactoryProvider.getCookieManager+26)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #11 pc 00000000007acc5a  /system/framework/x86_64/boot-framework.oat (android.webkit.CookieManager.getInstance+74) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #12 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #13 pc 0000000000437b1a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.web.webview.i.a.a.a.invokeSuspend+10)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #14 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #15 pc 00000000000da95e  /product/priv-app/Velvet/Velvet.apk (i.c.b.a.a.resumeWith+26)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #16 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #17 pc 0000000000147c9c  /product/priv-app/Velvet/Velvet.apk (kotlinx.coroutines.bk.run+216)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #18 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #19 pc 0000000000504188  /product/priv-app/Velvet/Velvet.apk (com.google.apps.tiktok.coroutines.f.run+4)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #20 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #21 pc 00000000003bcef0  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.ae.run+4)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #22 pc 00000000002f2a29  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+857) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #23 pc 00000000002ef4f4  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+68) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #24 pc 000000000037084a  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #25 pc 00000000003c058a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.k.run+14)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #26 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #27 pc 00000000003c0a5e  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.p.run+46)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #28 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #29 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #30 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #31 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #32 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-02 14:23:59.243  3121  3121 F DEBUG   :       #33 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-02 14:24:11.129   834   903 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-02 14:24:15.711  3473  3765 I GlassCheck: shot a-1-in-cima
+12-02 14:24:18.242  3473  3765 I GlassCheck: shot a-2-scorsa
+12-02 14:24:21.229  3473  3765 I GlassCheck: shot b-1-in-cima
+12-02 14:24:23.493  3473  3765 I GlassCheck: shot b-2-scorsa
+12-02 14:24:26.385  3473  3765 I GlassCheck: shot c-1-in-cima
+12-02 14:24:28.652  3473  3765 I GlassCheck: shot c-2-scorsa
+12-02 14:24:29.756  3473  3765 I GlassCheck: list done
+12-02 14:25:00.368  4856  4914 I GlassCheck: shot 10-plus-vuoto-a
+12-02 14:25:06.913  4856  4914 I GlassCheck: shot 10-plus-vuoto
+12-02 14:25:14.778  4856  4914 I GlassCheck: shot 11-plus-prova-a
+12-02 14:25:23.182  4856  4914 I GlassCheck: shot 11-plus-prova
+12-02 14:25:33.836  4856  4914 I GlassCheck: shot 12-plus-evento-a
+12-02 14:25:40.320  4856  4914 I GlassCheck: shot 12-plus-evento
+12-02 14:25:42.127  4856  4914 I GlassCheck: composer done
+12-02 14:26:06.470  4856  4914 I GlassCheck: shot 01-home
+12-02 14:26:12.018  4856  4914 I GlassCheck: shot 02-bubble
+12-02 14:26:12.021  4856  4914 I GlassCheck: bubble shown, app alive
+12-02 14:26:15.931  4856  4914 I GlassCheck: shot 03-after
+12-02 14:26:15.931  4856  4914 I GlassCheck: done
