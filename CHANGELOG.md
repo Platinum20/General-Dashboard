@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.681.0
+**WindTre: basta mail col codice a ogni lettura**
+- Canvas rifà da sola l'accesso a WindTre al massimo una volta ogni 12 ore, quindi al massimo due mail col codice al giorno
+- Nel frattempo riusa la sessione salvata; se è già scaduta la card SIM mostra il dato vecchio con «Rientra»
+
 ## 1.680.0
 **Media, News, note, posta e Cerca: ogni riga dice di più**
 - Video: la barra di quanto hai visto su ogni copertina, «✓ visto» quando l'hai finito, «⤓» se è scaricato

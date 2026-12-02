@@ -12,7 +12,14 @@ import org.json.JSONObject
  * rilettura nascosta, se il sito mostra il modulo d'accesso, lo compila e lo invia da solo.
  * L'accesso con Google non si può compilare: lì resta "Rientra".
  */
-open class AutoLogin(private val prefsName: String) {
+open class AutoLogin(
+    private val prefsName: String,
+    /**
+     * Ogni quanto al massimo la rilettura nascosta può rifare l'accesso da sola (0 = sempre). WindTre manda
+     * una mail col codice a ogni accesso: rifarlo a ogni lettura riempiva la posta di notifiche (2026-12-02).
+     */
+    private val loginEveryMs: Long = 0L,
+) {
     @Volatile private var pendingUser: String? = null
     @Volatile private var pendingPass: String? = null
     /** Quante volte la rilettura in corso ha già inviato il modulo: oltre [MAX_TRIES] si smette (password cambiata). */
@@ -59,6 +66,8 @@ open class AutoLogin(private val prefsName: String) {
         if (!hasSaved(context)) return false
         val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
         if (!retryDue(prefs.getLong(KEY_RETRY, 0L), now)) return false
+        // Prima della prossima finestra d'accesso aprire la pagina non serve: non rientrerebbe comunque.
+        if (!loginDue(prefs.getLong(KEY_AUTO, 0L), now, loginEveryMs)) return false
         prefs.edit().putLong(KEY_RETRY, now).apply()
         return true
     }
@@ -73,8 +82,8 @@ open class AutoLogin(private val prefsName: String) {
     /** All'inizio di ogni rilettura nascosta (o accesso visibile). */
     fun begin(context: Context? = null) {
         startedAt = System.currentTimeMillis()
-        context?.let { hasSavedCached = hasSaved(it) }
-        tries = 0; code = null; codeAskedAt = 0L
+        context?.let { hasSavedCached = hasSaved(it); prefsCtx = it.applicationContext }
+        tries = 0; code = null; codeAskedAt = 0L; heldBack = false
     }
 
     /** Il modulo d'accesso è sulla pagina. */
@@ -100,8 +109,27 @@ open class AutoLogin(private val prefsName: String) {
         return true
     }
 
-    /** La pagina chiede se può inviare il modulo ancora una volta. */
-    fun mayFill(): Boolean = tryAgain(tries).also { if (it) tries++ }
+    @Volatile private var prefsCtx: Context? = null
+    /** In questa rilettura l'accesso da solo è stato tenuto fermo perché fatto da poco ([loginEveryMs]). */
+    @Volatile var heldBack = false
+        private set
+
+    /**
+     * La pagina chiede se può inviare il modulo ancora una volta. Il primo invio di una rilettura conta
+     * come un accesso da solo: se l'ultimo è più recente di [loginEveryMs] non si invia niente (niente mail).
+     */
+    fun mayFill(now: Long = System.currentTimeMillis()): Boolean {
+        if (!tryAgain(tries)) return false
+        if (tries == 0 && loginEveryMs > 0) {
+            val prefs = prefsCtx?.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+            if (prefs != null) {
+                if (!loginDue(prefs.getLong(KEY_AUTO, 0L), now, loginEveryMs)) { heldBack = true; return false }
+                prefs.edit().putLong(KEY_AUTO, now).apply()
+            }
+        }
+        tries++
+        return true
+    }
 
     companion object {
         private const val KEY = "login"
@@ -111,6 +139,10 @@ open class AutoLogin(private val prefsName: String) {
         /** Con l'accesso scaduto e i dati salvati, ogni quanto si riprova da soli (ogni tentativo = una mail col codice). */
         const val RETRY_EXPIRED_MS = 6 * 60 * 60 * 1000L
         private const val KEY_RETRY = "retryAt"
+        private const val KEY_AUTO = "autoLoginAt"
+
+        /** È passato abbastanza dall'ultimo accesso fatto da solo? (0 = nessun limite.) */
+        internal fun loginDue(lastLogin: Long, now: Long, every: Long) = every <= 0 || now - lastLogin >= every || now < lastLogin
 
         /** È ora di riprovare da soli un accesso scaduto? */
         internal fun retryDue(lastTry: Long, now: Long, every: Long = RETRY_EXPIRED_MS) = now - lastTry >= every

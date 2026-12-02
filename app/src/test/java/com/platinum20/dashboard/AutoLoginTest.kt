@@ -145,4 +145,27 @@ class AutoLoginTest {
         assertEquals("Rientra", sim.line)
         assertEquals(listOf(Invite.SIM), Invites.pending(false, true, true, true, simExpired = true))
     }
+
+    /** WindTre: l'accesso da solo (= una mail col codice) al massimo ogni 12 ore; i tentativi della stessa rilettura valgono. */
+    @Test
+    fun autoLoginAtMostEveryTwelveHours() {
+        val h12 = 12 * 60 * 60 * 1000L
+        val auto = AutoLogin("test_every", loginEveryMs = h12)
+        auto.clear(context)
+        context.getSharedPreferences("test_every", Context.MODE_PRIVATE).edit().clear().apply()
+        auto.begin(context)
+        assertTrue(auto.mayFill(now = 1_000_000L))
+        assertTrue(auto.mayFill(now = 1_012_000L))
+        auto.begin(context)
+        assertFalse(auto.mayFill(now = 1_000_000L + h12 - 1))
+        assertTrue(auto.heldBack)
+        auto.begin(context)
+        assertTrue(auto.mayFill(now = 1_000_000L + h12))
+        // Senza limite (Creators Pro, con la password: niente mail) si invia sempre.
+        val free = AutoLogin("test_free")
+        free.begin(context)
+        assertTrue(free.mayFill())
+        assertTrue(AutoLogin.loginDue(5L, 6L, 0L))
+        assertFalse(AutoLogin.loginDue(5L, 6L, 10L))
+    }
 }
