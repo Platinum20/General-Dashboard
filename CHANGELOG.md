@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.687.0
+**Home di Spotify e YouTube, salvati in fondo ad Appunti**
+- «Scopri» si chiama «Home», sia per la musica sia per i video
+- In cima alla Home tre banner larghi: Mi piace, Salvati e Cronologia; le loro tessere e il tasto Cronologia non stanno più nelle file di Media
+- I video che ti piacciono hanno la loro pagina
+- In Appunti i salvati stanno in fondo, in due gruppi col loro divisore: Media e News
+- La Guida di Canvas spiega le novità
+
 ## 1.686.0
 **Simboli delle note tutti uguali e in colonna**
 - I simboli delle note sono icone dello stesso stile, a contorno e della stessa misura: niente più segni pieni accanto a segni vuoti

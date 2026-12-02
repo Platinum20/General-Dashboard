@@ -194,10 +194,21 @@ internal fun LaterCard(
             // 3. Le liste delle note: una riga sola che si apre sotto, le spunte si mettono lì.
             if ((shown.isNotEmpty() || habits.isNotEmpty()) && lists.isNotEmpty()) Spacer(Modifier.size(6.dp))
             lists.forEach { row -> NoteListRow(row) }
-            // 4. Gli appunti, dopo una riga sottile e senza titolo.
-            if (notesBelow.isNotEmpty()) {
-                if (shown.isNotEmpty() || habits.isNotEmpty() || lists.isNotEmpty()) RowDivider(Modifier.padding(vertical = 6.dp))
-                notesBelow.forEach { rowFor(it) }
+            // 4. Gli appunti, dopo una riga sottile e senza titolo; in fondo i salvati, Media e News, ognuno col suo divisore.
+            val parts = notesBelow.appuntiParts()
+            var above = shown.isNotEmpty() || habits.isNotEmpty() || lists.isNotEmpty()
+            if (parts.notes.isNotEmpty()) {
+                if (above) RowDivider(Modifier.padding(vertical = 6.dp))
+                parts.notes.forEach { rowFor(it) }
+                above = true
+            }
+            listOf("Media" to parts.media, "News" to parts.news).forEach { (label, rows) ->
+                if (rows.isNotEmpty()) {
+                    if (above) RowDivider(Modifier.padding(vertical = 6.dp))
+                    SavedGroupLabel(label)
+                    rows.forEach { rowFor(it) }
+                    above = true
+                }
             }
         }
     }
@@ -490,6 +501,17 @@ private fun rememberArticleTaps(): Pair<(SavedLinks.ToRead) -> Unit, (SavedLinks
     }
 }
 
+/** Il nome piccolo di un gruppo di salvati in Appunti («MEDIA», «NEWS»), allineato al testo delle righe. */
+@Composable
+private fun SavedGroupLabel(label: String) {
+    Text(
+        label.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 4.dp),
+    )
+}
+
 private fun looseIcon(item: LooseItem) = when (item.kind) {
     LooseKind.PARCEL -> Icons.Outlined.Inventory2
     LooseKind.SAVED -> Icons.Rounded.PlayArrow
@@ -575,10 +597,23 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                 }
             }
             lists.forEach { row -> item(key = "list-${row.noteId}") { NoteListRow(row) } }
-            if (jottings.isNotEmpty() && (active.isNotEmpty() || habits.isNotEmpty() || lists.isNotEmpty())) {
+            val parts = jottings.appuntiParts()
+            if (parts.notes.isNotEmpty() && (active.isNotEmpty() || habits.isNotEmpty() || lists.isNotEmpty())) {
                 item(key = "jottings-line") { RowDivider(Modifier.padding(vertical = 6.dp)) }
             }
-            jottings.forEach { item -> item(key = item.key) { rowFor(item) } }
+            parts.notes.forEach { item -> item(key = item.key) { rowFor(item) } }
+            // In fondo i salvati (Antonio 2 dic): Media e News, ognuno dopo un divisore.
+            listOf("Media" to parts.media, "News" to parts.news).forEach { (label, rows) ->
+                if (rows.isNotEmpty()) {
+                    item(key = "saved-head-$label") {
+                        Column {
+                            RowDivider(Modifier.padding(vertical = 6.dp))
+                            SavedGroupLabel(label)
+                        }
+                    }
+                    rows.forEach { item -> item(key = item.key) { rowFor(item) } }
+                }
+            }
         }
     }
 }

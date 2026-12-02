@@ -18,6 +18,7 @@ import com.platinum20.dashboard.ui.screens.archivedItems
 import com.platinum20.dashboard.ui.screens.calendarMonthCount
 import com.platinum20.dashboard.ui.screens.pending
 import com.platinum20.dashboard.ui.screens.jottings
+import com.platinum20.dashboard.ui.screens.appuntiParts
 import com.platinum20.dashboard.ui.screens.LooseItem
 import com.platinum20.dashboard.ui.screens.withoutLoose
 import java.time.LocalDate
@@ -82,6 +83,11 @@ class LooseItemsTest {
         assertTrue(items[3] in items.jottings())
         assertTrue(items.none { it.key == "note-10" || it.key == "note-11" || it.key == "saved-11" })
         assertEquals("Il ponte", items.first { it.key == "article-11" }.title)
+        // In fondo ad Appunti i salvati, divisi in Media e News (Antonio 2 dic).
+        val parts = items.jottings().appuntiParts()
+        assertEquals(listOf("saved-10"), parts.media.map { it.key })
+        assertEquals(listOf("article-11"), parts.news.map { it.key })
+        assertEquals(listOf("note-14", "note-13", "note-12"), parts.notes.map { it.key })
         assertTrue(items.last().done)
         // Ogni riga ha al massimo una riga sotto.
         assertTrue(items.all { it.line == null || '\n' !in it.line!! })

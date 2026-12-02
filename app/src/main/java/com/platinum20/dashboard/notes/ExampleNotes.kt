@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v3"
+    private const val GUIDE_V2_KEY = "guide_v4"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -292,7 +292,8 @@ object ExampleNotes {
             1. Le abitudini, in cima
             2. Le cose da spuntare (le prime cinque, le altre con «altre N ›»)
             3. Le liste delle note con voci aperte
-            4. Sotto una linea sottile: appunti, foto e tutto quello che salvi (video, brani, podcast, radio, articoli)
+            4. Sotto una linea sottile: appunti e foto
+            5. In fondo i salvati, in due gruppi col loro divisore: **Media** (video, brani, podcast, radio) e **News** (gli articoli)
             ## Le cose da fare
             - Il quadratino si spunta con un tocco, anche dal widget
             - Sotto il nome, quando serve: il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in {a:arancio}, «da 12 giorni»
@@ -375,6 +376,12 @@ object ExampleNotes {
             - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale, Mi piace, Salva
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti (un brano o tutta la coda) stanno nel player
+            ## La Home di Spotify e di YouTube
+            Il titolo Musica o Video, in Media, apre la loro **Home**. In cima tre banner, uno sotto l'altro:
+            | Banner | Cosa c'è |
+            | Mi piace | i brani o i video col cuore |
+            | Salvati | quello che hai salvato col segnalibro |
+            | Cronologia | quello che hai ascoltato o guardato di recente |
             ## Il mini player
             - Si sposta nei quattro angoli, spinto di lato diventa una linguetta sul bordo
             - Trascinato sul + si chiude: non ha un tasto per chiudere
