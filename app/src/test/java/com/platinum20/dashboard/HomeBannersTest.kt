@@ -12,12 +12,21 @@ class HomeBannersTest {
     @Test
     fun treBannerNellOrdine() {
         val music = homeBanners(video = false, liked = 12, saved = 1)
-        assertEquals(listOf("Brani che ti piacciono", "Salvati", "Cronologia"), music.map { it.title })
+        assertEquals(listOf("Mi piace", "Salvati", "Cronologia"), music.map { it.title })
         assertEquals(listOf("12 brani", "1 salvato"), music.take(2).map { it.line })
         assertEquals(listOf(Routes.LIKED_TRACKS, Routes.savedMedia(false), Routes.MUSIC_ALL), music.map { it.route })
         val video = homeBanners(video = true, liked = null, saved = 0)
-        assertEquals("quelli col cuore", video[0].line)
+        assertEquals("col cuore", video[0].line)
+        assertEquals("nessuno", video[1].line)
         assertEquals(listOf(Routes.LIKED_VIDEOS, Routes.savedMedia(true), Routes.YOUTUBE_FEED), video.map { it.route })
+    }
+
+    @Test
+    fun righeDellaPaginaMiPiace() {
+        assertEquals("12 brani · 36 min", com.platinum20.dashboard.ui.screens.likedDetail(12, video = false, totalMs = 36 * 60_000L))
+        assertEquals("1 brano", com.platinum20.dashboard.ui.screens.likedDetail(1, video = false, totalMs = 0))
+        assertEquals("3 video · 1 h", com.platinum20.dashboard.ui.screens.likedDetail(3, video = true, totalMs = 3_600_000L))
+        assertEquals("", com.platinum20.dashboard.ui.screens.likedDetail(0, video = true, totalMs = 0))
     }
 
     @Test

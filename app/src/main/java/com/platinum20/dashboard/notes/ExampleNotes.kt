@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v6"
+    private const val GUIDE_V2_KEY = "guide_v7"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -245,8 +245,8 @@ object ExampleNotes {
             - **Tieni premuta** una card per le sue scorciatoie, per esempio:
               - Meteo: Aggiorna adesso, Cambia località
               - News: Ascolta, Segna come lette
-              - Musica: Cronologia, Brani che ti piacciono, Radio, Podcast
-              - Video: Cronologia, Da vedere dopo
+              - Musica: Brani che ti piacciono, Radio, Podcast
+              - Video: Da vedere dopo
             - Dalla sera, Adesso guarda già a domani
             ## La riga arancione
             Compare in cima solo quando c'è qualcosa da fare per te, con le parole giuste: «Rientra in Creators Pro», «Consenti l'agenda», «Attiva Compila da solo». Toccala e ti porta lì.
@@ -383,7 +383,7 @@ object ExampleNotes {
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti (un brano o tutta la coda) stanno nel player
             ## La Home di Spotify e di YouTube
-            Il titolo Musica o Video, in Media, apre la loro **Home**. In cima tre banner, uno sotto l'altro:
+            Il titolo Musica o Video, in Media, apre la loro **Home**. In cima tre banner uno accanto all'altro (la Cronologia si apre solo da qui):
             | Banner | Cosa c'è |
             | Mi piace | i brani o i video col cuore |
             | Salvati | quello che hai salvato col segnalibro |
