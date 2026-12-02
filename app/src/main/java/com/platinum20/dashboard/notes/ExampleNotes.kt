@@ -25,7 +25,8 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
-    private const val GUIDE_V2_KEY = "guide_v2"
+    // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
+    private const val GUIDE_V2_KEY = "guide_v3"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
     /** Le note che hanno ancora un'emoji, col simbolo che la sostituisce. */
     fun symbolSwaps(notes: List<Note>): List<Pair<Long, String>> = notes.mapNotNull { n ->
@@ -119,7 +120,7 @@ object ExampleNotes {
         PLUS("Il tasto + e la voce", NoteSymbols.PLUS, "Il tasto +"),
         HOME("La Home e le sue card", NoteSymbols.HOME),
         AGENDA("Agenda", NoteSymbols.CALENDAR, "Agenda e Da fare"),
-        TODO("Da fare e abitudini", NoteSymbols.TODO),
+        TODO("Appunti e abitudini", NoteSymbols.TODO, "Da fare e abitudini"),
         NOTES("Le note, tutto quello che sanno fare", NoteSymbols.NOTE, "Le note, tutto quello che sanno fare"),
         MEDIA("Musica, video, radio e podcast", NoteSymbols.MUSIC, "Musica, video e Cerca"),
         NEWS("News e lettore", NoteSymbols.NEWS),
@@ -222,7 +223,7 @@ object ExampleNotes {
             | Adesso | il meteo e le cose che contano ora: il prossimo impegno, la pioggia, quello scaduto |
             | Media | quello che suona, o da dove riprendere |
             | Agenda | oggi e domani, e quante cose restano fino a fine mese |
-            | Da fare | le cose da spuntare, le abitudini, le liste e gli appunti |
+            | Appunti | le cose da spuntare, le abitudini, le liste, le note e quello che salvi |
             | SIM | giga, minuti, credito e quando si rinnova |
             | Documenti | carta d'identità, patente e le loro scadenze |
             | Dalla posta | le mail importanti non lette |
@@ -232,6 +233,7 @@ object ExampleNotes {
             !!✦ Una card vuota si nasconde da sola: se oggi non hai niente, OGGI sparisce e resta domani.
             ## Come si usano
             - **Tocca** il titolo o la card: diventa la sua pagina; Indietro la rimette al suo posto
+            - In alto nella pagina, a sinistra, c'è la freccia col nome di dove torni («← Home»); a destra, sulla stessa riga, cosa è o i numeri che contano («2 oggi · 1 scaduta»), nel Meteo la città da toccare
             - **Tieni premuta** una card per le sue scorciatoie, per esempio:
               - Meteo: Aggiorna adesso, Cambia località
               - News: Ascolta, Segna come lette
@@ -284,11 +286,11 @@ object ExampleNotes {
         """.trimIndent()
         val todo = """
             ${GuidePage.TODO.title}
-            Quello che non ha una data vive nella card **Da fare** della Home, in quest'ordine:
+            Quello che non ha una data vive nella card **Appunti** della Home, in quest'ordine:
             1. Le abitudini, in cima
             2. Le cose da spuntare (le prime cinque, le altre con «altre N ›»)
             3. Le liste delle note con voci aperte
-            4. Sotto una linea sottile: appunti, foto e video o brani salvati
+            4. Sotto una linea sottile: appunti, foto e tutto quello che salvi (video, brani, podcast, radio, articoli)
             ## Le cose da fare
             - Il quadratino si spunta con un tocco, anche dal widget
             - Sotto il nome, quando serve: il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in {a:arancio}, «da 12 giorni»
@@ -357,7 +359,7 @@ object ExampleNotes {
             appendLine("‖ **Condividi**: PDF, copia, manda a qualcuno ‖ **Togli le fatte**: via le spunte già fatte ‖")
             appendLine("## Note attaccate")
             appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Appunti, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
-            appendLine("[x] Una lista con tutte le spunte fatte non finisce in Da fare")
+            appendLine("[x] Una lista con tutte le spunte fatte non finisce in Appunti")
             appendLine("[x] Una con voci aperte sì, e da lì si spunta senza aprirla")
             appendLine(back(ids))
             append("#guida")
@@ -368,7 +370,8 @@ object ExampleNotes {
             Uno solo per tutto: Spotify, YouTube, radio e podcast passano dalla **stessa coda**. Suona una cosa alla volta.
             - La card Media, in Home, riparte da dove eri e dice cosa viene dopo
             - La coda è un foglio di vetro in basso: tiralo su per vederla tutta, trascina i brani per riordinarli
-            - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale, Salva nelle note
+            - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale, Mi piace, Salva
+            - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti (un brano o tutta la coda) stanno nel player
             ## Il mini player
             - Si sposta nei quattro angoli, spinto di lato diventa una linguetta sul bordo

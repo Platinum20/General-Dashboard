@@ -21,4 +21,10 @@ class AppuntiSalvatiTest {
         assertEquals("ANSA", item.line)
         assertEquals("https://img/x.jpg", item.image)
     }
+
+    @Test
+    fun laGuidaDiDaFareSiRiscriveComeAppunti() {
+        val old = Note(5, "Da fare e abitudini\ntesto\n#guida", 1L)
+        assertEquals(mapOf(com.platinum20.dashboard.notes.ExampleNotes.GuidePage.TODO to 5L), com.platinum20.dashboard.notes.ExampleNotes.guideOnPhone(listOf(old)))
+    }
 }
