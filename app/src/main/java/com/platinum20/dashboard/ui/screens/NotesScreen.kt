@@ -37,6 +37,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.gestures.scrollBy
@@ -596,17 +598,26 @@ fun NotesScreen(
             visible = todayPill != null,
             enter = androidx.compose.animation.fadeIn(Motion.settle()) + androidx.compose.animation.scaleIn(Motion.lively(), initialScale = 0.9f),
             exit = androidx.compose.animation.fadeOut(Motion.settle()),
-            // Sopra il + e il mini player, al centro.
-            modifier = Modifier.align(Alignment.BottomCenter)
-                .padding(bottom = maxOf(bottomPadding.calculateBottomPadding(), LocalBarSpace.current + miniPlayerRoom()) + 12.dp),
+            // Al centro, alla stessa altezza del + (Antonio, 2026-12-02): una riga sola in fondo allo schermo. Il + sta
+            // 10 dp sopra la barra di sistema ed è alto COMPOSER_KEY_DP; senza barra la pillola sta sopra il fondo.
+            modifier = Modifier.align(Alignment.BottomCenter).padding(
+                bottom = if (LocalBarSpace.current > 0.dp) {
+                    androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + PLUS_BOTTOM
+                } else bottomPadding.calculateBottomPadding() + 12.dp,
+            ),
         ) {
             var shown by remember { mutableStateOf("Oggi ↑") }
             if (todayPill != null) shown = todayPill
-            AgendaPill(shown) { todayItem?.let { pillScope.launch { listState.animateScrollToItem(it) } } }
+            Box(Modifier.height(COMPOSER_KEY_DP.dp), contentAlignment = Alignment.Center) {
+                AgendaPill(shown) { todayItem?.let { pillScope.launch { listState.animateScrollToItem(it) } } }
+            }
         }
         }
     }
 }
+
+/** Quanto sta il + sopra la barra di sistema (il padding in fondo della barra in MainActivity). */
+private val PLUS_BOTTOM = 10.dp
 
 /** Quante righe prima dell'inizio o della fine della linea si legge un altro pezzo di calendario. */
 private const val NEAR_ROWS = 20
