@@ -237,7 +237,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
                         modifier = Modifier.size(18.dp).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f), CircleShape).padding(2.dp),
                     )
                 }
-                else -> IconTile(looseIcon(item), TileAccent.NEUTRAL, size = 32.dp, iconSize = 18.dp)
+                else -> IconTile(item.symbol?.let { symbolIcon(it) } ?: looseIcon(item), TileAccent.NEUTRAL, size = 32.dp, iconSize = 18.dp)
             }
         }
         Spacer(Modifier.width(12.dp))

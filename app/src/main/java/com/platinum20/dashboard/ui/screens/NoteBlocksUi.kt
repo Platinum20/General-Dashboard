@@ -157,7 +157,7 @@ internal fun NotePageRow(emoji: String, title: String, modifier: Modifier, onOpe
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(emoji, fontSize = 18.sp)
+        NoteSymbolMark(emoji, color = colors.onSurface)
         Text(
             title,
             style = MaterialTheme.typography.bodyLarge,

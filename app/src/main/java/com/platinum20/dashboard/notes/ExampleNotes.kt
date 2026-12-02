@@ -27,6 +27,8 @@ object ExampleNotes {
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
     private const val GUIDE_V2_KEY = "guide_v3"
+    /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
+    private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
     /** Le note che hanno ancora un'emoji, col simbolo che la sostituisce. */
     fun symbolSwaps(notes: List<Note>): List<Pair<Long, String>> = notes.mapNotNull { n ->
@@ -610,8 +612,16 @@ object ExampleNotes {
      */
     private fun seedGuideOnce(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getBoolean(GUIDE_V2_KEY, false)) return
-        prefs.edit().putBoolean(GUIDE_KEY, true).putBoolean(GUIDE_FIX_KEY, true).putBoolean(GUIDE_V2_KEY, true).apply()
+        if (prefs.getBoolean(GUIDE_V2_KEY, false)) {
+            if (prefs.getBoolean(GUIDE_V3_KEY, false)) return
+            prefs.edit().putBoolean(GUIDE_V3_KEY, true).apply()
+            runCatching {
+                NotesStore.init(context)
+                guideOnPhone(NotesStore.data.value.notes).forEach { (p, id) -> NotesStore.setNoteEmoji(id, p.symbol) }
+            }
+            return
+        }
+        prefs.edit().putBoolean(GUIDE_KEY, true).putBoolean(GUIDE_FIX_KEY, true).putBoolean(GUIDE_V2_KEY, true).putBoolean(GUIDE_V3_KEY, true).apply()
         runCatching {
             NotesStore.init(context)
             val dir = File(context.filesDir, "note-photos").apply { mkdirs() }

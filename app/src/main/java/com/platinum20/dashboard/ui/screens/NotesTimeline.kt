@@ -897,6 +897,8 @@ internal data class LooseItem(
     val at: Long? = null,
     /** Un video, un brano o un podcast salvato (2026-11-21, Antonio): sta anche in Appunti, con la sua copertina. */
     val saved: com.platinum20.dashboard.capture.SavedLinks.Later? = null,
+    /** Il simbolo della nota (2026-12-02): si disegna nel riquadro a sinistra, non più davanti al titolo. */
+    val symbol: String? = null,
     /** Un articolo salvato dalle News (Antonio 2 dic): sta anche in Appunti, con la sua foto; si apre nel lettore. */
     val article: com.platinum20.dashboard.capture.SavedLinks.ToRead? = null,
     /** La riga sotto in arancio: una cosa da fare con data già passata ("Ieri alle 09:00"). */
@@ -1001,8 +1003,8 @@ private fun noteItem(r: DueRow, n: com.platinum20.dashboard.notes.Note): LooseIt
     val photo = n.photo.isNotEmpty()
     // Con delle voci da spuntare "2 di 4 fatte · Documenti, Ombrello" (1.555), se no la prima riga senza segni.
     val more = com.platinum20.dashboard.notes.NoteLines.cardLine(n.body)
-    return LooseItem(r.key, if (photo) LooseKind.PHOTO else LooseKind.NOTE, n.title.ifBlank { if (photo) "Foto" else "Nota" },
-        if (photo) photoLine(n) else noteLine(more), image = n.photo, row = r, pinned = n.pinned)
+    return LooseItem(r.key, if (photo) LooseKind.PHOTO else LooseKind.NOTE, n.plainTitle.ifBlank { if (photo) "Foto" else "Nota" },
+        if (photo) photoLine(n) else noteLine(more), image = n.photo, row = r, pinned = n.pinned, symbol = n.emoji)
 }
 
 /** La seconda riga di un appunto dice il tipo (1.616, Antonio: "capisci meglio"): "Nota · Libro per mamma…". */

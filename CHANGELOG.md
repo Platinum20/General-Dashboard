@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.686.0
+**Simboli delle note tutti uguali e in colonna**
+- I simboli delle note sono icone dello stesso stile, a contorno e della stessa misura: niente più segni pieni accanto a segni vuoti
+- Nelle sotto-note, nel titolo, nei riquadri e in Appunti il simbolo sta in un riquadro di larghezza fissa, così i titoli partono tutti dallo stesso punto
+- «SIM, turni e account» ha l'icona della SIM; News ha il suo giornale, diverso da Lavoro
+
 ## 1.685.0
 **Appunti, segnalibro e righe in alto**
 - «Da fare» si chiama «Appunti»: dentro ci sono le cose da fare, le abitudini, le liste, le note e tutto quello che salvi
