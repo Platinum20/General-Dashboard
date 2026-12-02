@@ -1,0 +1,45 @@
+
+com.platinum20.dashboard.TopRowCheck:.
+
+Time: 35.513
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.TopRowCheck:.
+
+Time: 32.292
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-02 09:54:32.082  4123  4395 I AgendaCheck: shot dynamic-scuro-1-nota
+12-02 09:54:34.934  4123  4395 I AgendaCheck: shot dynamic-scuro-2-pacco
+12-02 09:54:36.942  4123  4395 I AgendaCheck: shot dynamic-scuro-3-lista
+12-02 09:54:38.744  4123  4395 I AgendaCheck: shot dynamic-scuro-4-meteo
+12-02 09:54:40.858  4123  4395 I AgendaCheck: shot canvas-scuro-1-nota
+12-02 09:54:42.932  4123  4395 I AgendaCheck: shot canvas-scuro-2-pacco
+12-02 09:54:44.550  4123  4395 I AgendaCheck: shot canvas-scuro-3-lista
+12-02 09:54:46.348  4123  4395 I AgendaCheck: shot canvas-scuro-4-meteo
+12-02 09:54:48.828  4123  4395 I AgendaCheck: shot amoled-scuro-1-nota
+12-02 09:54:50.923  4123  4395 I AgendaCheck: shot amoled-scuro-2-pacco
+12-02 09:54:52.739  4123  4395 I AgendaCheck: shot amoled-scuro-3-lista
+12-02 09:54:54.479  4123  4395 I AgendaCheck: shot amoled-scuro-4-meteo
+12-02 09:54:54.479  4123  4395 I AgendaCheck: done
+12-02 09:55:10.658  5090  5119 I AgendaCheck: shot dynamic-chiaro-1-nota
+12-02 09:55:13.048  5090  5119 I AgendaCheck: shot dynamic-chiaro-2-pacco
+12-02 09:55:14.970  5090  5119 I AgendaCheck: shot dynamic-chiaro-3-lista
+12-02 09:55:16.601  5090  5119 I AgendaCheck: shot dynamic-chiaro-4-meteo
+12-02 09:55:19.277  5090  5119 I AgendaCheck: shot canvas-chiaro-1-nota
+12-02 09:55:21.709  5090  5119 I AgendaCheck: shot canvas-chiaro-2-pacco
+12-02 09:55:23.867  5090  5119 I AgendaCheck: shot canvas-chiaro-3-lista
+12-02 09:55:25.947  5090  5119 I AgendaCheck: shot canvas-chiaro-4-meteo
+12-02 09:55:29.344  5090  5119 I AgendaCheck: shot amoled-chiaro-1-nota
+12-02 09:55:31.625  5090  5119 I AgendaCheck: shot amoled-chiaro-2-pacco
+12-02 09:55:33.187  5090  5119 I AgendaCheck: shot amoled-chiaro-3-lista
+12-02 09:55:34.713  5090  5119 I AgendaCheck: shot amoled-chiaro-4-meteo
+12-02 09:55:34.715  5090  5119 I AgendaCheck: done
