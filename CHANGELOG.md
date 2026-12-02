@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.677.0
+**Home e Da fare: ogni riga dice di più**
+- Da fare: tenendo premuto «Importante» la cosa sale in cima con un «!» arancio; sotto il nome il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in arancio, «da 12 giorni» per quelle che aspettano
+- Due cose uguali lo dicono («c'è due volte») e nella bolla c'è «Unisci»
+- Abitudini: l'ora dell'avviso («alle 21») e, se hai saltato, l'ultima volta («ultima volta lunedì»)
+- Le liste dicono cosa manca («Mancano pane, mele e caffè»)
+- I numeri con la parola: «15 da fare», «9 a dicembre»
+- Il saluto dice la prossima cosa di oggi («Buonasera · alle 18:00 Dentista»)
+- Meteo: temporale in arrivo in arancio, quando smette di piovere, vento forte, alba e tramonto nell'ora prima, quanta pioggia («forte»)
+- SIM: quanti giga puoi usare al giorno fino al rinnovo
+- La posta non letta in grassetto; la riga arancione usa gli stessi verbi della bolla («Rientra in Creators Pro e in WindTre»)
+- Agenda: la pillola «Oggi» sta al centro, alla stessa altezza del +
+- Niente emoji nelle righe: al loro posto simboli semplici o parole
+
 ## 1.676.0
 **La settimana col suo numero**
 - In Agenda la settimana nuova si chiama col suo numero dell'anno («SETTIMANA 49») e ha un pallino suo, più grande di quello del giorno e più piccolo di quello del mese
