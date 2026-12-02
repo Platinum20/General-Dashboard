@@ -48,6 +48,10 @@ data class TaskItem(
     val firstYear: Int? = null,
     /** Fissata in cima a "Per dopo" (o al suo archivio), come le note (Antonio, 2026-11-13). */
     val pinned: Boolean = false,
+    /** Importante (idea 10): sale in cima alle cose da fare con un «!» arancio. */
+    val important: Boolean = false,
+    /** Quante volte è stata rimandata (idea 54): da 2 in su si dice in arancio. */
+    val snoozes: Int = 0,
 ) {
     /** Segna una spunta del ricorrente, tenendo solo le ultime [MAX_DONE_TIMES]. */
     fun withDoneTime(at: Long): TaskItem = copy(doneTimes = (doneTimes + at).takeLast(MAX_DONE_TIMES))
@@ -736,6 +740,31 @@ object NotesStore {
         d.copy(notes = d.notes.map { if (it.id == id) it.copy(pinned = !it.pinned) else it })
     }
 
+    /** Importante o no (idea 10): con il «!» sale in cima alle cose da fare. */
+    fun toggleTaskImportant(id: Long) = update { d ->
+        d.copy(tasks = d.tasks.map { if (it.id == id) it.copy(important = !it.important) else it })
+    }
+
+    /**
+     * Due cose da fare uguali diventano una (idea 55): resta [keep], con gli appunti di [drop] in fondo ai suoi e
+     * importante o fissata se lo era una delle due.
+     */
+    fun mergeTasks(keep: Long, drop: Long) = update { d ->
+        val gone = d.tasks.firstOrNull { it.id == drop } ?: return@update d
+        d.copy(tasks = d.tasks.mapNotNull {
+            when (it.id) {
+                drop -> null
+                keep -> it.copy(
+                    notes = listOf(it.notes, gone.notes).filter { n -> n.isNotBlank() }.distinct().joinToString("\n"),
+                    place = it.place.ifBlank { gone.place },
+                    important = it.important || gone.important,
+                    pinned = it.pinned || gone.pinned,
+                )
+                else -> it
+            }
+        })
+    }
+
     /** Fissa in cima a Per dopo una cosa da fare (anche spuntata, nell'archivio). */
     fun toggleTaskPin(id: Long) = update { d ->
         d.copy(tasks = d.tasks.map { if (it.id == id) it.copy(pinned = !it.pinned) else it })
@@ -833,6 +862,8 @@ object NotesStore {
                         .apply { if (it.place.isNotEmpty()) put("place", it.place) }
                         .apply { it.firstYear?.let { y -> put("firstYear", y) } }
                         .apply { if (it.pinned) put("pinned", true) }
+                        .apply { if (it.important) put("important", true) }
+                        .apply { if (it.snoozes > 0) put("snoozes", it.snoozes) }
                 )
             }
         })
@@ -903,6 +934,8 @@ object NotesStore {
                     place = o.optString("place"),
                     firstYear = if (o.has("firstYear")) o.optInt("firstYear") else null,
                     pinned = o.optBoolean("pinned"),
+                    important = o.optBoolean("important"),
+                    snoozes = o.optInt("snoozes"),
                 )
             }
         // Prima della 1.361 le date da ricordare erano a parte: ora sono promemoria di tutto il giorno.

@@ -24,12 +24,59 @@ object WeatherText {
     fun tomorrowLine(d: DailyPoint): String {
         val sky = WeatherCodes.description(d.code).lowercase()
         val wet = wet(d.code)
+        // Solo «(forte)»: «pioggia debole 60% (moderata)» si contraddiceva.
+        val amount = rainAmount(d.precipitationSum)?.takeIf { it == "forte" }?.let { " ($it)" }.orEmpty()
         val rain = when {
             d.precipitationProbability < 40 -> ""
-            wet -> " ${d.precipitationProbability}%"
-            else -> " · pioggia ${d.precipitationProbability}%"
+            wet -> " ${d.precipitationProbability}%$amount"
+            else -> " · pioggia ${d.precipitationProbability}%$amount"
         }
         return "Domani $sky$rain · ${range(d.max, d.min)}"
+    }
+
+    /** Una nota del meteo accanto al cielo, e se va in arancio (idee 14, 15, 58, 92). */
+    data class Note(val text: String, val urgent: Boolean = false)
+
+    /** Da quanti km/h il vento si dice (idea 14). */
+    const val WIND_STRONG = 30.0
+
+    /** Quante ore avanti si guarda per un temporale (idea 92). */
+    const val STORM_HOURS = 6
+
+    private val clock = java.time.format.DateTimeFormatter.ofPattern("H:mm")
+
+    /**
+     * La cosa del meteo che cambia i piani adesso, una sola, in quest'ordine: un temporale in arrivo «⚡ temporale
+     * alle 17» (arancio), la pioggia che smette «smette verso le 17», il vento forte «vento 45 km/h», l'alba o il
+     * tramonto nell'ora prima «tramonto 16:34». Null se niente.
+     */
+    fun nowNote(
+        current: CurrentWeather, hourly: List<HourlyPoint>, today: DailyPoint?,
+        nowcast: List<Pair<LocalDateTime, Double>>, now: LocalDateTime,
+    ): Note? {
+        val stormNow = WeatherCodes.kind(current.code) == WeatherCodes.Kind.STORM
+        if (!stormNow) hourly.filter { it.time.isAfter(now) && !it.time.isAfter(now.plusHours(STORM_HOURS.toLong())) }
+            .firstOrNull { WeatherCodes.kind(it.code) == WeatherCodes.Kind.STORM }
+            ?.let { return Note("ϟ temporale alle ${it.time.hour}", urgent = true) }
+        val raining = current.precipitation >= 0.1 || wet(current.code)
+        if (raining) {
+            val upcoming = nowcast.filter { !it.first.isBefore(now) }
+            val stop = upcoming.firstOrNull { it.second < 0.1 }?.first
+                ?: hourly.firstOrNull { it.time.isAfter(now) && !wet(it.code) && it.precipitationProbability < 40 }?.time
+            stop?.takeIf { it.isBefore(now.plusHours(12)) }?.let { return Note("smette verso le ${it.format(clock)}") }
+        }
+        if (current.windSpeed >= WIND_STRONG) return Note("vento ${current.windSpeed.toInt()} km/h")
+        today?.sunset?.takeIf { it.isAfter(now) && !it.isAfter(now.plusHours(1)) }?.let { return Note("tramonto ${it.format(clock)}") }
+        today?.sunrise?.takeIf { it.isAfter(now) && !it.isAfter(now.plusHours(1)) }?.let { return Note("alba ${it.format(clock)}") }
+        return null
+    }
+
+    /** Quanta pioggia (idea 59): «poca», «moderata», «forte» dai millimetri del giorno; null se non piove. */
+    fun rainAmount(mm: Double): String? = when {
+        mm < 0.2 -> null
+        mm < 2.0 -> "poca"
+        mm < 10.0 -> "moderata"
+        else -> "forte"
     }
 
     private fun wet(code: Int): Boolean =

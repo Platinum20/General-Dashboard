@@ -206,7 +206,7 @@ internal fun CalendarCard(
         rowLongs = withExtras(shown.map { (_, row) -> if (row.today) null else ({ rowActions(row) }) }, extras.map { it.third }),
         // Niente più "Altre N a novembre" in fondo (Antonio, 2026-11-12): quante cose ci sono da oggi a fine mese,
         // a destra del titolo come in Per dopo.
-        count = calendarMonthCount(all.map { it.second }, today).takeIf { it > 0 }?.toString(),
+        count = calendarMonthCount(all.map { it.second }, today).takeIf { it > 0 }?.let { calendarCountLabel(it, today) },
     )
 }
 

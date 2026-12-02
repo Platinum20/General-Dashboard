@@ -815,9 +815,10 @@ private fun VideoArea(
         AnimatedVisibility(visible = (controls || swipeAt != null) && !inPip && error == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.38f))) {
                 Row(Modifier.align(Alignment.TopStart).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { if (fullscreen) onToggleFullscreen() else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro", tint = Color.White)
-                    }
+                    // A tutto schermo la freccia esce dal tutto schermo; altrimenti dice dove si torna.
+                    if (fullscreen) IconButton(onClick = onToggleFullscreen) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Esci dal tutto schermo", tint = Color.White)
+                    } else BackArrow(onBack, tint = Color.White)
                     if (fullscreen) {
                         Text(
                             now?.stream?.title.orEmpty(),

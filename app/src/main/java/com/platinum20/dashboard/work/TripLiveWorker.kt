@@ -169,7 +169,7 @@ class TripLiveWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }.getOrNull()
             val memoOpen = memo?.let { com.platinum20.dashboard.notes.AttachedNotes.open(com.platinum20.dashboard.notes.AttachedNotes.body(it)).firstOrNull() }
             val body: List<CharSequence> = card.lines.mapIndexed { i, line -> marked(line, i, card) } +
-                listOfNotNull(memoOpen?.let { "📝 ${it.text}" }.takeIf { !card.done })
+                listOfNotNull(memoOpen?.let { "✎ ${it.text}" }.takeIf { !card.done })
             // Disegnata da noi, come la proposta A (Antonio, 2026-11-20): la ProgressStyle di One UI non sa fare pallini
             // tondi, orari sotto la linea, barrato né più di due righe. Il sistema tiene icona, nome e "arriva tra".
             val small = android.widget.RemoteViews(context.packageName, R.layout.notif_trip_small).apply {

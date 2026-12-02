@@ -124,11 +124,7 @@ fun ArticleScreen(
                             )
                         }
                     },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
-                        }
-                    },
+                    navigationIcon = { BackArrow(onBack) },
                     actions = {
                         IconButton(onClick = { shareLink(context, currentUrl, pageTitle) }) {
                             Icon(Icons.Outlined.Share, contentDescription = "Condividi")

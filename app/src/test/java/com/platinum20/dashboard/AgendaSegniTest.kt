@@ -62,10 +62,10 @@ class AgendaSegniTest {
     }
 
     @Test fun avviso() {
-        assertEquals("🔔 30 min prima", EventFacts.alertLine(listOf(10, 30)))
-        assertEquals("🔔 all'inizio", EventFacts.alertLine(listOf(0)))
-        assertEquals("🔔 1 h prima", EventFacts.alertLine(listOf(60)))
-        assertEquals("🔔 1 giorno prima", EventFacts.alertLine(listOf(1440)))
+        assertEquals("avviso 30 min prima", EventFacts.alertLine(listOf(10, 30)))
+        assertEquals("avviso all'inizio", EventFacts.alertLine(listOf(0)))
+        assertEquals("avviso 1 h prima", EventFacts.alertLine(listOf(60)))
+        assertEquals("avviso 1 giorno prima", EventFacts.alertLine(listOf(1440)))
         assertNull(EventFacts.alertLine(emptyList()))
     }
 
@@ -95,8 +95,8 @@ class AgendaSegniTest {
 
     @Test fun online() {
         val call = CalendarEvent(1, "Colloquio", 0, 1, false, "https://meet.google.com/abc-defg-hij", 0)
-        assertEquals("🎥 online", placeLine(call))
-        assertEquals("🎥 online", placeLine(call.copy(location = "", description = "Entra: https://zoom.us/j/123")))
+        assertEquals("online", placeLine(call))
+        assertEquals("online", placeLine(call.copy(location = "", description = "Entra: https://zoom.us/j/123")))
         // Un luogo vero resta, anche se nelle note c'è un link.
         assertEquals("Via Sparano 20", placeLine(call.copy(location = "Via Sparano 20", description = "https://zoom.us/j/1")))
         assertNull(placeLine(call.copy(location = "")))
@@ -108,13 +108,14 @@ class AgendaSegniTest {
         val e = CalendarEvent(5, "Riunione", at(today.plusDays(2), 10), at(today.plusDays(2), 11), false, "Ufficio", 0,
             tentative = true, rrule = "FREQ=WEEKLY", guests = listOf("Marco", "Sara"), alertMinutes = listOf(30))
         val s = tripStops(e, today, zone, live = null)!!
-        assertEquals("da confermare · 1 h · Ufficio · con Marco e Sara · ↻ ogni giovedì · 🔔 30 min prima", s.middle)
+        assertEquals("da confermare · 1 h · ↻ ogni giovedì · avviso 30 min prima", s.middle)
+        assertEquals("Ufficio · con Marco e Sara", s.below)
         assertNull(s.late)
         assertFalse(s.struck)
         // Annullato: barrato, «Annullato» in arancio, niente avviso.
         val off = tripStops(e.copy(cancelled = true), today, zone, live = null)!!
         assertTrue(off.middle.startsWith("Annullato · 1 h"))
-        assertFalse(off.middle.contains("🔔"))
+        assertFalse(off.middle.contains("avviso"))
         assertEquals("Annullato", off.late)
         assertTrue(off.struck)
         // Sulla pagina dell'evento solo la durata, come prima.
@@ -157,7 +158,7 @@ class AgendaSegniTest {
         val other = CalendarEvent(3, "Treno per Lecce", at(LocalDate.of(2026, 12, 5), 9), at(LocalDate.of(2026, 12, 5), 11), false, "", 0,
             Trip("Roma Termini", "Lecce", "Intercity 3"))
         val map = AgendaMarks.returnTrips(listOf(other, back, go), today, zone)
-        assertEquals("↩ ritorno dom 6", map[1L to go.begin])
+        assertEquals("↩︎ ritorno dom 6", map[1L to go.begin])
         assertNull(map[2L to back.begin])
         assertNull(map[3L to other.begin])
     }
@@ -262,7 +263,7 @@ class AgendaSegniTest {
         val groups = dueDays(emptyList(), parcels, emptyList(), now = now, zone = zone, withToday = true)
         val texts = timelineEntries(groups, today, zone).map { it.first.text }
         assertTrue(texts.toString(), "Pacco Amazon" in texts)
-        assertTrue(texts.toString(), "↩ Reso Giacca" in texts)
+        assertTrue(texts.toString(), "↩︎ Reso Giacca" in texts)
     }
 
     @Test fun notizieDelCorriere() {

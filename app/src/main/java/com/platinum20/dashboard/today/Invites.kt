@@ -28,10 +28,18 @@ object Invites {
         if (!autoFillEnabled && !autoFillDismissed) add(Invite.AUTOFILL)
     }
 
-    /** "2 cose da sistemare: agenda, compila da solo"; null se non c'è niente. */
-    fun line(invites: List<Invite>): String? = when (invites.size) {
-        0 -> null
-        1 -> "1 cosa da sistemare: ${invites.single().label}"
-        else -> "${invites.size} cose da sistemare: ${invites.joinToString(", ") { it.label }}"
+    /**
+     * La riga arancione con gli stessi verbi della bolla (idea R1-3): "Consenti l'agenda · attiva Compila da solo",
+     * "Rientra in Creators Pro e in WindTre". Null se non c'è niente.
+     */
+    fun line(invites: List<Invite>): String? {
+        if (invites.isEmpty()) return null
+        val back = invites.mapNotNull { when (it) { Invite.SHIFTS -> "Creators Pro"; Invite.SIM -> "WindTre"; else -> null } }
+        val parts = listOfNotNull(
+            back.takeIf { it.isNotEmpty() }?.let { "rientra in " + it.joinToString(" e in ") },
+            "consenti l'agenda".takeIf { Invite.AGENDA in invites },
+            "attiva Compila da solo".takeIf { Invite.AUTOFILL in invites },
+        )
+        return parts.joinToString(" · ").replaceFirstChar { it.uppercase() }
     }
 }

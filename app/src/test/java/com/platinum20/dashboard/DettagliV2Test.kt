@@ -29,7 +29,21 @@ class DettagliV2Test {
         assertEquals("Nota", DetailMarks.backLabel(Routes.NOTE_EDIT))
         assertEquals("Evento", DetailMarks.backLabel(Routes.CALENDAR_EVENT))
         assertNull(DetailMarks.backLabel(null))
-        assertNull(DetailMarks.backLabel("media/player"))
+        assertEquals("Player", DetailMarks.backLabel(Routes.PLAYER))
+        assertEquals("Coda", DetailMarks.backLabel(Routes.QUEUE))
+        // Ogni pagina ha un nome: anche le pagine della musica, le impostazioni e la modifica.
+        assertEquals("Notifiche", DetailMarks.backLabel(Routes.SETTINGS_PAGE) { if (it == "page") "ALERTS" else null })
+        assertEquals("Impostazioni", DetailMarks.backLabel(Routes.SETTINGS_PAGE))
+        assertEquals("Lo Zoo di 105", DetailMarks.backLabel(Routes.YOUTUBE_CHANNEL) { if (it == "title") "Lo Zoo di 105" else null })
+        assertEquals("Canale", DetailMarks.backLabel(Routes.YOUTUBE_CHANNEL))
+        assertEquals("Modifica", DetailMarks.backLabel(Routes.CALENDAR_EDIT))
+        assertEquals("Luogo", DetailMarks.backLabel(Routes.WEATHER_PLACE))
+        assertEquals("Meteo", DetailMarks.backLabel(Routes.WEATHER))
+        assertEquals("Posta", DetailMarks.backLabel(Routes.MAIL))
+        assertEquals("Radio", DetailMarks.backLabel(Routes.RADIO))
+        assertEquals("#viaggi", DetailMarks.backLabel(Routes.TAG) { if (it == "name") "viaggi" else null })
+        val long = DetailMarks.backLabel(Routes.YOUTUBE_PLAYLIST) { if (it == "title") "Una playlist con un nome molto lungo davvero" else null }!!
+        assertEquals(true, long.length <= DetailMarks.BACK_MAX && long.endsWith("…"))
     }
 
     @Test

@@ -18,6 +18,8 @@ import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Update
+import androidx.compose.material.icons.outlined.MergeType
+import androidx.compose.material.icons.outlined.PriorityHigh
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -70,7 +72,21 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
                     if (t.done) "torna in Da fare" else "esce da Da fare, resta fra le fatte",
                     group = BubbleGroup.SEGNA,
                 ) { haptic(Haptic.CONFIRM); NotesStore.toggleTask(t.id) },
+                // Importante (idea 10): sale in cima con il «!».
+                if (!t.tickable || t.done) null else act(
+                    BubbleGroup.SEGNA, Icons.Outlined.PriorityHigh,
+                    if (t.important) "Non importante" else "Importante",
+                    if (t.important) "torna con le altre" else "sale in cima con il «!»",
+                ) { haptic(if (t.important) Haptic.TOGGLE_OFF else Haptic.TOGGLE_ON); NotesStore.toggleTaskImportant(t.id) },
                 snoozeAction(t),
+                // C'è due volte (idea 55): ne resta una sola, con gli appunti di tutte e due.
+                if (t.done) null else twinOf(t, NotesStore.data.value.tasks)?.let { twin ->
+                    act(BubbleGroup.CAMBIA, Icons.Outlined.MergeType, "Unisci", "c'è due volte: ne resta una") {
+                        haptic(Haptic.CONFIRM)
+                        NotesStore.mergeTasks(t.id, twin.id)
+                        offerUndo(listOf(twin), "Unite in una")
+                    }
+                },
                 Slot.open { openItem(ItemKind.TASK, t.id) },
                 if (!t.tickable) null else Slot.pin(t.pinned) { haptic(if (t.pinned) Haptic.TOGGLE_OFF else Haptic.TOGGLE_ON); NotesStore.toggleTaskPin(t.id) },
                 taskShare(context, t),

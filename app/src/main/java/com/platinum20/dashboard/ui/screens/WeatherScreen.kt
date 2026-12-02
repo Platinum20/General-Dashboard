@@ -1,5 +1,6 @@
 package com.platinum20.dashboard.ui.screens
 
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -440,9 +441,20 @@ internal fun WeatherNowCompact(forecast: Forecast, loading: Boolean, bottom: Dp 
             today != null -> WeatherText.range(today.max, today.min)
             else -> null
         } ?: "percepita ${forecast.current.apparent.asTemp()}"
+        // Accanto al cielo la cosa che cambia i piani (idee 14, 15, 58, 92): temporale in arancio, smette, vento, tramonto.
+        val note = remember(forecast, now.hour, now.minute / 10) {
+            WeatherText.nowNote(forecast.current, forecast.allHourly, today, forecast.nowcast, now)
+        }
+        val urgent = Urgent.current
         Column(Modifier.weight(1f)) {
             Text(
-                WeatherCodes.description(forecast.current.code),
+                androidx.compose.ui.text.buildAnnotatedString {
+                    append(WeatherCodes.description(forecast.current.code))
+                    note?.let { n ->
+                        append(" · ")
+                        if (n.urgent) withStyle(androidx.compose.ui.text.SpanStyle(color = urgent)) { append(n.text) } else append(n.text)
+                    }
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = content.copy(alpha = 0.8f),
                 maxLines = 1,
@@ -512,7 +524,9 @@ private fun WeatherNowFull(forecast: Forecast, loading: Boolean) {
             }
             val today = forecast.today
             // L'avviso di pioggia delle prossime ore sta già sotto: qui solo la probabilità del giorno.
-            val rain = today?.precipitationProbability?.takeIf { it >= 30 && forecast.rainAlert == null }?.let { "pioggia $it%" }
+            // Con quanta pioggia (idea 59): «pioggia 80% · forte».
+            val rain = today?.precipitationProbability?.takeIf { it >= 30 && forecast.rainAlert == null }
+                ?.let { "pioggia $it%" + (WeatherText.rainAmount(today.precipitationSum)?.let { a -> " · $a" } ?: "") }
             // Percepita accanto al cielo; massima e minima sono scritte sulla curva.
             Text(
                 Greeting.weatherLine(

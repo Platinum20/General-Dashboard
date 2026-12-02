@@ -138,8 +138,8 @@ internal fun showHabits(habits: List<Habit>, today: java.time.LocalDate, open: (
                 icon = if (done) Icons.Filled.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
                 title = h.title,
                 detail = when {
-                    done -> "fatta oggi" + (flame?.let { " · 🔥 $it" } ?: "")
-                    flame != null -> "🔥 $flame giorni"
+                    done -> "fatta oggi" + (flame?.let { " · $it di fila" } ?: "")
+                    flame != null -> "$flame giorni di fila"
                     else -> "manca oggi"
                 },
                 group = BubbleGroup.SEGNA,
@@ -154,7 +154,7 @@ internal fun showHabits(habits: List<Habit>, today: java.time.LocalDate, open: (
 internal fun showHabit(h: Habit, today: java.time.LocalDate, open: (Habit) -> Unit) {
     val done = h.isDone(today)
     ActionBubble.show(
-        BubbleHead("Abitudine", h.title + (habitFlame(h, today)?.let { " · 🔥 $it" } ?: "")),
+        BubbleHead("Abitudine", h.title + (habitFlame(h, today)?.let { " · $it di fila" } ?: "")),
         BubbleAction(
             if (done) Icons.Outlined.CheckBoxOutlineBlank else Icons.Outlined.OutlinedCheckBoxIcon,
             if (done) "Togli da oggi" else "Fatto",
@@ -188,11 +188,28 @@ internal fun habitTodoLine(h: Habit, now: java.time.LocalDateTime): com.platinum
     val today = now.toLocalDate()
     val week = "${h.weekCount(today)} su ${h.perWeek} questa settimana"
     val late = now.hour >= HABIT_LATE_HOUR
+    // A che ora (idea 12) e, se la serie si è rotta, l'ultima volta (idea R3-10): "Manca oggi · alle 21 · ultima volta lunedì".
+    val extra = listOfNotNull(habitAt(h), habitLast(h, today)).joinToString("") { " · $it" }
     return when {
         h.isDone(today) -> com.platinum20.dashboard.notes.HabitLine(if (h.weekly) "Fatta oggi · $week" else "Fatta oggi · torna domani", urgent = false)
-        h.weekly -> com.platinum20.dashboard.notes.HabitLine(if (h.needsReminder(now)) "Manca oggi · $week" else week, urgent = late && h.needsReminder(now))
-        else -> com.platinum20.dashboard.notes.HabitLine("Manca oggi", urgent = late)
+        h.weekly -> com.platinum20.dashboard.notes.HabitLine(if (h.needsReminder(now)) "Manca oggi · $week" + extra else week, urgent = late && h.needsReminder(now))
+        else -> com.platinum20.dashboard.notes.HabitLine("Manca oggi$extra", urgent = late)
     }
+}
+
+/** "alle 21", "alle 21:30": l'ora dell'avviso dell'abitudine (idea 12); null senza avviso. */
+internal fun habitAt(h: Habit): String? = h.remindAt?.let { t -> "alle " + if (t.minute == 0) "${t.hour}" else "${t.hour}:%02d".format(t.minute) }
+
+/**
+ * L'ultima volta che l'hai fatta, se non è ieri (idea R3-10): "ultima volta lunedì" in settimana, "ultima volta il 12 nov"
+ * più indietro. Null se ieri (la serie va) o mai.
+ */
+internal fun habitLast(h: Habit, today: java.time.LocalDate): String? {
+    val last = h.done.filter { it.isBefore(today) }.maxOrNull() ?: return null
+    if (last == today.minusDays(1)) return null
+    val days = java.time.temporal.ChronoUnit.DAYS.between(last, today)
+    return "ultima volta " + if (days < 7) last.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ITALIAN)
+    else "il " + last.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.ITALIAN)).replace(".", "")
 }
 
 /** Da quest'ora "Manca oggi" diventa arancione nella card Da fare. */

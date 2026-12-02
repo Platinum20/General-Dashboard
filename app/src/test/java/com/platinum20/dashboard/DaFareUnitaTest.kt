@@ -31,7 +31,7 @@ class DaFareUnitaTest {
     @Test fun laSecondaRigaDiceIlTipo() {
         assertEquals("Nota · Libro per mamma", noteLine("Libro per mamma"))
         assertEquals("Nota", noteLine(null))
-        assertEquals("3 da fare su 5 · lista", NoteLists.line(NoteLists.of(Note(3, "S\n[ ] a\n[ ] b\n[ ] c\n[x] d\n[x] e"))!!))
+        assertEquals("Mancano a, b e c", NoteLists.line(NoteLists.of(Note(3, "S\n[ ] a\n[ ] b\n[ ] c\n[x] d\n[x] e"))!!))
     }
 
     @Test fun laBarrettaSiRiempie() {

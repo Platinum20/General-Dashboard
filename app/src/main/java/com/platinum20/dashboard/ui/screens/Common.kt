@@ -457,11 +457,7 @@ fun TopLevelBar(
         // titolo il contenuto sparisce come prima, ma senza una fascia piatta sopra l'alone (1.646).
         modifier = if (transparent) Modifier else Modifier.pageFloor(),
         navigationIcon = {
-            if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
-                }
-            }
+            if (onBack != null) BackArrow(onBack)
         },
         title = {
             // Niente pulsanti, ma chi usa TalkBack trova ricerca e impostazioni tra le azioni del titolo.

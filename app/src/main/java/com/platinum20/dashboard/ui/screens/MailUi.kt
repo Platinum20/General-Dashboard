@@ -234,11 +234,13 @@ private fun MailRow(m: MailMessage, onClick: () -> Unit, onLongClick: () -> Unit
         SenderDot(m.from)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(m.from, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Non letta in grassetto, letta normale (idea R3-13): come nella posta, si vede cosa è nuovo.
+            Text(m.from, style = MaterialTheme.typography.bodyLarge, fontWeight = if (m.unread) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 m.subject,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (m.unread) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (m.unread) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

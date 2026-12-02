@@ -49,4 +49,5 @@ enum class Snooze(private val baseLabel: String) {
 fun TaskItem.snoozed(until: Long): TaskItem = copy(
     dueAt = until,
     snoozedFrom = if (repeat != null) snoozedFrom ?: dueAt else null,
+    snoozes = snoozes + 1,
 )

@@ -48,7 +48,7 @@ class AttachedNotesTest {
         // Con le voci da spuntare contano solo quelle aperte.
         val body = "## Prima\n[x] Badge\n[ ] Caricatore\nnota libera"
         assertEquals(listOf("Caricatore"), AttachedNotes.open(body).map { it.text })
-        assertEquals("📝 Caricatore", AttachedNotes.line(body))
+        assertEquals("✎ Caricatore", AttachedNotes.line(body))
         assertNull(AttachedNotes.line("[x] fatto"))
         assertTrue(AttachedNotes.openChecks("Portare badge").isEmpty())
     }
@@ -66,10 +66,10 @@ class AttachedNotesTest {
     @Test
     fun morningLine() {
         assertNull(AttachedNotes.morning(listOf("[x] fatto")))
-        assertEquals("📝 Oggi: badge, cambio con Marco", AttachedNotes.morning(listOf("badge", "[ ] cambio con Marco")))
-        assertEquals("📝 Oggi: a, b, c, …", AttachedNotes.morning(listOf("a\nb\nc\nd")))
+        assertEquals("✎ Oggi: badge, cambio con Marco", AttachedNotes.morning(listOf("badge", "[ ] cambio con Marco")))
+        assertEquals("✎ Oggi: a, b, c, …", AttachedNotes.morning(listOf("a\nb\nc\nd")))
         val groups = listOf(MorningGroup(null, listOf("Max 12°")), MorningGroup("Oggi", listOf("14:00  Turno")))
-        assertEquals(listOf("14:00  Turno", "📝 Oggi: badge"), MorningText.withMemo(groups, "📝 Oggi: badge")[1].lines)
+        assertEquals(listOf("14:00  Turno", "✎ Oggi: badge"), MorningText.withMemo(groups, "✎ Oggi: badge")[1].lines)
         assertEquals(groups, MorningText.withMemo(groups, null))
         assertEquals("Oggi", MorningText.withMemo(groups.take(1), "x").last().header)
     }
