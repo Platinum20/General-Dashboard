@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.verticalScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.platinum20.dashboard.Routes
 import com.platinum20.dashboard.calendar.CalendarEvent
@@ -83,13 +84,19 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
         val last = remember { mutableStateOf(found) }
         if (found.isNotEmpty()) last.value = found
         val shape = RoundedCornerShape(24.dp)
-        Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).glass(shape)) {
+        // Alta quanto lo spazio che il riquadro le lascia sotto la barra di stato (MainActivity): se non basta si scorre
+        // dentro, invece di schiacciare il riquadro (2026-12-02, foto di Antonio).
+        Column(
+            Modifier.fillMaxWidth().padding(bottom = 14.dp).glass(shape)
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(vertical = 6.dp),
+        ) {
             Text(
                 "GIÀ IN CANVAS",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 18.dp, top = 12.dp, bottom = 2.dp),
+                modifier = Modifier.padding(start = 18.dp, top = 12.dp, bottom = 6.dp),
             )
             last.value.forEach { (f, target) ->
                 val long = when (target) {
