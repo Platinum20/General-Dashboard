@@ -27,7 +27,7 @@ import java.time.format.DateTimeFormatter
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Il registro per il debug (Antonio, 1.691: "YouTube scalda il telefono, voglio mandarti un log").
+ * Il registro per il debug (Antonio, 1.692: "YouTube scalda il telefono, voglio mandarti un log").
  * Scrive in un file dell'app cosa succede (pagine, player, decoder, pagine web nascoste, lavori in
  * background) e, ogni [SAMPLE_MS] mentre l'app è aperta o qualcosa suona, un campione: temperatura
  * della batteria, stato termico, CPU dell'app e i thread che la usano, fotogrammi disegnati, video.

@@ -622,7 +622,7 @@ private fun InfoBlock() {
 }
 
 /**
- * Il registro per il debug (1.691): un file con cosa fa l'app, la temperatura e la CPU mentre la usi,
+ * Il registro per il debug (1.692): un file con cosa fa l'app, la temperatura e la CPU mentre la usi,
  * da salvare nei Download e mandare in chat quando qualcosa non va (YouTube che scalda il telefono).
  */
 @Composable
