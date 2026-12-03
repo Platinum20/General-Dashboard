@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.697.0
+**Agenda: dal mese alla lista, nel mese giusto**
+- Se nella vista a mese vai a gennaio e torni alla lista, la lista parte dal primo di gennaio invece che da oggi
+
 ## 1.696.0
 **Agenda: il mese non fa più chiudere l'app**
 - Sfogliando i mesi nella vista a mese l'app si chiudeva: ora si va avanti e indietro senza problemi

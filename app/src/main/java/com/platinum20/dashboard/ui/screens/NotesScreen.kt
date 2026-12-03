@@ -287,6 +287,8 @@ fun NotesScreen(
     val monthView by com.platinum20.dashboard.settings.AppSettings.agendaMonth.collectAsStateWithLifecycle()
     // «Apri» nella bolla di un giorno del mese: torna alla lista, su quel giorno.
     var jumpTo by remember { mutableStateOf<LocalDate?>(null) }
+    // Il mese che si sta guardando nella vista a mese: col tasto si torna alla lista dal suo primo giorno.
+    var shownMonth by remember { mutableStateOf<java.time.YearMonth?>(null) }
 
     val barScroll = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     Scaffold(
@@ -311,6 +313,7 @@ fun NotesScreen(
                         if (monthView) "Vedi come lista" else "Vedi il mese",
                     ) {
                         haptic(Haptic.TICK)
+                        if (monthView) jumpTo = listStartFor(shownMonth, LocalDate.now())
                         com.platinum20.dashboard.settings.AppSettings.setAgendaMonth(!monthView)
                     }
                 },
@@ -456,7 +459,7 @@ fun NotesScreen(
         }
         val barrier = rememberPastBarrier(listState, nowItem ?: -1, nowItem?.let { 0 })
         if (monthView) {
-            AgendaMonthView(entries, today, listPadding) { day, page ->
+            AgendaMonthView(entries, today, listPadding, onMonth = { shownMonth = it }) { day, page ->
                 haptic(Haptic.LONG_PRESS)
                 showMonthDay(context, day, today, page, openRow) { d ->
                     jumpTo = d

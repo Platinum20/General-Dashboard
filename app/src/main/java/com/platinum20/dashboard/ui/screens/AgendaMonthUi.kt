@@ -67,12 +67,17 @@ internal fun AgendaMonthView(
     entries: List<Pair<TimelineEntry, DueRow>>,
     today: LocalDate,
     padding: PaddingValues,
+    /** Il mese che si sta guardando: tornando alla lista si riparte da lì ([listStartFor]). */
+    onMonth: (YearMonth) -> Unit = {},
     onDay: (LocalDate, MonthPage) -> Unit,
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val months = remember(entries, today) { monthRange(entries.mapNotNull { it.second.day }, today) }
     val start = months.indexOf(YearMonth.from(today)).coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { months.size }
+    androidx.compose.runtime.LaunchedEffect(pager, months) {
+        androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { months.getOrNull(it)?.let(onMonth) }
+    }
     HorizontalPager(
         state = pager,
         beyondViewportPageCount = 1,

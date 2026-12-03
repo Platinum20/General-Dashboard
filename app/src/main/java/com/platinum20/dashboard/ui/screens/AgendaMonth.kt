@@ -152,3 +152,10 @@ internal fun cellShown(total: Int, room: Int): Pair<Int, Int> = when {
     total <= room -> total to 0
     else -> (room - 1) to (total - room + 1)
 }
+
+/**
+ * Dove riparte la lista tornando dal mese (Antonio, 2026-12-03): dal primo del mese che guardavi; dal mese di
+ * adesso, null = da oggi come sempre.
+ */
+internal fun listStartFor(shown: YearMonth?, today: LocalDate): LocalDate? =
+    shown?.takeIf { it != YearMonth.from(today) }?.atDay(1)

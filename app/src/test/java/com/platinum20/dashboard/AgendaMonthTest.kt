@@ -9,6 +9,7 @@ import com.platinum20.dashboard.ui.screens.monthPage
 import com.platinum20.dashboard.ui.screens.monthRange
 import com.platinum20.dashboard.ui.screens.monthTitle
 import com.platinum20.dashboard.ui.screens.monthWeeks
+import com.platinum20.dashboard.ui.screens.listStartFor
 import com.platinum20.dashboard.ui.screens.timelineEntries
 import com.platinum20.dashboard.ui.screens.DueRow
 import org.junit.Assert.assertEquals
@@ -87,5 +88,13 @@ class AgendaMonthTest {
         val range = monthRange(listOf(LocalDate.of(2026, 10, 2)), today)
         assertEquals(YearMonth.of(2026, 10), range.first())
         assertEquals(YearMonth.of(2027, 12), range.last())
+    }
+
+    @Test
+    fun tornandoAllaListaDalMeseGuardato() {
+        assertEquals(LocalDate.of(2027, 1, 1), listStartFor(YearMonth.of(2027, 1), today))
+        assertEquals(LocalDate.of(2026, 11, 1), listStartFor(YearMonth.of(2026, 11), today))
+        assertEquals(null, listStartFor(YearMonth.of(2026, 12), today))
+        assertEquals(null, listStartFor(null, today))
     }
 }
