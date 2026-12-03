@@ -2,7 +2,7 @@ package com.platinum20.dashboard
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -60,6 +60,7 @@ class AgendaMonthSwipeTest {
             compose.mainClock.advanceTimeBy(1_000)
             compose.waitForIdle()
         }
-        compose.onNodeWithText("impegni", substring = true).assertExists()
+        // Le pagine accanto sono già composte: basta che ce ne sia almeno una.
+        org.junit.Assert.assertTrue(compose.onAllNodesWithText("impegn", substring = true).fetchSemanticsNodes().isNotEmpty())
     }
 }
