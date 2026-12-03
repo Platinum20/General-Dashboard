@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.697.0
+**Il tema Material You si vede sempre**
+- Di sera, con la pioggia o le nuvole l'alone dietro le pagine diventava grigio o quasi nero e sembrava che il tema non ci fosse: ora cambia solo un po' e i colori del tuo sfondo restano
+
 ## 1.696.0
 **Agenda: il mese non fa più chiudere l'app**
 - Sfogliando i mesi nella vista a mese l'app si chiudeva: ora si va avanti e indietro senza problemi

@@ -28,8 +28,9 @@ class GlowTest {
         val sereno = Glow.blobs(brown, wine, dark = true, rainy = false)
         val pioggia = Glow.blobs(brown, wine, dark = true, rainy = true)
         assertNotEquals(sereno[0].color, pioggia[0].color)
-        // Più blu che rosso: grigio ardesia.
-        assertTrue(pioggia[0].color.blue > pioggia[0].color.red)
+        // Un filo più freddo, ma il colore del tema resta: rosso ancora sopra il blu.
+        assertTrue(pioggia[0].color.blue > sereno[0].color.blue)
+        assertTrue(pioggia[0].color.red > pioggia[0].color.blue)
     }
 
     @Test fun pioveSoloConPioggiaPioviggineTemporale() {
@@ -86,7 +87,9 @@ class GlowTest {
         val neve = Glow.blobs(brown, wine, dark = true, sky = Glow.Sky.SNOW, phase = Glow.Phase.DAY)
         val nebbia = Glow.blobs(brown, wine, dark = true, sky = Glow.Sky.FOG, phase = Glow.Phase.DAY)
         assertTrue(sereno[0].color.alpha > nuvole[0].color.alpha)
-        assertTrue(neve[0].color.blue > neve[0].color.red)
+        assertTrue(neve[0].color.blue > sereno[0].color.blue)
+        // Con ogni cielo il tema si riconosce.
+        listOf(nuvole, neve, nebbia).forEach { assertTrue(it[0].color.red > it[0].color.blue) }
         // La nebbia è un velo: le tre macchie quasi uguali.
         assertTrue(nebbia[0].color.alpha - nebbia[2].color.alpha < 0.1f)
         assertEquals(Glow.Sky.FOG, Glow.sky(45)); assertEquals(Glow.Sky.SNOW, Glow.sky(73))
@@ -97,7 +100,9 @@ class GlowTest {
         val giorno = Glow.blobs(brown, wine, dark = true, sky = null, phase = Glow.Phase.DAY)
         val notte = Glow.blobs(brown, wine, dark = true, sky = null, phase = Glow.Phase.NIGHT)
         val sera = Glow.blobs(brown, wine, dark = true, sky = null, phase = Glow.Phase.EVENING)
-        assertTrue(notte[0].color.alpha < giorno[0].color.alpha * 0.7f)
+        assertTrue(notte[0].color.alpha < giorno[0].color.alpha)
+        // Mai spenta: di sera il tema deve ancora vedersi.
+        assertTrue(notte[0].color.alpha > giorno[0].color.alpha * 0.8f)
         assertTrue(sera[1].color.blue > giorno[1].color.blue)
         // Il vecchio Fisso col sereno resta identico a prima.
         assertEquals(Glow.blobs(brown, wine, dark = true, rainy = false), giorno)
