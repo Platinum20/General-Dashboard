@@ -27,15 +27,13 @@ internal data class MonthItem(
 
 /**
  * Il nome nella casella del mese (Antonio, 2026-12-03: «Turno su», «Treno pe» tagliati non dicevano niente; i nomi
- * delle colleghe neanche): il turno è «Turno 7–12», il treno la destinazione con la freccia, il pacco il negozio;
- * il resto com'è, a capo su due righe.
+ * delle colleghe neanche): il turno è «Turno 7–12»; il resto com'è nella lista («Treno per Pescara»), a capo su
+ * due righe.
  */
 internal fun monthShort(text: String, row: DueRow, zone: ZoneId = ZoneId.systemDefault()): String {
-    row.event?.trip?.let { return "→ " + it.to }
     val e = row.event
     return when {
         e != null && text.startsWith("Turno") && !e.allDay -> "Turno " + shortHour(e.begin, zone) + "–" + shortHour(e.end, zone)
-        row.parcel != null && text.startsWith("Pacco ") -> text.removePrefix("Pacco ")
         else -> text
     }
 }
@@ -48,7 +46,7 @@ internal fun shortHour(ms: Long, zone: ZoneId): String {
 
 /**
  * Quante righe prende un nome in una casella da [perLine] lettere, andando a capo fra le parole come fa il testo:
- * una o due, mai di più (oltre, i puntini).
+ * fino a tre (oltre, i puntini: «Treno per Pescara Centrale» ci sta intero).
  */
 internal fun labelLines(text: String, perLine: Int): Int {
     var lines = 1
@@ -62,7 +60,7 @@ internal fun labelLines(text: String, perLine: Int): Int {
         // Una parola più lunga della riga si spezza.
         while (used > perLine) { lines++; used -= perLine }
     }
-    return lines.coerceAtMost(2)
+    return lines.coerceAtMost(3)
 }
 
 /**

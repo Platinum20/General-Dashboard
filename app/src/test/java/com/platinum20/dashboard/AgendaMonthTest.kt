@@ -107,11 +107,12 @@ class AgendaMonthTest {
         assertEquals("Turno 7–12:30", monthShort("Turno su Chiara e Debora", shift, zone))
         assertEquals(1, labelLines("Natale", 9))
         assertEquals(2, labelLines("Turno 7–12", 9))
-        assertEquals(2, labelLines("Compleanno di Marta", 9))
+        assertEquals(3, labelLines("Compleanno di Marta", 9))
+        assertEquals(3, labelLines("Treno per Pescara Centrale", 9))
         assertEquals("Dentista", monthShort("Dentista", row))
         val train = DueRow("t", null, 0L, event = CalendarEvent(9, "Treno", 0, 1, false, "", 0,
             trip = com.platinum20.dashboard.calendar.Trip("Bari", "Pescara Centrale", "IC 614")))
-        assertEquals("→ Pescara Centrale", monthShort("Treno per Pescara Centrale", train))
+        assertEquals("Treno per Pescara Centrale", monthShort("Treno per Pescara Centrale", train))
     }
 
     @Test

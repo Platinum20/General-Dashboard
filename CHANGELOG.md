@@ -1,8 +1,10 @@
 # Changelog
 
 ## 1.699.0
-**Agenda: dalla lista al mese, nel mese giusto**
+**Agenda: il mese si legge meglio**
 - Toccando il tasto del mese mentre guardi gennaio nella lista, il mese si apre su gennaio invece che su quello di oggi
+- I nomi nelle caselle vanno davvero a capo, anche col testo del telefono più grande (prima finivano coi puntini)
+- I turni si leggono «Turno 7–12», i treni «Treno per Pescara» come nella lista
 
 ## 1.698.0
 **Agenda: dal mese alla lista, nel mese giusto**
