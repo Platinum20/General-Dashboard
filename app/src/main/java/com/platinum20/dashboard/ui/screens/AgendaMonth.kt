@@ -26,20 +26,44 @@ internal data class MonthItem(
 )
 
 /**
- * Il nome nella casella del mese (Antonio, 2026-12-03: «Turno su», «Treno pe» tagliati non dicevano niente): del
- * turno i nomi, del treno la destinazione con la freccia, del pacco il negozio; il resto com'è, su due righe.
+ * Il nome nella casella del mese (Antonio, 2026-12-03: «Turno su», «Treno pe» tagliati non dicevano niente; i nomi
+ * delle colleghe neanche): il turno è «Turno 7–12», il treno la destinazione con la freccia, il pacco il negozio;
+ * il resto com'è, a capo su due righe.
  */
-internal fun monthShort(text: String, row: DueRow): String {
+internal fun monthShort(text: String, row: DueRow, zone: ZoneId = ZoneId.systemDefault()): String {
     row.event?.trip?.let { return "→ " + it.to }
+    val e = row.event
     return when {
-        text.startsWith("Turno su ") -> text.removePrefix("Turno su ")
+        e != null && text.startsWith("Turno") && !e.allDay -> "Turno " + shortHour(e.begin, zone) + "–" + shortHour(e.end, zone)
         row.parcel != null && text.startsWith("Pacco ") -> text.removePrefix("Pacco ")
         else -> text
     }
 }
 
-/** Quante righe prende un nome in una casella da [perLine] lettere: una o due, mai di più. */
-internal fun labelLines(text: String, perLine: Int): Int = if (text.length <= perLine) 1 else 2
+/** «7», «7:30», «22»: l'ora più corta possibile per una casella. */
+internal fun shortHour(ms: Long, zone: ZoneId): String {
+    val t = Instant.ofEpochMilli(ms).atZone(zone).toLocalTime()
+    return if (t.minute == 0) t.hour.toString() else "%d:%02d".format(t.hour, t.minute)
+}
+
+/**
+ * Quante righe prende un nome in una casella da [perLine] lettere, andando a capo fra le parole come fa il testo:
+ * una o due, mai di più (oltre, i puntini).
+ */
+internal fun labelLines(text: String, perLine: Int): Int {
+    var lines = 1
+    var used = 0
+    text.split(' ').filter { it.isNotEmpty() }.forEach { w ->
+        when {
+            used == 0 -> used = w.length
+            used + 1 + w.length <= perLine -> used += 1 + w.length
+            else -> { lines++; used = w.length }
+        }
+        // Una parola più lunga della riga si spezza.
+        while (used > perLine) { lines++; used -= perLine }
+    }
+    return lines.coerceAtMost(2)
+}
 
 /**
  * Quante voci stanno in [room] righe, ognuna alta [lines]; se non ci stanno tutte l'ultima riga è «+N».
@@ -150,7 +174,7 @@ internal fun monthPage(month: YearMonth, entries: List<Pair<TimelineEntry, DueRo
             return@forEach
         }
         if (day.isBefore(first) || day.isAfter(last)) return@forEach
-        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r))
+        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r, zone))
     }
     return MonthPage(month, monthWeeks(month, spans), items, spans.sortedBy { it.start })
 }

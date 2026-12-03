@@ -103,7 +103,11 @@ class AgendaMonthTest {
     @Test
     fun nomiCortiNelleCaselle() {
         val row = DueRow("x", null, 0L)
-        assertEquals("Chiara e Debora", monthShort("Turno su Chiara e Debora", row))
+        val shift = DueRow("s", null, 0L, event = CalendarEvent(-5, "Turno", ms(today.atTime(7, 0)), ms(today.atTime(12, 30)), false, "", 0))
+        assertEquals("Turno 7–12:30", monthShort("Turno su Chiara e Debora", shift, zone))
+        assertEquals(1, labelLines("Natale", 9))
+        assertEquals(2, labelLines("Turno 7–12", 9))
+        assertEquals(2, labelLines("Compleanno di Marta", 9))
         assertEquals("Dentista", monthShort("Dentista", row))
         val train = DueRow("t", null, 0L, event = CalendarEvent(9, "Treno", 0, 1, false, "", 0,
             trip = com.platinum20.dashboard.calendar.Trip("Bari", "Pescara Centrale", "IC 614")))

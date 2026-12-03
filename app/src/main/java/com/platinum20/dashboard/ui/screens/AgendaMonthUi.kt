@@ -53,7 +53,18 @@ import java.time.ZoneId
 
 private val NUMBER_H = 28.dp
 private val LANE_H = 16.dp
-private val LINE_H = 15.dp
+/**
+ * L'altezza di una riga di nome: segue la grandezza del testo del telefono. Fissa in dp, col testo più grande
+ * la seconda riga non ci stava e il nome finiva coi puntini invece di andare a capo (Antonio, 1.698).
+ */
+private val LINE_H: Dp
+    @Composable @androidx.compose.runtime.ReadOnlyComposable
+    get() = with(androidx.compose.ui.platform.LocalDensity.current) { 15.sp.toDp() }
+
+/** Quanto è larga, più o meno, una lettera dei nomi (10.5 sp). */
+private val CHAR_W: Dp
+    @Composable @androidx.compose.runtime.ReadOnlyComposable
+    get() = with(androidx.compose.ui.platform.LocalDensity.current) { 6.sp.toDp() }
 private val WEEKDAYS = listOf("L", "M", "M", "G", "V", "S", "D")
 
 /**
@@ -133,8 +144,8 @@ private fun MonthGrid(page: MonthPage, today: LocalDate, onDay: (LocalDate) -> U
             HorizontalDivider(color = line, thickness = 1.dp)
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val cellW = maxWidth / 7
-                // Lettere per riga di una casella, a occhio (10.5 sp ≈ 5.6 dp a lettera): oltre, il nome va a capo.
-                val perLine = ((cellW - 8.dp) / 5.6.dp).toInt().coerceAtLeast(4)
+                // Lettere per riga di una casella, a occhio: oltre, il nome va a capo.
+                val perLine = ((cellW - 10.dp) / CHAR_W).toInt().coerceAtLeast(4)
                 val room = ((maxHeight - NUMBER_H - LANE_H * week.lanes - 4.dp) / LINE_H).toInt()
                 Row(Modifier.fillMaxSize()) {
                     // Niente return dentro il ciclo: in un @Composable un'uscita a metà rompe i gruppi di Compose e
