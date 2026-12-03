@@ -40,4 +40,27 @@ class DiagParseTest {
         assertFalse(DiagParse.isSoftwareDecoder("c2.qti.avc.decoder"))
         assertFalse(DiagParse.isSoftwareDecoder("c2.exynos.h264.decoder"))
     }
+
+    @Test
+    fun `il rumore di Android esce dal logcat, il resto resta`() {
+        assertTrue(DiagParse.isNoise("12-03 03:38:34.822 22334 23949 D SurfaceView: 119545270 updateSurfacePosition RenderWorker"))
+        assertTrue(DiagParse.isNoise("12-03 03:38:34.819 22334 22334 I VRI[MainActivity]@9284211: registerCallbackForPendingTransactions"))
+        assertTrue(DiagParse.isNoise("12-03 03:38:34.819 22334 23949 I SV[61424177 MainActivity]: something"))
+        assertFalse(DiagParse.isNoise("12-03 03:44:28.600 22334 22514 I CCodec  : allocate(c2.exynos.h264.decoder)"))
+        assertFalse(DiagParse.isNoise("12-03 03:44:28.600 22334 22514 W Choreographer: Skipped 40 frames!"))
+    }
+
+    @Test
+    fun `del lavoro pesante restano le righe di Canvas, niente se il thread aspetta`() {
+        val stack = listOf(
+            "java.util.ArrayList.sort",
+            "kotlinx.coroutines.Foo.run",
+            "com.platinum20.dashboard.notes.NotesSearch.match",
+            "com.platinum20.dashboard.ui.screens.LaterArchive.rows",
+        )
+        assertEquals("java.util.ArrayList.sort ‹ notes.NotesSearch.match ‹ ui.screens.LaterArchive.rows", DiagParse.appFrames(stack))
+        assertEquals("", DiagParse.appFrames(listOf("jdk.internal.misc.Unsafe.park", "com.platinum20.dashboard.X.y")))
+        assertEquals("", DiagParse.appFrames(listOf("android.os.MessageQueue.nativePollOnce", "android.os.Looper.loop")))
+        assertEquals("a.B.c ‹ d.E.f", DiagParse.appFrames(listOf("a.B.c", "d.E.f")))
+    }
 }

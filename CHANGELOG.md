@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.693.0
+**Registro per il debug: spento finché non serve**
+- Il Registro per il debug in Impostazioni › Informazioni ora ha un interruttore ed è spento: da spento non raccoglie niente e non consuma batteria
+- Quando lo spegni, il registro raccolto si cancella dal telefono
+- Da acceso dice anche quale lavoro in sottofondo sta pesando, e il log di sistema in fondo copre molto più tempo
+- Corretto il numero sbagliato della CPU che a volte compariva nell'ultima riga
+
 ## 1.692.0
 **Registro per il debug**
 - In Impostazioni › Informazioni c'è il Registro per il debug: Canvas segna cosa fa (pagine aperte, video, lavori in sottofondo) e ogni 15 secondi la temperatura della batteria, quanto lavora il processore e quanti fotogrammi disegna

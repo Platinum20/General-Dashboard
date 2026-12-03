@@ -103,7 +103,7 @@ colors `widget_*` = phone Material You from v31 (values-v31, values-night-v31). 
 `work/` (Morning, Refresh, RainAlert, UpdateCheck), `update/` (self-update, `UpdateTrust`, `WhatsNew` from
 CHANGELOG), `SettingsScreen.kt` (`SettingsPageScreen(SettingsPage)`: main page = theme + menu rows Le sezioni / L'app),
 `AccountsUi.kt` + pure `AccountTiles.kt` (Account page: one row per account, bubble actions; rows live in SimUi/ShiftsUi/MailUi),
-`UpdatesScreen.kt`, `adblock/`, `backup/`. `diag/` = registro per il debug (`DiagLog` events + 15 s samples: battery temp, thermal, CPU per thread, UI fps; `DiagExo` player decoder/format; export in Impostazioni › Informazioni with own logcat): log new heavy things with `DiagLog.event`.
+`UpdatesScreen.kt`, `adblock/`, `backup/`. `diag/` = registro per il debug, OFF by default (`AppSettings.diagLog`, `DiagLog.on`; `DiagLog` events + 15 s samples: battery temp, thermal, CPU per thread, UI fps, `pesante` = app stack of busy DefaultDispatcher/main threads; `DiagExo` player decoder/format; export in Impostazioni › Informazioni with own logcat): log new heavy things with `DiagLog.event`.
 
 **Tests** `app/src/test/java/com/platinum20/dashboard/`: JVM/Robolectric, one `*Test.kt` per feature, class names
 unique. Tours (`ScreenshotTour`, `YouTubeTour`, …) and `LiveChecks` run only with `-Ptour=true` / `-Plive=true`.

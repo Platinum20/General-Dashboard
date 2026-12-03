@@ -32,6 +32,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * background) e, ogni [SAMPLE_MS] mentre l'app è aperta o qualcosa suona, un campione: temperatura
  * della batteria, stato termico, CPU dell'app e i thread che la usano, fotogrammi disegnati, video.
  * Leggero: un file e qualche lettura di /proc ogni 15 secondi, niente quando l'app è ferma.
+ * Spento di default ([com.platinum20.dashboard.settings.AppSettings.diagLog], 1.693): da spento non scrive niente
+ * e il file viene cancellato.
  * Si esporta da Impostazioni › Informazioni › Registro per il debug, con in fondo il logcat dell'app.
  */
 object DiagLog {
@@ -47,6 +49,9 @@ object DiagLog {
     @Volatile private var app: Context? = null
     private var started = false
 
+    /** Si raccoglie solo con l'interruttore acceso in Informazioni. */
+    val on: Boolean get() = com.platinum20.dashboard.settings.AppSettings.diagLog.value
+
     /** MainActivity visibile: si campiona anche senza musica (le animazioni della UI scaldano pure loro). */
     @Volatile var foreground = false
         private set
@@ -56,7 +61,7 @@ object DiagLog {
     private val slowFrames = AtomicInteger()
 
     // Ultimo campione, per le differenze.
-    private var lastThreads: Map<Int, DiagParse.ThreadTicks> = emptyMap()
+    @Volatile private var lastThreads: Map<Int, DiagParse.ThreadTicks> = emptyMap()
     private var lastProcTicks = -1L
     private var lastAt = 0L
 
@@ -67,13 +72,15 @@ object DiagLog {
         }
         val ctx = context.applicationContext
         app = ctx
+        com.platinum20.dashboard.settings.AppSettings.init(ctx)
         dir = File(ctx.filesDir, "diag").apply { mkdirs() }
+        if (!on) wipe()
         event("avvio", "processo ${Process.myPid()} · Canvas ${BuildConfig.VERSION_NAME}")
         runCatching { listenSystem(ctx) }
         scope.launch {
             while (true) {
                 delay(SAMPLE_MS)
-                if (foreground || DiagExo.playing) runCatching { sample(ctx) }.onFailure { event("errore", "campione: ${it.message}") }
+                if (on && (foreground || DiagExo.playing)) runCatching { sample(ctx) }.onFailure { event("errore", "campione: ${it.message}") }
                 flush()
             }
         }
@@ -81,6 +88,7 @@ object DiagLog {
 
     /** Una riga nel registro. Sicura da qualunque thread; se il registro non è partito resta in memoria. */
     fun event(tag: String, text: String) {
+        if (!on) return
         val line = LocalDateTime.now().format(time) + "  " + tag.padEnd(10) + text.replace('\n', ' ') + "\n"
         val big: Boolean
         synchronized(pending) {
@@ -105,6 +113,7 @@ object DiagLog {
 
     /** Dalla finestra di MainActivity: ogni fotogramma disegnato, e se ci ha messo più di 16 ms. */
     fun frame(totalNanos: Long) {
+        if (!on) return
         frames.incrementAndGet()
         if (totalNanos > 16_700_000L) slowFrames.incrementAndGet()
     }
@@ -127,13 +136,29 @@ object DiagLog {
         }
     }
 
+    /** Acceso o spento dall'interruttore: spento, il registro sparisce dal telefono. */
+    fun setEnabled(enabled: Boolean) {
+        com.platinum20.dashboard.settings.AppSettings.setDiagLog(enabled)
+        if (enabled) {
+            event("registro", "acceso · Canvas ${BuildConfig.VERSION_NAME}")
+            scope.launch { flush() }
+        } else {
+            scope.launch { wipe() }
+        }
+    }
+
+    private fun wipe() {
+        synchronized(pending) { pending.setLength(0) }
+        dir?.let { File(it, FILE).delete(); File(it, OLD).delete() }
+        lastThreads = emptyMap()
+        lastProcTicks = -1
+        lastAt = 0
+    }
+
     /** Ricomincia da zero (prima di una prova: svuota, guarda un video 10 minuti, manda). */
     fun clear() {
         scope.launch {
-            synchronized(pending) { pending.setLength(0) }
-            dir?.let { File(it, FILE).delete(); File(it, OLD).delete() }
-            lastThreads = emptyMap()
-            lastProcTicks = -1
+            wipe()
             event("registro", "svuotato")
             flush()
         }
@@ -181,9 +206,12 @@ object DiagLog {
     /** Il logcat del solo processo di Canvas (Android lo concede senza permessi): decoder, GC, fotogrammi saltati. */
     private suspend fun logcat(): String = withTimeoutOrNull(8_000) {
         runCatching {
-            val p = ProcessBuilder("logcat", "-d", "-v", "threadtime", "-t", "6000", "--pid=${Process.myPid()}")
+            // Molte righe, poi via il rumore di Android (posizione dello schermo del video a ogni fotogramma):
+            // prima ne restavano solo 9 minuti.
+            val p = ProcessBuilder("logcat", "-d", "-v", "threadtime", "-t", "40000", "--pid=${Process.myPid()}")
                 .redirectErrorStream(true).start()
-            p.inputStream.bufferedReader().use { it.readText() }
+            val lines = p.inputStream.bufferedReader().use { r -> r.lineSequence().filterNot(DiagParse::isNoise).toList() }
+            lines.takeLast(8000).joinToString("\n", postfix = "\n")
         }.getOrElse { "logcat non disponibile: ${it.message}\n" }
     } ?: "logcat non ha risposto\n"
 
@@ -245,11 +273,13 @@ object DiagLog {
 
         val clk = runCatching { Os.sysconf(OsConstants._SC_CLK_TCK) }.getOrDefault(100L)
         val threads = readThreads()
-        val procTicks = threads.values.sumOf { it.ticks }
-        if (seconds > 0 && lastProcTicks >= 0) {
+        // Il totale dal processo, non dalla somma dei thread: un thread finito toglieva i suoi tick (-1874%).
+        val procTicks = runCatching { DiagParse.threadTicks(File("/proc/self/stat").readText())?.ticks }.getOrNull() ?: -1L
+        if (seconds > 0 && lastProcTicks >= 0 && procTicks >= lastProcTicks) {
             parts += "CPU app ${DiagParse.percent(procTicks - lastProcTicks, clk, seconds)}% di un core"
             val top = DiagParse.topThreads(lastThreads, threads, clk, seconds)
             if (top.isNotEmpty()) parts += "thread: " + top.joinToString(", ") { "${it.first} ${it.second}%" }
+            heavyWork(top)
         }
         lastThreads = threads
         lastProcTicks = procTicks
@@ -270,6 +300,27 @@ object DiagLog {
         if (pm.isPowerSaveMode) parts += "risparmio energetico"
         event("campione", parts.joinToString(" · "))
     }
+
+    /**
+     * I lavori in sottofondo hanno tutti lo stesso nome ("DefaultDispatch"): quando pesano si fotografa cosa stanno
+     * facendo, cioè le prime righe del codice di Canvas nei loro thread (e nel thread principale se è lui a pesare).
+     */
+    private fun heavyWork(top: List<Pair<String, Int>>) {
+        val busyWorkers = top.any { it.first.startsWith("DefaultDispatch") && it.second >= 15 }
+        val busyMain = top.any { it.first == mainName && it.second >= 30 }
+        if (!busyWorkers && !busyMain) return
+        val seen = HashSet<String>()
+        Thread.getAllStackTraces().forEach { (thread, stack) ->
+            val worker = thread.name.startsWith("DefaultDispatcher") && thread.state == Thread.State.RUNNABLE
+            val main = thread === android.os.Looper.getMainLooper().thread
+            if (!(busyWorkers && worker) && !(busyMain && main)) return@forEach
+            val frames = DiagParse.appFrames(stack.map { it.className + "." + it.methodName })
+            if (frames.isNotEmpty() && seen.add(frames)) event("pesante", (if (main) "principale: " else "sottofondo: ") + frames)
+        }
+    }
+
+    /** Il nome del thread principale in /proc: il nome del pacchetto, tagliato a 15 caratteri dalla fine. */
+    private val mainName: String by lazy { BuildConfig.APPLICATION_ID.takeLast(15) }
 
     private fun readThreads(): Map<Int, DiagParse.ThreadTicks> {
         val out = HashMap<Int, DiagParse.ThreadTicks>()

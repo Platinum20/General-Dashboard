@@ -329,7 +329,9 @@ class MainActivity : ComponentActivity() {
             when (event) {
                 androidx.lifecycle.Lifecycle.Event.ON_START -> com.platinum20.dashboard.diag.DiagLog.setForeground(true)
                 androidx.lifecycle.Lifecycle.Event.ON_STOP -> com.platinum20.dashboard.diag.DiagLog.setForeground(false)
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> runCatching { window.addOnFrameMetricsAvailableListener(frames, handler) }
+                // Solo col registro acceso: altrimenti ogni fotogramma sveglierebbe un thread per niente.
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME ->
+                    if (com.platinum20.dashboard.diag.DiagLog.on) runCatching { window.addOnFrameMetricsAvailableListener(frames, handler) }
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> runCatching { window.removeOnFrameMetricsAvailableListener(frames) }
                 androidx.lifecycle.Lifecycle.Event.ON_DESTROY -> handler.looper.quitSafely()
                 else -> Unit

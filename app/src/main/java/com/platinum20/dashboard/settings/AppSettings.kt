@@ -118,6 +118,7 @@ object AppSettings {
     private const val KEY_HIDE_MEMBERS = "video_hide_members"
     private const val KEY_HIDDEN_NEWS = "news_hidden_sources"
     private const val KEY_AUTOPLAY_NEXT = "video_autoplay_next"
+    private const val KEY_DIAG_LOG = "diag_log"
     private const val KEY_SPONSORBLOCK = "video_sponsorblock"
     private const val KEY_SPONSOR_ACTION = "video_sponsorblock_"
     private const val KEY_DISLIKES = "video_dislikes"
@@ -175,6 +176,9 @@ object AppSettings {
     private val _hideMembers = MutableStateFlow(true)
     /** In Video niente video riservati ai membri dei canali (acceso di default). */
     val hideMembers: StateFlow<Boolean> = _hideMembers.asStateFlow()
+    private val _diagLog = MutableStateFlow(false)
+    /** Registro per il debug (Informazioni): spento di default, così non usa batteria né spazio finché non serve. */
+    val diagLog: StateFlow<Boolean> = _diagLog.asStateFlow()
     private val _autoplayNext = MutableStateFlow(true)
     /** Finito un video di YouTube (e la coda), parte da solo uno di quelli proposti, come su YouTube. */
     val autoplayNext: StateFlow<Boolean> = _autoplayNext.asStateFlow()
@@ -259,6 +263,7 @@ object AppSettings {
         _hideMembers.value = prefs.getBoolean(KEY_HIDE_MEMBERS, true)
         _hiddenNewsSources.value = prefs.getStringSet(KEY_HIDDEN_NEWS, emptySet()).orEmpty().toSet()
         _autoplayNext.value = prefs.getBoolean(KEY_AUTOPLAY_NEXT, true)
+        _diagLog.value = prefs.getBoolean(KEY_DIAG_LOG, false)
         _sponsorBlock.value = prefs.getBoolean(KEY_SPONSORBLOCK, true)
         _sponsorActions.value = SbCategory.entries.associateWith { category ->
             val saved = prefs.getString(KEY_SPONSOR_ACTION + category.key, null)
@@ -327,6 +332,11 @@ object AppSettings {
     fun setHideMembers(enabled: Boolean) {
         _hideMembers.value = enabled
         prefs.edit().putBoolean(KEY_HIDE_MEMBERS, enabled).apply()
+    }
+
+    fun setDiagLog(enabled: Boolean) {
+        _diagLog.value = enabled
+        prefs.edit().putBoolean(KEY_DIAG_LOG, enabled).apply()
     }
 
     fun setAutoplayNext(enabled: Boolean) {
