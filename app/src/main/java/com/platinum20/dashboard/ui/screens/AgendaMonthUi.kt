@@ -112,28 +112,37 @@ private fun MonthGrid(page: MonthPage, today: LocalDate, onDay: (LocalDate) -> U
                 val cellW = maxWidth / 7
                 val room = ((maxHeight - NUMBER_H - LANE_H * week.lanes - 4.dp) / LINE_H).toInt()
                 Row(Modifier.fillMaxSize()) {
+                    // Niente return dentro il ciclo: in un @Composable un'uscita a metà rompe i gruppi di Compose e
+                    // l'app cade sfogliando i mesi (1.695, Antonio). Le caselle vuote sono un ramo dell'if.
                     week.days.forEach { day ->
-                        if (day == null) { Spacer(Modifier.weight(1f)); return@forEach }
-                        val items = page.items[day].orEmpty()
-                        val (shown, more) = cellShown(items.size, room)
-                        Column(
-                            Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp))
-                                .combinedClickable(onLongClick = { onDay(day) }) { onDay(day) },
-                        ) {
-                            DayNumber(day, today, ink, dim)
-                            Spacer(Modifier.height(LANE_H * week.lanes))
-                            items.take(shown).forEach { CellLabel(it.text, Color(it.color), ink) }
-                            if (more > 0) Text(
-                                "+$more", fontSize = 10.sp, lineHeight = 14.sp, color = dim, maxLines = 1,
-                                modifier = Modifier.height(LINE_H).padding(start = 6.dp),
-                            )
-                        }
+                        if (day == null) Spacer(Modifier.weight(1f)) else DayCell(page, day, today, room, week.lanes, ink, dim, onDay)
                     }
                 }
                 // Le barre degli eventi di più giorni, sopra le caselle: col nome in ogni settimana che attraversano.
                 week.spans.forEach { ws -> SpanBar(ws, cellW) }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.DayCell(
+    page: MonthPage, day: LocalDate, today: LocalDate, room: Int, lanes: Int, ink: Color, dim: Color, onDay: (LocalDate) -> Unit,
+) {
+    val items = page.items[day].orEmpty()
+    val (shown, more) = cellShown(items.size, room)
+    Column(
+        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp))
+            .combinedClickable(onLongClick = { onDay(day) }) { onDay(day) },
+    ) {
+        DayNumber(day, today, ink, dim)
+        Spacer(Modifier.height(LANE_H * lanes))
+        items.take(shown).forEach { CellLabel(it.text, Color(it.color), ink) }
+        if (more > 0) Text(
+            "+$more", fontSize = 10.sp, lineHeight = 14.sp, color = dim, maxLines = 1,
+            modifier = Modifier.height(LINE_H).padding(start = 6.dp),
+        )
     }
 }
 

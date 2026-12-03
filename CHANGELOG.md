@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.696.0
+**Agenda: il mese non fa più chiudere l'app**
+- Sfogliando i mesi nella vista a mese l'app si chiudeva: ora si va avanti e indietro senza problemi
+
 ## 1.695.0
 **Agenda: la vista a mese**
 - In alto a destra nella pagina Agenda c'è un tasto tondo: passa dalla lista al mese e ritorno
