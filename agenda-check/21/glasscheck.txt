@@ -1,0 +1,59 @@
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 79.217
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 69.157
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-03 22:05:39.612  4519  4803 I AgendaCheck: shot 01-evento-pagina
+12-03 22:05:43.048  4519  4803 I AgendaCheck: shot 02-evento-titolo
+12-03 22:05:46.679  4519  4803 W AgendaCheck: hero failed: Failed to inject touch input.
+12-03 22:05:46.679  4519  4803 W AgendaCheck: Can't retrieve node at index '0' of '(OnClick is defined) && (hasAnyDescendantThat(Text + EditableText contains 'TRA ' (ignoreCase: false) as substring))'
+12-03 22:05:46.679  4519  4803 W AgendaCheck: There are no existing nodes for that selector.
+12-03 22:05:54.714  4519  4803 I AgendaCheck: shot 04-evento-avviso
+12-03 22:05:57.322  4519  4803 I AgendaCheck: shot 04b-evento-annulla
+12-03 22:06:04.053  4519  4803 I AgendaCheck: shot 04c-evento-ripete
+12-03 22:06:11.056  4519  4803 I AgendaCheck: shot 04d-evento-altro
+12-03 22:06:16.233  4519  4803 I AgendaCheck: shot 05-piu-giorni-pagina
+12-03 22:06:16.241  4519  4803 W AgendaCheck: hero failed: Failed to inject touch input.
+12-03 22:06:16.241  4519  4803 W AgendaCheck: Can't retrieve node at index '0' of '(OnClick is defined) && (hasAnyDescendantThat(Text + EditableText contains 'TRA ' (ignoreCase: false) as substring))'
+12-03 22:06:16.241  4519  4803 W AgendaCheck: There are no existing nodes for that selector.
+12-03 22:06:21.157  4519  4803 I AgendaCheck: shot 07-ripete-pagina
+12-03 22:06:25.882  4519  4803 I AgendaCheck: shot 09-invito-pagina
+12-03 22:06:28.666  4519  4803 I AgendaCheck: shot 10-invito-avviso
+12-03 22:06:33.482  4519  4803 I AgendaCheck: shot 11-turno-pagina
+12-03 22:06:38.296  4519  4803 I AgendaCheck: shot 12-treno-pagina
+12-03 22:06:42.838  4519  4803 I AgendaCheck: shot 13-compleanno-pagina
+12-03 22:06:42.838  4519  4803 I AgendaCheck: done
+12-03 22:07:01.278  6634  6683 I AgendaCheck: shot 01-evento-pagina
+12-03 22:07:04.331  6634  6683 I AgendaCheck: shot 02-evento-titolo
+12-03 22:07:07.779  6634  6683 W AgendaCheck: hero failed: Failed to inject touch input.
+12-03 22:07:07.779  6634  6683 W AgendaCheck: Can't retrieve node at index '0' of '(OnClick is defined) && (hasAnyDescendantThat(Text + EditableText contains 'TRA ' (ignoreCase: false) as substring))'
+12-03 22:07:07.779  6634  6683 W AgendaCheck: There are no existing nodes for that selector.
+12-03 22:07:14.696  6634  6683 I AgendaCheck: shot 04-evento-avviso
+12-03 22:07:16.910  6634  6683 I AgendaCheck: shot 04b-evento-annulla
+12-03 22:07:22.873  6634  6683 I AgendaCheck: shot 04c-evento-ripete
+12-03 22:07:27.974  6634  6683 I AgendaCheck: shot 04d-evento-altro
+12-03 22:07:32.668  6634  6683 I AgendaCheck: shot 05-piu-giorni-pagina
+12-03 22:07:32.671  6634  6683 W AgendaCheck: hero failed: Failed to inject touch input.
+12-03 22:07:32.671  6634  6683 W AgendaCheck: Can't retrieve node at index '0' of '(OnClick is defined) && (hasAnyDescendantThat(Text + EditableText contains 'TRA ' (ignoreCase: false) as substring))'
+12-03 22:07:32.671  6634  6683 W AgendaCheck: There are no existing nodes for that selector.
+12-03 22:07:37.223  6634  6683 I AgendaCheck: shot 07-ripete-pagina
+12-03 22:07:41.841  6634  6683 I AgendaCheck: shot 09-invito-pagina
+12-03 22:07:44.467  6634  6683 I AgendaCheck: shot 10-invito-avviso
+12-03 22:07:49.140  6634  6683 I AgendaCheck: shot 11-turno-pagina
+12-03 22:07:53.696  6634  6683 I AgendaCheck: shot 12-treno-pagina
+12-03 22:07:58.311  6634  6683 I AgendaCheck: shot 13-compleanno-pagina
+12-03 22:07:58.311  6634  6683 I AgendaCheck: done
