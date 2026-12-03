@@ -178,7 +178,6 @@ import com.platinum20.dashboard.ui.screens.LocalOpenSettings
 import com.platinum20.dashboard.ui.screens.rememberPullToSearch
 import com.platinum20.dashboard.ui.screens.SearchFilter
 import com.platinum20.dashboard.ui.screens.EventDetailScreen
-import com.platinum20.dashboard.ui.screens.EventEditScreen
 import com.platinum20.dashboard.ui.screens.InAppLinks
 import com.platinum20.dashboard.ui.screens.InAppNav
 import com.platinum20.dashboard.ui.screens.LinkTarget
@@ -559,11 +558,9 @@ object Routes {
     fun webPage(url: String, source: String) = "news/web?url=${Uri.encode(url)}&source=${Uri.encode(source)}"
 
     const val CALENDAR_EVENT = "home/calendar/event?id={id}&begin={begin}&end={end}"
-    const val CALENDAR_EDIT = "home/calendar/edit?id={id}&day={day}"
 
     fun calendarEvent(id: Long, begin: Long = 0, end: Long = 0) = "home/calendar/event?id=$id&begin=$begin&end=$end"
 
-    fun calendarEdit(id: Long?, day: LocalDate = LocalDate.now()) = "home/calendar/edit?id=${id ?: -1L}&day=${day.toEpochDay()}"
 }
 
 private data class TopDestination(
@@ -1183,7 +1180,6 @@ private fun AppRoot(openRequest: OpenRequest?, onOpenHandled: () -> Unit) {
             // Il calendario unico (con le note) si apre dalla Home: sopra la Home, "indietro" ci torna.
             openCalendar = { navController.openCalendar() },
             openEvent = { navController.navigate(Routes.calendarEvent(it.eventId, it.begin, it.end)) },
-            newEvent = { navController.navigate(Routes.calendarEdit(null, it)) },
             // Un indirizzo che non c'è più (un link @ vecchio in una nota) non deve chiudere l'app.
             openRoute = { runCatching { navController.navigate(it) } },
             openTab = { navController.switchTab(it) },
@@ -1862,20 +1858,6 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
                     begin = entry.arguments?.getLong("begin") ?: 0L,
                     end = entry.arguments?.getLong("end") ?: 0L,
                     onBack = { navController.popBackStack() },
-                    onEdit = { navController.navigate(Routes.calendarEdit(it)) },
-                )
-            }
-            composable(
-                Routes.CALENDAR_EDIT,
-                arguments = listOf(
-                    navArgument("id") { type = NavType.LongType; defaultValue = -1L },
-                    navArgument("day") { type = NavType.LongType; defaultValue = LocalDate.now().toEpochDay() },
-                ),
-            ) { entry ->
-                EventEditScreen(
-                    eventId = entry.arguments?.getLong("id")?.takeIf { it >= 0 },
-                    day = LocalDate.ofEpochDay(entry.arguments?.getLong("day") ?: LocalDate.now().toEpochDay()),
-                    onDone = { navController.popBackStack() },
                 )
             }
             composable(Routes.UPDATES) {

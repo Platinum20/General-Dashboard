@@ -19,7 +19,7 @@ class BarRuleTest {
     @Test
     fun dentroUnaCosaNiente() {
         listOf(
-            Routes.NOTE_EDIT, Routes.NOTE_ITEM, Routes.CALENDAR_EVENT, Routes.CALENDAR_EDIT, Routes.MAIL, Routes.DOCUMENT,
+            Routes.NOTE_EDIT, Routes.NOTE_ITEM, Routes.CALENDAR_EVENT, Routes.MAIL, Routes.DOCUMENT,
             Routes.READER, Routes.PLAYER, Routes.YOUTUBE_WATCH, Routes.SETTINGS, Routes.SETTINGS_PAGE, Routes.SEARCH_PATTERN,
             Routes.CUSTOMIZE, Routes.LOGIN, Routes.WEATHER_PLACE, null,
         ).forEach { assertFalse(it.toString(), Routes.hasBar(it)) }
