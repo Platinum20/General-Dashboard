@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v11"
+    private const val GUIDE_V2_KEY = "guide_v12"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -252,7 +252,7 @@ object ExampleNotes {
             Compare in cima solo quando c'è qualcosa da fare per te, con le parole giuste: «Rientra in Creators Pro», «Consenti l'agenda», «Attiva Compila da solo». Toccala e ti porta lì.
             ## Sceglile tu
             Impostazioni › Home › **Card della Home**: accendi o spegni ogni card e trascinale nell'ordine che vuoi. Ripristina rimette l'ordine iniziale.
-            > Dietro le pagine c'è l'alone: cambia con l'ora del giorno e con il cielo, se piove diventa grigio.
+            > Dietro le pagine c'è l'alone: cambia con l'ora del giorno e con il cielo, ma tiene sempre i colori del tema.
             ${back(ids)}
             #guida
         """.trimIndent()
@@ -545,6 +545,7 @@ object ExampleNotes {
             La rotella in alto nella Home. Qui ci sono solo le cose che si sistemano una volta.
             ## Aspetto
             - Tre temi: **Canvas**, **Material You** (i colori dello sfondo del telefono) e **Puro**; chiaro o scuro segue il telefono
+            - Se Material You resta coi colori vecchi: tocca di nuovo **Material You** (o tienilo premuto › Ricarica i colori)
             - L'alone dietro le pagine: Spento, Fisso o Vivo (con il risparmio energetico torna Fisso)
             ## Le sezioni
             | Pagina | Cosa ci trovi |

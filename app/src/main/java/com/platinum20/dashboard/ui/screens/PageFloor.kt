@@ -100,28 +100,32 @@ object Glow {
         return base.mapIndexed { i, b -> b.copy(color = timed(skied(b.color, sky, dark, i), phase, dark, i)) }
     }
 
-    /** Il cielo sul colore di una macchia ([i] = 0 in alto, 1 a destra, 2 in basso). */
+    /**
+     * Il cielo sul colore di una macchia ([i] = 0 in alto, 1 a destra, 2 in basso). Solo una sfumatura: il colore del
+     * tema (Material You) deve restare riconoscibile con ogni tempo, prima con la pioggia diventava grigio ardesia
+     * e sembrava che il tema non si applicasse (Antonio, 2026-12-03).
+     */
     internal fun skied(c: Color, sky: Sky?, dark: Boolean, i: Int): Color {
         fun toward(target: Color, t: Float, alpha: Float = c.alpha) = lerp(c, target.copy(alpha = c.alpha), t).copy(alpha = alpha)
         return when (sky) {
             null -> c
             // Col sole il colore è più pieno: un filo di luce in più (mai oltre l'opaco).
             Sky.CLEAR -> c.copy(alpha = minOf(1f, c.alpha * 1.12f))
-            Sky.CLOUDY -> toward(if (dark) GREY_DARK else GREY_LIGHT, 0.35f, c.alpha * 0.85f)
-            Sky.RAIN -> toward(if (dark) RAIN_DARK else RAIN_LIGHT, 0.8f)
-            Sky.SNOW -> toward(if (dark) ICE_DARK else ICE_LIGHT, 0.7f, c.alpha * 0.8f)
+            Sky.CLOUDY -> toward(if (dark) GREY_DARK else GREY_LIGHT, 0.2f, c.alpha * 0.9f)
+            Sky.RAIN -> toward(if (dark) RAIN_DARK else RAIN_LIGHT, 0.35f)
+            Sky.SNOW -> toward(if (dark) ICE_DARK else ICE_LIGHT, 0.3f, c.alpha * 0.9f)
             // La nebbia è un velo uniforme: le tre macchie quasi uguali e più tenui.
-            Sky.FOG -> toward(if (dark) FOG_DARK else FOG_LIGHT, 0.6f, (if (dark) 0.55f else 0.4f) - i * 0.03f)
+            Sky.FOG -> toward(if (dark) FOG_DARK else FOG_LIGHT, 0.3f, (if (dark) 0.7f else 0.5f) - i * 0.03f)
         }
     }
 
-    /** L'ora sul colore: mattina dorata, giorno così com'è, sera rosata e calda, notte quasi spenta. */
+    /** L'ora sul colore: mattina dorata, giorno così com'è, sera rosata e calda, notte più tenue ma sempre del tema. */
     internal fun timed(c: Color, phase: Phase, dark: Boolean, i: Int): Color = when (phase) {
         Phase.DAY -> c
         Phase.MORNING -> lerp(c, GOLD.copy(alpha = c.alpha), if (i == 0) 0.35f else 0.22f)
         Phase.EVENING -> lerp(c, ROSE.copy(alpha = c.alpha), if (i == 1) 0.35f else 0.22f).copy(alpha = minOf(1f, c.alpha * 1.05f))
-        // Meno luce negli occhi a letto: al buio quasi spenta, di giorno solo un po' più tenue.
-        Phase.NIGHT -> if (dark) lerp(c, Color.Black.copy(alpha = c.alpha), 0.35f).copy(alpha = c.alpha * 0.55f) else c.copy(alpha = c.alpha * 0.8f)
+        // Meno luce negli occhi a letto, ma mai spenta: spenta, di sera l'app sembrava senza tema.
+        Phase.NIGHT -> if (dark) lerp(c, Color.Black.copy(alpha = c.alpha), 0.15f).copy(alpha = c.alpha * 0.85f) else c.copy(alpha = c.alpha * 0.9f)
     }
 
     fun blobs(scheme: ColorScheme, sky: Sky?, phase: Phase): List<Blob> {

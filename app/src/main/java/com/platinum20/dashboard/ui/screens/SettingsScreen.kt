@@ -61,6 +61,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -258,7 +259,19 @@ fun SettingsScreen(
         ) {
             item(key = "look") {
                 SettingsBlock("Aspetto") {
-                    ThemePicker(theme) { option ->
+                    // Ricarica a mano i colori di Material You (Antonio, 2026-12-03: con Theme Park di Good Lock a volte
+                    // Canvas restava coi colori vecchi): la pagina si ricrea e rilegge la tavolozza del telefono.
+                    val reloadColors = { haptic(Haptic.TICK); context.findActivity()?.recreate(); Unit }
+                    ThemePicker(
+                        theme,
+                        onLongPress = { option ->
+                            if (option == AppTheme.DYNAMIC) ActionBubble.show(
+                                BubbleHead("Tema", "Material You"),
+                                act(BubbleGroup.CAMBIA, Icons.Outlined.Refresh, "Ricarica i colori", "rilegge i colori dal telefono", onClick = reloadColors),
+                            )
+                        },
+                    ) { option ->
+                        if (theme == option && option == AppTheme.DYNAMIC) { reloadColors(); return@ThemePicker }
                         if (theme != option) haptic(Haptic.TICK)
                         AppSettings.setTheme(option)
                     }
@@ -732,7 +745,8 @@ private fun AppHero(onClick: () -> Unit) {
 private val ThemeTileShape = RoundedCornerShape(18.dp)
 
 @Composable
-private fun ThemePicker(selected: AppTheme, onSelect: (AppTheme) -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun ThemePicker(selected: AppTheme, onLongPress: (AppTheme) -> Unit = {}, onSelect: (AppTheme) -> Unit) {
     Column(Modifier.padding(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             AppTheme.entries.forEach { option ->
@@ -752,7 +766,7 @@ private fun ThemePicker(selected: AppTheme, onSelect: (AppTheme) -> Unit) {
                         .weight(1f)
                         .bouncyPress(0.94f)
                         .clip(ThemeTileShape) // Stessa curva della miniatura: il contorno in alto non viene tagliato.
-                        .clickable { onSelect(option) },
+                        .combinedClickable(onClick = { onSelect(option) }, onLongClick = { onLongPress(option) }),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
