@@ -182,3 +182,10 @@ internal fun monthWeeks(month: YearMonth, spans: List<MonthSpan>): List<MonthWee
     }
     return weeks
 }
+
+/**
+ * Dove riparte la lista tornando dal mese (Antonio, 2026-12-03): dal primo del mese che guardavi; dal mese di
+ * adesso, null = da oggi come sempre.
+ */
+internal fun listStartFor(shown: YearMonth?, today: LocalDate): LocalDate? =
+    shown?.takeIf { it != YearMonth.from(today) }?.atDay(1)
