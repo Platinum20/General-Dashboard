@@ -1,0 +1,51 @@
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 98.991
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 85.359
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-03 22:16:20.245  4591  4718 I AgendaCheck: shot 01-evento-pagina
+12-03 22:16:23.214  4591  4718 I AgendaCheck: shot 02-evento-titolo
+12-03 22:16:35.420  4591  4718 I AgendaCheck: shot 03-evento-ora
+12-03 22:16:42.625  4591  4718 I AgendaCheck: shot 04-evento-avviso
+12-03 22:16:49.108  4591  4718 I AgendaCheck: shot 04b-evento-annulla
+12-03 22:16:56.626  4591  4718 I AgendaCheck: shot 04c-evento-ripete
+12-03 22:17:03.751  4591  4718 I AgendaCheck: shot 04d-evento-altro
+12-03 22:17:08.474  4591  4718 I AgendaCheck: shot 05-piu-giorni-pagina
+12-03 22:17:14.919  4591  4718 I AgendaCheck: shot 06-piu-giorni-ora
+12-03 22:17:19.961  4591  4718 I AgendaCheck: shot 07-ripete-pagina
+12-03 22:17:25.019  4591  4718 I AgendaCheck: shot 09-invito-pagina
+12-03 22:17:29.202  4591  4718 I AgendaCheck: shot 10-invito-avviso
+12-03 22:17:34.331  4591  4718 I AgendaCheck: shot 11-turno-pagina
+12-03 22:17:39.035  4591  4718 I AgendaCheck: shot 12-treno-pagina
+12-03 22:17:43.676  4591  4718 I AgendaCheck: shot 13-compleanno-pagina
+12-03 22:17:43.676  4591  4718 I AgendaCheck: done
+12-03 22:18:04.307  6678  6729 I AgendaCheck: shot 01-evento-pagina
+12-03 22:18:07.420  6678  6729 I AgendaCheck: shot 02-evento-titolo
+12-03 22:18:16.667  6678  6729 I AgendaCheck: shot 03-evento-ora
+12-03 22:18:22.547  6678  6729 I AgendaCheck: shot 04-evento-avviso
+12-03 22:18:28.539  6678  6729 I AgendaCheck: shot 04b-evento-annulla
+12-03 22:18:34.733  6678  6729 I AgendaCheck: shot 04c-evento-ripete
+12-03 22:18:40.251  6678  6729 I AgendaCheck: shot 04d-evento-altro
+12-03 22:18:45.004  6678  6729 I AgendaCheck: shot 05-piu-giorni-pagina
+12-03 22:18:49.467  6678  6729 I AgendaCheck: shot 06-piu-giorni-ora
+12-03 22:18:54.337  6678  6729 I AgendaCheck: shot 07-ripete-pagina
+12-03 22:18:59.065  6678  6729 I AgendaCheck: shot 09-invito-pagina
+12-03 22:19:01.962  6678  6729 I AgendaCheck: shot 10-invito-avviso
+12-03 22:19:07.027  6678  6729 I AgendaCheck: shot 11-turno-pagina
+12-03 22:19:11.804  6678  6729 I AgendaCheck: shot 12-treno-pagina
+12-03 22:19:16.470  6678  6729 I AgendaCheck: shot 13-compleanno-pagina
+12-03 22:19:16.470  6678  6729 I AgendaCheck: done
