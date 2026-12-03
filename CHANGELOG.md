@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.699.0
+**Agenda: dalla lista al mese, nel mese giusto**
+- Toccando il tasto del mese mentre guardi gennaio nella lista, il mese si apre su gennaio invece che su quello di oggi
+
 ## 1.698.0
 **Agenda: dal mese alla lista, nel mese giusto**
 - Se nella vista a mese vai a gennaio e torni alla lista, la lista parte dal primo di gennaio invece che da oggi

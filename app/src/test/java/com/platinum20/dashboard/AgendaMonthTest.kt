@@ -12,6 +12,7 @@ import com.platinum20.dashboard.ui.screens.monthRange
 import com.platinum20.dashboard.ui.screens.monthTitle
 import com.platinum20.dashboard.ui.screens.monthWeeks
 import com.platinum20.dashboard.ui.screens.listStartFor
+import com.platinum20.dashboard.ui.screens.listMonthAt
 import com.platinum20.dashboard.ui.screens.timelineEntries
 import com.platinum20.dashboard.ui.screens.DueRow
 import org.junit.Assert.assertEquals
@@ -115,5 +116,10 @@ class AgendaMonthTest {
         assertEquals(LocalDate.of(2026, 11, 1), listStartFor(YearMonth.of(2026, 11), today))
         assertEquals(null, listStartFor(YearMonth.of(2026, 12), today))
         assertEquals(null, listStartFor(null, today))
+        // Il contrario: dalla lista il mese si apre su quello della riga in cima.
+        val days = listOf(null, LocalDate.of(2026, 10, 30), LocalDate.of(2027, 1, 2))
+        assertEquals(YearMonth.of(2026, 10), listMonthAt(days, 0))
+        assertEquals(YearMonth.of(2027, 1), listMonthAt(days, 2))
+        assertEquals(null, listMonthAt(days, 5))
     }
 }

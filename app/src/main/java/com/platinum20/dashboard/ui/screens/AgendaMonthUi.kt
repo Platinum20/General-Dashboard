@@ -69,6 +69,8 @@ internal fun AgendaMonthView(
     padding: PaddingValues,
     /** Il mese che si sta guardando: tornando alla lista si riparte da lì ([listStartFor]). */
     onMonth: (YearMonth) -> Unit = {},
+    /** Il mese su cui aprirsi: quello che si guardava nella lista; null = il mese di adesso. */
+    startMonth: YearMonth? = null,
     /** Da dove il calendario è già letto: si sfoglia fin lì anche nei mesi vuoti. */
     loadedFrom: LocalDate? = null,
     /** Arrivati al primo (o all'ultimo) mese: leggerne un altro pezzo, come fa la lista scorrendo. */
@@ -78,10 +80,11 @@ internal fun AgendaMonthView(
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val months = remember(entries, today, loadedFrom) { monthRange(entries.mapNotNull { it.second.day }, today, loadedFrom) }
-    val start = months.indexOf(YearMonth.from(today)).coerceAtLeast(0)
+    val opening = remember { startMonth ?: YearMonth.from(today) }
+    val start = months.indexOf(opening).takeIf { it >= 0 } ?: months.indexOf(YearMonth.from(today)).coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { months.size }
     // Il mese guardato resta quello anche quando davanti se ne aggiungono altri (la pagina cambia numero).
-    val anchor = remember { arrayOf(YearMonth.from(today)) }
+    val anchor = remember { arrayOf(months.getOrNull(start) ?: YearMonth.from(today)) }
     androidx.compose.runtime.LaunchedEffect(pager, months) {
         val keep = months.indexOf(anchor[0])
         if (keep >= 0 && keep != pager.currentPage) pager.scrollToPage(keep)

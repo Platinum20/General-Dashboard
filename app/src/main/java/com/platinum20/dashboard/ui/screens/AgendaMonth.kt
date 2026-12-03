@@ -189,3 +189,7 @@ internal fun monthWeeks(month: YearMonth, spans: List<MonthSpan>): List<MonthWee
  */
 internal fun listStartFor(shown: YearMonth?, today: LocalDate): LocalDate? =
     shown?.takeIf { it != YearMonth.from(today) }?.atDay(1)
+
+/** Il mese della prima riga con un giorno da [index] in giù (la cima della lista): lì si apre il mese. */
+internal fun listMonthAt(days: List<LocalDate?>, index: Int): YearMonth? =
+    days.drop(index.coerceAtLeast(0)).firstOrNull { it != null }?.let { YearMonth.from(it) }
