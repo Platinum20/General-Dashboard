@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.693.0
+**Salvati via dalla fila dei Video**
+- La card Video in Home mostra solo i video dei canali che segui: i Salvati li trovi in cima alla Home di YouTube, accanto a Mi piace e Cronologia
+
 ## 1.692.0
 **Registro per il debug**
 - In Impostazioni › Informazioni c'è il Registro per il debug: Canvas segna cosa fa (pagine aperte, video, lavori in sottofondo) e ogni 15 secondi la temperatura della batteria, quanto lavora il processore e quanti fotogrammi disegna
