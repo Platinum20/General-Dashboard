@@ -1,0 +1,237 @@
+package com.platinum20.dashboard
+
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import android.provider.CalendarContract
+import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.platinum20.dashboard.notes.NotesStore
+import com.platinum20.dashboard.settings.AppTheme
+import com.platinum20.dashboard.shifts.Shift
+import com.platinum20.dashboard.shifts.ShiftEarning
+import com.platinum20.dashboard.shifts.ShiftParse
+import com.platinum20.dashboard.shifts.ShiftPay
+import com.platinum20.dashboard.shifts.ShiftStore
+import com.platinum20.dashboard.ui.screens.ActionBubble
+import com.platinum20.dashboard.ui.screens.ActionBubbleLayer
+import com.platinum20.dashboard.ui.screens.CaptureFeedbackLayer
+import com.platinum20.dashboard.ui.screens.EventDetailScreen
+import com.platinum20.dashboard.ui.screens.EventEditScreen
+import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+/**
+ * Le pagine vere degli eventi, un tipo per volta, con eventi veri nel calendario dell'emulatore
+ * (Modifica evento, 2026-12-03: prima e dopo reali). Foto in agenda-check/<run>.
+ */
+@RunWith(AndroidJUnit4::class)
+class ModificaEventoCheck {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+    private val instr get() = InstrumentationRegistry.getInstrumentation()
+    private val context: Context get() = instr.targetContext
+    private val zone = ZoneId.systemDefault()
+
+    private val mode get() = if ((context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES) "scuro" else "chiaro"
+
+    private fun shot(name: String, wait: Long = 1500) {
+        compose.mainClock.advanceTimeBy(wait)
+        Thread.sleep(1500)
+        val dir = File(context.getExternalFilesDir(null), "agenda-check").apply { mkdirs() }
+        runCatching {
+            instr.uiAutomation.takeScreenshot()?.let { b ->
+                File(dir, "$name-$mode.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }.onFailure { Log.e("AgendaCheck", "shot $name failed", it) }
+        Log.i("AgendaCheck", "shot $name")
+    }
+
+    private fun asSync(uri: Uri) = uri.buildUpon()
+        .appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true")
+        .appendQueryParameter(CalendarContract.Calendars.ACCOUNT_NAME, ACCOUNT)
+        .appendQueryParameter(CalendarContract.Calendars.ACCOUNT_TYPE, CalendarContract.ACCOUNT_TYPE_LOCAL)
+        .build()
+
+    private fun calendar(name: String, access: Int, color: Int): Long {
+        val cr = context.contentResolver
+        cr.delete(asSync(CalendarContract.Calendars.CONTENT_URI), "${CalendarContract.Calendars.NAME} = ?", arrayOf(name))
+        val v = ContentValues().apply {
+            put(CalendarContract.Calendars.ACCOUNT_NAME, ACCOUNT)
+            put(CalendarContract.Calendars.ACCOUNT_TYPE, CalendarContract.ACCOUNT_TYPE_LOCAL)
+            put(CalendarContract.Calendars.NAME, name)
+            put(CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, name)
+            put(CalendarContract.Calendars.CALENDAR_COLOR, color)
+            put(CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL, access)
+            put(CalendarContract.Calendars.OWNER_ACCOUNT, ME)
+            put(CalendarContract.Calendars.VISIBLE, 1)
+            put(CalendarContract.Calendars.SYNC_EVENTS, 1)
+            put(CalendarContract.Calendars.CALENDAR_TIME_ZONE, zone.id)
+        }
+        return ContentUris.parseId(cr.insert(asSync(CalendarContract.Calendars.CONTENT_URI), v)!!)
+    }
+
+    private fun at(day: LocalDate, h: Int, m: Int = 0) = day.atTime(h, m).atZone(zone).toInstant().toEpochMilli()
+    private fun utc(day: LocalDate) = day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    private fun event(
+        cal: Long, title: String, start: Long, end: Long? = null, allDay: Boolean = false, place: String = "",
+        notes: String = "", rrule: String? = null, duration: String? = null, organizer: String? = null, alarm: Int? = null,
+    ): Long {
+        val v = ContentValues().apply {
+            put(CalendarContract.Events.CALENDAR_ID, cal)
+            put(CalendarContract.Events.TITLE, title)
+            put(CalendarContract.Events.DTSTART, start)
+            if (rrule != null) {
+                put(CalendarContract.Events.RRULE, rrule)
+                put(CalendarContract.Events.DURATION, duration)
+            } else put(CalendarContract.Events.DTEND, end)
+            put(CalendarContract.Events.ALL_DAY, if (allDay) 1 else 0)
+            put(CalendarContract.Events.EVENT_TIMEZONE, if (allDay) "UTC" else zone.id)
+            put(CalendarContract.Events.EVENT_LOCATION, place)
+            put(CalendarContract.Events.DESCRIPTION, notes)
+            if (organizer != null) {
+                put(CalendarContract.Events.ORGANIZER, organizer)
+                put(CalendarContract.Events.HAS_ATTENDEE_DATA, 1)
+                put(CalendarContract.Events.GUESTS_CAN_MODIFY, 0)
+            }
+            if (alarm != null) put(CalendarContract.Events.HAS_ALARM, 1)
+        }
+        val id = ContentUris.parseId(context.contentResolver.insert(asSync(CalendarContract.Events.CONTENT_URI), v)!!)
+        if (alarm != null) context.contentResolver.insert(asSync(CalendarContract.Reminders.CONTENT_URI), ContentValues().apply {
+            put(CalendarContract.Reminders.EVENT_ID, id)
+            put(CalendarContract.Reminders.MINUTES, alarm)
+            put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT)
+        })
+        if (organizer != null) listOf(
+            Triple("Paola Rinaldi", organizer, CalendarContract.Attendees.RELATIONSHIP_ORGANIZER),
+            Triple("Antonio", ME, CalendarContract.Attendees.RELATIONSHIP_ATTENDEE),
+            Triple("Marco Leone", "marco@example.com", CalendarContract.Attendees.RELATIONSHIP_ATTENDEE),
+            Triple("Giulia Sarti", "giulia@example.com", CalendarContract.Attendees.RELATIONSHIP_ATTENDEE),
+        ).forEach { (name, mail, rel) ->
+            context.contentResolver.insert(asSync(CalendarContract.Attendees.CONTENT_URI), ContentValues().apply {
+                put(CalendarContract.Attendees.EVENT_ID, id)
+                put(CalendarContract.Attendees.ATTENDEE_NAME, name)
+                put(CalendarContract.Attendees.ATTENDEE_EMAIL, mail)
+                put(CalendarContract.Attendees.ATTENDEE_RELATIONSHIP, rel)
+                put(CalendarContract.Attendees.ATTENDEE_TYPE, CalendarContract.Attendees.TYPE_REQUIRED)
+                put(CalendarContract.Attendees.ATTENDEE_STATUS,
+                    if (mail == ME) CalendarContract.Attendees.ATTENDEE_STATUS_ACCEPTED else CalendarContract.Attendees.ATTENDEE_STATUS_ACCEPTED)
+            })
+        }
+        return id
+    }
+
+    private fun shift(today: LocalDate): Long {
+        val s = Shift("mod1", at(today, 14), at(today, 20), "Turno · Debora Martini, Chiara Stefane", "cp:1", listOf("Vincenzo Rossi"))
+        context.getSharedPreferences("shifts", Context.MODE_PRIVATE).edit()
+            .putString("shifts", ShiftParse.toJson(listOf(s)))
+            .putString("pay", ShiftPay.toJson(listOf(ShiftEarning("mod1", s.start, s.end, sold = 0.0, earned = 0.0, percent = 0.10, hours = 0.0))))
+            .commit()
+        ShiftStore::class.java.getDeclaredField("appContext").apply { isAccessible = true }.set(null, null)
+        ShiftStore.init(context)
+        return s.eventId
+    }
+
+    private sealed interface Screen {
+        data class Page(val id: Long) : Screen
+        data class Edit(val id: Long) : Screen
+        data object None : Screen
+    }
+
+    private fun tap(text: String): Boolean = runCatching {
+        compose.onAllNodesWithText(text, substring = false)[0].performClick()
+        compose.waitForIdle()
+        true
+    }.getOrElse { Log.w("AgendaCheck", "tap $text failed: ${it.message}"); false }
+
+    @Test
+    fun prima() {
+        NotesStore.init(context)
+        val today = LocalDate.now(zone)
+        val mine = calendar("Personale", CalendarContract.Calendars.CAL_ACCESS_OWNER, 0xFFD50000.toInt())
+        val birthdays = calendar("Compleanni", CalendarContract.Calendars.CAL_ACCESS_READ, 0xFF0B8043.toInt())
+        val ev = event(mine, "Andare a prendere Sara", at(today.plusDays(2), 18, 30), at(today.plusDays(2), 19, 30),
+            place = "Stazione ferroviaria di Taranto", alarm = 30)
+        val multi = event(mine, "Vacanza in Puglia", utc(today.plusDays(3)), utc(today.plusDays(6)), allDay = true, place = "Ostuni")
+        val monday = today.minusDays(((today.dayOfWeek.value + 6) % 7).toLong() + 7)
+        val gym = event(mine, "Palestra", at(monday, 19), rrule = "FREQ=WEEKLY;BYDAY=MO,TH", duration = "PT1H30M",
+            place = "Palestra Fit Center", alarm = 60)
+        val invite = event(mine, "Riunione condominio", at(today.plusDays(4), 21), at(today.plusDays(4), 22, 30),
+            place = "Via Dante 12", organizer = "paola@example.com", alarm = 30)
+        val train = event(mine, "Treno per Roma Termini", at(today.plusDays(2), 7, 12), at(today.plusDays(2), 11, 5),
+            place = "Taranto", notes = "Frecciarossa 9352\nCarrozza 4, Posto 11B\nPNR ABC123")
+        val bday = event(birthdays, "Compleanno di Luca", utc(today.plusDays(5)), utc(today.plusDays(6)), allDay = true,
+            rrule = "FREQ=YEARLY", duration = "P1D")
+        val turno = shift(today)
+
+        var screen by mutableStateOf<Screen>(Screen.None)
+        compose.setContent {
+            GeneralDashboardTheme(AppTheme.DYNAMIC) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    when (val s = screen) {
+                        is Screen.Page -> EventDetailScreen(s.id, 0, 0, onBack = {}, onEdit = { screen = Screen.Edit(it) })
+                        is Screen.Edit -> EventEditScreen(eventId = s.id, day = today, onDone = { screen = Screen.Page(s.id) })
+                        Screen.None -> Box(Modifier.fillMaxSize())
+                    }
+                    ActionBubbleLayer()
+                    CaptureFeedbackLayer(onNotes = false)
+                }
+            }
+        }
+        compose.waitForIdle()
+        fun open(id: Long) {
+            compose.runOnUiThread { ActionBubble.dismiss(); screen = Screen.None }
+            compose.waitForIdle()
+            compose.runOnUiThread { screen = Screen.Page(id) }
+            compose.waitForIdle()
+        }
+        // 1 evento tuo: la pagina, poi Modifica, poi il fumetto dell'ora.
+        open(ev); shot("01-evento-pagina")
+        if (tap("Modifica")) {
+            shot("02-evento-modifica")
+            if (tap("Inizio")) shot("03-evento-ora", 2500)
+            instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            Thread.sleep(800)
+        }
+        open(ev)
+        if (tap("Altro")) shot("04-evento-altro", 2500)
+        open(multi); shot("05-piu-giorni-pagina")
+        if (tap("Modifica")) shot("06-piu-giorni-modifica")
+        open(gym); shot("07-ripete-pagina")
+        if (tap("Modifica")) shot("08-ripete-modifica")
+        open(invite); shot("09-invito-pagina")
+        if (tap("Modifica")) shot("10-invito-modifica")
+        open(turno); shot("11-turno-pagina")
+        open(train); shot("12-treno-pagina")
+        open(bday); shot("13-compleanno-pagina")
+        Log.i("AgendaCheck", "done")
+    }
+
+    private companion object {
+        const val ACCOUNT = "Canvas prova"
+        const val ME = "antonio@example.com"
+    }
+}
