@@ -204,11 +204,12 @@ private fun DayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Color) 
 
 @Composable
 private fun CellLabel(text: String, color: Color, ink: Color, lines: Int) {
-    // Il nome va a capo (al massimo due righe) invece di essere tagliato a metà parola (Antonio, 2026-12-03).
-    Row(Modifier.height(LINE_H * lines).padding(start = 3.dp, end = 1.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 2.dp).width(3.dp).height(LINE_H * lines - 4.dp).clip(RoundedCornerShape(2.dp)).background(color))
+    // Il nome va a capo (fino a tre righe) invece di essere tagliato (Antonio, 2026-12-03). Niente altezza fissa:
+    // con un'altezza in dp il testo non ci stava e finiva coi puntini sulla prima riga. La barretta segue il testo.
+    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(start = 3.dp, end = 1.dp, bottom = 2.dp)) {
+        Box(Modifier.padding(vertical = 2.dp).width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(color))
         Text(
-            text, fontSize = 10.5.sp, lineHeight = 15.sp, color = ink, maxLines = lines,
+            text, fontSize = 10.5.sp, lineHeight = 14.sp, color = ink, maxLines = maxOf(lines, 3),
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 3.dp),
         )
     }
