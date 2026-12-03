@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.695.0
+**Agenda: la vista a mese**
+- In alto a destra nella pagina Agenda c'è un tasto tondo: passa dalla lista al mese e ritorno
+- Il mese ha i nomi corti in ogni casella; gli eventi di più giorni sono una barra col nome che attraversa i giorni
+- Trascina a sinistra o a destra per cambiare mese; in alto quanti impegni ha solo quel mese
+- Tocca un giorno: il fumetto con le sue cose, «Aggiungi in questo giorno» e «Apri» per vederlo nella lista
+- L'Agenda si riapre come l'hai lasciata, anche dalla card in Home
+
 ## 1.694.0
 **Registro per il debug: spento finché non serve**
 - Il Registro per il debug in Impostazioni › Informazioni ora ha un interruttore ed è spento: da spento non raccoglie niente e non consuma batteria

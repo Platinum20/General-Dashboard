@@ -1,0 +1,233 @@
+package com.platinum20.dashboard.ui.screens
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ViewList
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.LocalShipping
+import androidx.compose.material.icons.outlined.SimCard
+import androidx.compose.material.icons.outlined.TaskAlt
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+
+private val NUMBER_H = 28.dp
+private val LANE_H = 16.dp
+private val LINE_H = 15.dp
+private val WEEKDAYS = listOf("L", "M", "M", "G", "V", "S", "D")
+
+/**
+ * L'Agenda a mese (bozza «A2», Antonio 2026-12-03): un mese per pagina, si sfoglia trascinando a sinistra e a
+ * destra, si apre sul mese di adesso. In ogni casella i nomi corti; gli eventi di più giorni sono una barra col
+ * nome. Tocco (o tocco lungo) su un giorno = la bolla in basso con le cose di quel giorno.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun AgendaMonthView(
+    entries: List<Pair<TimelineEntry, DueRow>>,
+    today: LocalDate,
+    padding: PaddingValues,
+    onDay: (LocalDate, MonthPage) -> Unit,
+) {
+    val zone = remember { ZoneId.systemDefault() }
+    val months = remember(entries, today) { monthRange(entries.mapNotNull { it.second.day }, today) }
+    val start = months.indexOf(YearMonth.from(today)).coerceAtLeast(0)
+    val pager = rememberPagerState(initialPage = start) { months.size }
+    HorizontalPager(
+        state = pager,
+        beyondViewportPageCount = 1,
+        modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()),
+    ) { index ->
+        val month = months[index]
+        val page = remember(month, entries) { monthPage(month, entries, zone) }
+        MonthGrid(page, today) { day -> onDay(day, page) }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MonthGrid(page: MonthPage, today: LocalDate, onDay: (LocalDate) -> Unit) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    val line = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    Column(Modifier.fillMaxSize().padding(horizontal = 4.dp)) {
+        // Il nome del mese e quanti impegni ha: solo questo mese (regola dei mesi).
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+            Text(
+                monthTitle(page.month, today),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(monthCountLabel(page.count), style = MaterialTheme.typography.bodyMedium, color = dim)
+        }
+        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+            WEEKDAYS.forEach {
+                Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, color = dim, fontWeight = FontWeight.Bold)
+            }
+        }
+        page.weeks.forEach { week ->
+            HorizontalDivider(color = line, thickness = 1.dp)
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                val cellW = maxWidth / 7
+                val room = ((maxHeight - NUMBER_H - LANE_H * week.lanes - 4.dp) / LINE_H).toInt()
+                Row(Modifier.fillMaxSize()) {
+                    week.days.forEach { day ->
+                        if (day == null) { Spacer(Modifier.weight(1f)); return@forEach }
+                        val items = page.items[day].orEmpty()
+                        val (shown, more) = cellShown(items.size, room)
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp))
+                                .combinedClickable(onLongClick = { onDay(day) }) { onDay(day) },
+                        ) {
+                            DayNumber(day, today, ink, dim)
+                            Spacer(Modifier.height(LANE_H * week.lanes))
+                            items.take(shown).forEach { CellLabel(it.text, Color(it.color), ink) }
+                            if (more > 0) Text(
+                                "+$more", fontSize = 10.sp, lineHeight = 14.sp, color = dim, maxLines = 1,
+                                modifier = Modifier.height(LINE_H).padding(start = 6.dp),
+                            )
+                        }
+                    }
+                }
+                // Le barre degli eventi di più giorni, sopra le caselle: col nome in ogni settimana che attraversano.
+                week.spans.forEach { ws -> SpanBar(ws, cellW) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Color) {
+    val isToday = day == today
+    Box(Modifier.padding(start = 4.dp, top = 2.dp).size(24.dp).clip(CircleShape)
+        .then(if (isToday) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier), contentAlignment = Alignment.Center) {
+        Text(
+            day.dayOfMonth.toString(),
+            fontSize = 13.sp,
+            fontWeight = if (day.isBefore(today)) FontWeight.Normal else FontWeight.SemiBold,
+            color = when {
+                isToday -> MaterialTheme.colorScheme.onPrimary
+                day.isBefore(today) -> dim
+                else -> ink
+            },
+        )
+    }
+    Spacer(Modifier.height(NUMBER_H - 26.dp))
+}
+
+@Composable
+private fun CellLabel(text: String, color: Color, ink: Color) {
+    Row(Modifier.height(LINE_H).padding(start = 3.dp, end = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(3.dp).height(11.dp).clip(RoundedCornerShape(2.dp)).background(color))
+        Text(
+            text, fontSize = 10.5.sp, lineHeight = 14.sp, color = ink, maxLines = 1, softWrap = false,
+            overflow = TextOverflow.Clip, modifier = Modifier.padding(start = 3.dp),
+        )
+    }
+}
+
+@Composable
+private fun SpanBar(ws: WeekSpan, cellW: Dp) {
+    val color = Color(ws.span.color)
+    val onColor = if (color.luminance() > 0.45f) Color(0xFF1B1312) else Color.White
+    Box(
+        Modifier.offset(x = cellW * ws.from + 2.dp, y = NUMBER_H + LANE_H * ws.lane)
+            .width(cellW * (ws.to - ws.from + 1) - 4.dp).height(LANE_H - 2.dp)
+            .clip(RoundedCornerShape(4.dp)).background(color),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            ws.span.text, fontSize = 10.5.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = onColor,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+}
+
+/** L'icona di una riga nella bolla del giorno: il mezzo per i viaggi, il pacco, la SIM, il resto evento o promemoria. */
+internal fun monthRowIcon(row: DueRow): ImageVector = row.event?.trip?.let { tripIcon(it.mode) } ?: when {
+    row.parcel != null -> Icons.Outlined.LocalShipping
+    row.simRenewal -> Icons.Outlined.SimCard
+    row.task != null && !row.task.allDay -> Icons.Outlined.TaskAlt
+    row.task != null -> Icons.Outlined.CalendarMonth
+    else -> Icons.Outlined.Event
+}
+
+/**
+ * La bolla di un giorno toccato nel mese: in testa il giorno, una riga per ogni cosa (tocco = la apre), «Aggiungi
+ * in questo giorno», e in basso «Apri» (la lista, su quel giorno) e Condividi.
+ */
+internal fun showMonthDay(
+    context: android.content.Context,
+    day: LocalDate,
+    today: LocalDate,
+    page: MonthPage,
+    openRow: (DueRow) -> Unit,
+    onOpenInList: (LocalDate) -> Unit,
+) {
+    val nice = day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.ITALIAN))
+    val name = when (day) {
+        today -> "Oggi · $nice"
+        today.plusDays(1) -> "Domani · $nice"
+        today.minusDays(1) -> "Ieri · $nice"
+        else -> nice.replaceFirstChar { it.uppercase() }
+    }
+    val rows = page.dayRows(day)
+    val add = dayAddPrefix(day, today)
+    ActionBubble.source = "day:${day.toEpochDay()}"
+    ActionBubble.show(
+        BubbleHead("Giorno", name),
+        *(rows.map { (_, item) -> act(BubbleGroup.VAI, monthRowIcon(item.row), item.text, item.detail) { openRow(item.row) } } +
+            listOfNotNull(
+                add?.let {
+                    act(BubbleGroup.CREA, Icons.Outlined.Add, "Aggiungi in questo giorno", "Il + con la data già scritta") {
+                        com.platinum20.dashboard.capture.CaptureComposer.open(it)
+                    }
+                },
+                BubbleAction(Icons.AutoMirrored.Outlined.ViewList, "Apri", slot = BubbleSlot.MAIN) { onOpenInList(day) },
+                rows.takeIf { it.isNotEmpty() }?.let {
+                    Slot.shareText(context, dayShareText(name, it.map { (_, i) -> i.detail.takeIf { d -> d.first().isDigit() }?.substringBefore("–")?.substringBefore(" ") to i.text }))
+                },
+            )).toTypedArray(),
+    )
+}

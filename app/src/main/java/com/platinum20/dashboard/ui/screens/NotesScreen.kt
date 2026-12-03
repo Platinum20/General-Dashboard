@@ -58,6 +58,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.ViewList
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.foundation.lazy.LazyListScope
@@ -281,6 +283,10 @@ fun NotesScreen(
         else if (CalendarAsk.shouldHide(CalendarAsk.recordDenial(context))) hideAgenda(context)
     }
     val calendarOff by CalendarAsk.off.collectAsStateWithLifecycle()
+    // Lista o mese (tasto tondo in alto a destra, bozza «A2»): si riapre nell'ultima scelta, anche dalla card in Home.
+    val monthView by com.platinum20.dashboard.settings.AppSettings.agendaMonth.collectAsStateWithLifecycle()
+    // «Apri» nella bolla di un giorno del mese: torna alla lista, su quel giorno.
+    var jumpTo by remember { mutableStateOf<LocalDate?>(null) }
 
     val barScroll = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     Scaffold(
@@ -297,8 +303,17 @@ fun NotesScreen(
                 subtitle = listOfNotNull(
                     dueToday.takeIf { it > 0 }?.let { "$it oggi" },
                     overdue.takeIf { it > 0 }?.let { if (it == 1) "1 scaduta" else "$it scadute" },
-                ).joinToString(" · ").ifEmpty { null },
+                ).joinToString(" · ").ifEmpty { null }.takeIf { !monthView },
                 onBack = onBack,
+                actions = {
+                    RoundIconButton(
+                        if (monthView) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.CalendarMonth,
+                        if (monthView) "Vedi come lista" else "Vedi il mese",
+                    ) {
+                        haptic(Haptic.TICK)
+                        com.platinum20.dashboard.settings.AppSettings.setAgendaMonth(!monthView)
+                    }
+                },
             )
         },
     ) { inner ->
@@ -440,7 +455,22 @@ fun NotesScreen(
             }
         }
         val barrier = rememberPastBarrier(listState, nowItem ?: -1, nowItem?.let { 0 })
-        Box(Modifier.fillMaxSize()) {
+        if (monthView) {
+            AgendaMonthView(entries, today, listPadding) { day, page ->
+                haptic(Haptic.LONG_PRESS)
+                showMonthDay(context, day, today, page, openRow) { d ->
+                    jumpTo = d
+                    com.platinum20.dashboard.settings.AppSettings.setAgendaMonth(false)
+                }
+            }
+        } else Box(Modifier.fillMaxSize()) {
+        // Arrivati dal mese («Apri» su un giorno): la lista parte da quel giorno, o dal primo dopo se è vuoto.
+        LaunchedEffect(jumpTo, entries) {
+            val day = jumpTo ?: return@LaunchedEffect
+            val at = entries.indexOfFirst { (_, r) -> r.day != null && !r.day.isBefore(day) }
+            if (at >= 0) listState.scrollToItem(timelineIndex + at)
+            jumpTo = null
+        }
         // Il margine in alto sta fuori dalla lista: così le righe del passato non si vedono sotto il titolo.
         LazyColumn(
             state = listState,
