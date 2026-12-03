@@ -124,6 +124,48 @@ fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) 
     )
 }
 
+/**
+ * Il quando di un evento in un fumetto solo (scelta D, 2026-12-03): Inizio e Fine si scelgono coi chip in basso,
+ * il mese sempre aperto e le rotelle seguono quello scelto. Spostando l'inizio la durata resta; Tutto il giorno
+ * toglie le rotelle. Prima erano due fumetti separati e un interruttore fuori.
+ */
+@Composable
+fun EventWhenDialog(initial: com.platinum20.dashboard.calendar.EventEdits.When, onDismiss: () -> Unit, onConfirm: (com.platinum20.dashboard.calendar.EventEdits.When) -> Unit) {
+    val today = remember { LocalDate.now() }
+    var w by remember { mutableStateOf(initial) }
+    var editEnd by remember { mutableStateOf(false) }
+    val E = com.platinum20.dashboard.calendar.EventEdits
+    val shown = if (editEnd) w.end else w.start
+    CanvasDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Quando") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                DayChooser(shown.toLocalDate(), today) { d ->
+                    w = if (editEnd) E.moveEnd(w, d.atTime(w.end.toLocalTime())) else E.moveStart(w, d.atTime(w.start.toLocalTime()))
+                }
+                if (!w.allDay) {
+                    Spacer(Modifier.height(8.dp))
+                    TimeChooser(shown.toLocalTime().withSecond(0).withNano(0)) { t ->
+                        w = if (editEnd) E.moveEnd(w, w.end.toLocalDate().atTime(t)) else E.moveStart(w, w.start.toLocalDate().atTime(t))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                // I chip in basso, sopra i tasti, come in ogni fumetto: quale estremo cambi, e tutto il giorno.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    CanvasChip(!editEnd, { editEnd = false }, "Inizio " + PickerDays.chipLabel(w.start, w.allDay, today))
+                    CanvasChip(editEnd, { editEnd = true }, "Fine " + PickerDays.chipLabel(w.end, w.allDay, today))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                    CanvasChip(w.allDay, { w = E.allDay(w, !w.allDay) }, "Tutto il giorno")
+                }
+            }
+        },
+        confirmButton = { ConfirmButton(onClick = { onConfirm(w) }) { Text("Fatto") } },
+        dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
+    )
+}
+
 /** Solo l'ora (l'avviso di un'abitudine): le rotelle e gli orari veloci. */
 @Composable
 fun TimePickDialog(initial: LocalTime, onDismiss: () -> Unit, title: String = "Avviso alle", onConfirm: (LocalTime) -> Unit) {
