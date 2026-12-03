@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasAnyDescendant
@@ -183,11 +184,21 @@ class ModificaEventoCheck {
         true
     }.getOrElse { Log.w("AgendaCheck", "tap $text failed: ${it.message}"); false }
 
-    private fun back() {
-        instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-        Thread.sleep(800)
-        compose.waitForIdle()
+    private fun hideKeyboard() {
+        compose.runOnUiThread {
+            val view = compose.activity.window.decorView
+            (context.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .hideSoftInputFromWindow(view.windowToken, 0)
+            view.clearFocus()
+        }
+        Thread.sleep(600)
     }
+
+    private fun tapButton(label: String): Boolean = runCatching {
+        compose.onAllNodesWithContentDescription(label)[0].performClick()
+        compose.waitForIdle()
+        true
+    }.getOrElse { Log.w("AgendaCheck", "button $label failed: ${it.message}"); false }
 
     @Test
     fun dopo() {
@@ -229,13 +240,16 @@ class ModificaEventoCheck {
             compose.waitForIdle()
             compose.runOnUiThread { screen = Screen.Page(id) }
             compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(1500)
+            Thread.sleep(2500)
+            compose.waitForIdle()
         }
-        // 1 evento tuo: la pagina, il titolo che si scrive, il Quando, l'avviso, la ripetizione, Annulla.
-        open(ev); shot("01-evento-pagina")
+        // Il primo giro scalda il calendario: la prima pagina altrimenti arriva vuota.
+        open(ev); open(ev); shot("01-evento-pagina")
         if (tapStarting("Andare a prendere")) shot("02-evento-titolo", 2000)
-        back()
+        hideKeyboard()
         open(ev)
-        if (tapHero()) { shot("03-evento-ora", 2500); back() }
+        if (tapHero()) shot("03-evento-ora", 2500)
         open(ev)
         if (tapStarting("Avviso 30")) {
             shot("04-evento-avviso", 2500)
@@ -244,9 +258,9 @@ class ModificaEventoCheck {
         open(ev)
         if (tapStarting("Non si ripete")) shot("04c-evento-ripete", 2500)
         open(ev)
-        if (tap("Altro")) shot("04d-evento-altro", 2500)
+        if (tapButton("Altro")) shot("04d-evento-altro", 2500)
         open(multi); shot("05-piu-giorni-pagina")
-        if (tapHero()) { shot("06-piu-giorni-ora", 2500); back() }
+        if (tapHero()) shot("06-piu-giorni-ora", 2500)
         open(gym); shot("07-ripete-pagina")
         open(invite); shot("09-invito-pagina")
         if (tapStarting("Avviso 30")) shot("10-invito-avviso", 2500)
