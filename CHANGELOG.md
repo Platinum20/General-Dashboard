@@ -1,11 +1,15 @@
 # Changelog
 
-## 1.693.0
+## 1.694.0
 **Registro per il debug: spento finché non serve**
 - Il Registro per il debug in Impostazioni › Informazioni ora ha un interruttore ed è spento: da spento non raccoglie niente e non consuma batteria
 - Quando lo spegni, il registro raccolto si cancella dal telefono
 - Da acceso dice anche quale lavoro in sottofondo sta pesando, e il log di sistema in fondo copre molto più tempo
 - Corretto il numero sbagliato della CPU che a volte compariva nell'ultima riga
+
+## 1.693.0
+**Salvati via dalla fila dei Video**
+- La card Video in Home mostra solo i video dei canali che segui: i Salvati li trovi in cima alla Home di YouTube, accanto a Mi piace e Cronologia
 
 ## 1.692.0
 **Registro per il debug**

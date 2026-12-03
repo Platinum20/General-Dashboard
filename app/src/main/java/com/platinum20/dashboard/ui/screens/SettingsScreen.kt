@@ -626,7 +626,7 @@ private fun InfoBlock() {
 }
 
 /**
- * Il registro per il debug (1.692, interruttore 1.693): un file con cosa fa l'app, la temperatura e la CPU mentre la usi,
+ * Il registro per il debug (1.692, interruttore 1.694): un file con cosa fa l'app, la temperatura e la CPU mentre la usi,
  * da salvare nei Download e mandare in chat quando qualcosa non va (YouTube che scalda il telefono).
  */
 @Composable
@@ -660,7 +660,7 @@ private fun DiagLogItem() {
             Slot.clear(confirm = "Tocca ancora: il registro ricomincia da zero") { com.platinum20.dashboard.diag.DiagLog.clear() },
         )
     }
-    // Spento di default (Antonio, 1.693): l'interruttore lo accende; acceso, il tocco apre Salva/Manda/Svuota.
+    // Spento di default (Antonio, 1.694): l'interruttore lo accende; acceso, il tocco apre Salva/Manda/Svuota.
     val on by AppSettings.diagLog.collectAsState()
     val toggle = { com.platinum20.dashboard.diag.DiagLog.setEnabled(!on) }
     SettingsItem(

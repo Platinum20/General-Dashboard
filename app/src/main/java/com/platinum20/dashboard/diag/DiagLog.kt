@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * background) e, ogni [SAMPLE_MS] mentre l'app è aperta o qualcosa suona, un campione: temperatura
  * della batteria, stato termico, CPU dell'app e i thread che la usano, fotogrammi disegnati, video.
  * Leggero: un file e qualche lettura di /proc ogni 15 secondi, niente quando l'app è ferma.
- * Spento di default ([com.platinum20.dashboard.settings.AppSettings.diagLog], 1.693): da spento non scrive niente
+ * Spento di default ([com.platinum20.dashboard.settings.AppSettings.diagLog], 1.694): da spento non scrive niente
  * e il file viene cancellato.
  * Si esporta da Impostazioni › Informazioni › Registro per il debug, con in fondo il logcat dell'app.
  */
