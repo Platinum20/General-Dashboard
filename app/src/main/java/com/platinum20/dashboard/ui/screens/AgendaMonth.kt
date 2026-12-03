@@ -1,0 +1,154 @@
+package com.platinum20.dashboard.ui.screens
+
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
+
+/**
+ * L'Agenda a mese (Antonio, 2026-12-03, bozza «A2»): la griglia con i nomi nelle caselle e gli eventi di più giorni
+ * come una barra che attraversa i giorni. Qui solo i conti, puri: cosa va in quale casella e su che corsia.
+ */
+
+/** Una cosa in una casella: il nome corto, il colore del suo pallino nella lista, la riga sotto nella bolla. */
+internal data class MonthItem(
+    val key: String,
+    val text: String,
+    val color: Int,
+    val detail: String,
+    val row: DueRow,
+)
+
+/** Un evento di più giorni ([isLong]): una barra da [start] a [end], uno solo per la sua voce d'inizio. */
+internal data class MonthSpan(
+    val key: String,
+    val text: String,
+    val color: Int,
+    val start: LocalDate,
+    val end: LocalDate,
+    val row: DueRow,
+)
+
+/** Il pezzo di una barra dentro una settimana: colonne da [from] a [to] (0 = lunedì), sulla corsia [lane]. */
+internal data class WeekSpan(val span: MonthSpan, val from: Int, val to: Int, val lane: Int)
+
+/** Una riga della griglia: sette giorni (null = fuori dal mese) e le barre che la attraversano. */
+internal data class MonthWeek(val days: List<LocalDate?>, val spans: List<WeekSpan>) {
+    val lanes: Int get() = (spans.maxOfOrNull { it.lane } ?: -1) + 1
+}
+
+internal data class MonthPage(
+    val month: YearMonth,
+    val weeks: List<MonthWeek>,
+    val items: Map<LocalDate, List<MonthItem>>,
+    val spans: List<MonthSpan>,
+) {
+    /** Solo gli impegni di questo mese (regola dei mesi): ogni cosa una volta, un evento lungo una volta sola. */
+    val count: Int get() = items.values.sumOf { it.size } + spans.size
+
+    /** Tutto quello che c'è in un giorno, per la bolla: prima le barre che lo attraversano, poi le cose del giorno. */
+    fun dayRows(day: LocalDate): List<Pair<String, MonthItem>> =
+        spans.filter { !day.isBefore(it.start) && !day.isAfter(it.end) }.map { s ->
+            s.key to MonthItem(s.key, s.text, s.color, spanLine(s, day), s.row)
+        } + items[day].orEmpty().map { it.key to it }
+}
+
+private val shortDay = DateTimeFormatter.ofPattern("EEE d", Locale.ITALIAN)
+
+/** La riga sotto di una barra nella bolla del giorno: dove sei dentro l'evento. */
+internal fun spanLine(s: MonthSpan, day: LocalDate): String = when (day) {
+    s.start -> "Inizio · fino a ${s.end.format(shortDay)}"
+    s.end -> "Fine · dal ${s.start.format(shortDay)}"
+    else -> "Dal ${s.start.format(shortDay)} al ${s.end.format(shortDay)}"
+}
+
+/** «Dicembre», con l'anno solo se non è quello di adesso («Gennaio 2027»). */
+internal fun monthTitle(month: YearMonth, today: LocalDate): String {
+    val name = month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.ITALIAN).replaceFirstChar { it.uppercase() }
+    return if (month.year == today.year) name else "$name ${month.year}"
+}
+
+internal fun monthCountLabel(count: Int): String = if (count == 1) "1 impegno" else "$count impegni"
+
+/** I mesi che si sfogliano: dal primo con qualcosa (almeno quello prima di adesso) a un anno avanti, o oltre se c'è altro. */
+internal fun monthRange(days: List<LocalDate>, today: LocalDate): List<YearMonth> {
+    val now = YearMonth.from(today)
+    val first = days.minOrNull()?.let { YearMonth.from(it) }?.coerceAtMost(now.minusMonths(1)) ?: now.minusMonths(1)
+    val last = days.maxOrNull()?.let { YearMonth.from(it) }?.coerceAtLeast(now.plusMonths(12)) ?: now.plusMonths(12)
+    return generateSequence(first) { it.plusMonths(1) }.takeWhile { !it.isAfter(last) }.toList()
+}
+
+/** La riga sotto nella bolla: l'ora (o da-a) e quello che la lista scrive sotto il nome; «Tutto il giorno» se non c'è altro. */
+internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): String {
+    val hour = DateTimeFormatter.ofPattern("HH:mm")
+    val time = row.event?.takeIf { !it.allDay }?.let { e ->
+        val a = Instant.ofEpochMilli(e.begin).atZone(zone)
+        val b = Instant.ofEpochMilli(e.end).atZone(zone)
+        if (e.end > e.begin) "${a.format(hour)}–${b.format(hour)}" else a.format(hour)
+    } ?: entry.time
+    return listOfNotNull(time, entry.detail).joinToString(" · ").ifEmpty { "Tutto il giorno" }
+}
+
+/**
+ * Il mese [month] dalle righe della lista (le stesse [timelineEntries]): ogni voce nel suo giorno, la riga OGGI e le
+ * «Fine» fuori (la barra dice già dove finisce), gli eventi lunghi come barre divise per settimana su corsie libere.
+ */
+internal fun monthPage(month: YearMonth, entries: List<Pair<TimelineEntry, DueRow>>, zone: ZoneId = ZoneId.systemDefault()): MonthPage {
+    val first = month.atDay(1)
+    val last = month.atEndOfMonth()
+    val items = mutableMapOf<LocalDate, MutableList<MonthItem>>()
+    val spans = mutableListOf<MonthSpan>()
+    entries.forEach { (e, r) ->
+        val day = r.day ?: return@forEach
+        if (r.today || e.todayHeader || r.endOf) return@forEach
+        val long = r.event?.takeIf { it.isLong() }
+        if (long != null) {
+            val end = maxOf(long.lastDay(zone), day)
+            if (!end.isBefore(first) && !day.isAfter(last) && spans.none { it.key == r.key })
+                spans += MonthSpan(r.key, e.text, e.dotColor(), day, end, r)
+            return@forEach
+        }
+        if (day.isBefore(first) || day.isAfter(last)) return@forEach
+        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r)
+    }
+    return MonthPage(month, monthWeeks(month, spans), items, spans.sortedBy { it.start })
+}
+
+/** Le settimane del mese da lunedì, con le barre su corsie: la più lunga prima, la prima corsia libera. */
+internal fun monthWeeks(month: YearMonth, spans: List<MonthSpan>): List<MonthWeek> {
+    val first = month.atDay(1)
+    var monday = first.minusDays((first.dayOfWeek.value - DayOfWeek.MONDAY.value).toLong())
+    val weeks = mutableListOf<MonthWeek>()
+    while (!monday.isAfter(month.atEndOfMonth())) {
+        val start = monday
+        val days = (0..6).map { start.plusDays(it.toLong()).takeIf { d -> YearMonth.from(d) == month } }
+        val inMonth = days.filterNotNull()
+        val wFirst = inMonth.first()
+        val wLast = inMonth.last()
+        val lanes = mutableListOf<BooleanArray>()
+        val placed = spans.filter { !it.end.isBefore(wFirst) && !it.start.isAfter(wLast) }
+            .sortedWith(compareBy<MonthSpan> { it.start }.thenByDescending { it.end })
+            .map { s ->
+                val from = (maxOf(s.start, wFirst).toEpochDay() - start.toEpochDay()).toInt()
+                val to = (minOf(s.end, wLast).toEpochDay() - start.toEpochDay()).toInt()
+                var lane = lanes.indexOfFirst { used -> (from..to).none { used[it] } }
+                if (lane < 0) { lanes += BooleanArray(7); lane = lanes.lastIndex }
+                (from..to).forEach { lanes[lane][it] = true }
+                WeekSpan(s, from, to, lane)
+            }
+        weeks += MonthWeek(days, placed)
+        monday = monday.plusWeeks(1)
+    }
+    return weeks
+}
+
+/** Quante voci si vedono in una casella con [room] righe: se non ci stanno tutte, l'ultima riga è «+N». */
+internal fun cellShown(total: Int, room: Int): Pair<Int, Int> = when {
+    room <= 0 -> 0 to total
+    total <= room -> total to 0
+    else -> (room - 1) to (total - room + 1)
+}

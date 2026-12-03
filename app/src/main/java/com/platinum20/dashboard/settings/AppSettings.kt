@@ -105,6 +105,7 @@ object AppSettings {
     private const val KEY_AD_BLOCK = "ad_block"
     private const val KEY_UPDATE_NOTIFY = "update_notify"
     private const val KEY_RAIN_ALERT = "rain_alert"
+    private const val KEY_AGENDA_MONTH = "agenda_month"
     private const val KEY_GLOW = "glow"
     private const val KEY_GLOW_MODE = "glow_mode"
     private const val KEY_LIVE_TRIPS = "live_trips"
@@ -143,6 +144,9 @@ object AppSettings {
      * Vivo = anche ora del giorno, cielo e scorrimento. Chi l'aveva spento col vecchio interruttore resta Spento.
      */
     val glowMode: StateFlow<com.platinum20.dashboard.ui.screens.GlowMode> = _glowMode.asStateFlow()
+    private val _agendaMonth = MutableStateFlow(false)
+    /** L'Agenda a mese (tasto in alto a destra, 1.695): si riapre nell'ultima vista scelta, anche dalla card in Home. */
+    val agendaMonth: StateFlow<Boolean> = _agendaMonth.asStateFlow()
     private val _rainAlert = MutableStateFlow(false)
     /** Notifica quando sta per piovere (spenta di default). */
     val rainAlert: StateFlow<Boolean> = _rainAlert.asStateFlow()
@@ -248,6 +252,7 @@ object AppSettings {
         _adBlock.value = prefs.getBoolean(KEY_AD_BLOCK, true)
         _updateNotify.value = prefs.getBoolean(KEY_UPDATE_NOTIFY, true)
         _rainAlert.value = prefs.getBoolean(KEY_RAIN_ALERT, false)
+        _agendaMonth.value = prefs.getBoolean(KEY_AGENDA_MONTH, false)
         _glowMode.value = prefs.getString(KEY_GLOW_MODE, null)
             ?.let { name -> com.platinum20.dashboard.ui.screens.GlowMode.entries.firstOrNull { it.name == name } }
             ?: if (prefs.getBoolean(KEY_GLOW, true)) com.platinum20.dashboard.ui.screens.GlowMode.LIVE
@@ -352,6 +357,11 @@ object AppSettings {
     fun setGlowMode(mode: com.platinum20.dashboard.ui.screens.GlowMode) {
         _glowMode.value = mode
         prefs.edit().putString(KEY_GLOW_MODE, mode.name).apply()
+    }
+
+    fun setAgendaMonth(month: Boolean) {
+        _agendaMonth.value = month
+        prefs.edit().putBoolean(KEY_AGENDA_MONTH, month).apply()
     }
 
     fun setRainAlert(enabled: Boolean) {
