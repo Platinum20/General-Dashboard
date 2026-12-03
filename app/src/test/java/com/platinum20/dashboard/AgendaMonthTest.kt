@@ -83,8 +83,9 @@ class AgendaMonthTest {
     fun caselleNomiEMese() {
         assertEquals(3 to 0, cellFit(listOf(1, 1, 1), 3))
         assertEquals(2 to 2, cellFit(listOf(1, 1, 1, 1), 3))
-        // Un nome su due righe ne prende due: con 4 righe ci stanno 2 voci e «+1».
-        assertEquals(2 to 1, cellFit(listOf(2, 1, 1), 4))
+        // Un nome su due righe ne prende due: in 4 righe ci stanno tutte, in 3 una sola e «+2».
+        assertEquals(3 to 0, cellFit(listOf(2, 1, 1), 4))
+        assertEquals(1 to 2, cellFit(listOf(2, 1, 1), 3))
         assertEquals(0 to 2, cellFit(listOf(1, 1), 0))
         assertEquals(1, labelLines("Natale", 9))
         assertEquals(2, labelLines("Psichiatra", 9))
