@@ -74,10 +74,13 @@ internal fun monthTitle(month: YearMonth, today: LocalDate): String {
 
 internal fun monthCountLabel(count: Int): String = if (count == 1) "1 impegno" else "$count impegni"
 
-/** I mesi che si sfogliano: dal primo con qualcosa (almeno quello prima di adesso) a un anno avanti, o oltre se c'è altro. */
-internal fun monthRange(days: List<LocalDate>, today: LocalDate): List<YearMonth> {
+/** I mesi che si sfogliano: dal primo letto (almeno quello prima di adesso) a un anno avanti, o oltre se c'è altro. */
+internal fun monthRange(days: List<LocalDate>, today: LocalDate, loadedFrom: LocalDate? = null): List<YearMonth> {
     val now = YearMonth.from(today)
-    val first = days.minOrNull()?.let { YearMonth.from(it) }?.coerceAtMost(now.minusMonths(1)) ?: now.minusMonths(1)
+    // Indietro fin dove il calendario è già letto ([loadedFrom]), anche se quei mesi sono vuoti: arrivati in cima
+    // se ne legge un altro pezzo (Antonio, 2026-12-03: si fermava al primo mese con qualcosa).
+    val floor = listOfNotNull(now.minusMonths(1), loadedFrom?.let { YearMonth.from(it) }).min()
+    val first = days.minOrNull()?.let { YearMonth.from(it) }?.coerceAtMost(floor) ?: floor
     val last = days.maxOrNull()?.let { YearMonth.from(it) }?.coerceAtLeast(now.plusMonths(12)) ?: now.plusMonths(12)
     return generateSequence(first) { it.plusMonths(1) }.takeWhile { !it.isAfter(last) }.toList()
 }

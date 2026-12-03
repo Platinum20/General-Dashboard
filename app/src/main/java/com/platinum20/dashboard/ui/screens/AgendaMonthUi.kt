@@ -69,14 +69,29 @@ internal fun AgendaMonthView(
     padding: PaddingValues,
     /** Il mese che si sta guardando: tornando alla lista si riparte da lì ([listStartFor]). */
     onMonth: (YearMonth) -> Unit = {},
+    /** Da dove il calendario è già letto: si sfoglia fin lì anche nei mesi vuoti. */
+    loadedFrom: LocalDate? = null,
+    /** Arrivati al primo (o all'ultimo) mese: leggerne un altro pezzo, come fa la lista scorrendo. */
+    onNearStart: () -> Unit = {},
+    onNearEnd: () -> Unit = {},
     onDay: (LocalDate, MonthPage) -> Unit,
 ) {
     val zone = remember { ZoneId.systemDefault() }
-    val months = remember(entries, today) { monthRange(entries.mapNotNull { it.second.day }, today) }
+    val months = remember(entries, today, loadedFrom) { monthRange(entries.mapNotNull { it.second.day }, today, loadedFrom) }
     val start = months.indexOf(YearMonth.from(today)).coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { months.size }
+    // Il mese guardato resta quello anche quando davanti se ne aggiungono altri (la pagina cambia numero).
+    val anchor = remember { arrayOf(YearMonth.from(today)) }
     androidx.compose.runtime.LaunchedEffect(pager, months) {
-        androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { months.getOrNull(it)?.let(onMonth) }
+        val keep = months.indexOf(anchor[0])
+        if (keep >= 0 && keep != pager.currentPage) pager.scrollToPage(keep)
+        androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { i ->
+            val m = months.getOrNull(i) ?: return@collect
+            anchor[0] = m
+            onMonth(m)
+            if (i <= 1) onNearStart()
+            if (i >= months.size - 2) onNearEnd()
+        }
     }
     HorizontalPager(
         state = pager,

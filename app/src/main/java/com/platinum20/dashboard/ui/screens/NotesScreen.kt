@@ -458,8 +458,29 @@ fun NotesScreen(
             }
         }
         val barrier = rememberPastBarrier(listState, nowItem ?: -1, nowItem?.let { 0 })
+        // Il mese legge altro calendario come la lista: verso il passato o il futuro, un pezzo alla volta e uno solo per volta.
+        var monthLoadedFrom by remember { mutableStateOf(LocalDate.now().minusDays(NotesEvents.past.toLong())) }
+        val growing = remember { booleanArrayOf(false) }
+        suspend fun growMonths(past: Boolean) {
+            if (growing[0]) return
+            if (!(if (past) NotesEvents.growPast() else NotesEvents.grow())) return
+            growing[0] = true
+            try {
+                val before = events.size
+                events = NotesEvents.load(context)
+                monthLoadedFrom = LocalDate.now().minusDays(NotesEvents.past.toLong())
+                // Verso il futuro: un anno intero senza niente di nuovo vuol dire che il calendario è finito.
+                if (!past && events.size == before) NotesEvents.stop()
+            } finally { growing[0] = false }
+        }
         if (monthView) {
-            AgendaMonthView(entries, today, listPadding, onMonth = { shownMonth = it }) { day, page ->
+            AgendaMonthView(
+                entries, today, listPadding,
+                onMonth = { shownMonth = it },
+                loadedFrom = monthLoadedFrom,
+                onNearStart = { if (calendarGranted) scope.launch { growMonths(past = true) } },
+                onNearEnd = { if (calendarGranted) scope.launch { growMonths(past = false) } },
+            ) { day, page ->
                 haptic(Haptic.LONG_PRESS)
                 showMonthDay(context, day, today, page, openRow) { d ->
                     jumpTo = d

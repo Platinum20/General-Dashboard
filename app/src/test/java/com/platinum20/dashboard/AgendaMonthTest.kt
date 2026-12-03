@@ -88,6 +88,8 @@ class AgendaMonthTest {
         val range = monthRange(listOf(LocalDate.of(2026, 10, 2)), today)
         assertEquals(YearMonth.of(2026, 10), range.first())
         assertEquals(YearMonth.of(2027, 12), range.last())
+        // Indietro fin dove il calendario è letto, anche senza niente in quei mesi.
+        assertEquals(YearMonth.of(2025, 6), monthRange(listOf(LocalDate.of(2026, 10, 2)), today, LocalDate.of(2025, 6, 20)).first())
     }
 
     @Test
