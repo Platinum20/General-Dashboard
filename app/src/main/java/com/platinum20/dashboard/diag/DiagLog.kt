@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -79,6 +80,12 @@ object DiagLog {
         runCatching { listenSystem(ctx) }
         scope.launch {
             while (true) {
+                // Spento: il ciclo dorme finché non lo riaccendi (niente risvegli ogni 15 secondi).
+                if (!on) {
+                    com.platinum20.dashboard.settings.AppSettings.diagLog.first { it }
+                    lastAt = 0
+                    lastProcTicks = -1
+                }
                 delay(SAMPLE_MS)
                 if (on && (foreground || DiagExo.playing)) runCatching { sample(ctx) }.onFailure { event("errore", "campione: ${it.message}") }
                 flush()
