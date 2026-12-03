@@ -26,20 +26,42 @@ internal data class MonthItem(
 )
 
 /**
- * Il nome nella casella del mese (Antonio, 2026-12-03: «Turno su», «Treno pe» tagliati non dicevano niente): del
- * turno i nomi, del treno la destinazione con la freccia, del pacco il negozio; il resto com'è, su due righe.
+ * Il nome nella casella del mese (Antonio, 2026-12-03: «Turno su», «Treno pe» tagliati non dicevano niente; i nomi
+ * delle colleghe neanche): il turno è «Turno 7–12»; il resto com'è nella lista («Treno per Pescara»), a capo su
+ * due righe.
  */
-internal fun monthShort(text: String, row: DueRow): String {
-    row.event?.trip?.let { return "→ " + it.to }
+internal fun monthShort(text: String, row: DueRow, zone: ZoneId = ZoneId.systemDefault()): String {
+    val e = row.event
     return when {
-        text.startsWith("Turno su ") -> text.removePrefix("Turno su ")
-        row.parcel != null && text.startsWith("Pacco ") -> text.removePrefix("Pacco ")
+        e != null && text.startsWith("Turno") && !e.allDay -> "Turno " + shortHour(e.begin, zone) + "–" + shortHour(e.end, zone)
         else -> text
     }
 }
 
-/** Quante righe prende un nome in una casella da [perLine] lettere: una o due, mai di più. */
-internal fun labelLines(text: String, perLine: Int): Int = if (text.length <= perLine) 1 else 2
+/** «7», «7:30», «22»: l'ora più corta possibile per una casella. */
+internal fun shortHour(ms: Long, zone: ZoneId): String {
+    val t = Instant.ofEpochMilli(ms).atZone(zone).toLocalTime()
+    return if (t.minute == 0) t.hour.toString() else "%d:%02d".format(t.hour, t.minute)
+}
+
+/**
+ * Quante righe prende un nome in una casella da [perLine] lettere, andando a capo fra le parole come fa il testo:
+ * fino a tre (oltre, i puntini: «Treno per Pescara Centrale» ci sta intero).
+ */
+internal fun labelLines(text: String, perLine: Int): Int {
+    var lines = 1
+    var used = 0
+    text.split(' ').filter { it.isNotEmpty() }.forEach { w ->
+        when {
+            used == 0 -> used = w.length
+            used + 1 + w.length <= perLine -> used += 1 + w.length
+            else -> { lines++; used = w.length }
+        }
+        // Una parola più lunga della riga si spezza.
+        while (used > perLine) { lines++; used -= perLine }
+    }
+    return lines.coerceAtMost(3)
+}
 
 /**
  * Quante voci stanno in [room] righe, ognuna alta [lines]; se non ci stanno tutte l'ultima riga è «+N».
@@ -150,7 +172,7 @@ internal fun monthPage(month: YearMonth, entries: List<Pair<TimelineEntry, DueRo
             return@forEach
         }
         if (day.isBefore(first) || day.isAfter(last)) return@forEach
-        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r))
+        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r, zone))
     }
     return MonthPage(month, monthWeeks(month, spans), items, spans.sortedBy { it.start })
 }
@@ -189,3 +211,7 @@ internal fun monthWeeks(month: YearMonth, spans: List<MonthSpan>): List<MonthWee
  */
 internal fun listStartFor(shown: YearMonth?, today: LocalDate): LocalDate? =
     shown?.takeIf { it != YearMonth.from(today) }?.atDay(1)
+
+/** Il mese della prima riga con un giorno da [index] in giù (la cima della lista): lì si apre il mese. */
+internal fun listMonthAt(days: List<LocalDate?>, index: Int): YearMonth? =
+    days.drop(index.coerceAtLeast(0)).firstOrNull { it != null }?.let { YearMonth.from(it) }

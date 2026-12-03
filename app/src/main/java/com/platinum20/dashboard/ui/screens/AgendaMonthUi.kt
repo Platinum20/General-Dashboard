@@ -53,7 +53,18 @@ import java.time.ZoneId
 
 private val NUMBER_H = 28.dp
 private val LANE_H = 16.dp
-private val LINE_H = 15.dp
+/**
+ * L'altezza di una riga di nome: segue la grandezza del testo del telefono. Fissa in dp, col testo più grande
+ * la seconda riga non ci stava e il nome finiva coi puntini invece di andare a capo (Antonio, 1.698).
+ */
+private val LINE_H: Dp
+    @Composable @androidx.compose.runtime.ReadOnlyComposable
+    get() = with(androidx.compose.ui.platform.LocalDensity.current) { 15.sp.toDp() }
+
+/** Quanto è larga, più o meno, una lettera dei nomi (10.5 sp). */
+private val CHAR_W: Dp
+    @Composable @androidx.compose.runtime.ReadOnlyComposable
+    get() = with(androidx.compose.ui.platform.LocalDensity.current) { 6.sp.toDp() }
 private val WEEKDAYS = listOf("L", "M", "M", "G", "V", "S", "D")
 
 /**
@@ -69,6 +80,8 @@ internal fun AgendaMonthView(
     padding: PaddingValues,
     /** Il mese che si sta guardando: tornando alla lista si riparte da lì ([listStartFor]). */
     onMonth: (YearMonth) -> Unit = {},
+    /** Il mese su cui aprirsi: quello che si guardava nella lista; null = il mese di adesso. */
+    startMonth: YearMonth? = null,
     /** Da dove il calendario è già letto: si sfoglia fin lì anche nei mesi vuoti. */
     loadedFrom: LocalDate? = null,
     /** Arrivati al primo (o all'ultimo) mese: leggerne un altro pezzo, come fa la lista scorrendo. */
@@ -78,10 +91,11 @@ internal fun AgendaMonthView(
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val months = remember(entries, today, loadedFrom) { monthRange(entries.mapNotNull { it.second.day }, today, loadedFrom) }
-    val start = months.indexOf(YearMonth.from(today)).coerceAtLeast(0)
+    val opening = remember { startMonth ?: YearMonth.from(today) }
+    val start = months.indexOf(opening).takeIf { it >= 0 } ?: months.indexOf(YearMonth.from(today)).coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { months.size }
     // Il mese guardato resta quello anche quando davanti se ne aggiungono altri (la pagina cambia numero).
-    val anchor = remember { arrayOf(YearMonth.from(today)) }
+    val anchor = remember { arrayOf(months.getOrNull(start) ?: YearMonth.from(today)) }
     androidx.compose.runtime.LaunchedEffect(pager, months) {
         val keep = months.indexOf(anchor[0])
         if (keep >= 0 && keep != pager.currentPage) pager.scrollToPage(keep)
@@ -130,8 +144,8 @@ private fun MonthGrid(page: MonthPage, today: LocalDate, onDay: (LocalDate) -> U
             HorizontalDivider(color = line, thickness = 1.dp)
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val cellW = maxWidth / 7
-                // Lettere per riga di una casella, a occhio (10.5 sp ≈ 5.6 dp a lettera): oltre, il nome va a capo.
-                val perLine = ((cellW - 8.dp) / 5.6.dp).toInt().coerceAtLeast(4)
+                // Lettere per riga di una casella, a occhio: oltre, il nome va a capo.
+                val perLine = ((cellW - 10.dp) / CHAR_W).toInt().coerceAtLeast(4)
                 val room = ((maxHeight - NUMBER_H - LANE_H * week.lanes - 4.dp) / LINE_H).toInt()
                 Row(Modifier.fillMaxSize()) {
                     // Niente return dentro il ciclo: in un @Composable un'uscita a metà rompe i gruppi di Compose e
@@ -190,11 +204,12 @@ private fun DayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Color) 
 
 @Composable
 private fun CellLabel(text: String, color: Color, ink: Color, lines: Int) {
-    // Il nome va a capo (al massimo due righe) invece di essere tagliato a metà parola (Antonio, 2026-12-03).
-    Row(Modifier.height(LINE_H * lines).padding(start = 3.dp, end = 1.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 2.dp).width(3.dp).height(LINE_H * lines - 4.dp).clip(RoundedCornerShape(2.dp)).background(color))
+    // Il nome va a capo (fino a tre righe) invece di essere tagliato (Antonio, 2026-12-03). Niente altezza fissa:
+    // con un'altezza in dp il testo non ci stava e finiva coi puntini sulla prima riga. La barretta segue il testo.
+    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(start = 3.dp, end = 1.dp, bottom = 2.dp)) {
+        Box(Modifier.padding(vertical = 2.dp).width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(color))
         Text(
-            text, fontSize = 10.5.sp, lineHeight = 15.sp, color = ink, maxLines = lines,
+            text, fontSize = 10.5.sp, lineHeight = 14.sp, color = ink, maxLines = maxOf(lines, 3),
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 3.dp),
         )
     }

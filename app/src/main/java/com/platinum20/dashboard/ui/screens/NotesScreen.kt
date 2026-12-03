@@ -289,6 +289,8 @@ fun NotesScreen(
     var jumpTo by remember { mutableStateOf<LocalDate?>(null) }
     // Il mese che si sta guardando nella vista a mese: col tasto si torna alla lista dal suo primo giorno.
     var shownMonth by remember { mutableStateOf<java.time.YearMonth?>(null) }
+    // Il contrario: il mese del giorno in cima alla lista; col tasto il mese si apre lì, non su oggi (Antonio, 2026-12-03).
+    var listMonth by remember { mutableStateOf<java.time.YearMonth?>(null) }
 
     val barScroll = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     Scaffold(
@@ -477,6 +479,7 @@ fun NotesScreen(
             AgendaMonthView(
                 entries, today, listPadding,
                 onMonth = { shownMonth = it },
+                startMonth = listMonth,
                 loadedFrom = monthLoadedFrom,
                 onNearStart = { if (calendarGranted) scope.launch { growMonths(past = true) } },
                 onNearEnd = { if (calendarGranted) scope.launch { growMonths(past = false) } },
@@ -627,6 +630,9 @@ fun NotesScreen(
         // Le pillole sopra la lista (idee 86 e 87): in cima le righe nuove arrivate sopra, in fondo la strada per OGGI.
         val pillScope = rememberCoroutineScope()
         val firstVisible by remember { derivedStateOf { listState.firstVisibleItemIndex } }
+        LaunchedEffect(firstVisible, entries, timelineIndex) {
+            listMonth = listMonthAt(entries.map { it.second.day }, firstVisible - timelineIndex)
+        }
         val above = remember(arrived, entryKeys, firstVisible, timelineIndex) {
             AgendaPills.newAbove(arrived.mapNotNull { k -> entryKeys.indexOf(k).takeIf { it >= 0 }?.plus(timelineIndex) }, firstVisible)
         }
