@@ -287,6 +287,8 @@ fun NotesScreen(
     val monthView by com.platinum20.dashboard.settings.AppSettings.agendaMonth.collectAsStateWithLifecycle()
     // «Apri» nella bolla di un giorno del mese: torna alla lista, su quel giorno.
     var jumpTo by remember { mutableStateOf<LocalDate?>(null) }
+    // Il mese che si sta guardando nella vista a mese: col tasto si torna alla lista dal suo primo giorno.
+    var shownMonth by remember { mutableStateOf<java.time.YearMonth?>(null) }
 
     val barScroll = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     Scaffold(
@@ -311,6 +313,7 @@ fun NotesScreen(
                         if (monthView) "Vedi come lista" else "Vedi il mese",
                     ) {
                         haptic(Haptic.TICK)
+                        if (monthView) jumpTo = listStartFor(shownMonth, LocalDate.now())
                         com.platinum20.dashboard.settings.AppSettings.setAgendaMonth(!monthView)
                     }
                 },
@@ -455,8 +458,29 @@ fun NotesScreen(
             }
         }
         val barrier = rememberPastBarrier(listState, nowItem ?: -1, nowItem?.let { 0 })
+        // Il mese legge altro calendario come la lista: verso il passato o il futuro, un pezzo alla volta e uno solo per volta.
+        var monthLoadedFrom by remember { mutableStateOf(LocalDate.now().minusDays(NotesEvents.past.toLong())) }
+        val growing = remember { booleanArrayOf(false) }
+        suspend fun growMonths(past: Boolean) {
+            if (growing[0]) return
+            if (!(if (past) NotesEvents.growPast() else NotesEvents.grow())) return
+            growing[0] = true
+            try {
+                val before = events.size
+                events = NotesEvents.load(context)
+                monthLoadedFrom = LocalDate.now().minusDays(NotesEvents.past.toLong())
+                // Verso il futuro: un anno intero senza niente di nuovo vuol dire che il calendario è finito.
+                if (!past && events.size == before) NotesEvents.stop()
+            } finally { growing[0] = false }
+        }
         if (monthView) {
-            AgendaMonthView(entries, today, listPadding) { day, page ->
+            AgendaMonthView(
+                entries, today, listPadding,
+                onMonth = { shownMonth = it },
+                loadedFrom = monthLoadedFrom,
+                onNearStart = { if (calendarGranted) scope.launch { growMonths(past = true) } },
+                onNearEnd = { if (calendarGranted) scope.launch { growMonths(past = false) } },
+            ) { day, page ->
                 haptic(Haptic.LONG_PRESS)
                 showMonthDay(context, day, today, page, openRow) { d ->
                     jumpTo = d

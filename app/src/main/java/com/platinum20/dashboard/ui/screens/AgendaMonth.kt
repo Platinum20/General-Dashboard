@@ -21,7 +21,41 @@ internal data class MonthItem(
     val color: Int,
     val detail: String,
     val row: DueRow,
+    /** Il nome nella casella ([monthShort]): corto, la parte che dice qualcosa. Nella bolla resta [text]. */
+    val short: String = text,
 )
+
+/**
+ * Il nome nella casella del mese (Antonio, 2026-12-03: «Turno su», «Treno pe» tagliati non dicevano niente): del
+ * turno i nomi, del treno la destinazione con la freccia, del pacco il negozio; il resto com'è, su due righe.
+ */
+internal fun monthShort(text: String, row: DueRow): String {
+    row.event?.trip?.let { return "→ " + it.to }
+    return when {
+        text.startsWith("Turno su ") -> text.removePrefix("Turno su ")
+        row.parcel != null && text.startsWith("Pacco ") -> text.removePrefix("Pacco ")
+        else -> text
+    }
+}
+
+/** Quante righe prende un nome in una casella da [perLine] lettere: una o due, mai di più. */
+internal fun labelLines(text: String, perLine: Int): Int = if (text.length <= perLine) 1 else 2
+
+/**
+ * Quante voci stanno in [room] righe, ognuna alta [lines]; se non ci stanno tutte l'ultima riga è «+N».
+ * Torna (voci mostrate, quante restano fuori).
+ */
+internal fun cellFit(lines: List<Int>, room: Int): Pair<Int, Int> {
+    if (lines.sum() <= room) return lines.size to 0
+    var used = 0
+    var shown = 0
+    for (l in lines) {
+        if (used + l > room - 1) break
+        used += l
+        shown++
+    }
+    return shown to (lines.size - shown)
+}
 
 /** Un evento di più giorni ([isLong]): una barra da [start] a [end], uno solo per la sua voce d'inizio. */
 internal data class MonthSpan(
@@ -74,10 +108,13 @@ internal fun monthTitle(month: YearMonth, today: LocalDate): String {
 
 internal fun monthCountLabel(count: Int): String = if (count == 1) "1 impegno" else "$count impegni"
 
-/** I mesi che si sfogliano: dal primo con qualcosa (almeno quello prima di adesso) a un anno avanti, o oltre se c'è altro. */
-internal fun monthRange(days: List<LocalDate>, today: LocalDate): List<YearMonth> {
+/** I mesi che si sfogliano: dal primo letto (almeno quello prima di adesso) a un anno avanti, o oltre se c'è altro. */
+internal fun monthRange(days: List<LocalDate>, today: LocalDate, loadedFrom: LocalDate? = null): List<YearMonth> {
     val now = YearMonth.from(today)
-    val first = days.minOrNull()?.let { YearMonth.from(it) }?.coerceAtMost(now.minusMonths(1)) ?: now.minusMonths(1)
+    // Indietro fin dove il calendario è già letto ([loadedFrom]), anche se quei mesi sono vuoti: arrivati in cima
+    // se ne legge un altro pezzo (Antonio, 2026-12-03: si fermava al primo mese con qualcosa).
+    val floor = listOfNotNull(now.minusMonths(1), loadedFrom?.let { YearMonth.from(it) }).min()
+    val first = days.minOrNull()?.let { YearMonth.from(it) }?.coerceAtMost(floor) ?: floor
     val last = days.maxOrNull()?.let { YearMonth.from(it) }?.coerceAtLeast(now.plusMonths(12)) ?: now.plusMonths(12)
     return generateSequence(first) { it.plusMonths(1) }.takeWhile { !it.isAfter(last) }.toList()
 }
@@ -113,7 +150,7 @@ internal fun monthPage(month: YearMonth, entries: List<Pair<TimelineEntry, DueRo
             return@forEach
         }
         if (day.isBefore(first) || day.isAfter(last)) return@forEach
-        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r)
+        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r))
     }
     return MonthPage(month, monthWeeks(month, spans), items, spans.sortedBy { it.start })
 }
@@ -146,9 +183,9 @@ internal fun monthWeeks(month: YearMonth, spans: List<MonthSpan>): List<MonthWee
     return weeks
 }
 
-/** Quante voci si vedono in una casella con [room] righe: se non ci stanno tutte, l'ultima riga è «+N». */
-internal fun cellShown(total: Int, room: Int): Pair<Int, Int> = when {
-    room <= 0 -> 0 to total
-    total <= room -> total to 0
-    else -> (room - 1) to (total - room + 1)
-}
+/**
+ * Dove riparte la lista tornando dal mese (Antonio, 2026-12-03): dal primo del mese che guardavi; dal mese di
+ * adesso, null = da oggi come sempre.
+ */
+internal fun listStartFor(shown: YearMonth?, today: LocalDate): LocalDate? =
+    shown?.takeIf { it != YearMonth.from(today) }?.atDay(1)

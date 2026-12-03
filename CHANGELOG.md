@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.698.0
+**Agenda: dal mese alla lista, nel mese giusto**
+- Se nella vista a mese vai a gennaio e torni alla lista, la lista parte dal primo di gennaio invece che da oggi
+- Il mese va indietro anche prima di ottobre: arrivato in fondo legge altri sei mesi di calendario alla volta
+- Nelle caselle i nomi non sono più tagliati a metà: vanno a capo, i turni mostrano con chi lavori e i treni la destinazione (→ Pescara)
+
 ## 1.697.0
 **Il tema Material You si vede sempre**
 - Di sera, con la pioggia o le nuvole l'alone dietro le pagine diventava grigio o quasi nero e sembrava che il tema non ci fosse: ora cambia solo un po' e i colori del tuo sfondo restano

@@ -67,12 +67,32 @@ internal fun AgendaMonthView(
     entries: List<Pair<TimelineEntry, DueRow>>,
     today: LocalDate,
     padding: PaddingValues,
+    /** Il mese che si sta guardando: tornando alla lista si riparte da lì ([listStartFor]). */
+    onMonth: (YearMonth) -> Unit = {},
+    /** Da dove il calendario è già letto: si sfoglia fin lì anche nei mesi vuoti. */
+    loadedFrom: LocalDate? = null,
+    /** Arrivati al primo (o all'ultimo) mese: leggerne un altro pezzo, come fa la lista scorrendo. */
+    onNearStart: () -> Unit = {},
+    onNearEnd: () -> Unit = {},
     onDay: (LocalDate, MonthPage) -> Unit,
 ) {
     val zone = remember { ZoneId.systemDefault() }
-    val months = remember(entries, today) { monthRange(entries.mapNotNull { it.second.day }, today) }
+    val months = remember(entries, today, loadedFrom) { monthRange(entries.mapNotNull { it.second.day }, today, loadedFrom) }
     val start = months.indexOf(YearMonth.from(today)).coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { months.size }
+    // Il mese guardato resta quello anche quando davanti se ne aggiungono altri (la pagina cambia numero).
+    val anchor = remember { arrayOf(YearMonth.from(today)) }
+    androidx.compose.runtime.LaunchedEffect(pager, months) {
+        val keep = months.indexOf(anchor[0])
+        if (keep >= 0 && keep != pager.currentPage) pager.scrollToPage(keep)
+        androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { i ->
+            val m = months.getOrNull(i) ?: return@collect
+            anchor[0] = m
+            onMonth(m)
+            if (i <= 1) onNearStart()
+            if (i >= months.size - 2) onNearEnd()
+        }
+    }
     HorizontalPager(
         state = pager,
         beyondViewportPageCount = 1,
@@ -110,12 +130,14 @@ private fun MonthGrid(page: MonthPage, today: LocalDate, onDay: (LocalDate) -> U
             HorizontalDivider(color = line, thickness = 1.dp)
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val cellW = maxWidth / 7
+                // Lettere per riga di una casella, a occhio (10.5 sp ≈ 5.6 dp a lettera): oltre, il nome va a capo.
+                val perLine = ((cellW - 8.dp) / 5.6.dp).toInt().coerceAtLeast(4)
                 val room = ((maxHeight - NUMBER_H - LANE_H * week.lanes - 4.dp) / LINE_H).toInt()
                 Row(Modifier.fillMaxSize()) {
                     // Niente return dentro il ciclo: in un @Composable un'uscita a metà rompe i gruppi di Compose e
                     // l'app cade sfogliando i mesi (1.695, Antonio). Le caselle vuote sono un ramo dell'if.
                     week.days.forEach { day ->
-                        if (day == null) Spacer(Modifier.weight(1f)) else DayCell(page, day, today, room, week.lanes, ink, dim, onDay)
+                        if (day == null) Spacer(Modifier.weight(1f)) else DayCell(page, day, today, room, perLine, week.lanes, ink, dim, onDay)
                     }
                 }
                 // Le barre degli eventi di più giorni, sopra le caselle: col nome in ogni settimana che attraversano.
@@ -128,17 +150,18 @@ private fun MonthGrid(page: MonthPage, today: LocalDate, onDay: (LocalDate) -> U
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.DayCell(
-    page: MonthPage, day: LocalDate, today: LocalDate, room: Int, lanes: Int, ink: Color, dim: Color, onDay: (LocalDate) -> Unit,
+    page: MonthPage, day: LocalDate, today: LocalDate, room: Int, perLine: Int, lanes: Int, ink: Color, dim: Color, onDay: (LocalDate) -> Unit,
 ) {
     val items = page.items[day].orEmpty()
-    val (shown, more) = cellShown(items.size, room)
+    val lines = items.map { labelLines(it.short, perLine) }
+    val (shown, more) = cellFit(lines, room)
     Column(
         Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp))
             .combinedClickable(onLongClick = { onDay(day) }) { onDay(day) },
     ) {
         DayNumber(day, today, ink, dim)
         Spacer(Modifier.height(LANE_H * lanes))
-        items.take(shown).forEach { CellLabel(it.text, Color(it.color), ink) }
+        items.take(shown).forEachIndexed { i, it -> CellLabel(it.short, Color(it.color), ink, lines[i]) }
         if (more > 0) Text(
             "+$more", fontSize = 10.sp, lineHeight = 14.sp, color = dim, maxLines = 1,
             modifier = Modifier.height(LINE_H).padding(start = 6.dp),
@@ -166,12 +189,13 @@ private fun DayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Color) 
 }
 
 @Composable
-private fun CellLabel(text: String, color: Color, ink: Color) {
-    Row(Modifier.height(LINE_H).padding(start = 3.dp, end = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(3.dp).height(11.dp).clip(RoundedCornerShape(2.dp)).background(color))
+private fun CellLabel(text: String, color: Color, ink: Color, lines: Int) {
+    // Il nome va a capo (al massimo due righe) invece di essere tagliato a metà parola (Antonio, 2026-12-03).
+    Row(Modifier.height(LINE_H * lines).padding(start = 3.dp, end = 1.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.padding(top = 2.dp).width(3.dp).height(LINE_H * lines - 4.dp).clip(RoundedCornerShape(2.dp)).background(color))
         Text(
-            text, fontSize = 10.5.sp, lineHeight = 14.sp, color = ink, maxLines = 1, softWrap = false,
-            overflow = TextOverflow.Clip, modifier = Modifier.padding(start = 3.dp),
+            text, fontSize = 10.5.sp, lineHeight = 15.sp, color = ink, maxLines = lines,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 3.dp),
         )
     }
 }
