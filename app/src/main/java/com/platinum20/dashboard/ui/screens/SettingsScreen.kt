@@ -177,10 +177,11 @@ internal object SettingsLines {
     const val HIDE_MEMBERS = "Niente video solo per abbonati"
     const val LASTFM_OFF = "Serve la chiave gratis di Last.fm"
     const val LASTFM_ON = "Discover Weekly, Daily Mix, radio"
-    const val DIAG = "Da mandare quando qualcosa non va"
+    const val DIAG = "Tocca per salvarlo o mandarlo"
+    const val DIAG_OFF = "Spento: non raccoglie niente"
     /** Quanto ci sta accanto a un interruttore o a un valore breve ("Da attivare"). */
     const val MAX = 34
-    val all = listOf(SONG_ID_OFF, SONG_ID_ON, HIDE_MEMBERS, LASTFM_OFF, LASTFM_ON, DIAG)
+    val all = listOf(SONG_ID_OFF, SONG_ID_ON, HIDE_MEMBERS, LASTFM_OFF, LASTFM_ON, DIAG, DIAG_OFF)
 }
 
 /** Le righe del menu dicono com'è adesso, in una riga sola: così non serve aprirle per saperlo. */
@@ -625,7 +626,7 @@ private fun InfoBlock() {
 }
 
 /**
- * Il registro per il debug (1.692): un file con cosa fa l'app, la temperatura e la CPU mentre la usi,
+ * Il registro per il debug (1.692, interruttore 1.694): un file con cosa fa l'app, la temperatura e la CPU mentre la usi,
  * da salvare nei Download e mandare in chat quando qualcosa non va (YouTube che scalda il telefono).
  */
 @Composable
@@ -659,14 +660,17 @@ private fun DiagLogItem() {
             Slot.clear(confirm = "Tocca ancora: il registro ricomincia da zero") { com.platinum20.dashboard.diag.DiagLog.clear() },
         )
     }
+    // Spento di default (Antonio, 1.694): l'interruttore lo accende; acceso, il tocco apre Salva/Manda/Svuota.
+    val on by AppSettings.diagLog.collectAsState()
+    val toggle = { com.platinum20.dashboard.diag.DiagLog.setEnabled(!on) }
     SettingsItem(
         icon = Icons.Outlined.BugReport,
         accent = TileAccent.NEUTRAL,
         title = "Registro per il debug",
-        subtitle = SettingsLines.DIAG,
-        showChevron = true,
-        onClick = open,
-        onLongClick = open,
+        subtitle = if (on) SettingsLines.DIAG else SettingsLines.DIAG_OFF,
+        onClick = if (on) open else toggle,
+        onLongClick = if (on) open else null,
+        trailing = { Switch(checked = on, onCheckedChange = hapticToggle { toggle() }) },
     )
 }
 

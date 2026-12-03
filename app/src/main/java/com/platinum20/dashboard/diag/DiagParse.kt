@@ -70,4 +70,25 @@ internal object DiagParse {
         return n.startsWith("omx.google.") || n.startsWith("c2.android.") || n.contains(".sw.") ||
             n.startsWith("ffmpeg") || n.contains("libgav1") || n.contains("dav1d")
     }
+
+    /** Le righe del logcat che Android ripete a ogni fotogramma o tocco: coprono tutto il resto. */
+    private val noise = Regex("""^\S+ \S+\s+\d+\s+\d+ [VDIWE] (SurfaceView|VRI\[|SV\[|SurfaceComposerClient|BufferPoolAccessor|XGL|BLASTBufferQueue|SurfaceUtils|InsetsController|InsetsSourceConsumer|PipelineWatcher|WindowOnBackDispatcher|Codec2-OutputBufferQueue)""")
+
+    fun isNoise(line: String): Boolean = noise.containsMatchIn(line)
+
+    /**
+     * Le prime righe di codice di Canvas in uno stack ("Classe.metodo" dall'alto), dove il lavoro avviene davvero.
+     * Senza codice di Canvas: le prime righe e basta. Vuoto se il thread aspetta (parcheggiato).
+     */
+    fun appFrames(frames: List<String>, n: Int = 4): String {
+        if (frames.isEmpty()) return ""
+        val top = frames.first()
+        if (
+            top.startsWith("jdk.internal.misc.Unsafe.park") || top.startsWith("sun.misc.Unsafe.park") || top.startsWith("java.lang.Object.wait") ||
+            top.startsWith("android.os.MessageQueue.nativePollOnce")
+        ) return ""
+        val app = frames.filter { it.startsWith("com.platinum20.") }
+        val picked = (if (app.isNotEmpty()) listOf(top) + app else frames).distinct().take(n)
+        return picked.joinToString(" ‹ ") { it.removePrefix("com.platinum20.dashboard.") }
+    }
 }
