@@ -36,7 +36,6 @@ class DettagliV2Test {
         assertEquals("Impostazioni", DetailMarks.backLabel(Routes.SETTINGS_PAGE))
         assertEquals("Lo Zoo di 105", DetailMarks.backLabel(Routes.YOUTUBE_CHANNEL) { if (it == "title") "Lo Zoo di 105" else null })
         assertEquals("Canale", DetailMarks.backLabel(Routes.YOUTUBE_CHANNEL))
-        assertEquals("Modifica", DetailMarks.backLabel(Routes.CALENDAR_EDIT))
         assertEquals("Luogo", DetailMarks.backLabel(Routes.WEATHER_PLACE))
         assertEquals("Meteo", DetailMarks.backLabel(Routes.WEATHER))
         assertEquals("Posta", DetailMarks.backLabel(Routes.MAIL))

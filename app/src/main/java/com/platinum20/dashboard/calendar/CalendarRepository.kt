@@ -168,6 +168,8 @@ object CalendarRepository {
             CalendarContract.Events.DISPLAY_COLOR,
             CalendarContract.Events.DURATION,
             CalendarContract.Events.ACCOUNT_TYPE,
+            CalendarContract.Events.ORGANIZER,
+            CalendarContract.Events.OWNER_ACCOUNT,
         )
         runCatching {
             context.contentResolver.query(
@@ -192,6 +194,8 @@ object CalendarRepository {
                     rrule = c.getString(6).orEmpty(),
                     reminders = reminders(context, id),
                     accountType = c.getString(12).orEmpty(),
+                    organizer = c.getString(13).orEmpty(),
+                    owner = c.getString(14).orEmpty(),
                 )
             }
         }.getOrNull()
@@ -310,6 +314,40 @@ object CalendarRepository {
                 id.takeIf { rows > 0 }
             }
         }.getOrNull()
+    }
+
+    /** Cambia alcuni campi di un evento (titolo, luogo, ripetizione) dentro la sua pagina; false se non riesce. */
+    suspend fun update(context: Context, id: Long, fields: Map<String, Any?>): Boolean = withContext(Dispatchers.IO) {
+        if (!canWrite(context) || id < 0) return@withContext false
+        val values = ContentValues()
+        fields.forEach { (key, value) ->
+            when (value) {
+                null -> values.putNull(key)
+                is Long -> values.put(key, value)
+                is Int -> values.put(key, value)
+                else -> values.put(key, value.toString())
+            }
+        }
+        runCatching {
+            context.contentResolver.update(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), values, null, null) > 0
+        }.getOrDefault(false)
+    }
+
+    /** L'avviso dell'evento: toglie quelli di prima e ne mette uno ([minutes] null = nessuno). */
+    suspend fun setAlarm(context: Context, id: Long, minutes: Int?): Boolean = withContext(Dispatchers.IO) {
+        if (!canWrite(context) || id < 0) return@withContext false
+        runCatching {
+            val cr = context.contentResolver
+            cr.delete(CalendarContract.Reminders.CONTENT_URI, "${CalendarContract.Reminders.EVENT_ID} = ?", arrayOf(id.toString()))
+            if (minutes != null) {
+                cr.insert(CalendarContract.Reminders.CONTENT_URI, ContentValues().apply {
+                    put(CalendarContract.Reminders.EVENT_ID, id)
+                    put(CalendarContract.Reminders.MINUTES, minutes)
+                    put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT)
+                })
+            }
+            true
+        }.getOrDefault(false)
     }
 
     /** Elimina l'evento (per quelli che si ripetono, tutta la serie). */

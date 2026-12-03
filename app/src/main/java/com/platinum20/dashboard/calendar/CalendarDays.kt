@@ -29,6 +29,9 @@ data class EventDetail(
     val reminders: List<Int> = emptyList(),
     /** Il tipo di account del calendario ("com.google", "LOCAL"…): da dove viene, nella riga piccola in alto. */
     val accountType: String = "",
+    /** Chi ha creato l'evento e di chi è il calendario: se sono diversi è un invito ([EventEdits.invited]). */
+    val organizer: String = "",
+    val owner: String = "",
 )
 
 data class CalendarInfo(

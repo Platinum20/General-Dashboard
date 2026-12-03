@@ -18,6 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -32,7 +36,6 @@ import com.platinum20.dashboard.ui.screens.ActionBubble
 import com.platinum20.dashboard.ui.screens.ActionBubbleLayer
 import com.platinum20.dashboard.ui.screens.CaptureFeedbackLayer
 import com.platinum20.dashboard.ui.screens.EventDetailScreen
-import com.platinum20.dashboard.ui.screens.EventEditScreen
 import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import org.junit.Rule
 import org.junit.Test
@@ -167,8 +170,27 @@ class ModificaEventoCheck {
         true
     }.getOrElse { Log.w("AgendaCheck", "tap $text failed: ${it.message}"); false }
 
+    /** Il blocco colorato (si tocca e apre il Quando): l'unico che si tocca e dice "giorni"/"ore". */
+    private fun tapHero(): Boolean = runCatching {
+        compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("TRA ", substring = true)))[0].performClick()
+        compose.waitForIdle()
+        true
+    }.getOrElse { Log.w("AgendaCheck", "hero failed: ${it.message}"); false }
+
+    private fun tapStarting(text: String): Boolean = runCatching {
+        compose.onAllNodesWithText(text, substring = true)[0].performClick()
+        compose.waitForIdle()
+        true
+    }.getOrElse { Log.w("AgendaCheck", "tap $text failed: ${it.message}"); false }
+
+    private fun back() {
+        instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        Thread.sleep(800)
+        compose.waitForIdle()
+    }
+
     @Test
-    fun prima() {
+    fun dopo() {
         NotesStore.init(context)
         val today = LocalDate.now(zone)
         val mine = calendar("Personale", CalendarContract.Calendars.CAL_ACCESS_OWNER, 0xFFD50000.toInt())
@@ -192,8 +214,8 @@ class ModificaEventoCheck {
             GeneralDashboardTheme(AppTheme.DYNAMIC) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     when (val s = screen) {
-                        is Screen.Page -> EventDetailScreen(s.id, 0, 0, onBack = {}, onEdit = { screen = Screen.Edit(it) })
-                        is Screen.Edit -> EventEditScreen(eventId = s.id, day = today, onDone = { screen = Screen.Page(s.id) })
+                        is Screen.Page -> EventDetailScreen(s.id, 0, 0, onBack = {})
+                        is Screen.Edit -> Box(Modifier.fillMaxSize())
                         Screen.None -> Box(Modifier.fillMaxSize())
                     }
                     ActionBubbleLayer()
@@ -208,22 +230,26 @@ class ModificaEventoCheck {
             compose.runOnUiThread { screen = Screen.Page(id) }
             compose.waitForIdle()
         }
-        // 1 evento tuo: la pagina, poi Modifica, poi il fumetto dell'ora.
+        // 1 evento tuo: la pagina, il titolo che si scrive, il Quando, l'avviso, la ripetizione, Annulla.
         open(ev); shot("01-evento-pagina")
-        if (tap("Modifica")) {
-            shot("02-evento-modifica")
-            if (tap("Inizio")) shot("03-evento-ora", 2500)
-            instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-            Thread.sleep(800)
+        if (tapStarting("Andare a prendere")) shot("02-evento-titolo", 2000)
+        back()
+        open(ev)
+        if (tapHero()) { shot("03-evento-ora", 2500); back() }
+        open(ev)
+        if (tapStarting("Avviso 30")) {
+            shot("04-evento-avviso", 2500)
+            if (tapStarting("1 ora")) shot("04b-evento-annulla", 1500)
         }
         open(ev)
-        if (tap("Altro")) shot("04-evento-altro", 2500)
+        if (tapStarting("Non si ripete")) shot("04c-evento-ripete", 2500)
+        open(ev)
+        if (tap("Altro")) shot("04d-evento-altro", 2500)
         open(multi); shot("05-piu-giorni-pagina")
-        if (tap("Modifica")) shot("06-piu-giorni-modifica")
+        if (tapHero()) { shot("06-piu-giorni-ora", 2500); back() }
         open(gym); shot("07-ripete-pagina")
-        if (tap("Modifica")) shot("08-ripete-modifica")
         open(invite); shot("09-invito-pagina")
-        if (tap("Modifica")) shot("10-invito-modifica")
+        if (tapStarting("Avviso 30")) shot("10-invito-avviso", 2500)
         open(turno); shot("11-turno-pagina")
         open(train); shot("12-treno-pagina")
         open(bday); shot("13-compleanno-pagina")
