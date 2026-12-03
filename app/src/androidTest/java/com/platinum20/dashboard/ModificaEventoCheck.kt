@@ -172,7 +172,7 @@ class ModificaEventoCheck {
 
     /** Il blocco colorato (si tocca e apre il Quando): l'unico che si tocca e dice "giorni"/"ore". */
     private fun tapHero(): Boolean = runCatching {
-        compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("TRA ", substring = true)))[0].performClick()
+        compose.onAllNodes(hasClickAction() and hasText("TRA ", substring = true))[0].performClick()
         compose.waitForIdle()
         true
     }.getOrElse { Log.w("AgendaCheck", "hero failed: ${it.message}"); false }
@@ -234,6 +234,7 @@ class ModificaEventoCheck {
             }
         }
         compose.waitForIdle()
+        com.platinum20.dashboard.capture.CaptureFeedback.active = true
         fun open(id: Long) {
             compose.runOnUiThread { ActionBubble.dismiss(); screen = Screen.None }
             compose.waitForIdle()
@@ -252,7 +253,11 @@ class ModificaEventoCheck {
         open(ev)
         if (tapStarting("Avviso 30")) {
             shot("04-evento-avviso", 2500)
-            if (tapStarting("1 ora")) shot("04b-evento-annulla", 1500)
+            Thread.sleep(1500)
+            if (tapStarting("1 ora")) {
+                Thread.sleep(2500)
+                shot("04b-evento-annulla", 800)
+            }
         }
         open(ev)
         if (tapStarting("Non si ripete")) shot("04c-evento-ripete", 2500)
