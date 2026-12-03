@@ -428,25 +428,6 @@ internal fun rememberSavedMedia(video: Boolean): List<com.platinum20.dashboard.c
 }
 
 /**
- * La playlist "Salvati", sempre la prima della sua fila in Media (2026-11-22, Antonio: "i video e la musica salvati
- * dovrebbero stare in una playlist nella loro sezione, sempre come prima cosa"). Stessa forma della fila: quadrata in
- * Musica, larga in Video. Un tocco apre la pagina (niente parte da solo), tenendo premuto Riproduci/Casuale/Coda.
- * Senza niente di salvato la tessera non c'è.
- */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-internal fun SavedTile(height: androidx.compose.ui.unit.Dp, saved: List<com.platinum20.dashboard.capture.SavedLinks.Later>, wide: Boolean, onClick: () -> Unit) {
-    val context = LocalContext.current
-    MediaTile(
-        height, wide = wide, image = "", title = "Salvati",
-        author = savedCountLine(saved.size, video = wide), date = null, mark = null,
-        click = Modifier.combinedClickable(onClick = onClick, onLongClick = { savedListActions(context, saved, video = wide, open = onClick) }),
-    ) {
-        SavedCover(video = wide, big = false, modifier = Modifier.matchParentSize())
-    }
-}
-
-/**
  * La copertina fissa della playlist Salvati (2026-11-22, Antonio: "una copertina base, tipo i mix", non l'ultima cosa
  * salvata): il colore suo, il segnalibro in trasparenza e il nome grande in basso, come le copertine dei mix.
  */

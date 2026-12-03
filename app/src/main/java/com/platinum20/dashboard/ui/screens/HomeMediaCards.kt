@@ -92,7 +92,6 @@ internal fun HomeVideoCard(open: (String) -> Unit) {
     val subs by YouTubeStore.subscriptions.collectAsState()
     val subsMore by YouTubeStore.subscriptionsMore.collectAsState()
     val subsEnded by YouTubeStore.subscriptionsEnded.collectAsState()
-    val savedVideos = rememberSavedMedia(video = true)
     LaunchedEffect(youTubeOn) { if (youTubeOn) YouTubeStore.refreshSubscriptions(context) }
     val subVideos = if (youTubeOn) pickFeed(subs.data.orEmpty(), hideShorts = true, hideLive = hideLive, hideMembers = hideMembers).videos else emptyList()
     val subsRow = remember(subVideos, subsMore) {
@@ -109,7 +108,8 @@ internal fun HomeVideoCard(open: (String) -> Unit) {
         val big = bigVideoWidth() - 32.dp
         val bigHeight = big * 9f / 16f
         Column(Modifier.padding(bottom = 14.dp)) {
-            if (!youTubeOn && savedVideos.isEmpty()) {
+            // Niente più tessera Salvati qui (Antonio 3 dic): sta già fra Mi piace e Cronologia in cima alla Home di YouTube.
+            if (!youTubeOn) {
                 // Un invito di una riga, non una card dentro la card.
                 androidx.compose.material3.Text(
                     "Collega YouTube: i video dei canali che segui qui",
@@ -124,9 +124,6 @@ internal fun HomeVideoCard(open: (String) -> Unit) {
             }
             // Il margine fuori dallo scorrimento: i video spariscono al margine della card, come in Documenti.
             LazyRow(state = rememberRowAtStart(), modifier = Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (savedVideos.isNotEmpty()) item(key = "saved") {
-                    SavedTile(bigHeight, savedVideos, wide = true) { open(Routes.savedMedia(video = true)) }
-                }
                 items(subsRow, key = { "sub-" + it.id }) { v ->
                     Box(Modifier.width(big)) { VideoCard(v, onClick = { open(Routes.youtubeWatch(v.watchUrl)) }) }
                 }

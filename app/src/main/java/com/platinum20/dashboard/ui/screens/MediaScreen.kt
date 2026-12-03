@@ -303,7 +303,6 @@ fun MediaScreen(
                     val bigHeight = big * 9f / 16f
                     Column {
                     LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // La playlist "Salvati", sempre la prima (2026-11-22, Antonio); senza salvati non c'è.
                         items(subsRow, key = { "sub-" + it.id }) { v ->
                             androidx.compose.foundation.layout.Box(Modifier.width(big)) { VideoCard(v, onClick = { onPlayVideo(v.watchUrl) }) }
                         }
