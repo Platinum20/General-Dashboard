@@ -126,13 +126,16 @@ fun GeneralDashboardTheme(
     val config = LocalConfiguration.current
     val dynamicScheme = if (theme == AppTheme.DYNAMIC && dynamicAvailable) {
         val fresh = resumed.isAtLeast(Lifecycle.State.RESUMED)
+        // Se i colori non sono cambiati si tiene lo stesso oggetto: nessun ridisegno dell'app al rientro.
+        val last = remember { arrayOfNulls<ColorScheme>(1) }
         remember(dark, fresh, config.hashCode(), context.resources.configuration.hashCode()) {
-            (if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).also {
+            val read = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            val same = last[0]?.let { it.sameKeyColors(read) } == true
+            if (!same && com.platinum20.dashboard.diag.DiagLog.on) {
                 // Nel registro per il debug: quale colore ha dato il sistema, per capire se è lui a sbagliare.
-                if (com.platinum20.dashboard.diag.DiagLog.on) {
-                    com.platinum20.dashboard.diag.DiagLog.event("tema", "Material You primary=#%08X".format(it.primary.toArgb()))
-                }
+                com.platinum20.dashboard.diag.DiagLog.event("tema", "Material You primary=#%08X".format(read.primary.toArgb()))
             }
+            (if (same) last[0]!! else read).also { last[0] = it }
         }
     } else null
 
@@ -150,6 +153,12 @@ fun GeneralDashboardTheme(
 
     MaterialTheme(colorScheme = colorScheme, typography = AppTypography, shapes = AppShapes, content = content)
 }
+
+/** Stessi colori principali? Basta per sapere se la tavolozza del telefono è cambiata. */
+private fun ColorScheme.sameKeyColors(o: ColorScheme): Boolean =
+    primary == o.primary && primaryContainer == o.primaryContainer && secondary == o.secondary &&
+        tertiary == o.tertiary && background == o.background && surface == o.surface &&
+        surfaceContainer == o.surfaceContainer && onSurface == o.onSurface && errorContainer == o.errorContainer
 
 private fun ColorScheme.toAmoled(): ColorScheme = copy(
     background = Color.Black,
