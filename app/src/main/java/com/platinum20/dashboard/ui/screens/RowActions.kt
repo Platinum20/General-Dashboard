@@ -118,6 +118,9 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
         ActionBubble.show(
             head,
             *listOfNotNull(
+                if (!editable) null else act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Modifica", "titolo, orario, luogo, avviso") {
+                    withWritable { inApp?.openRoute?.invoke(Routes.calendarEdit(e.eventId)) }
+                },
                 tickets.takeIf { it.isNotEmpty() }?.let {
                     act(BubbleGroup.VAI, Icons.Outlined.QrCode2, "Biglietto", "il QR da mostrare all'ingresso") {
                         runCatching { context.startActivity(com.platinum20.dashboard.tickets.TicketActivity.intent(context, e.eventId)) }

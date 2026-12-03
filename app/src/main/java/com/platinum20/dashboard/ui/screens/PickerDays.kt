@@ -35,10 +35,6 @@ internal object PickerDays {
         else -> day.format(dayMonth).cap()
     }
 
-    /** Il chip Inizio/Fine del fumetto Quando: l'ora ("18:30"), o il giorno per tutto il giorno ("Ven 6"). */
-    fun chipLabel(at: java.time.LocalDateTime, allDay: Boolean, today: LocalDate): String =
-        if (allDay) chipLabel(at.toLocalDate(), today) else at.toLocalTime().format(time)
-
     /** L'ultima chip: «Altro…», oppure il giorno lontano già scelto ("Lun 4 gen"). */
     fun otherLabel(day: LocalDate, today: LocalDate): String = when {
         onChips(day, today) -> "Altro…"

@@ -129,7 +129,7 @@ class ShiftTour {
         compose.setContent {
             GeneralDashboardTheme(AppTheme.CANVAS) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    EventDetailScreen(done.eventId, 0, 0, onBack = {})
+                    EventDetailScreen(done.eventId, 0, 0, onBack = {}, onEdit = {})
                 }
             }
         }
@@ -143,7 +143,7 @@ class ShiftTour {
         compose.setContent {
             GeneralDashboardTheme(AppTheme.CANVAS) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    EventDetailScreen(next.eventId, 0, 0, onBack = {})
+                    EventDetailScreen(next.eventId, 0, 0, onBack = {}, onEdit = {})
                 }
             }
         }
