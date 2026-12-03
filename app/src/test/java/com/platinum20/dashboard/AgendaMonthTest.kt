@@ -2,7 +2,9 @@ package com.platinum20.dashboard
 
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.ui.screens.MonthSpan
-import com.platinum20.dashboard.ui.screens.cellShown
+import com.platinum20.dashboard.ui.screens.cellFit
+import com.platinum20.dashboard.ui.screens.labelLines
+import com.platinum20.dashboard.ui.screens.monthShort
 import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.monthCountLabel
 import com.platinum20.dashboard.ui.screens.monthPage
@@ -79,9 +81,13 @@ class AgendaMonthTest {
 
     @Test
     fun caselleNomiEMese() {
-        assertEquals(3 to 0, cellShown(3, 3))
-        assertEquals(2 to 2, cellShown(4, 3))
-        assertEquals(0 to 2, cellShown(2, 0))
+        assertEquals(3 to 0, cellFit(listOf(1, 1, 1), 3))
+        assertEquals(2 to 2, cellFit(listOf(1, 1, 1, 1), 3))
+        // Un nome su due righe ne prende due: con 4 righe ci stanno 2 voci e «+1».
+        assertEquals(2 to 1, cellFit(listOf(2, 1, 1), 4))
+        assertEquals(0 to 2, cellFit(listOf(1, 1), 0))
+        assertEquals(1, labelLines("Natale", 9))
+        assertEquals(2, labelLines("Psichiatra", 9))
         assertEquals("Dicembre", monthTitle(YearMonth.of(2026, 12), today))
         assertEquals("Gennaio 2027", monthTitle(YearMonth.of(2027, 1), today))
         assertEquals("1 impegno", monthCountLabel(1))
@@ -90,6 +96,16 @@ class AgendaMonthTest {
         assertEquals(YearMonth.of(2027, 12), range.last())
         // Indietro fin dove il calendario è letto, anche senza niente in quei mesi.
         assertEquals(YearMonth.of(2025, 6), monthRange(listOf(LocalDate.of(2026, 10, 2)), today, LocalDate.of(2025, 6, 20)).first())
+    }
+
+    @Test
+    fun nomiCortiNelleCaselle() {
+        val row = DueRow("x", null, 0L)
+        assertEquals("Chiara e Debora", monthShort("Turno su Chiara e Debora", row))
+        assertEquals("Dentista", monthShort("Dentista", row))
+        val train = DueRow("t", null, 0L, event = CalendarEvent(9, "Treno", 0, 1, false, "", 0,
+            trip = com.platinum20.dashboard.calendar.Trip("Bari", "Pescara Centrale", "IC 614")))
+        assertEquals("→ Pescara Centrale", monthShort("Treno per Pescara Centrale", train))
     }
 
     @Test

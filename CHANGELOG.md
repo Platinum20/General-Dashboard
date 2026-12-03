@@ -4,6 +4,7 @@
 **Agenda: dal mese alla lista, nel mese giusto**
 - Se nella vista a mese vai a gennaio e torni alla lista, la lista parte dal primo di gennaio invece che da oggi
 - Il mese va indietro anche prima di ottobre: arrivato in fondo legge altri sei mesi di calendario alla volta
+- Nelle caselle i nomi non sono più tagliati a metà: vanno a capo, i turni mostrano con chi lavori e i treni la destinazione (→ Pescara)
 
 ## 1.696.0
 **Agenda: il mese non fa più chiudere l'app**
