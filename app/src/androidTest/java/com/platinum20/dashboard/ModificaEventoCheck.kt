@@ -37,6 +37,7 @@ import com.platinum20.dashboard.ui.screens.ActionBubble
 import com.platinum20.dashboard.ui.screens.ActionBubbleLayer
 import com.platinum20.dashboard.ui.screens.CaptureFeedbackLayer
 import com.platinum20.dashboard.ui.screens.EventDetailScreen
+import com.platinum20.dashboard.ui.screens.EventEditScreen
 import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import org.junit.Rule
 import org.junit.Test
@@ -201,7 +202,7 @@ class ModificaEventoCheck {
     }.getOrElse { Log.w("AgendaCheck", "button $label failed: ${it.message}"); false }
 
     @Test
-    fun dopo() {
+    fun prima() {
         NotesStore.init(context)
         val today = LocalDate.now(zone)
         val mine = calendar("Personale", CalendarContract.Calendars.CAL_ACCESS_OWNER, 0xFFD50000.toInt())
@@ -225,8 +226,8 @@ class ModificaEventoCheck {
             GeneralDashboardTheme(AppTheme.DYNAMIC) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     when (val s = screen) {
-                        is Screen.Page -> EventDetailScreen(s.id, 0, 0, onBack = {})
-                        is Screen.Edit -> Box(Modifier.fillMaxSize())
+                        is Screen.Page -> EventDetailScreen(s.id, 0, 0, onBack = {}, onEdit = { screen = Screen.Edit(it) })
+                        is Screen.Edit -> EventEditScreen(eventId = s.id, day = today, onDone = { screen = Screen.Page(s.id) })
                         Screen.None -> Box(Modifier.fillMaxSize())
                     }
                     ActionBubbleLayer()
@@ -244,28 +245,29 @@ class ModificaEventoCheck {
             Thread.sleep(2500)
             compose.waitForIdle()
         }
-        // Il primo giro scalda il calendario: la prima pagina altrimenti arriva vuota.
-        open(ev); open(ev); shot("01-evento-pagina")
-        if (tapStarting("Andare a prendere")) shot("02-evento-titolo", 2000)
-        hideKeyboard()
-        open(ev)
-        if (tapHero()) shot("03-evento-ora", 2500)
-        open(ev)
-        if (tapStarting("Avviso 30")) {
-            shot("04-evento-avviso", 2500)
-            if (tapStarting("1 ora")) shot("04b-evento-annulla", 1500)
+        // La pagina Modifica come ci arrivi toccando Modifica (qui senza tocco, il tasto è un'icona).
+        fun edit(id: Long) {
+            compose.runOnUiThread { screen = Screen.Edit(id) }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(1500)
+            Thread.sleep(2500)
+            compose.waitForIdle()
         }
-        open(ev)
-        if (tapStarting("Non si ripete")) shot("04c-evento-ripete", 2500)
+        open(ev); open(ev); shot("01-evento-pagina")
+        edit(ev); shot("02-evento-modifica")
+        if (tap("Inizio")) shot("03-evento-ora", 2500)
         open(ev)
         if (tapButton("Altro")) shot("04d-evento-altro", 2500)
         open(multi); shot("05-piu-giorni-pagina")
-        if (tapHero()) shot("06-piu-giorni-ora", 2500)
+        edit(multi); shot("06-piu-giorni-modifica")
+        if (tap("Fine")) shot("06b-piu-giorni-fine", 2500)
         open(gym); shot("07-ripete-pagina")
+        edit(gym); shot("08-ripete-modifica")
         open(invite); shot("09-invito-pagina")
-        if (tapStarting("Avviso 30")) shot("10-invito-avviso", 2500)
+        edit(invite); shot("10-invito-modifica")
         open(turno); shot("11-turno-pagina")
         open(train); shot("12-treno-pagina")
+        edit(train); shot("12b-treno-modifica")
         open(bday); shot("13-compleanno-pagina")
         Log.i("AgendaCheck", "done")
     }

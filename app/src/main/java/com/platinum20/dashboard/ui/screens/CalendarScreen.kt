@@ -39,7 +39,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Notifications
@@ -172,6 +171,7 @@ fun EventDetailScreen(
     begin: Long,
     end: Long,
     onBack: () -> Unit,
+    onEdit: (Long) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -211,40 +211,6 @@ fun EventDetailScreen(
 
     val current = event
     val writable = current?.writable == true
-    // Scelta D (Antonio 2026-12-03): niente pagina Modifica, si cambia qui. Cosa si tocca dipende da chi decide l'evento.
-    val isTrip = current != null && com.platinum20.dashboard.calendar.Trips.destination(current.title, current.description + "\n" + current.location) != null
-    val invited = current != null && com.platinum20.dashboard.calendar.EventEdits.invited(current.organizer, current.owner)
-    val ownEvent = writable && eventId > 0 && !isTrip && !invited
-    // L'avviso è nostro anche sugli inviti; turni e viaggi hanno già la loro notifica.
-    val alarmOwn = writable && eventId > 0 && !isTrip
-    var editWhen by remember { mutableStateOf(false) }
-    /** Scrive nel calendario; con [message] il solito fumetto in basso con Annulla, che rimette com'era. */
-    fun change(message: String?, undo: (suspend () -> Boolean)? = null, action: suspend () -> Boolean) {
-        withWrite {
-            scope.launch {
-                if (action()) {
-                    haptic(Haptic.CONFIRM)
-                    reload++
-                    runCatching { com.platinum20.dashboard.widget.Widgets.refresh(context) }
-                    val back: (suspend () -> Unit)? = undo?.let { u ->
-                        {
-                            if (u()) {
-                                reload++
-                                runCatching { com.platinum20.dashboard.widget.Widgets.refresh(context) }
-                            }
-                        }
-                    }
-                    if (message != null) com.platinum20.dashboard.capture.CaptureFeedback.show(
-                        com.platinum20.dashboard.capture.CaptureNotice(
-                            com.platinum20.dashboard.capture.CaptureMode.EVENT, message,
-                            undo = back,
-                            icon = Icons.Outlined.EventBusy, fly = false,
-                        ),
-                    )
-                } else tell("Il calendario non ha accettato la modifica. Riprova.")
-            }
-        }
-    }
     // Il QR del biglietto, dalla mail: dietro il tasto in basso a sinistra, si apre solo quando serve (Antonio).
     val codes = rememberTicketCodes(current)
     var showTicket by remember { mutableStateOf(false) }
@@ -266,6 +232,7 @@ fun EventDetailScreen(
         } else null,
         // "Altro" = il fumetto del tieni premuto, senza Apri. Eliminare dal calendario non si annulla: due tocchi.
         head = current?.let { ev -> BubbleHead(if (shift != null) "Turno" else com.platinum20.dashboard.calendar.Trips.mode(ev.title, ev.description + "\n" + ev.location)?.noun ?: "Evento", ev.title + (if (ev.allDay) "" else " · " + clock(ev.begin)), ev.color) },
+        editDetail = "titolo, orario, luogo, avviso",
         deleteConfirm = if (current?.recurring == true) "Tocca ancora: tutte le volte, anche dal telefono" else "Tocca ancora: sparisce anche dal telefono",
         // Condividi col testo giusto per turno, treno o evento (Antonio 2026-11-26).
         more = listOfNotNull(current?.let { ev ->
@@ -278,7 +245,7 @@ fun EventDetailScreen(
                 else -> eventShare(context, ev.id, ev.title, from, to, ev.allDay, ev.location)
             }
         }),
-        onEdit = null,
+        onEdit = if (writable) ({ withWrite { current?.let { onEdit(it.id) } } }) else null,
         onDelete = if (writable) ({
             current?.let { ev ->
                 withWrite {
@@ -308,14 +275,7 @@ fun EventDetailScreen(
             val ticket = ticketAll.filter { it.first == "PNR" }
             val notes = com.platinum20.dashboard.calendar.Trips.cleanDescription(current.description)
             val tint = if (current.color != 0) Color(current.color) else MaterialTheme.colorScheme.primary
-            if (ownEvent) {
-                // Il titolo si scrive qui, come nei Da fare; si salva da solo quando smetti di scrivere.
-                EditableDetailTitle("ev-${current.id}", current.title, tint) { t ->
-                    change(null) { CalendarRepository.update(context, current.id, mapOf(android.provider.CalendarContract.Events.TITLE to t)) }
-                }
-            } else {
-                DetailTitle(if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title, current.description + "\n" + current.location), tint)
-            }
+            DetailTitle(if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title, current.description + "\n" + current.location), tint)
             // Il quando nel blocco colorato (1.528, Antonio scelta B): "Tra 2 ore", l'ora grande, il giorno e la durata.
             val nowMs by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
                 while (true) {
@@ -354,25 +314,7 @@ fun EventDetailScreen(
                 }
             }
             val live = statuses[current.id]?.takeIf { com.platinum20.dashboard.trips.TrainLive.kept(it, nowMs) }
-            // Il blocco colorato si tocca e apre il Quando; per una serie gli orari restano quelli del calendario.
-            WhenHeroCard(
-                if (tripOn) WhenHero.train(from, to, live, nowMs, zone) else WhenHero.of(from, to, current.allDay, nowMs, zone),
-                onClick = if (ownEvent && !current.recurring) ({ editWhen = true }) else null,
-            )
-            if (editWhen) {
-                val before = remember(current) { com.platinum20.dashboard.calendar.EventDraft.from(current, zone) }
-                EventWhenDialog(
-                    com.platinum20.dashboard.calendar.EventEdits.When(before.start, before.end, before.allDay),
-                    onDismiss = { editWhen = false },
-                ) { w ->
-                    editWhen = false
-                    if (w.start != before.start || w.end != before.end || w.allDay != before.allDay) {
-                        change("Orario cambiato", undo = { CalendarRepository.save(context, before, zone) != null }) {
-                            CalendarRepository.save(context, before.copy(start = w.start, end = w.end, allDay = w.allDay), zone) != null
-                        }
-                    }
-                }
-            }
+            WhenHeroCard(if (tripOn) WhenHero.train(from, to, live, nowMs, zone) else WhenHero.of(from, to, current.allDay, nowMs, zone))
             CanvasCard(Modifier.fillMaxWidth()) {
                 // Il treno senza la linea partenza/arrivo (Antonio, A, 2026-12-01): le ore sono già nel blocco colorato.
                 // Restano due righe come le altre: da dove a dove, e il biglietto.
@@ -426,55 +368,12 @@ fun EventDetailScreen(
                     val repeat = com.platinum20.dashboard.notes.WhenText.repeatOfRule(current.rrule)
                     if (!train || repeat != null) {
                         Sep()
-                        val repeatText = repeat ?: com.platinum20.dashboard.notes.WhenText.repeat(null)
-                        if (ownEvent) DetailTapRow(Icons.Outlined.Repeat, repeatText, onClick = {
-                            val now = com.platinum20.dashboard.calendar.EventEdits.repeatOf(current.rrule)
-                            fun set(r: com.platinum20.dashboard.notes.Repeat?) {
-                                val old = current.rrule.takeIf { it.isNotBlank() }?.let { com.platinum20.dashboard.calendar.EventEdits.repeatOf(it) }
-                                change(if (r == null) "Non si ripete più" else "Si ripete " + r.label, undo = {
-                                    CalendarRepository.update(context, current.id, com.platinum20.dashboard.calendar.EventEdits.repeatValues(old, current.begin, current.end, current.allDay))
-                                }) {
-                                    CalendarRepository.update(context, current.id, com.platinum20.dashboard.calendar.EventEdits.repeatValues(r, current.begin, current.end, current.allDay))
-                                }
-                            }
-                            ActionBubble.show(
-                                BubbleHead("Si ripete", current.title),
-                                *listOfNotNull(
-                                    choice("Ogni", *com.platinum20.dashboard.notes.Repeat.entries.map { r ->
-                                        BubbleChip(repeatChip(r), selected = now == r) { set(r) }
-                                    }.toTypedArray()),
-                                    // "Non si ripete" è Togli, il tasto rosso, come nei Da fare.
-                                    if (current.rrule.isNotBlank()) Slot.remove { set(null) } else null,
-                                ).toTypedArray(),
-                            )
-                        }) else DetailRow(Icons.Outlined.Repeat, repeatText)
+                        DetailRow(Icons.Outlined.Repeat, repeat ?: com.platinum20.dashboard.notes.WhenText.repeat(null))
                     }
                     Sep()
-                    val alarmText = com.platinum20.dashboard.calendar.EventEdits.alarmLine(current.reminders, current.allDay)
-                    if (alarmOwn) DetailTapRow(Icons.Outlined.Notifications, alarmText, onClick = {
-                        val old = current.reminders.minOrNull()
-                        fun set(m: Int?) = change(
-                            if (m == null) "Nessun avviso" else com.platinum20.dashboard.calendar.EventEdits.alarmLine(listOf(m), current.allDay),
-                            undo = { CalendarRepository.setAlarm(context, current.id, old) },
-                        ) { CalendarRepository.setAlarm(context, current.id, m) }
-                        ActionBubble.show(
-                            BubbleHead("Avviso", current.title),
-                            choice("Avviso", *com.platinum20.dashboard.calendar.EventEdits.alarms(current.allDay).map { a ->
-                                BubbleChip(a.label, selected = a.minutes in current.reminders) { set(a.minutes) }
-                            }.toTypedArray()),
-                            BubbleAction(Icons.Outlined.NotificationsOff, "Nessuno", danger = true, slot = BubbleSlot.AWAY) { set(null) },
-                        )
-                    }) else DetailRow(Icons.Outlined.Notifications, alarmText)
+                    DetailRow(Icons.Outlined.Notifications, com.platinum20.dashboard.notes.WhenText.alert(current.reminders))
                     // La stazione di partenza è già nel viaggio.
-                    if (ownEvent) {
-                        Sep()
-                        // Il luogo si scrive nella riga; "Mappa ↗" porta alle indicazioni (l'eccezione al tutto in app).
-                        DetailFieldRow(
-                            "ev-${current.id}-place", Icons.Outlined.Place, current.location, "Aggiungi un luogo", prose = true,
-                            onCommit = { t -> change(null) { CalendarRepository.update(context, current.id, mapOf(android.provider.CalendarContract.Events.EVENT_LOCATION to t)) } },
-                            trailing = if (DetailMarks.isPlace(current.location)) ({ DirectionsButton { openDirections(context, current.location) } }) else null,
-                        )
-                    } else if (current.location.isNotBlank() && !current.location.trim().equals(trip?.from, ignoreCase = true)) {
+                    if (current.location.isNotBlank() && !current.location.trim().equals(trip?.from, ignoreCase = true)) {
                         Sep()
                         // Un tocco: il percorso in Google Maps (l'eccezione al tutto in app, 2026-12-01).
                         if (DetailMarks.isPlace(current.location)) {
@@ -490,9 +389,6 @@ fun EventDetailScreen(
                 ShiftPayCards(shift)
             } else if (!current.writable) {
                 DetailNote("Questo calendario è di sola lettura: l'evento si può guardare ma non modificare.")
-            } else if (invited) {
-                // Google rimette ora e luogo di chi invita: qui si cambiano solo avviso e appunti.
-                DetailNote("Invito: ora, titolo e luogo li decide chi ti ha invitato.")
             }
             // Le note che citano questo evento, turno o treno con "@" (2026-11-23).
             CitedIn(listOf(com.platinum20.dashboard.notes.NoteFormat.APP_LINK + com.platinum20.dashboard.Routes.calendarEvent(eventId)), Modifier.padding(top = 12.dp))
@@ -510,6 +406,286 @@ fun EventDetailScreen(
                 seed = appuntiSeed(notes, shift = shift != null, train = train),
             )
         }
+    }
+}
+
+/** Nuovo evento ([eventId] null) o modifica, salvato nel calendario del telefono. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EventEditScreen(
+    eventId: Long?,
+    day: LocalDate,
+    onDone: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val haptic = rememberHaptic()
+    val zone = ZoneId.systemDefault()
+    var calendars by remember { mutableStateOf<List<CalendarInfo>>(emptyList()) }
+    var loaded by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf<EventDraft?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    var granted by remember { mutableStateOf(CalendarRepository.hasPermission(context) && CalendarRepository.canWrite(context)) }
+    var status by remember { mutableStateOf(PermissionStatus.DENIED) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        granted = result.values.all { it } || (CalendarRepository.hasPermission(context) && CalendarRepository.canWrite(context))
+        status = statusAfter(context, granted, Manifest.permission.WRITE_CALENDAR)
+    }
+    // Tornando da Info app con il permesso acceso, il modulo si apre da solo.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (!granted && CalendarRepository.hasPermission(context) && CalendarRepository.canWrite(context)) granted = true
+    }
+    LaunchedEffect(Unit) {
+        if (!granted) launcher.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR))
+    }
+    LaunchedEffect(granted) {
+        if (!granted) return@LaunchedEffect
+        calendars = CalendarRepository.writableCalendars(context)
+        if (draft == null) {
+            draft = if (eventId != null) {
+                CalendarRepository.event(context, eventId)?.let { EventDraft.from(it, zone) }
+            } else {
+                calendars.firstOrNull()?.let { EventDraft.new(it.id, day) }
+            }
+        }
+        loaded = true
+    }
+
+    fun save() {
+        val current = draft ?: return
+        val problem = current.problem()
+        if (problem != null) {
+            error = problem
+            return
+        }
+        saving = true
+        scope.launch {
+            val id = CalendarRepository.save(context, current, zone)
+            saving = false
+            if (id != null) {
+                haptic(Haptic.CONFIRM)
+                onDone()
+            } else {
+                error = "Il calendario non ha accettato l'evento. Riprova."
+            }
+        }
+    }
+
+    Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.imePadding().pageFloor(),
+        bottomBar = { KeyboardBarSwap(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), richBarShown()) {} },
+        topBar = {
+            TopAppBar(
+                title = { Text(if (eventId == null) "Nuovo evento" else "Modifica evento") },
+                navigationIcon = {
+                    IconButton(onClick = onDone) { Icon(Icons.Outlined.Close, contentDescription = "Chiudi") }
+                },
+                actions = {
+                    if (draft != null) TextButton(onClick = ::save, enabled = !saving) { Text("Salva") }
+                },
+            )
+        },
+    ) { inner ->
+        val current = draft
+        when (CalendarPermission.editPage(granted, loaded, current != null)) {
+            EditPage.ASK -> CalendarMessage(
+                modifier = Modifier.padding(inner),
+                text = "Per salvare gli eventi Canvas deve poter scrivere nel calendario del telefono.",
+                action = CalendarPermission.actionLabel(status),
+                onAction = {
+                    if (status == PermissionStatus.BLOCKED) openAppInfo(context)
+                    else launcher.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR))
+                },
+            )
+            EditPage.LOADING -> Box(Modifier.padding(inner).fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LoadingPulse() }
+            EditPage.MISSING -> Text(
+                if (eventId != null) "Questo evento non c'è più."
+                else "Sul telefono non c'è un calendario in cui scrivere: aggiungi un account (per esempio Google) nelle impostazioni.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(inner).padding(24.dp),
+            )
+            EditPage.FORM -> EventForm(
+                draft = current!!,
+                calendars = calendars,
+                error = error,
+                isNew = eventId == null,
+                onChange = { draft = it; error = null },
+                onSave = ::save,
+                modifier = Modifier.padding(inner),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EventForm(
+    draft: EventDraft,
+    calendars: List<CalendarInfo>,
+    error: String?,
+    isNew: Boolean,
+    onChange: (EventDraft) -> Unit,
+    onSave: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val zone = ZoneId.systemDefault()
+    var pickStart by remember { mutableStateOf(false) }
+    var pickEnd by remember { mutableStateOf(false) }
+    val toggle = hapticToggle { onChange(draft.copy(allDay = it)) }
+
+    Column(
+        modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        OutlinedTextField(
+            value = draft.title,
+            onValueChange = { onChange(draft.copy(title = it)) },
+            label = { Text("Titolo") },
+            singleLine = true,
+            isError = error != null && draft.title.isBlank(),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            colors = canvasFieldColors(),
+            modifier = Modifier.fillMaxWidth().autoFocus(isNew),
+        )
+        CanvasCard(Modifier.fillMaxWidth()) {
+            if (draft.recurring) {
+                DetailRow(Icons.Outlined.Repeat, "Si ripete: qui cambi titolo, luogo e note di tutta la serie; gli orari restano quelli del calendario.")
+            } else {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { toggle(!draft.allDay) }
+                        .padding(start = 16.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Tutto il giorno", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Switch(checked = draft.allDay, onCheckedChange = toggle)
+                }
+                RowDivider()
+                TimeRow("Inizio", draft.start, draft.allDay) { pickStart = true }
+                RowDivider()
+                TimeRow("Fine", draft.end, draft.allDay) { pickEnd = true }
+            }
+            if (calendars.size > 1 && isNew) {
+                RowDivider()
+                val chosen = calendars.firstOrNull { it.id == draft.calendarId }
+                // La scelta del calendario sale nel solito fumetto in basso, come ogni menu di Canvas.
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            ActionBubble.show(
+                                BubbleHead("Calendario", "dove salvarlo"),
+                                choice("Calendario", *calendars.map { cal ->
+                                    BubbleChip(cal.name, selected = cal.id == draft.calendarId) { onChange(draft.copy(calendarId = cal.id)) }
+                                }.toTypedArray()),
+                            )
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ColorDot(chosen?.color ?: 0)
+                    Spacer(Modifier.width(14.dp))
+                    Text(chosen?.name.orEmpty(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text("Calendario", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        OutlinedTextField(
+            value = draft.location,
+            onValueChange = { onChange(draft.copy(location = it)) },
+            label = { Text("Luogo") },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Outlined.Place, contentDescription = null) },
+            colors = canvasFieldColors(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // Le note con punti e voci da spuntare, la barra delle righe sopra la tastiera (1.555).
+        var notesField by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(draft.description)) }
+        if (notesField.text != draft.description) notesField = androidx.compose.ui.text.input.TextFieldValue(draft.description)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .border(glassRim(), RoundedCornerShape(4.dp))
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            Text("Note", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(4.dp))
+            RichNoteField(
+                value = notesField,
+                onValueChange = { v ->
+                    notesField = v
+                    if (v.text != draft.description) onChange(draft.copy(description = v.text))
+                },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                placeholder = "Scrivi qui…",
+                minHeight = 72.dp,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (error != null) {
+            Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        }
+        GlassButton(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("Salva nel calendario") }
+        Spacer(Modifier.height(16.dp))
+    }
+
+    fun LocalDateTime.millis() = atZone(zone).toInstant().toEpochMilli()
+    fun Long.local() = Instant.ofEpochMilli(this).atZone(zone).toLocalDateTime()
+    if (pickStart) {
+        val close = { pickStart = false }
+        if (draft.allDay) {
+            DatePickDialog(draft.start.toLocalDate(), onDismiss = close) { date ->
+                // Spostando l'inizio la durata resta la stessa.
+                val days = java.time.temporal.ChronoUnit.DAYS.between(draft.start.toLocalDate(), draft.end.toLocalDate())
+                onChange(draft.copy(start = date.atStartOfDay(), end = date.plusDays(days).atStartOfDay()))
+                close()
+            }
+        } else {
+            DateTimePickDialog(draft.start.millis(), onDismiss = close) { picked ->
+                val length = java.time.Duration.between(draft.start, draft.end)
+                val start = picked.local()
+                onChange(draft.copy(start = start, end = start.plus(length)))
+                close()
+            }
+        }
+    }
+    if (pickEnd) {
+        val close = { pickEnd = false }
+        if (draft.allDay) {
+            DatePickDialog(draft.end.toLocalDate(), onDismiss = close) { date ->
+                onChange(draft.copy(end = date.atStartOfDay()))
+                close()
+            }
+        } else {
+            DateTimePickDialog(draft.end.millis(), onDismiss = close) { picked ->
+                onChange(draft.copy(end = picked.local()))
+                close()
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimeRow(label: String, value: LocalDateTime, allDay: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .bouncyPress(0.98f)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            value.toLocalDate().format(shortDayFormat) + if (allDay) "" else "  ${value.format(clockFormat)}",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 

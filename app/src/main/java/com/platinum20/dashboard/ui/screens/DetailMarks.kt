@@ -40,6 +40,7 @@ internal object DetailMarks {
             r.startsWith("notes/tag") -> arg("name")?.let { "#" + shortName(it.removePrefix("#")) } ?: "Tag"
             r.startsWith("notes/person") -> arg("name")?.let(::shortName) ?: "Persona"
             r.startsWith("home/calendar/event") -> "Evento"
+            r.startsWith("home/calendar/edit") -> "Modifica"
             r.startsWith("home/mail") -> "Posta"
             r.startsWith("home/document") -> "Documento"
             r.startsWith("news/reader") -> titled ?: "Articolo"

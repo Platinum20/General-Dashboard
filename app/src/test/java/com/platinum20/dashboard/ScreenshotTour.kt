@@ -237,6 +237,7 @@ class ScreenshotTour {
             data.dates.firstOrNull()?.let { "61_dettaglio_data" to Routes.noteItem(ItemKind.TASK, it.id) },
             data.parcels.firstOrNull()?.let { "62_dettaglio_pacco" to Routes.noteItem(ItemKind.PARCEL, it.id) },
             data.habits.firstOrNull()?.let { "64_dettaglio_abitudine" to Routes.noteItem(ItemKind.HABIT, it.id) },
+            "65_evento_nuovo" to Routes.calendarEdit(null),
             data.notes.firstOrNull()?.let { "66_editor_nota" to Routes.noteEdit(it.id) },
             "68_news" to Routes.NEWS,
             "69_player" to Routes.PLAYER,
