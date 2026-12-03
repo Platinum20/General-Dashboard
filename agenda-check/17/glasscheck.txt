@@ -1,0 +1,51 @@
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 57.425
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 55.644
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-03 21:44:33.867  4046  4412 I AgendaCheck: shot 01-evento-pagina
+12-03 21:44:36.296  4046  4412 I AgendaCheck: shot 02-evento-modifica
+12-03 21:44:36.298  4046  4412 W AgendaCheck: tap Inizio failed: Failed to inject touch input.
+12-03 21:44:36.298  4046  4412 W AgendaCheck: Can't retrieve node at index '0' of 'Text + EditableText contains 'Inizio' (ignoreCase: false)'
+12-03 21:44:36.298  4046  4412 W AgendaCheck: There are no existing nodes for that selector.
+12-03 21:44:43.133  4046  4412 W AgendaCheck: tap Altro failed: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+12-03 21:44:49.388  4046  4412 I AgendaCheck: shot 05-piu-giorni-pagina
+12-03 21:44:51.390  4046  4412 W AgendaCheck: tap Modifica failed: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+12-03 21:44:57.527  4046  4412 I AgendaCheck: shot 07-ripete-pagina
+12-03 21:44:59.530  4046  4412 W AgendaCheck: tap Modifica failed: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+12-03 21:45:05.946  4046  4412 I AgendaCheck: shot 09-invito-pagina
+12-03 21:45:07.948  4046  4412 W AgendaCheck: tap Modifica failed: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+12-03 21:45:13.997  4046  4412 I AgendaCheck: shot 11-turno-pagina
+12-03 21:45:20.006  4046  4412 I AgendaCheck: shot 12-treno-pagina
+12-03 21:45:26.332  4046  4412 I AgendaCheck: shot 13-compleanno-pagina
+12-03 21:45:26.332  4046  4412 I AgendaCheck: done
+12-03 21:45:33.805  6316  6341 I AgendaCheck: shot 01-evento-pagina
+12-03 21:45:36.033  6316  6341 I AgendaCheck: shot 02-evento-modifica
+12-03 21:45:36.035  6316  6341 W AgendaCheck: tap Inizio failed: Failed to inject touch input.
+12-03 21:45:36.035  6316  6341 W AgendaCheck: Can't retrieve node at index '0' of 'Text + EditableText contains 'Inizio' (ignoreCase: false)'
+12-03 21:45:36.035  6316  6341 W AgendaCheck: There are no existing nodes for that selector.
+12-03 21:45:42.862  6316  6341 W AgendaCheck: tap Altro failed: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+12-03 21:45:48.858  6316  6341 I AgendaCheck: shot 05-piu-giorni-pagina
+12-03 21:45:50.859  6316  6341 W AgendaCheck: tap Modifica failed: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+12-03 21:45:57.038  6316  6341 I AgendaCheck: shot 07-ripete-pagina
+12-03 21:45:59.039  6316  6341 W AgendaCheck: tap Modifica failed: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+12-03 21:46:05.141  6316  6341 I AgendaCheck: shot 09-invito-pagina
+12-03 21:46:07.142  6316  6341 W AgendaCheck: tap Modifica failed: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+12-03 21:46:13.138  6316  6341 I AgendaCheck: shot 11-turno-pagina
+12-03 21:46:19.144  6316  6341 I AgendaCheck: shot 12-treno-pagina
+12-03 21:46:25.364  6316  6341 I AgendaCheck: shot 13-compleanno-pagina
+12-03 21:46:25.364  6316  6341 I AgendaCheck: done
