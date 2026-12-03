@@ -19,14 +19,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.platinum20.dashboard.settings.AppTheme
 
@@ -119,30 +112,10 @@ fun GeneralDashboardTheme(
     val dark = isAppInDarkTheme(theme)
     val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    // I colori di Material You si rileggono dal sistema ogni volta che l'app torna davanti e a ogni cambio di
-    // configurazione: se il telefono rigenera la tavolozza (sfondo, tema notte) senza ricreare la pagina, prima
-    // restavano i colori vecchi o quelli di base finché non si chiudeva l'app (Antonio, 2026-12-03).
-    val resumed by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val config = LocalConfiguration.current
-    val dynamicScheme = if (theme == AppTheme.DYNAMIC && dynamicAvailable) {
-        val fresh = resumed.isAtLeast(Lifecycle.State.RESUMED)
-        // Se i colori non sono cambiati si tiene lo stesso oggetto: nessun ridisegno dell'app al rientro.
-        val last = remember { arrayOfNulls<ColorScheme>(1) }
-        remember(dark, fresh, config.hashCode(), context.resources.configuration.hashCode()) {
-            val read = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            val same = last[0]?.let { it.sameKeyColors(read) } == true
-            if (!same && com.platinum20.dashboard.diag.DiagLog.on) {
-                // Nel registro per il debug: quale colore ha dato il sistema, per capire se è lui a sbagliare.
-                com.platinum20.dashboard.diag.DiagLog.event("tema", "Material You primary=#%08X".format(read.primary.toArgb()))
-            }
-            (if (same) last[0]!! else read).also { last[0] = it }
-        }
-    } else null
-
     val colorScheme = when (theme) {
         AppTheme.DYNAMIC ->
-            if (dynamicScheme != null) {
-                dynamicScheme
+            if (dynamicAvailable) {
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             } else {
                 if (dark) CanvasDark else CanvasLight
             }
@@ -153,12 +126,6 @@ fun GeneralDashboardTheme(
 
     MaterialTheme(colorScheme = colorScheme, typography = AppTypography, shapes = AppShapes, content = content)
 }
-
-/** Stessi colori principali? Basta per sapere se la tavolozza del telefono è cambiata. */
-private fun ColorScheme.sameKeyColors(o: ColorScheme): Boolean =
-    primary == o.primary && primaryContainer == o.primaryContainer && secondary == o.secondary &&
-        tertiary == o.tertiary && background == o.background && surface == o.surface &&
-        surfaceContainer == o.surfaceContainer && onSurface == o.onSurface && errorContainer == o.errorContainer
 
 private fun ColorScheme.toAmoled(): ColorScheme = copy(
     background = Color.Black,

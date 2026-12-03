@@ -545,6 +545,7 @@ object ExampleNotes {
             La rotella in alto nella Home. Qui ci sono solo le cose che si sistemano una volta.
             ## Aspetto
             - Tre temi: **Canvas**, **Material You** (i colori dello sfondo del telefono) e **Puro**; chiaro o scuro segue il telefono
+            - Se Material You resta coi colori vecchi: tocca di nuovo **Material You** (o tienilo premuto › Ricarica i colori)
             - L'alone dietro le pagine: Spento, Fisso o Vivo (con il risparmio energetico torna Fisso)
             ## Le sezioni
             | Pagina | Cosa ci trovi |

@@ -3,7 +3,7 @@
 ## 1.697.0
 **Il tema Material You si vede sempre**
 - Di sera, con la pioggia o le nuvole l'alone dietro le pagine diventava grigio o quasi nero e sembrava che il tema non ci fosse: ora cambia solo un po' e i colori del tuo sfondo restano
-- Canvas rilegge i colori di Material You ogni volta che torni nell'app: se il telefono cambia la tavolozza (anche con Good Lock) non restano più quelli vecchi
+- Se Canvas resta coi colori vecchi (succede con Theme Park di Good Lock): in Impostazioni tocca di nuovo Material You, o tienilo premuto › Ricarica i colori
 
 ## 1.696.0
 **Agenda: il mese non fa più chiudere l'app**
