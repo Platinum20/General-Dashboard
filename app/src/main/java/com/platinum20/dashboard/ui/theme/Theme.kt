@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.platinum20.dashboard.settings.AppTheme
 
@@ -126,7 +127,12 @@ fun GeneralDashboardTheme(
     val dynamicScheme = if (theme == AppTheme.DYNAMIC && dynamicAvailable) {
         val fresh = resumed.isAtLeast(Lifecycle.State.RESUMED)
         remember(dark, fresh, config.hashCode(), context.resources.configuration.hashCode()) {
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            (if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).also {
+                // Nel registro per il debug: quale colore ha dato il sistema, per capire se è lui a sbagliare.
+                if (com.platinum20.dashboard.diag.DiagLog.on) {
+                    com.platinum20.dashboard.diag.DiagLog.event("tema", "Material You primary=#%08X".format(it.primary.toArgb()))
+                }
+            }
         }
     } else null
 
