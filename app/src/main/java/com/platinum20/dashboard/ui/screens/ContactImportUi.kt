@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +24,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,7 +97,10 @@ fun ContactImportDialog(existing: List<TaskItem>, onDismiss: () -> Unit, onImpor
                                 .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Checkbox(checked = on || c.already, onCheckedChange = null, enabled = !c.already)
+                            // La spunta Canvas come ovunque (prima la casella di Material; revisione congrua, bug 7).
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                CanvasCheck(on || c.already, size = 22.dp, modifier = Modifier.alpha(if (c.already) 0.5f else 1f))
+                            }
                             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                                 Text(c.date.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(

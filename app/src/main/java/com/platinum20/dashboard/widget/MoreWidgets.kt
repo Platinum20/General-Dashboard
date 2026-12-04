@@ -102,7 +102,7 @@ class WeatherWidget : CanvasWidget(Renderer, WidgetSize(110, 110)) {
                 val today = forecast.today
                 views.setTextViewText(R.id.w_place, forecast.place.uppercase())
                 views.setTextViewText(R.id.w_temp, c.temperature.asTemp())
-                views.setTextViewText(R.id.w_icon, WeatherCodes.emoji(c.code, c.isDay))
+                views.setImageViewResource(R.id.w_icon, WidgetWeather.icon(c.code, c.isDay))
                 views.setTextViewText(R.id.w_desc, WeatherCodes.description(c.code))
                 views.setTextViewText(
                     R.id.w_range,
@@ -117,7 +117,7 @@ class WeatherWidget : CanvasWidget(Renderer, WidgetSize(110, 110)) {
                     hours.forEach { h ->
                         views.addView(R.id.w_hours, RemoteViews(context.packageName, R.layout.widget_hour).apply {
                             setTextViewText(R.id.hour_time, WidgetRows.hourLabel(h.time))
-                            setTextViewText(R.id.hour_icon, WeatherCodes.emoji(h.code, h.isDay))
+                            setImageViewResource(R.id.hour_icon, WidgetWeather.icon(h.code, h.isDay))
                             setTextViewText(R.id.hour_temp, h.temperature.asTemp())
                         })
                     }

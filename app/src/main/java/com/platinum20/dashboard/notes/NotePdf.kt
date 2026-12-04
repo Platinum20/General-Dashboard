@@ -33,12 +33,13 @@ object NotePdf {
             NoteLines.Kind.QUOTE -> "“$text”"
             NoteLines.Kind.DIVIDER -> "────────────"
             NoteLines.Kind.TABLE -> NoteTable.cells(body.substring(l.start, l.end)).joinToString("   ·   ")
-            NoteLines.Kind.AUDIO -> "🎙 " + (Regex("""\[([^\]]*)]""").find(body.substring(l.start, l.end))?.groupValues?.get(1)?.removePrefix("🎙 ") ?: "Audio")
+            // Niente emoji nel PDF (revisione congrua, bug 8): «Audio 0:42», «Foto», il titolo della pagina.
+            NoteLines.Kind.AUDIO -> Regex("""\[([^\]]*)]""").find(body.substring(l.start, l.end))?.groupValues?.get(1)?.removePrefix("🎙 ")?.removePrefix("🎙")?.trim()?.ifEmpty { null } ?: "Audio"
             NoteLines.Kind.COLUMNS -> NoteLines.columns(body.substring(l.start, l.end)).let { (a, b) -> (a + "   |   " + b).replace('\n', ' ') }
-            NoteLines.Kind.PAGE -> NoteFormat.linkAt(body.substring(l.start, l.end), 1)?.second ?: ""
+            NoteLines.Kind.PAGE -> NoteFormat.linkAt(body.substring(l.start, l.end), 1)?.second?.removePrefix("📄 ") ?: ""
             NoteLines.Kind.BOOKMARK -> NoteLines.bookmarkUrl(body.substring(l.start, l.end)).orEmpty()
             NoteLines.Kind.BOARD -> "Bacheca"
-            NoteLines.Kind.IMAGE -> "🖼 Foto"
+            NoteLines.Kind.IMAGE -> "Foto"
             NoteLines.Kind.CHECK -> pad + (if (l.done) "☑  " else if (l.doing) "◐  " else "☐  ") + text
             else -> text
         }

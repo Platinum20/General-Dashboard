@@ -97,7 +97,7 @@ class MorningWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
         val title = if (forecast != null) {
             val c = forecast.current
-            "${WeatherCodes.emoji(c.code, c.isDay)} ${c.temperature.asTemp()} a ${forecast.place}, ${WeatherCodes.description(c.code).lowercase()}"
+            "${c.temperature.asTemp()} a ${forecast.place}, ${WeatherCodes.description(c.code).lowercase()}"
         } else {
             "Buongiorno!"
         }

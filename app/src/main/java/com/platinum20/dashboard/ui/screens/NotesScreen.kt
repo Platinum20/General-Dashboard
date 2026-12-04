@@ -70,7 +70,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.SwipeToDismissBox
@@ -152,10 +151,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.key
 import androidx.compose.ui.unit.sp
@@ -811,103 +807,6 @@ private fun HabitsTodayRow(done: Int, total: Int, open: Boolean, modifier: Modif
     }
 }
 
-@Composable
-private fun TaskGroup(label: String?, tasks: List<TaskItem>, onDeleted: (TaskItem) -> Unit, error: Boolean = false) {
-    Column(Modifier.padding(bottom = 8.dp)) {
-        if (label != null) {
-            SectionHeader(label, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(2.dp))
-        }
-        CanvasCard(Modifier.fillMaxWidth()) {
-            tasks.forEachIndexed { index, task ->
-                key(task.id) {
-                    if (index > 0) RowDivider()
-                    TaskRow(task, onDeleted)
-                }
-            }
-        }
-    }
-}
-
-/** Un promemoria con scadenza, nella sua card come le date e i pacchi: casella, testo e a destra quanto manca. */
-@Composable
-private fun TaskDueCard(task: TaskItem, day: LocalDate?, late: Boolean, onDeleted: (TaskItem) -> Unit) {
-    CanvasCard(Modifier.fillMaxWidth()) {
-        TaskRow(task, onDeleted) {
-            val (big, small) = dueBadge(day, late = late)
-            DueBadge(big, small, error = late, modifier = Modifier.padding(start = 8.dp, end = 4.dp))
-        }
-    }
-}
-
-/** Una riga di Da fare: casella e testo. Scorrendo verso sinistra si elimina (con Annulla). */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TaskRow(task: TaskItem, onDeleted: (TaskItem) -> Unit, trailing: (@Composable () -> Unit)? = null) {
-    val openItem = rememberOpenItem()
-    val haptic = rememberHaptic()
-    val dismiss = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) {
-                haptic(Haptic.CONFIRM)
-                NotesStore.deleteTask(task.id)
-                onDeleted(task)
-                true
-            } else {
-                false
-            }
-        },
-    )
-    SwipeToDismissBox(
-        state = dismiss,
-        enableDismissFromStartToEnd = false,
-        backgroundContent = {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
-            }
-        },
-    ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.card)
-            .bouncyPress(0.98f)
-            .padding(start = 4.dp, top = 2.dp, bottom = 2.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val toggleTask = {
-            haptic(if (task.done) Haptic.TICK else Haptic.CONFIRM)
-            NotesStore.toggleTask(task.id)
-        }
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = toggleTask), contentAlignment = Alignment.Center) {
-            CanvasCheck(task.done, description = if (task.done) "Da fare" else "Fatto", onToggle = toggleTask)
-        }
-        Column(
-            Modifier
-                .weight(1f)
-                .clickable { openItem(ItemKind.TASK, task.id) }
-                .padding(vertical = 6.dp)
-        ) {
-            Text(
-                task.text,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    textDecoration = if (task.done) TextDecoration.LineThrough else null,
-                ),
-                color = if (task.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-            )
-            if (!task.done) task.dueAt?.let { DueText(it, task.repeat) }
-        }
-        trailing?.invoke()
-    }
-    }
-}
-
 @OptIn(ExperimentalFoundationApi::class)
 /**
  * Una nota nella lista: titolo, anteprima e quando è stata toccata. Tenendo premuto sale il fumetto
@@ -1113,12 +1012,19 @@ private fun rememberTitleLine(): VisualTransformation {
 
 
 /** Gli ultimi eventi letti per la pagina Note: tornando sulla pagina ci sono già, senza comparire dopo. */
-private object NotesEvents {
+internal object NotesEvents {
     private var last: List<CalendarEvent>? = null
 
-    /** La prima volta li legge subito (una query locale di pochi millisecondi), poi usa quelli già letti. */
-    fun cached(context: android.content.Context): List<CalendarEvent> =
-        last ?: kotlinx.coroutines.runBlocking { load(context) }
+    /**
+     * Quelli già letti, senza mai fermare lo schermo: la Home li prepara in sottofondo ([warm]), così
+     * entrando le righe sono già lì. Se non ci sono ancora, la pagina parte vuota e si riempie subito dopo.
+     */
+    fun cached(@Suppress("UNUSED_PARAMETER") context: android.content.Context): List<CalendarEvent> = last.orEmpty()
+
+    /** Dalla Home, in sottofondo: legge il calendario una volta sola, prima che si apra l'Agenda. */
+    suspend fun warm(context: android.content.Context) {
+        if (last == null) runCatching { load(context) }
+    }
 
     /** Quanti giorni avanti: cresce di un anno alla volta scorrendo in fondo, così la linea non finisce mai. */
     var days = EVENT_DAYS

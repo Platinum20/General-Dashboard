@@ -11,7 +11,7 @@ class WeatherCodesTest {
         assertEquals(WeatherCodes.Kind.CLEAR, WeatherCodes.kind(1))
         assertEquals(WeatherCodes.Kind.PARTLY, WeatherCodes.kind(2))
         assertEquals(WeatherCodes.Kind.CLOUDY, WeatherCodes.kind(3))
-        assertEquals("🌙", WeatherCodes.emoji(1, isDay = false))
-        assertEquals("☀️", WeatherCodes.emoji(1, isDay = true))
+        assertEquals(com.platinum20.dashboard.R.drawable.widget_wx_moon, com.platinum20.dashboard.widget.WidgetWeather.icon(1, isDay = false))
+        assertEquals(com.platinum20.dashboard.R.drawable.widget_wx_sun, com.platinum20.dashboard.widget.WidgetWeather.icon(1, isDay = true))
     }
 }

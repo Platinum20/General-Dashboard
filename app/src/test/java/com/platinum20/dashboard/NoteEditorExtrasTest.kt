@@ -108,6 +108,19 @@ class NoteEditorExtrasTest {
         assertEquals(listOf("Titolo", "•  uno", "☑  fatto", "1.  primo", "a   ·   b"), rows.map { it.second })
         assertEquals("Spesa casa.pdf", NotePdf.fileName("Spesa/casa"))
     }
+
+    @Test
+    fun ilPdfNonHaEmoji() {
+        val body = listOf(
+            com.platinum20.dashboard.notes.NoteLines.imageLine("/x/foto.jpg"),
+            com.platinum20.dashboard.notes.NoteLines.pageLine("Viaggio", 7),
+            com.platinum20.dashboard.notes.NoteAudio.line("/x/a.m4a", 42_000),
+        ).joinToString("\n")
+        val rows = NotePdf.rows(body).map { it.second }
+        assertEquals("Foto", rows[0])
+        assertEquals("Viaggio", rows[1])
+        assertEquals(true, rows[2].startsWith("Audio"))
+    }
 }
 
 /** Le versioni si salvano in JSON (org.json vero solo con Robolectric). */
