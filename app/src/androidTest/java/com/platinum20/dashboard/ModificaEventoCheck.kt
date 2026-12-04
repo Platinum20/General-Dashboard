@@ -295,7 +295,7 @@ class ModificaEventoCheck {
             var day = 2L
             listOf("app", "senzaOriginalAllDay", "senzaFuso", "minimo").forEach { name ->
                 val inst = at(monday.plusDays(day), 8)
-                val w = E.When(monday.plusDays(day).atTime(9, 0), monday.plusDays(day).atTime(10, 0), false)
+                val w = com.platinum20.dashboard.calendar.EventEdits.When(monday.plusDays(day).atTime(9, 0), monday.plusDays(day).atTime(10, 0), false)
                 val base = E.exceptionValues(inst, false, w, zone)
                 val v = when (name) {
                     "senzaOriginalAllDay" -> base - CalendarContract.Events.ORIGINAL_ALL_DAY
