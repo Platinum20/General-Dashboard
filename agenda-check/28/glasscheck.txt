@@ -1,0 +1,67 @@
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 131.321
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 110.643
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-04 08:37:10.948  3849  4204 I AgendaCheck: shot 01-evento-pagina
+12-04 08:37:15.236  3849  4204 I AgendaCheck: shot 02-evento-titolo
+12-04 08:37:26.027  3849  4204 I AgendaCheck: shot 03-evento-ora
+12-04 08:37:33.272  3849  4204 I AgendaCheck: shot 04-evento-avviso
+12-04 08:37:38.498  3849  4204 I AgendaCheck: reminders after tap=[60]
+12-04 08:37:40.892  3849  4204 I AgendaCheck: shot 04b-evento-annulla
+12-04 08:37:49.742  3849  4204 I AgendaCheck: shot 04c-evento-ripete
+12-04 08:37:56.651  3849  4204 I AgendaCheck: shot 04d-evento-altro
+12-04 08:38:02.519  3849  4204 I AgendaCheck: shot 05-piu-giorni-pagina
+12-04 08:38:08.654  3849  4204 I AgendaCheck: shot 06-piu-giorni-ora
+12-04 08:38:13.795  3849  4204 I AgendaCheck: shot 07-ripete-pagina
+12-04 08:38:13.795  3849  4204 I AgendaCheck: gym instance two weeks=1796670000000 three weeks=1797274800000
+12-04 08:38:21.584  3849  4204 I AgendaCheck: shot 07b-ripete-ora
+12-04 08:38:26.031  3849  4204 I AgendaCheck: solo questa volta: id=3 orig=null inst=null start=1795460400000 dur=PT1H30M allDay=0
+12-04 08:38:28.157  3849  4204 I AgendaCheck: shot 07c-ripete-solo-questa
+12-04 08:38:35.743  3849  4204 I AgendaCheck: shot 07d-ripete-tutte-scelta
+12-04 08:38:39.834  3849  4204 I AgendaCheck: tutte le volte: id=3 orig=null inst=null start=1795392000000 dur=P1D allDay=1
+12-04 08:38:41.760  3849  4204 I AgendaCheck: shot 07e-ripete-tutte
+12-04 08:38:46.430  3849  4204 I AgendaCheck: shot 09-invito-pagina
+12-04 08:38:48.934  3849  4204 I AgendaCheck: shot 10-invito-avviso
+12-04 08:38:54.318  3849  4204 I AgendaCheck: shot 11-turno-pagina
+12-04 08:38:59.563  3849  4204 I AgendaCheck: shot 12-treno-pagina
+12-04 08:39:04.266  3849  4204 I AgendaCheck: shot 13-compleanno-pagina
+12-04 08:39:04.266  3849  4204 I AgendaCheck: done
+12-04 08:39:21.811  6698  6725 I AgendaCheck: shot 01-evento-pagina
+12-04 08:39:24.692  6698  6725 I AgendaCheck: shot 02-evento-titolo
+12-04 08:39:33.996  6698  6725 I AgendaCheck: shot 03-evento-ora
+12-04 08:39:39.866  6698  6725 I AgendaCheck: shot 04-evento-avviso
+12-04 08:39:44.448  6698  6725 I AgendaCheck: reminders after tap=[60]
+12-04 08:39:46.334  6698  6725 I AgendaCheck: shot 04b-evento-annulla
+12-04 08:39:51.914  6698  6725 I AgendaCheck: shot 04c-evento-ripete
+12-04 08:39:57.425  6698  6725 I AgendaCheck: shot 04d-evento-altro
+12-04 08:40:02.057  6698  6725 I AgendaCheck: shot 05-piu-giorni-pagina
+12-04 08:40:06.455  6698  6725 I AgendaCheck: shot 06-piu-giorni-ora
+12-04 08:40:11.459  6698  6725 I AgendaCheck: shot 07-ripete-pagina
+12-04 08:40:11.459  6698  6725 I AgendaCheck: gym instance two weeks=1796670000000 three weeks=1797274800000
+12-04 08:40:19.062  6698  6725 I AgendaCheck: shot 07b-ripete-ora
+12-04 08:40:22.914  6698  6725 I AgendaCheck: solo questa volta: id=9 orig=null inst=null start=1795460400000 dur=PT1H30M allDay=0
+12-04 08:40:24.803  6698  6725 I AgendaCheck: shot 07c-ripete-solo-questa
+12-04 08:40:32.567  6698  6725 I AgendaCheck: shot 07d-ripete-tutte-scelta
+12-04 08:40:36.773  6698  6725 I AgendaCheck: tutte le volte: id=9 orig=null inst=null start=1795392000000 dur=P1D allDay=1
+12-04 08:40:38.682  6698  6725 I AgendaCheck: shot 07e-ripete-tutte
+12-04 08:40:43.321  6698  6725 I AgendaCheck: shot 09-invito-pagina
+12-04 08:40:45.915  6698  6725 I AgendaCheck: shot 10-invito-avviso
+12-04 08:40:50.601  6698  6725 I AgendaCheck: shot 11-turno-pagina
+12-04 08:40:55.260  6698  6725 I AgendaCheck: shot 12-treno-pagina
+12-04 08:40:59.976  6698  6725 I AgendaCheck: shot 13-compleanno-pagina
+12-04 08:40:59.976  6698  6725 I AgendaCheck: done
