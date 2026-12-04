@@ -130,8 +130,15 @@ fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) 
  * toglie le rotelle. Prima erano due fumetti separati e un interruttore fuori.
  */
 @Composable
-fun EventWhenDialog(initial: com.platinum20.dashboard.calendar.EventEdits.When, onDismiss: () -> Unit, onConfirm: (com.platinum20.dashboard.calendar.EventEdits.When) -> Unit) {
+fun EventWhenDialog(
+    initial: com.platinum20.dashboard.calendar.EventEdits.When,
+    onDismiss: () -> Unit,
+    /** Un evento che si ripete: in fondo si sceglie se cambia solo questa volta o tutte. */
+    series: Boolean = false,
+    onConfirm: (com.platinum20.dashboard.calendar.EventEdits.When, Boolean) -> Unit,
+) {
     val today = remember { LocalDate.now() }
+    var all by remember { mutableStateOf(false) }
     var w by remember { mutableStateOf(initial) }
     var editEnd by remember { mutableStateOf(false) }
     val E = com.platinum20.dashboard.calendar.EventEdits
@@ -159,9 +166,15 @@ fun EventWhenDialog(initial: com.platinum20.dashboard.calendar.EventEdits.When, 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
                     CanvasChip(w.allDay, { w = E.allDay(w, !w.allDay) }, "Tutto il giorno")
                 }
+                if (series) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                        CanvasChip(!all, { all = false }, "Solo questa volta")
+                        CanvasChip(all, { all = true }, "Tutte le volte")
+                    }
+                }
             }
         },
-        confirmButton = { ConfirmButton(onClick = { onConfirm(w) }) { Text("Fatto") } },
+        confirmButton = { ConfirmButton(onClick = { onConfirm(w, all) }) { Text("Fatto") } },
         dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
     )
 }

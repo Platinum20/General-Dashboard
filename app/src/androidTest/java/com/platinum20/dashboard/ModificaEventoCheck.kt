@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -160,7 +161,7 @@ class ModificaEventoCheck {
     }
 
     private sealed interface Screen {
-        data class Page(val id: Long) : Screen
+        data class Page(val id: Long, val begin: Long = 0, val end: Long = 0) : Screen
         data class Edit(val id: Long) : Screen
         data object None : Screen
     }
@@ -225,7 +226,7 @@ class ModificaEventoCheck {
             GeneralDashboardTheme(AppTheme.DYNAMIC) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     when (val s = screen) {
-                        is Screen.Page -> EventDetailScreen(s.id, 0, 0, onBack = {})
+                        is Screen.Page -> key(s) { EventDetailScreen(s.id, s.begin, s.end, onBack = {}) }
                         is Screen.Edit -> Box(Modifier.fillMaxSize())
                         Screen.None -> Box(Modifier.fillMaxSize())
                     }
@@ -236,10 +237,10 @@ class ModificaEventoCheck {
         }
         compose.waitForIdle()
         com.platinum20.dashboard.capture.CaptureFeedback.active = true
-        fun open(id: Long) {
+        fun open(id: Long, begin: Long = 0, end: Long = 0) {
             compose.runOnUiThread { ActionBubble.dismiss(); screen = Screen.None }
             compose.waitForIdle()
-            compose.runOnUiThread { screen = Screen.Page(id) }
+            compose.runOnUiThread { screen = Screen.Page(id, begin, end) }
             compose.waitForIdle()
             compose.mainClock.advanceTimeBy(1500)
             Thread.sleep(2500)
@@ -277,6 +278,33 @@ class ModificaEventoCheck {
         open(multi); shot("05-piu-giorni-pagina")
         if (tapHero()) shot("06-piu-giorni-ora", 2500)
         open(gym); shot("07-ripete-pagina")
+        // Una volta della serie fra due settimane: «Solo questa volta» crea l'eccezione, «Tutte le volte» sposta la serie.
+        fun gymAt(weeks: Long) = at(monday.plusWeeks(weeks), 19).let { it to it + 90 * 60_000L }
+        fun logSeries(tag: String) = runCatching {
+            context.contentResolver.query(CalendarContract.Events.CONTENT_URI,
+                arrayOf(CalendarContract.Events._ID, CalendarContract.Events.ORIGINAL_ID, CalendarContract.Events.ORIGINAL_INSTANCE_TIME,
+                    CalendarContract.Events.DTSTART, CalendarContract.Events.DURATION, CalendarContract.Events.ALL_DAY),
+                "${CalendarContract.Events._ID} = ? OR ${CalendarContract.Events.ORIGINAL_ID} = ?", arrayOf(gym.toString(), gym.toString()), null)?.use { c ->
+                while (c.moveToNext()) Log.i("AgendaCheck", "$tag id=${c.getLong(0)} orig=${c.getString(1)} inst=${c.getString(2)} start=${c.getLong(3)} dur=${c.getString(4)} allDay=${c.getInt(5)}")
+            }
+        }.onFailure { Log.w("AgendaCheck", "series query failed: ${it.message}") }
+        Log.i("AgendaCheck", "gym instance two weeks=${gymAt(2).first} three weeks=${gymAt(3).first}")
+        gymAt(2).let { (b, e) -> open(gym, b, e) }
+        if (tapHero()) {
+            shot("07b-ripete-ora", 2500)
+            tap("Tutto il giorno"); tap("Fatto")
+            Thread.sleep(2500); compose.waitForIdle()
+            logSeries("solo questa volta:")
+            shot("07c-ripete-solo-questa", 800)
+        }
+        gymAt(3).let { (b, e) -> open(gym, b, e) }
+        if (tapHero()) {
+            tap("Tutte le volte"); shot("07d-ripete-tutte-scelta", 1200)
+            tap("Tutto il giorno"); tap("Fatto")
+            Thread.sleep(2500); compose.waitForIdle()
+            logSeries("tutte le volte:")
+            shot("07e-ripete-tutte", 800)
+        }
         open(invite); shot("09-invito-pagina")
         if (tapStarting("Avviso 30")) shot("10-invito-avviso", 2500)
         open(turno); shot("11-turno-pagina")

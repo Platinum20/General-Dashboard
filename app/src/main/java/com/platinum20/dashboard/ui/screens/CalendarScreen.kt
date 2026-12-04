@@ -176,6 +176,10 @@ fun EventDetailScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptic = rememberHaptic()
+    // Dopo "Solo questa volta" la pagina passa all'eccezione; dopo ogni cambio d'orario mostra la volta spostata.
+    var pageId by remember { mutableStateOf(eventId) }
+    var pageBegin by remember { mutableStateOf(begin) }
+    var pageEnd by remember { mutableStateOf(end) }
     var event by remember { mutableStateOf<EventDetail?>(null) }
     var missing by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
@@ -203,8 +207,8 @@ fun EventDetailScreen(
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { reload++ }
-    LaunchedEffect(eventId, reload) {
-        val found = CalendarRepository.event(context, eventId)
+    LaunchedEffect(pageId, reload) {
+        val found = CalendarRepository.event(context, pageId)
         event = found
         missing = found == null
     }
@@ -214,9 +218,9 @@ fun EventDetailScreen(
     // Scelta D (Antonio 2026-12-03): niente pagina Modifica, si cambia qui. Cosa si tocca dipende da chi decide l'evento.
     val isTrip = current != null && com.platinum20.dashboard.calendar.Trips.destination(current.title, current.description + "\n" + current.location) != null
     val invited = current != null && com.platinum20.dashboard.calendar.EventEdits.invited(current.organizer, current.owner)
-    val ownEvent = writable && eventId > 0 && !isTrip && !invited
+    val ownEvent = writable && pageId > 0 && !isTrip && !invited
     // L'avviso è nostro anche sugli inviti; turni e viaggi hanno già la loro notifica.
-    val alarmOwn = writable && eventId > 0 && !isTrip
+    val alarmOwn = writable && pageId > 0 && !isTrip
     var editWhen by remember { mutableStateOf(false) }
     /** Scrive nel calendario; con [message] il solito fumetto in basso con Annulla, che rimette com'era. */
     fun change(message: String?, undo: (suspend () -> Boolean)? = null, action: suspend () -> Boolean) {
@@ -270,8 +274,8 @@ fun EventDetailScreen(
         // Condividi col testo giusto per turno, treno o evento (Antonio 2026-11-26).
         more = listOfNotNull(current?.let { ev ->
             val trip = com.platinum20.dashboard.calendar.Trips.tripOf(ev.title, ev.location, ev.description)
-            val from = if (begin > 0 && trip == null) begin else ev.begin
-            val to = if (begin > 0 && end > 0 && trip == null) end else ev.end
+            val from = if (pageBegin > 0 && trip == null) pageBegin else ev.begin
+            val to = if (pageBegin > 0 && pageEnd > 0 && trip == null) pageEnd else ev.end
             when {
                 shift != null -> shiftShare(context, shift.start, shift.end, shift.mates)
                 trip != null -> trainShare(context, trip, ev.begin, ev.end)
@@ -300,8 +304,8 @@ fun EventDetailScreen(
             val zone = ZoneId.systemDefault()
             // Un treno si apre dalla partenza o dall'arrivo: si mostra sempre tutto il viaggio.
             val train = com.platinum20.dashboard.calendar.Trips.destination(current.title, current.description + "\n" + current.location) != null
-            val from = if (begin > 0 && !train) begin else current.begin
-            val to = if (begin > 0 && end > 0 && !train) end else current.end
+            val from = if (pageBegin > 0 && !train) pageBegin else current.begin
+            val to = if (pageBegin > 0 && pageEnd > 0 && !train) pageEnd else current.end
             val trip = if (train) com.platinum20.dashboard.calendar.Trips.tripOf(current.title, current.location, current.description) else null
             // Treno, carrozza e posto sono già sotto la durata del viaggio: qui non si ripetono (resta il PNR).
             val ticketAll = if (train) com.platinum20.dashboard.calendar.Trips.details(current.title, current.description) else emptyList()
@@ -354,21 +358,67 @@ fun EventDetailScreen(
                 }
             }
             val live = statuses[current.id]?.takeIf { com.platinum20.dashboard.trips.TrainLive.kept(it, nowMs) }
-            // Il blocco colorato si tocca e apre il Quando; per una serie gli orari restano quelli del calendario.
+            // Il blocco colorato si tocca e apre il Quando; per una serie si sceglie se solo questa volta o tutte.
             WhenHeroCard(
                 if (tripOn) WhenHero.train(from, to, live, nowMs, zone) else WhenHero.of(from, to, current.allDay, nowMs, zone),
-                onClick = if (ownEvent && !current.recurring) ({ editWhen = true }) else null,
+                onClick = if (ownEvent) ({ editWhen = true }) else null,
             )
             if (editWhen) {
-                val before = remember(current) { com.platinum20.dashboard.calendar.EventDraft.from(current, zone) }
+                val E = com.platinum20.dashboard.calendar.EventEdits
+                // Il quando di questa volta (per una serie non è l'inizio della serie).
+                val before = remember(current, from, to) { com.platinum20.dashboard.calendar.EventDraft.from(if (current.recurring) current.copy(begin = from, end = to) else current, zone) }
+                val was = com.platinum20.dashboard.calendar.EventEdits.When(before.start, before.end, before.allDay)
+                fun show(w: com.platinum20.dashboard.calendar.EventEdits.When) {
+                    val (b, e) = E.millis(w, zone)
+                    pageBegin = b
+                    pageEnd = e
+                }
                 EventWhenDialog(
-                    com.platinum20.dashboard.calendar.EventEdits.When(before.start, before.end, before.allDay),
+                    was,
+                    series = current.recurring,
                     onDismiss = { editWhen = false },
-                ) { w ->
+                ) { w, all ->
                     editWhen = false
-                    if (w.start != before.start || w.end != before.end || w.allDay != before.allDay) {
-                        change("Orario cambiato", undo = { CalendarRepository.save(context, before, zone) != null }) {
-                            CalendarRepository.save(context, before.copy(start = w.start, end = w.end, allDay = w.allDay), zone) != null
+                    if (w == was) return@EventWhenDialog
+                    when {
+                        !current.recurring -> change("Orario cambiato", undo = {
+                            (CalendarRepository.save(context, before.copy(id = current.id), zone) != null).also { if (it) show(was) }
+                        }) {
+                            (CalendarRepository.save(context, before.copy(id = current.id, start = w.start, end = w.end, allDay = w.allDay), zone) != null).also { if (it) show(w) }
+                        }
+                        all -> {
+                            val series = current.id
+                            val back = linkedMapOf<String, Any?>(
+                                android.provider.CalendarContract.Events.DTSTART to current.begin,
+                                android.provider.CalendarContract.Events.DTEND to null,
+                                android.provider.CalendarContract.Events.DURATION to E.durationOf(current.end - current.begin, current.allDay),
+                                android.provider.CalendarContract.Events.ALL_DAY to if (current.allDay) 1 else 0,
+                                android.provider.CalendarContract.Events.EVENT_TIMEZONE to if (current.allDay) "UTC" else zone.id,
+                            )
+                            change("Orario cambiato tutte le volte", undo = {
+                                CalendarRepository.update(context, series, back).also { if (it) show(was) }
+                            }) {
+                                CalendarRepository.update(context, series, E.seriesValues(current.begin, from, current.allDay, w, zone)).also { if (it) show(w) }
+                            }
+                        }
+                        else -> {
+                            // L'eccezione diventa un evento suo: la pagina passa a lei e gli appunti di questa volta la seguono.
+                            var made: Long? = null
+                            change("Orario cambiato solo questa volta", undo = {
+                                made?.let { id -> CalendarRepository.update(context, id, E.whenValues(was, zone)).also { if (it) show(was) } } ?: false
+                            }) {
+                                val id = CalendarRepository.addException(context, current.id, E.exceptionValues(from, w, zone))
+                                if (id != null) {
+                                    made = id
+                                    com.platinum20.dashboard.notes.NotesStore.moveAttached(
+                                        com.platinum20.dashboard.notes.AttachedNotes.event(current.id, from, true, zone),
+                                        com.platinum20.dashboard.notes.AttachedNotes.event(id),
+                                    )
+                                    show(w)
+                                    pageId = id
+                                }
+                                id != null
+                            }
                         }
                     }
                 }
