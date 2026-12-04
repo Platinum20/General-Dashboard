@@ -331,7 +331,7 @@ object CalendarRepository {
         runCatching {
             context.contentResolver.insert(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_EXCEPTION_URI, seriesId), values)
                 ?.let { ContentUris.parseId(it) }?.takeIf { it > 0 }
-        }.onFailure { android.util.Log.w("AgendaCheck", "eccezione rifiutata", it) }.getOrNull()
+        }.getOrNull()
     }
 
     /** Cambia alcuni campi di un evento (titolo, luogo, ripetizione) dentro la sua pagina; false se non riesce. */

@@ -288,29 +288,6 @@ class ModificaEventoCheck {
                 while (c.moveToNext()) Log.i("AgendaCheck", "$tag id=${c.getLong(0)} orig=${c.getString(1)} inst=${c.getString(2)} start=${c.getLong(3)} dur=${c.getString(4)} allDay=${c.getInt(5)}")
             }
         }.onFailure { Log.w("AgendaCheck", "series query failed: ${it.message}") }
-        // Prove dirette sull'eccezione: quale forma accetta il provider (il messaggio d'errore finisce nel registro).
-        run {
-            val probe = event(mine, "Prova serie", at(monday, 8), rrule = "FREQ=DAILY", duration = "PT1H")
-            val inst = at(monday.plusDays(2), 8)
-            val w = com.platinum20.dashboard.calendar.EventEdits.When(monday.plusDays(2).atTime(9, 0), monday.plusDays(2).atTime(10, 0), false)
-            val base = com.platinum20.dashboard.calendar.EventEdits.exceptionValues(inst, false, w, zone)
-            val variants = linkedMapOf(
-                "app" to base,
-                "senzaDurata" to base + (CalendarContract.Events.DURATION to null),
-                "senzaOriginalAllDay" to base - CalendarContract.Events.ORIGINAL_ALL_DAY,
-                "soloInizioFine" to mapOf(CalendarContract.Events.ORIGINAL_INSTANCE_TIME to inst, CalendarContract.Events.DTSTART to base[CalendarContract.Events.DTSTART], CalendarContract.Events.DTEND to base[CalendarContract.Events.DTEND]),
-            )
-            var day = 2L
-            variants.forEach { (name, v0) ->
-                val i2 = at(monday.plusDays(day), 8)
-                val v = v0 + (CalendarContract.Events.ORIGINAL_INSTANCE_TIME to i2)
-                val cv = android.content.ContentValues()
-                v.forEach { (k, x) -> when (x) { null -> cv.putNull(k); is Long -> cv.put(k, x); is Int -> cv.put(k, x); else -> cv.put(k, x.toString()) } }
-                val r = runCatching { context.contentResolver.insert(android.content.ContentUris.withAppendedId(CalendarContract.Events.CONTENT_EXCEPTION_URI, probe), cv) }
-                Log.i("AgendaCheck", "probe $name -> ${r.getOrNull()} ${r.exceptionOrNull()?.let { it.javaClass.simpleName + ": " + it.message }}")
-                day++
-            }
-        }
         Log.i("AgendaCheck", "gym instance two weeks=${gymAt(2).first} three weeks=${gymAt(3).first}")
         gymAt(2).let { (b, e) -> open(gym, b, e) }
         if (tapHero()) {

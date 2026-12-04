@@ -80,7 +80,8 @@ class EventEditsTest {
         val v = EventEdits.exceptionValues(instance, false, EventEdits.When(s.withHour(19), s.withHour(20), false), rome)
         assertEquals(instance, v[CalendarContract.Events.ORIGINAL_INSTANCE_TIME])
         assertEquals(ms(s.withHour(19)), v[CalendarContract.Events.DTSTART])
-        assertEquals(ms(s.withHour(20)), v[CalendarContract.Events.DTEND])
+        assertEquals("P3600S", v[CalendarContract.Events.DURATION])
+        assertFalse(v.containsKey(CalendarContract.Events.DTEND))
         assertEquals("Europe/Rome", v[CalendarContract.Events.EVENT_TIMEZONE])
     }
 
