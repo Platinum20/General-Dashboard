@@ -3,7 +3,10 @@ package com.platinum20.dashboard.calendar
 import android.provider.CalendarContract
 import com.platinum20.dashboard.notes.Repeat
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * Cosa si cambia dentro la pagina di un evento (scelta D, Antonio 2026-12-03: niente pagina Modifica).
@@ -102,6 +105,67 @@ object EventEdits {
             CalendarContract.Events.DURATION to if (allDay) "P${length / DAY_MS}D" else "P${length / 1000}S",
         )
     }
+
+    /**
+     * I campi dell'orario come li vuole il provider: tutto il giorno in UTC a mezzanotte, la fine a mezzanotte
+     * del giorno dopo l'ultimo; gli altri nel fuso del telefono.
+     */
+    fun whenValues(w: When, zone: ZoneId): Map<String, Any?> {
+        val (begin, end) = millis(w, zone)
+        return linkedMapOf(
+            CalendarContract.Events.DTSTART to begin,
+            CalendarContract.Events.DTEND to end,
+            CalendarContract.Events.ALL_DAY to if (w.allDay) 1 else 0,
+            CalendarContract.Events.EVENT_TIMEZONE to if (w.allDay) "UTC" else zone.id,
+        )
+    }
+
+    /** Inizio e fine in millisecondi, come li scrive il calendario. */
+    fun millis(w: When, zone: ZoneId): Pair<Long, Long> = if (w.allDay) {
+        val first = w.start.toLocalDate()
+        val last = w.end.toLocalDate().let { if (it.isBefore(first)) first else it }
+        first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() to last.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    } else {
+        w.start.atZone(zone).toInstant().toEpochMilli() to w.end.atZone(zone).toInstant().toEpochMilli()
+    }
+
+    /**
+     * "Solo questa volta": l'eccezione agganciata alla volta di [instance] (l'inizio originale di quella volta).
+     * Il resto (titolo, luogo…) il provider lo copia dalla serie.
+     */
+    fun exceptionValues(instance: Long, wasAllDay: Boolean, w: When, zone: ZoneId): Map<String, Any?> =
+        linkedMapOf<String, Any?>(
+            CalendarContract.Events.ORIGINAL_INSTANCE_TIME to instance,
+            CalendarContract.Events.ORIGINAL_ALL_DAY to if (wasAllDay) 1 else 0,
+        ) + whenValues(w, zone)
+
+    /**
+     * "Tutte le volte": la serie si sposta come si è spostata questa volta. Si ragiona in giorni e ore
+     * (non in millisecondi) così l'ora legale non fa slittare niente: stessi giorni in più o in meno,
+     * la nuova ora del giorno, la nuova durata. La regola resta quella.
+     * [seriesBegin] = l'inizio della serie, [instanceBegin] = l'inizio originale della volta toccata.
+     */
+    fun seriesValues(seriesBegin: Long, instanceBegin: Long, wasAllDay: Boolean, w: When, zone: ZoneId): Map<String, Any?> {
+        val frame = if (wasAllDay) ZoneOffset.UTC else zone
+        val series = Instant.ofEpochMilli(seriesBegin).atZone(frame).toLocalDate()
+        val instance = Instant.ofEpochMilli(instanceBegin).atZone(frame).toLocalDate()
+        val shift = java.time.temporal.ChronoUnit.DAYS.between(instance, w.start.toLocalDate())
+        val day = series.plusDays(shift)
+        val (begin, end) = millis(w, zone)
+        val start = if (w.allDay) day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        else day.atTime(w.start.toLocalTime()).atZone(zone).toInstant().toEpochMilli()
+        return linkedMapOf(
+            CalendarContract.Events.DTSTART to start,
+            CalendarContract.Events.DTEND to null,
+            CalendarContract.Events.DURATION to durationOf(end - begin, w.allDay),
+            CalendarContract.Events.ALL_DAY to if (w.allDay) 1 else 0,
+            CalendarContract.Events.EVENT_TIMEZONE to if (w.allDay) "UTC" else zone.id,
+        )
+    }
+
+    /** La durata scritta come la vuole il provider per una serie: giorni interi o secondi. */
+    fun durationOf(length: Long, allDay: Boolean): String =
+        if (allDay) "P${(length / DAY_MS).coerceAtLeast(1)}D" else "P${length.coerceAtLeast(0) / 1000}S"
 
     private const val DAY_MS = 24 * 60 * 60_000L
 }

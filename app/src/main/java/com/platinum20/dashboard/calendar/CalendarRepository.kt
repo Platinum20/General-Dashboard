@@ -316,6 +316,24 @@ object CalendarRepository {
         }.getOrNull()
     }
 
+    /** "Solo questa volta" su una serie: aggiunge l'eccezione e restituisce il suo id, null se il calendario rifiuta. */
+    suspend fun addException(context: Context, seriesId: Long, fields: Map<String, Any?>): Long? = withContext(Dispatchers.IO) {
+        if (!canWrite(context) || seriesId < 0) return@withContext null
+        val values = ContentValues()
+        fields.forEach { (key, value) ->
+            when (value) {
+                null -> values.putNull(key)
+                is Long -> values.put(key, value)
+                is Int -> values.put(key, value)
+                else -> values.put(key, value.toString())
+            }
+        }
+        runCatching {
+            context.contentResolver.insert(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_EXCEPTION_URI, seriesId), values)
+                ?.let { ContentUris.parseId(it) }?.takeIf { it > 0 }
+        }.getOrNull()
+    }
+
     /** Cambia alcuni campi di un evento (titolo, luogo, ripetizione) dentro la sua pagina; false se non riesce. */
     suspend fun update(context: Context, id: Long, fields: Map<String, Any?>): Boolean = withContext(Dispatchers.IO) {
         if (!canWrite(context) || id < 0) return@withContext false

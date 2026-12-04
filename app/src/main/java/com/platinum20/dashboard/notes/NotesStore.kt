@@ -810,6 +810,12 @@ object NotesStore {
         return note.id
     }
 
+    /** Gli appunti passano a un'altra chiave (una volta di una serie spostata da sola diventa un evento suo). */
+    fun moveAttached(from: String, to: String) {
+        if (from == to || attached(from) == null || attached(to) != null) return
+        update { d -> d.copy(notes = d.notes.map { if (it.about == from) it.copy(about = to) else it }) }
+    }
+
     /** Cambia solo gli appunti di una nota attaccata (le spunte dalle notifiche), il titolo resta. */
     fun editAttachedBody(noteId: Long, change: (String) -> String) {
         val note = note(noteId) ?: return
