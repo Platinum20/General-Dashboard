@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.701.0
+**Eventi che si ripetono: l'ora si cambia anche lì**
+- Tocchi il blocco colorato di un evento che si ripete e in fondo scegli «Solo questa volta» o «Tutte le volte»
+- Solo questa volta: si sposta solo quel giorno, le altre volte restano come sono (e gli appunti di quel giorno lo seguono)
+- Tutte le volte: tutta la serie prende la nuova ora, anche dopo il cambio dell'ora legale
+- Dopo ogni cambio c'è «Annulla», come per il resto
+
 ## 1.700.0
 **Eventi: si cambiano dentro la loro pagina**
 - Niente più pagina «Modifica»: tocchi il titolo, l'ora, il luogo, l'avviso o la ripetizione e lo cambi lì, con «Annulla» se ti sei sbagliato
