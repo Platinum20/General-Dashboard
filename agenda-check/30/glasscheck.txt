@@ -1,0 +1,107 @@
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 126.464
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 108.304
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-04 08:52:02.267  3950  4201 I AgendaCheck: shot 01-evento-pagina
+12-04 08:52:05.375  3950  4201 I AgendaCheck: shot 02-evento-titolo
+12-04 08:52:16.937  3950  4201 I AgendaCheck: shot 03-evento-ora
+12-04 08:52:24.476  3950  4201 I AgendaCheck: shot 04-evento-avviso
+12-04 08:52:29.553  3950  4201 I AgendaCheck: reminders after tap=[60]
+12-04 08:52:31.560  3950  4201 I AgendaCheck: shot 04b-evento-annulla
+12-04 08:52:38.340  3950  4201 I AgendaCheck: shot 04c-evento-ripete
+12-04 08:52:44.035  3950  4201 I AgendaCheck: shot 04d-evento-altro
+12-04 08:52:49.267  3950  4201 I AgendaCheck: shot 05-piu-giorni-pagina
+12-04 08:52:55.495  3950  4201 I AgendaCheck: shot 06-piu-giorni-ora
+12-04 08:53:00.595  3950  4201 I AgendaCheck: shot 07-ripete-pagina
+12-04 08:53:00.617  3950  4201 I AgendaCheck: probe app -> null IllegalArgumentException: Exceptions can't overwrite originalAllDay
+12-04 08:53:00.635  3950  4201 I AgendaCheck: probe senzaOriginalAllDay -> content://com.android.calendar/exception/7/8 null
+12-04 08:53:00.642  3950  4201 I AgendaCheck: probe senzaFuso -> content://com.android.calendar/exception/7/9 null
+12-04 08:53:00.665  3950  4201 I AgendaCheck: probe minimo -> content://com.android.calendar/exception/7/10 null
+12-04 08:53:00.665  3950  4201 I AgendaCheck: gym instance two weeks=1796670000000 three weeks=1797274800000
+12-04 08:53:10.351  3950  4201 I AgendaCheck: shot 07b-ripete-ora
+12-04 08:53:11.205  3950  4280 W AgendaCheck: eccezione rifiutata
+12-04 08:53:11.205  3950  4280 W AgendaCheck: java.lang.IllegalArgumentException: Exceptions can't overwrite originalAllDay
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:172)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at android.content.ContentProviderProxy.insert(ContentProviderNative.java:589)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at android.content.ContentResolver.insert(ContentResolver.java:2209)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at android.content.ContentResolver.insert(ContentResolver.java:2171)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at com.platinum20.dashboard.calendar.CalendarRepository$addException$2.invokeSuspend(CalendarRepository.kt:332)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-04 08:53:11.205  3950  4280 W AgendaCheck: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-04 08:53:14.465  3950  4201 I AgendaCheck: solo questa volta: id=3 orig=null inst=null start=1795460400000 dur=PT1H30M allDay=0
+12-04 08:53:16.511  3950  4201 I AgendaCheck: shot 07c-ripete-solo-questa
+12-04 08:53:25.939  3950  4201 I AgendaCheck: shot 07d-ripete-tutte-scelta
+12-04 08:53:31.817  3950  4201 I AgendaCheck: tutte le volte: id=3 orig=null inst=null start=1795392000000 dur=P1D allDay=1
+12-04 08:53:33.866  3950  4201 I AgendaCheck: shot 07e-ripete-tutte
+12-04 08:53:38.573  3950  4201 I AgendaCheck: shot 09-invito-pagina
+12-04 08:53:40.894  3950  4201 I AgendaCheck: shot 10-invito-avviso
+12-04 08:53:45.551  3950  4201 I AgendaCheck: shot 11-turno-pagina
+12-04 08:53:50.185  3950  4201 I AgendaCheck: shot 12-treno-pagina
+12-04 08:53:54.799  3950  4201 I AgendaCheck: shot 13-compleanno-pagina
+12-04 08:53:54.799  3950  4201 I AgendaCheck: done
+12-04 08:54:14.005  6568  6608 I AgendaCheck: shot 01-evento-pagina
+12-04 08:54:16.997  6568  6608 I AgendaCheck: shot 02-evento-titolo
+12-04 08:54:26.122  6568  6608 I AgendaCheck: shot 03-evento-ora
+12-04 08:54:31.786  6568  6608 I AgendaCheck: shot 04-evento-avviso
+12-04 08:54:36.380  6568  6608 I AgendaCheck: reminders after tap=[60]
+12-04 08:54:38.232  6568  6608 I AgendaCheck: shot 04b-evento-annulla
+12-04 08:54:43.637  6568  6608 I AgendaCheck: shot 04c-evento-ripete
+12-04 08:54:48.720  6568  6608 I AgendaCheck: shot 04d-evento-altro
+12-04 08:54:53.359  6568  6608 I AgendaCheck: shot 05-piu-giorni-pagina
+12-04 08:54:57.953  6568  6608 I AgendaCheck: shot 06-piu-giorni-ora
+12-04 08:55:02.755  6568  6608 I AgendaCheck: shot 07-ripete-pagina
+12-04 08:55:02.765  6568  6608 I AgendaCheck: probe app -> null IllegalArgumentException: Exceptions can't overwrite originalAllDay
+12-04 08:55:02.768  6568  6608 I AgendaCheck: probe senzaOriginalAllDay -> content://com.android.calendar/exception/17/18 null
+12-04 08:55:02.772  6568  6608 I AgendaCheck: probe senzaFuso -> content://com.android.calendar/exception/17/19 null
+12-04 08:55:02.774  6568  6608 I AgendaCheck: probe minimo -> content://com.android.calendar/exception/17/20 null
+12-04 08:55:02.774  6568  6608 I AgendaCheck: gym instance two weeks=1796670000000 three weeks=1797274800000
+12-04 08:55:09.259  6568  6608 I AgendaCheck: shot 07b-ripete-ora
+12-04 08:55:10.131  6568  6632 W AgendaCheck: eccezione rifiutata
+12-04 08:55:10.131  6568  6632 W AgendaCheck: java.lang.IllegalArgumentException: Exceptions can't overwrite originalAllDay
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:172)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at android.content.ContentProviderProxy.insert(ContentProviderNative.java:589)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at android.content.ContentResolver.insert(ContentResolver.java:2209)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at android.content.ContentResolver.insert(ContentResolver.java:2171)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at com.platinum20.dashboard.calendar.CalendarRepository$addException$2.invokeSuspend(CalendarRepository.kt:332)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-04 08:55:10.131  6568  6632 W AgendaCheck: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-04 08:55:13.236  6568  6608 I AgendaCheck: solo questa volta: id=13 orig=null inst=null start=1795460400000 dur=PT1H30M allDay=0
+12-04 08:55:15.083  6568  6608 I AgendaCheck: shot 07c-ripete-solo-questa
+12-04 08:55:22.484  6568  6608 I AgendaCheck: shot 07d-ripete-tutte-scelta
+12-04 08:55:26.303  6568  6608 I AgendaCheck: tutte le volte: id=13 orig=null inst=null start=1795392000000 dur=P1D allDay=1
+12-04 08:55:28.157  6568  6608 I AgendaCheck: shot 07e-ripete-tutte
+12-04 08:55:32.752  6568  6608 I AgendaCheck: shot 09-invito-pagina
+12-04 08:55:35.245  6568  6608 I AgendaCheck: shot 10-invito-avviso
+12-04 08:55:39.899  6568  6608 I AgendaCheck: shot 11-turno-pagina
+12-04 08:55:44.490  6568  6608 I AgendaCheck: shot 12-treno-pagina
+12-04 08:55:49.135  6568  6608 I AgendaCheck: shot 13-compleanno-pagina
+12-04 08:55:49.135  6568  6608 I AgendaCheck: done
