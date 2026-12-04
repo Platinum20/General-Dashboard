@@ -88,7 +88,7 @@ class EventEditsTest {
     fun tutteLeVolteSpostaLaSerieSenzaSlittareConLOraLegale() {
         // La serie parte a luglio (ora legale), la volta toccata è a dicembre: alle 19 resta alle 19.
         val series = LocalDateTime.of(2026, 7, 2, 18, 30)
-        val v = EventEdits.seriesValues(ms(series), ms(s), false, EventEdits.When(s.withHour(19), s.withHour(20).withMinute(30), false), rome)
+        val v = EventEdits.seriesValues(ms(series), ms(s), false, EventEdits.When(s.withHour(19), s.withHour(21).withMinute(0), false), rome)
         assertEquals(ms(series.withHour(19)), v[CalendarContract.Events.DTSTART])
         assertEquals("P5400S", v[CalendarContract.Events.DURATION])
         assertNull(v[CalendarContract.Events.DTEND])
