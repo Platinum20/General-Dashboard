@@ -1,0 +1,59 @@
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 95.734
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.ModificaEventoCheck:.
+
+Time: 83.509
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-04 07:11:51.007  4497  4651 I AgendaCheck: reminders delete=1
+12-04 07:11:51.012  4497  4651 I AgendaCheck: reminders insert=content://com.android.calendar/reminders/4
+12-04 07:11:51.040  4497  4651 I AgendaCheck: setAlarm=true
+12-04 07:12:01.557  4497  4651 I AgendaCheck: shot 01-evento-pagina
+12-04 07:12:04.559  4497  4651 I AgendaCheck: shot 02-evento-titolo
+12-04 07:12:15.801  4497  4651 I AgendaCheck: shot 03-evento-ora
+12-04 07:12:23.681  4497  4651 I AgendaCheck: shot 04-evento-avviso
+12-04 07:12:27.955  4497  4651 I AgendaCheck: reminders after tap=[30]
+12-04 07:12:30.559  4497  4651 I AgendaCheck: shot 04b-evento-annulla
+12-04 07:12:37.124  4497  4651 I AgendaCheck: shot 04c-evento-ripete
+12-04 07:12:43.253  4497  4651 I AgendaCheck: shot 04d-evento-altro
+12-04 07:12:48.228  4497  4651 I AgendaCheck: shot 05-piu-giorni-pagina
+12-04 07:12:53.288  4497  4651 I AgendaCheck: shot 06-piu-giorni-ora
+12-04 07:12:58.405  4497  4651 I AgendaCheck: shot 07-ripete-pagina
+12-04 07:13:03.340  4497  4651 I AgendaCheck: shot 09-invito-pagina
+12-04 07:13:06.881  4497  4651 I AgendaCheck: shot 10-invito-avviso
+12-04 07:13:12.084  4497  4651 I AgendaCheck: shot 11-turno-pagina
+12-04 07:13:16.972  4497  4651 I AgendaCheck: shot 12-treno-pagina
+12-04 07:13:21.727  4497  4651 I AgendaCheck: shot 13-compleanno-pagina
+12-04 07:13:21.727  4497  4651 I AgendaCheck: done
+12-04 07:13:32.461  6591  6612 I AgendaCheck: reminders delete=1
+12-04 07:13:32.469  6591  6612 I AgendaCheck: reminders insert=content://com.android.calendar/reminders/4
+12-04 07:13:32.484  6591  6612 I AgendaCheck: setAlarm=true
+12-04 07:13:40.557  6591  6612 I AgendaCheck: shot 01-evento-pagina
+12-04 07:13:43.694  6591  6612 I AgendaCheck: shot 02-evento-titolo
+12-04 07:13:52.526  6591  6612 I AgendaCheck: shot 03-evento-ora
+12-04 07:13:58.665  6591  6612 I AgendaCheck: shot 04-evento-avviso
+12-04 07:14:02.765  6591  6612 I AgendaCheck: reminders after tap=[30]
+12-04 07:14:04.705  6591  6612 I AgendaCheck: shot 04b-evento-annulla
+12-04 07:14:10.109  6591  6612 I AgendaCheck: shot 04c-evento-ripete
+12-04 07:14:15.547  6591  6612 I AgendaCheck: shot 04d-evento-altro
+12-04 07:14:20.321  6591  6612 I AgendaCheck: shot 05-piu-giorni-pagina
+12-04 07:14:24.513  6591  6612 I AgendaCheck: shot 06-piu-giorni-ora
+12-04 07:14:29.458  6591  6612 I AgendaCheck: shot 07-ripete-pagina
+12-04 07:14:34.187  6591  6612 I AgendaCheck: shot 09-invito-pagina
+12-04 07:14:36.938  6591  6612 I AgendaCheck: shot 10-invito-avviso
+12-04 07:14:41.743  6591  6612 I AgendaCheck: shot 11-turno-pagina
+12-04 07:14:46.375  6591  6612 I AgendaCheck: shot 12-treno-pagina
+12-04 07:14:51.014  6591  6612 I AgendaCheck: shot 13-compleanno-pagina
+12-04 07:14:51.014  6591  6612 I AgendaCheck: done
