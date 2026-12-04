@@ -48,7 +48,7 @@ Documenti, Dalla posta. Logic in `today/` (`Briefing`, `Upcoming`, `Invites`, `G
 `pastDays`, `timelineEntries`, `looseItems`/`withoutLoose` = undated things go to Da fare/Appunti), data
 `notes/NotesStore.kt` (one JSON: tasks, notes, habits, parcels). Dated tasks = events-like (`alert`, `place`,
 `notes`, `allDay` dates; only undated tasks are tickable). `ItemDetailScreen.kt` (tasks, dates, parcels, habits),
-event pages in `CalendarScreen.kt`. `calendar/` = CalendarContract (`CalendarRepository` reads status, rrule, guests, alarms in batched queries; pure `EventFacts` = con chi/avviso/↻/anniversario/online), `Trips` (`sigla`) (travel mails → one trip event; `TripMode` train/flight/bus/ferry = labels, notification lead, live delay only for trains).
+event pages in `CalendarScreen.kt` (`EventDetailScreen` edits in place, no edit page: who can change what + alarms/repeat in pure `calendar/EventEdits.kt`, time in `EventWhenDialog` in Pickers.kt). `calendar/` = CalendarContract (`CalendarRepository` reads status, rrule, guests, alarms in batched queries; pure `EventFacts` = con chi/avviso/↻/anniversario/online), `Trips` (`sigla`) (travel mails → one trip event; `TripMode` train/flight/bus/ferry = labels, notification lead, live delay only for trains).
 Reminders: `TaskReminderWorker`, `HabitReminderWorker`, `notes/ReminderText.kt`.
 Attached notes: `Note.about` key (`notes/AttachedNotes.kt`: "ev:<id>[@day]", "habit:<id>") = "Appunti" block on
 event/shift/train/habit pages (`AttachedNotesBlock`; the event's calendar description is its `seed`; same look for task notes via `AppuntiCard`), `📝` line in timeline rows, live + morning notifications;
@@ -152,7 +152,7 @@ separate functions so it can be unit-tested; new logic ships with a test. `TopLe
 - Look changes: check every theme × light/dark with `ThemeTour` (dispatch `screenshots.yml` with input `tests=*ThemeTour`).
 - Visual check for risky changes: dispatch `screenshots.yml`; PNGs land on branch `screenshots` under
   `<branch>/<run>/`. In tours never use `performScrollToNode` (hangs), use `performScrollToIndex`.
-- Other dispatch-only workflows: `verifica.yml`, `ytcheck.yml`, `logincheck.yml`, `bubblecheck.yml` (androidTest `BubbleShotsCheck`: real bubbles on an emulator, PNGs in `screenshots` under `bubble-check/<n>/`).
+- Other dispatch-only workflows: `verifica.yml`, `ytcheck.yml`, `logincheck.yml`, `bubblecheck.yml` (androidTest `BubbleShotsCheck`: real bubbles on an emulator, PNGs in `screenshots` under `bubble-check/<n>/`), `agendacheck.yml` (androidTest on real CalendarContract events, e.g. `ModificaEventoCheck`; PNGs under `agenda-check/<run>/`).
 - Glass on a real emulator: `glasscheck.yml` (`GlassListCheck` list pages, `GlassDeviceCheck` MainActivity; PNGs in `screenshots` under `glass-check/<run>/`). Compose test rule freezes animations: `mainClock.advanceTimeBy` before a shot.
 - Notes editor on a real emulator + real keyboard: `notecheck.yml` (androidTest `NoteEditorDeviceCheck`, type with `input text`,
   never `performTextInput`; inputs `only` = comma list of methods, `night` = dark mode); log + screenshots on branch `screenshots` under `note-check/<run>/`. If every test times out on
