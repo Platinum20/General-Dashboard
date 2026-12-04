@@ -288,6 +288,28 @@ class ModificaEventoCheck {
                 while (c.moveToNext()) Log.i("AgendaCheck", "$tag id=${c.getLong(0)} orig=${c.getString(1)} inst=${c.getString(2)} start=${c.getLong(3)} dur=${c.getString(4)} allDay=${c.getInt(5)}")
             }
         }.onFailure { Log.w("AgendaCheck", "series query failed: ${it.message}") }
+        // Prove dirette sull'eccezione: quale forma accetta il provider (il messaggio d'errore finisce nel registro).
+        run {
+            val probe = event(mine, "Prova serie", at(monday, 8), rrule = "FREQ=DAILY", duration = "PT1H")
+            val E = com.platinum20.dashboard.calendar.EventEdits
+            var day = 2L
+            listOf("app", "senzaOriginalAllDay", "senzaFuso", "minimo").forEach { name ->
+                val inst = at(monday.plusDays(day), 8)
+                val w = E.When(monday.plusDays(day).atTime(9, 0), monday.plusDays(day).atTime(10, 0), false)
+                val base = E.exceptionValues(inst, false, w, zone)
+                val v = when (name) {
+                    "senzaOriginalAllDay" -> base - CalendarContract.Events.ORIGINAL_ALL_DAY
+                    "senzaFuso" -> base - CalendarContract.Events.ORIGINAL_ALL_DAY - CalendarContract.Events.EVENT_TIMEZONE - CalendarContract.Events.ALL_DAY
+                    "minimo" -> base.filterKeys { it in setOf(CalendarContract.Events.ORIGINAL_INSTANCE_TIME, CalendarContract.Events.DTSTART) }
+                    else -> base
+                }
+                val cv = android.content.ContentValues()
+                v.forEach { (k, x) -> when (x) { null -> cv.putNull(k); is Long -> cv.put(k, x); is Int -> cv.put(k, x); else -> cv.put(k, x.toString()) } }
+                val r = runCatching { context.contentResolver.insert(android.content.ContentUris.withAppendedId(CalendarContract.Events.CONTENT_EXCEPTION_URI, probe), cv) }
+                Log.i("AgendaCheck", "probe $name -> ${r.getOrNull()} ${r.exceptionOrNull()?.let { it.javaClass.simpleName + ": " + it.message }}")
+                day++
+            }
+        }
         Log.i("AgendaCheck", "gym instance two weeks=${gymAt(2).first} three weeks=${gymAt(3).first}")
         gymAt(2).let { (b, e) -> open(gym, b, e) }
         if (tapHero()) {
