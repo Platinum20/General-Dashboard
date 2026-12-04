@@ -23,6 +23,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.platinum20.dashboard.notes.NotesStore
@@ -244,19 +245,6 @@ class ModificaEventoCheck {
             Thread.sleep(2500)
             compose.waitForIdle()
         }
-        // L'avviso scritto a mano, per sapere se il provider lo accetta (nella prova di ieri non si salvava).
-        runCatching {
-            val cr = context.contentResolver
-            val del = cr.delete(CalendarContract.Reminders.CONTENT_URI, "${CalendarContract.Reminders.EVENT_ID} = ?", arrayOf(ev.toString()))
-            Log.i("AgendaCheck", "reminders delete=$del")
-            val ins = cr.insert(CalendarContract.Reminders.CONTENT_URI, ContentValues().apply {
-                put(CalendarContract.Reminders.EVENT_ID, ev)
-                put(CalendarContract.Reminders.MINUTES, 30)
-                put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT)
-            })
-            Log.i("AgendaCheck", "reminders insert=$ins")
-        }.onFailure { Log.e("AgendaCheck", "reminders raw failed", it) }
-        Log.i("AgendaCheck", "setAlarm=" + kotlinx.coroutines.runBlocking { com.platinum20.dashboard.calendar.CalendarRepository.setAlarm(context, ev, 30) })
         // Il primo giro scalda il calendario: la prima pagina altrimenti arriva vuota.
         open(ev); open(ev); shot("01-evento-pagina")
         if (tapStarting("Andare a prendere")) shot("02-evento-titolo", 2000)
@@ -267,7 +255,11 @@ class ModificaEventoCheck {
         if (tapStarting("Avviso 30")) {
             shot("04-evento-avviso", 2500)
             Thread.sleep(1500)
-            if (tapStarting("1 ora")) {
+            // Il chip si preme con l'azione di accessibilità: il tocco simulato cadeva fuori dal fumetto che entra.
+            if (runCatching {
+                    compose.onAllNodesWithText("1 ora")[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                    compose.waitForIdle()
+                }.onFailure { Log.w("AgendaCheck", "chip failed: ${it.message}") }.isSuccess) {
                 Thread.sleep(2500)
                 runCatching {
                     CalendarContract.Reminders.query(context.contentResolver, ev, arrayOf(CalendarContract.Reminders.MINUTES))?.use { c ->
