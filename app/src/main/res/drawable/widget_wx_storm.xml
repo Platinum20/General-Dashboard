@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Meteo nel widget: disegnato a tratto come le icone dell'app, niente emoji (revisione congrua, bug 4). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M7,14H17.5A3.5,3.5 0,0 0,17.5 7A5.5,5.5 0,0 0,7 6.2A3.9,3.9 0,0 0,7 14Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/widget_on_hero"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12.8,15.5L10.3,19H14L11.5,22.5"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/widget_on_hero"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

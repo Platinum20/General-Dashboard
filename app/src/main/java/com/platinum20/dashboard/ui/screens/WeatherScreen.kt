@@ -43,8 +43,6 @@ import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,7 +97,6 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
     WeatherStore.init(context)
     val state by WeatherStore.state.collectAsStateWithLifecycle()
     val haptic = rememberHaptic()
-    val pull = rememberPullRefresh(state.loading)
     LaunchedEffect(Unit) { WeatherStore.refresh(context) }
 
     val barScroll = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
@@ -167,15 +164,8 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
                     }
                 }
             }
-        } else PullToRefreshBox(
-            isRefreshing = pull.showing,
-            state = rememberHapticPullState(pull.showing),
-            onRefresh = {
-                pull.start()
-                WeatherStore.refresh(context, force = true)
-            },
-            modifier = Modifier.fillMaxSize().padding(top = inner.calculateTopPadding()),
-        ) {
+        } else androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(top = inner.calculateTopPadding())) {
+        // Tirare giù apre Cerca come in ogni pagina (revisione congrua 30 A): si aggiorna dalla riga di stato.
         LazyColumn(
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -198,9 +188,13 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
                 StatusLine(
                     LinkStatus(
                         if (stale) LinkStatus.Kind.STALE else LinkStatus.Kind.OK,
-                        if (stale) age?.let { WeatherText.staleLine(it) } ?: "Aggiornamento non riuscito" else null,
+                        when {
+                            state.loading -> "Sto aggiornando…"
+                            stale -> age?.let { WeatherText.staleLine(it) } ?: "Aggiornamento non riuscito"
+                            else -> "Aggiornato " + (age ?: "adesso")
+                        },
                     ),
-                    action = "Aggiorna",
+                    action = "Aggiorna".takeIf { !state.loading },
                     onAction = { WeatherStore.refresh(context, force = true) },
                     start = 4.dp,
                 )

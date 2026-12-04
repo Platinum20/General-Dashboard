@@ -84,7 +84,7 @@ fun longDate(date: LocalDate): String = date.format(longDayFormat).replaceFirstC
 @Composable
 fun DatePickDialog(initial: LocalDate, onDismiss: () -> Unit, onConfirm: (LocalDate) -> Unit) {
     var date by remember { mutableStateOf(initial) }
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     CanvasDialog(
         onDismissRequest = onDismiss,
         title = { Text("Quale giorno") },
@@ -102,7 +102,7 @@ fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) 
         initial?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDateTime() }
             ?: LocalDateTime.now().plusHours(1).withMinute(0)
     }
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     var date by remember { mutableStateOf(start.toLocalDate()) }
     var time by remember { mutableStateOf(start.toLocalTime().withSecond(0).withNano(0)) }
     CanvasDialog(
@@ -137,7 +137,7 @@ fun EventWhenDialog(
     series: Boolean = false,
     onConfirm: (com.platinum20.dashboard.calendar.EventEdits.When, Boolean) -> Unit,
 ) {
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     var all by remember { mutableStateOf(false) }
     var w by remember { mutableStateOf(initial) }
     var editEnd by remember { mutableStateOf(false) }

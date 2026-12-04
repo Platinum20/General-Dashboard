@@ -49,7 +49,6 @@ import androidx.compose.material.icons.outlined.OndemandVideo
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -769,7 +768,7 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
             }
         }
         val playingKey = rememberPlayingKey()
-        val today = remember { java.time.LocalDate.now() }
+        val today = rememberToday()
         FeedList(state, empty = "Qui compaiono i video che guardi, con il punto dove eri", spacing = 0.dp, edge = 0.dp) {
             // La linea del tempo del Calendario (giro 2, 1.566): "Oggi ——— ●", poi le righe sullo sfondo.
             HistoryDays.group(watched, { it.watchedAt }, java.time.ZoneId.systemDefault(), today).forEach { (day, list) ->

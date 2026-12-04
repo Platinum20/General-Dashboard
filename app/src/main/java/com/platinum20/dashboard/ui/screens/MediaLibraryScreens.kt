@@ -201,7 +201,7 @@ fun MixScreen(mixId: String, onBack: () -> Unit) {
         SpotifyStore.refreshHome()
         SpotifyStore.refreshLibrary()
     }
-    val today = remember { java.time.LocalDate.now() }
+    val today = rememberToday()
     val made by com.platinum20.dashboard.media.spotify.MadeStore.mixes.collectAsState()
     LaunchedEffect(Unit) { com.platinum20.dashboard.media.spotify.MadeStore.refresh(context) }
     val mix = remember(home.data, library.data, made) { mixesOf(home.data, library.data, today, made).firstOrNull { it.id == mixId } }
@@ -319,7 +319,7 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
     val similarTracks by com.platinum20.dashboard.media.spotify.MadeStore.similarTracks.collectAsState()
     remember { com.platinum20.dashboard.media.lastfm.LastFm.init(context) }
     val lastFmKey by com.platinum20.dashboard.media.lastfm.LastFm.key.collectAsState()
-    val today = remember { java.time.LocalDate.now() }
+    val today = rememberToday()
     val fresh = MediaShelves.freshFirst(releases.data.orEmpty()) { it.item.id !in seen }
     val rows = discover.data.orEmpty()
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
@@ -620,7 +620,7 @@ fun MusicAllScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenRoute
     LaunchedEffect(Unit) { SpotifyStore.refreshListened(force = true) }
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val playingKey = rememberPlayingKey()
-    val today = remember { java.time.LocalDate.now() }
+    val today = rememberToday()
     val zone = remember { java.time.ZoneId.systemDefault() }
     val state = Loadable(
         data = if (played.isEmpty() && listened.data == null) null else played,

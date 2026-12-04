@@ -13,12 +13,13 @@
         android:textColor="@color/widget_on_hero_secondary"
         android:textSize="11sp" />
 
-    <TextView
+    <ImageView
         android:id="@+id/hour_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
         android:layout_marginTop="2dp"
-        android:textSize="16sp" />
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_wx_sun" />
 
     <TextView
         android:id="@+id/hour_temp"

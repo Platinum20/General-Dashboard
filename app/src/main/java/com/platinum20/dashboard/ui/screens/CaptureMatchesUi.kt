@@ -50,7 +50,7 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val text = CaptureComposer.text.text
     val data by NotesStore.data.collectAsStateWithLifecycle()
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     val finder = rememberFinder()
     val inApp = LocalInAppNav.current
     var events by remember { mutableStateOf(SearchCache.events) }

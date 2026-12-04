@@ -32,12 +32,12 @@
             android:textSize="38sp"
             android:text="–" />
 
-        <TextView
+        <ImageView
             android:id="@+id/w_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="30sp"
-            android:text="☀️" />
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_wx_sun" />
     </LinearLayout>
 
     <TextView
