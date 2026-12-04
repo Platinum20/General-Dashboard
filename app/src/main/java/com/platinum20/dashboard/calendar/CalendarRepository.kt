@@ -347,7 +347,7 @@ object CalendarRepository {
                 })
             }
             true
-        }.getOrDefault(false)
+        }.onFailure { android.util.Log.w("AgendaCheck", "setAlarm failed", it) }.getOrDefault(false)
     }
 
     /** Elimina l'evento (per quelli che si ripetono, tutta la serie). */
