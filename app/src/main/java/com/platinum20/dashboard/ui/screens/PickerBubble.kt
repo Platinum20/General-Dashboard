@@ -36,6 +36,7 @@ import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.drop
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -71,7 +72,26 @@ internal fun DayChooser(selected: LocalDate, today: LocalDate, onPick: (LocalDat
         headline = null,
         showModeToggle = false,
         colors = DatePickerDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.fitWidth(DATE_PICKER_WIDTH),
     )
+}
+
+/** Il mese di Material vuole 360 dp: nel fumetto è più stretto e il sabato restava tagliato fuori. Lo rimpicciolisce. */
+private val DATE_PICKER_WIDTH = 360.dp
+
+private fun Modifier.fitWidth(full: androidx.compose.ui.unit.Dp): Modifier = layout { measurable, constraints ->
+    val fullPx = full.roundToPx()
+    val room = if (constraints.hasBoundedWidth) constraints.maxWidth else fullPx
+    val k = (room.toFloat() / fullPx).coerceAtMost(1f)
+    val p = measurable.measure(androidx.compose.ui.unit.Constraints.fixedWidth(fullPx))
+    val w = (fullPx * k).toInt()
+    layout(w, (p.height * k).toInt()) {
+        p.placeWithLayer(((w - fullPx) / 2f).toInt(), 0) {
+            scaleX = k
+            scaleY = k
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+        }
+    }
 }
 
 /** L'ora a rotella (ore e minuti), con sotto gli orari veloci: niente quadrante dell'orologio. */

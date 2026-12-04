@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.700.0
+**Eventi: si cambiano dentro la loro pagina**
+- Niente più pagina «Modifica»: tocchi il titolo, l'ora, il luogo, l'avviso o la ripetizione e lo cambi lì, con «Annulla» se ti sei sbagliato
+- L'ora si sceglie in un solo fumetto: il mese, le ore, Inizio e Fine e «Tutto il giorno», poi Fatto
+- Ora puoi cambiare anche l'avviso e la ripetizione di un evento
+- Inviti, turni, treni e calendari di sola lettura restano come sono: lì scrivi solo i tuoi Appunti (e negli inviti scegli l'avviso)
+- Nel fumetto del giorno il mese ci sta tutto, il sabato non resta più tagliato
+
 ## 1.699.0
 **Agenda: il mese si legge meglio**
 - Toccando il tasto del mese mentre guardi gennaio nella lista, il mese si apre su gennaio invece che su quello di oggi

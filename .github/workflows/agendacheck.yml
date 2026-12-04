@@ -50,6 +50,7 @@ jobs:
             for p in RECORD_AUDIO READ_CALENDAR WRITE_CALENDAR POST_NOTIFICATIONS; do adb shell pm grant com.platinum20.dashboard android.permission.$p || true; done
             adb shell settings put global hide_error_dialogs 1 || true
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+            if [ "${{ inputs.test }}" = "ModificaEventoCheck" ]; then adb shell "settings put secure theme_customization_overlay_packages '{\"android.theme.customization.system_palette\":\"B3261E\",\"android.theme.customization.theme_style\":\"TONAL_SPOT\"}'"; sleep 8; fi
             adb shell cmd uimode night yes || true
             timeout 400 adb shell am instrument -w -e class com.platinum20.dashboard.${{ inputs.test || 'AgendaSegniCheck' }} com.platinum20.dashboard.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt || true
             adb shell cmd uimode night no || true
