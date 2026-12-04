@@ -407,7 +407,7 @@ fun EventDetailScreen(
                             change("Orario cambiato solo questa volta", undo = {
                                 made?.let { id -> CalendarRepository.update(context, id, E.whenValues(was, zone)).also { if (it) show(was) } } ?: false
                             }) {
-                                val id = CalendarRepository.addException(context, current.id, E.exceptionValues(from, current.allDay, w, zone))
+                                val id = CalendarRepository.addException(context, current.id, E.exceptionValues(from, w, zone))
                                 if (id != null) {
                                     made = id
                                     com.platinum20.dashboard.notes.NotesStore.moveAttached(

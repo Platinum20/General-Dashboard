@@ -133,12 +133,11 @@ object EventEdits {
      * "Solo questa volta": l'eccezione agganciata alla volta di [instance] (l'inizio originale di quella volta).
      * Il resto (titolo, luogo…) il provider lo copia dalla serie.
      */
-    fun exceptionValues(instance: Long, wasAllDay: Boolean, w: When, zone: ZoneId): Map<String, Any?> {
-        // Il provider non accetta la fine in un'eccezione ("can't overwrite dtend"): vuole la durata.
+    fun exceptionValues(instance: Long, w: When, zone: ZoneId): Map<String, Any?> {
+        // Il provider non accetta la fine né ORIGINAL_ALL_DAY in un'eccezione (li prende dalla serie): vuole la durata.
         val (begin, end) = millis(w, zone)
         return linkedMapOf(
             CalendarContract.Events.ORIGINAL_INSTANCE_TIME to instance,
-            CalendarContract.Events.ORIGINAL_ALL_DAY to if (wasAllDay) 1 else 0,
             CalendarContract.Events.DTSTART to begin,
             CalendarContract.Events.DURATION to durationOf(end - begin, w.allDay),
             CalendarContract.Events.ALL_DAY to if (w.allDay) 1 else 0,

@@ -77,7 +77,7 @@ class EventEditsTest {
     @Test
     fun soloQuestaVoltaAgganciataAllaVoltaGiusta() {
         val instance = ms(s)
-        val v = EventEdits.exceptionValues(instance, false, EventEdits.When(s.withHour(19), s.withHour(20), false), rome)
+        val v = EventEdits.exceptionValues(instance, EventEdits.When(s.withHour(19), s.withHour(20), false), rome)
         assertEquals(instance, v[CalendarContract.Events.ORIGINAL_INSTANCE_TIME])
         assertEquals(ms(s.withHour(19)), v[CalendarContract.Events.DTSTART])
         assertEquals("P3600S", v[CalendarContract.Events.DURATION])
