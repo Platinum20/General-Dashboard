@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.709.0
+**Far scorrere per togliere**
+- Nella pagina Appunti fai scorrere di lato una cosa da fare o una nota per toglierla, con Annulla, come nella coda e nelle notizie
+- La Guida lo dice fra i gesti
+
 ## 1.708.0
 **Verbi uguali dappertutto**
 - Account: «Collega» la prima volta, «Rientra» quando è scaduto, «Scollega» per toglierlo (niente più «Accedi» ed «Esci» nei fumetti)
