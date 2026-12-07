@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.721.0
+**I colori degli eventi su una fila sola**
+- Toccando il pallino di un evento, gli 11 colori stanno tutti su una fila
+
 ## 1.720.0
 **Icone a sinistra nei fumetti, l'ora sotto il nome**
 - Nel fumetto del giorno (vista mese dell'Agenda) a sinistra c'è l'icona della cosa (evento, treno, turno, pacco…), non più l'ora d'inizio
