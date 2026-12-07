@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.729.0
+## 1.730.0
 **La tabella della Guida tutta intera**
 - Nella Guida, pagina delle note, «Condividi» e «Togli le fatte» sono due righe della tabella «Altro, in basso», non più una riga a parte sotto
 - Guida aggiornata
