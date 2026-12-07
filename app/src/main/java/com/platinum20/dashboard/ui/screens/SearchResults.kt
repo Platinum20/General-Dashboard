@@ -199,7 +199,7 @@ internal class Finder(
                     }
                     Found(
                         "t${t.id}", t.text, line, Lead.Mark(icon), hit.score, strong,
-                        recent = SearchRecents.Opened(t.text, if (date) "Data" else "Promemoria", Routes.noteItem(ItemKind.TASK, t.id), if (date) "date" else "task"),
+                        recent = SearchRecents.Opened(t.text, if (date) "Data" else "Da fare", Routes.noteItem(ItemKind.TASK, t.id), if (date) "date" else "task"),
                         whenMs = t.dueAt,
                         onLong = { rowActions(DueRow("t${t.id}", null, 0L, task = t)) },
                     ) { openItem(ItemKind.TASK, t.id) }

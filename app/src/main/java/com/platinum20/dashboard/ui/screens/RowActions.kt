@@ -64,7 +64,7 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
     fun taskBubble(t: TaskItem) {
         val dated = t.dueAt != null
         ActionBubble.show(
-            if (dated) BubbleHead("Promemoria", t.text + (t.dueAt?.let { " · " + dayAndTime(it) } ?: "")) else BubbleHead("Da fare", t.text),
+            if (dated) BubbleHead("Da fare", t.text + (t.dueAt?.let { " · " + dayAndTime(it) } ?: "")) else BubbleHead("Da fare", t.text),
             *listOfNotNull(
                 if (!t.tickable) null else BubbleAction(
                     if (t.done) Icons.Outlined.CheckBoxOutlineBlank else Icons.Outlined.CheckBox,
@@ -92,7 +92,7 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
                 taskShare(context, t),
                 Slot.delete(also = "Elimina anche gli appunti".takeIf { t.notes.isNotBlank() }) {
                     NotesStore.deleteTask(t.id)
-                    offerUndo(listOf(t), if (dated) "Promemoria eliminato" else "Eliminata")
+                    offerUndo(listOf(t), "Eliminata")
                 },
             ).toTypedArray(),
         )

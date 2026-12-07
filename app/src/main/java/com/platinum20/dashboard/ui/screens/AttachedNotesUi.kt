@@ -47,7 +47,7 @@ import com.platinum20.dashboard.notes.NotesStore
  * nota come le altre, e il testo del calendario ci sta in fondo. Scrivi sopra; il calendario non si tocca.
  */
 @Composable
-internal fun AttachedNotesBlock(key: String, title: String, begin: Long = 0L, end: Long = 0L, label: String = "Appunti", seed: String = "") {
+internal fun AttachedNotesBlock(key: String, title: String, begin: Long = 0L, end: Long = 0L, label: String = "Note", seed: String = "") {
     val context = LocalContext.current
     val inApp = LocalInAppNav.current
     val data by NotesStore.data.collectAsStateWithLifecycle()

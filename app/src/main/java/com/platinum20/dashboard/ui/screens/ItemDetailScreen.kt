@@ -176,7 +176,7 @@ private fun ItemKind.dot(): Color = when (this) {
 
 /** La riga piccola in alto nella scheda: che cosa è. */
 private fun ItemKind.metaLabel(): String = when (this) {
-    ItemKind.TASK -> "Promemoria"
+    ItemKind.TASK -> "Da fare"
     ItemKind.PARCEL -> "Pacco"
     ItemKind.HABIT -> "Abitudine"
 }
@@ -204,7 +204,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         onBack()
     }
     val delete: (() -> Unit)? = if (detail == null) null else when (kind) {
-        ItemKind.TASK -> data.tasks.firstOrNull { it.id == id }?.let { t -> { NotesStore.deleteTask(id); gone("Promemoria eliminato") { NotesStore.restoreTask(t) } } }
+        ItemKind.TASK -> data.tasks.firstOrNull { it.id == id }?.let { t -> { NotesStore.deleteTask(id); gone("Eliminata") { NotesStore.restoreTask(t) } } }
         ItemKind.PARCEL -> data.parcels.firstOrNull { it.id == id }?.let { p -> { NotesStore.deleteParcel(id); gone("Pacco eliminato") { NotesStore.restoreParcel(p) } } }
         ItemKind.HABIT -> data.habits.firstOrNull { it.id == id }?.let { h -> { NotesStore.deleteHabit(id); gone("Abitudine eliminata") { NotesStore.restoreHabit(h) } } }
     }
@@ -304,7 +304,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         // Gli appunti fissi dell'abitudine (idea 24, 2026-11-23): la scheda della palestra sotto mano quando la spunti.
         if (kind == ItemKind.HABIT) AttachedNotesBlock(com.platinum20.dashboard.notes.AttachedNotes.habit(id), detail.title)
         if (kind == ItemKind.TASK) data.tasks.firstOrNull { it.id == id }?.let { t ->
-            AppuntiCard("task-$id-notes", t.notes, "Appunti", detail.title, onCommit = { NotesStore.setTaskNotes(id, it) })
+            AppuntiCard("task-$id-notes", t.notes, "Note", detail.title, onCommit = { NotesStore.setTaskNotes(id, it) })
         }
         // Le note che citano questa cosa con "@" (2026-11-23).
         CitedIn(listOf(com.platinum20.dashboard.notes.NoteFormat.APP_LINK + com.platinum20.dashboard.Routes.noteItem(kind, id)), Modifier.padding(top = 12.dp))

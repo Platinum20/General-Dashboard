@@ -254,7 +254,7 @@ class BriefingTest {
         // Niente righe di soldi.
         assertFalse(card.any { it.contains("Budget") || it.contains("Spese") })
         val widget = build(card = false).map { it.text }
-        assertTrue(widget.contains("2 promemoria entro stasera"))
+        assertTrue(widget.contains("2 cose da fare entro stasera"))
         assertFalse(widget.contains("Alle 18:00: Palestra"))
     }
 

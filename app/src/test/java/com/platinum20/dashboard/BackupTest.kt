@@ -68,7 +68,7 @@ class BackupTest {
     }
 
     @Test fun riepilogo() {
-        assertEquals("2 promemoria, 1 abitudine, 1 data", Backup.summary(data))
+        assertEquals("2 cose da fare, 1 abitudine, 1 data", Backup.summary(data))
         assertEquals("Nessun dato", Backup.summary(NotesData()))
     }
 

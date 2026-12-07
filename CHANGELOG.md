@@ -1,10 +1,16 @@
 # Changelog
 
-## 1.705.0
+## 1.706.0
 **Un evento nuovo si vede subito**
 - Metti un evento col «+» e compare subito in Agenda e in Home, senza uscire e rientrare
 - Lo stesso per gli eventi cambiati o eliminati, e per quelli che arrivano dal calendario del telefono
 - Anche i widget Oggi e Calendario si aggiornano da soli
+
+## 1.705.0
+**Un nome per ogni cosa**
+- «Promemoria» non c'è più: una cosa da fare si chiama «Da fare» con o senza data (fumetti, schede, Cerca, Annulla, scorciatoie, notifiche)
+- Il blocco attaccato a eventi, turni, treni, abitudini e cose da fare ora si chiama «Note»; «Appunti» resta solo la card della Home
+- La Guida usa i nomi nuovi
 
 ## 1.704.0
 **Pagine che si comportano uguale**

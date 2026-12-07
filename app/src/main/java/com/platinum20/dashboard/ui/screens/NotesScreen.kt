@@ -328,7 +328,7 @@ fun NotesScreen(
             top = inner.calculateTopPadding() + 12.dp,
             bottom = bottomPadding.calculateBottomPadding() + 24.dp,
         )
-        val onTaskDeleted: (TaskItem) -> Unit = { offerUndo(listOf(it), "Promemoria eliminato") }
+        val onTaskDeleted: (TaskItem) -> Unit = { offerUndo(listOf(it), "Eliminata") }
         val done = data.tasks.filter { it.done }
         val today = LocalDate.now()
         // Le cose senza scadenza (da fare, note, foto, cose salvate) non stanno qui: sono in fondo alla card

@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v17"
+    private const val GUIDE_V2_KEY = "guide_v18"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -259,7 +259,7 @@ object ExampleNotes {
         """.trimIndent()
         val agenda = """
             ${GuidePage.AGENDA.title}
-            Un calendario solo per tutto: eventi del telefono, turni, treni, voli, promemoria con data, compleanni e pacchi.
+            Un calendario solo per tutto: eventi del telefono, turni, treni, voli, cose da fare con la data, compleanni e pacchi.
             ## Come si legge
             - La linea a sinistra è il tempo, il segno {b:blu} è **adesso**
             - Sotto OGGI c'è tutto quello di oggi, anche quello già finito, in ordine di ora
@@ -280,20 +280,20 @@ object ExampleNotes {
             | pallino {r:rosso} | due cose nello stesso momento |
             | libero | nelle settimane di turni, il giorno senza turno |
             | ritorno | il treno di andata sa quando torni |
-            | Appunti | ci sono note attaccate a quell'evento |
+            | Note | ci sono note attaccate a quell'evento |
             ## Le pillole
             - «Oggi ↑» o «Oggi ↓» compare quando ti allontani: un tocco e torni a oggi
             - «↑ 2 nuove» quando arriva qualcosa sopra lo schermo
             ## Tieni premuto una riga
             Il fumetto cambia con quello che è:
-            - Promemoria: Fatto, Importante, Rimanda a domani, Apri, Condividi, Elimina
+            - Da fare con la data: Fatto, Importante, Rimanda a domani, Apri, Condividi, Elimina
             - Pacco: Traccia la spedizione (dentro Canvas), Segna consegnato
             - Evento: Apri, Biglietto, Condividi, Elimina
             ## La pagina di un evento
-            In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Appunti**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
+            In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Note**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
             > Per esempio "portare il caricabatterie" sul treno di domani mattina.
             Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla».
-            > Turni, viaggi, inviti di altri e calendari di sola lettura si leggono e basta: si scrive solo negli Appunti (sugli inviti anche l'avviso).
+            > Turni, viaggi, inviti di altri e calendari di sola lettura si leggono e basta: si scrive solo nelle Note (sugli inviti anche l'avviso).
             ## Treni e viaggi
             Le mail di viaggio diventano un evento solo: «Treno per Roma», con carrozza e posto. Per i treni il ritardo arriva dal vivo, in arancione, con il binario. Prima di partire c'è la notifica che segue il viaggio fermata per fermata.
             ## Compila da solo
@@ -376,7 +376,7 @@ object ExampleNotes {
             appendLine("| Duplica, Archivia | una copia nuova, o fuori dalla card |")
             appendLine("‖ **Condividi**: PDF, copia, manda a qualcuno ‖ **Togli le fatte**: via le spunte già fatte ‖")
             appendLine("## Note attaccate")
-            appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Appunti, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
+            appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Note, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
             appendLine("[x] Una lista con tutte le spunte fatte non finisce in Appunti")
             appendLine("[x] Una con voci aperte sì, e da lì si spunta senza aprirla")
             appendLine(back(ids))
@@ -512,7 +512,7 @@ object ExampleNotes {
             | Notifica | Quando |
             | del mattino | all'ora che scegli: meteo, la giornata e le cose da fare |
             | sta per piovere | dalle 7 alle 23, quando la pioggia è vicina |
-            | promemoria | all'ora dell'avviso, con Fatto e Rimanda |
+            | da fare con la data | all'ora dell'avviso, con Fatto e Rimanda |
             | abitudine | all'ora del suo promemoria |
             | viaggio dal vivo | prima e durante un treno o un volo, con ritardo e fermate |
             | turno dal vivo | prima e durante il turno |
@@ -538,8 +538,8 @@ object ExampleNotes {
             | Scrivi | scrivi o detta al volo, come il + |
             Ogni riga di un widget apre la cosa giusta dentro Canvas.
             ## Le scorciatoie
-            - Tieni premuta l'icona di Canvas: **Promemoria** e **Nota**
-            - Nella tendina in alto, le impostazioni rapide: «Promemoria al volo» e «Nota Canvas»
+            - Tieni premuta l'icona di Canvas: **Da fare** e **Nota**
+            - Nella tendina in alto, le impostazioni rapide: «Da fare al volo» e «Nota Canvas»
             - Da qualsiasi app, Condividi › **Salva in Canvas**: un testo, un link o una foto finiscono dove servono
             ${back(ids)}
             #guida

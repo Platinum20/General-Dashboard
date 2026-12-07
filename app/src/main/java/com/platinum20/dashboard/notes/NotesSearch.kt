@@ -5,7 +5,7 @@ import java.text.Normalizer
 
 /** Dove sta un risultato della ricerca, nell'ordine in cui compaiono i gruppi. */
 enum class SearchKind(val label: String) {
-    TASK("Promemoria"),
+    TASK("Da fare"),
     NOTE("Note"),
     PARCEL("Pacchi"),
     DATE("Date"),
