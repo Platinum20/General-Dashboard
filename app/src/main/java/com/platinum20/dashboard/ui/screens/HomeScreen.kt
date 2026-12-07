@@ -514,7 +514,7 @@ private fun WeatherCard(
     val inApp = LocalInAppNav.current
     val context = LocalContext.current
     // "Adesso" è l'unico blocco colorato della pagina (colore del tema, Material You compreso): l'occhio parte da qui.
-    CanvasCard(
+    HeroCard(
         onClick = { if (forecast != null) onClick() else if (!hasPermission) onRequestPermission() else onRetry() },
         // Tenendo premuto, le azioni del meteo (regola del tocco lungo, revisione Meteo 2026-11-22).
         onLongClick = {
@@ -527,14 +527,8 @@ private fun WeatherCard(
                 Slot.open(onClick),
             )
         },
-        // Pieno con una sfumatura (1.646, A+B): il colore resta quello del tema, il vetro attorno lo fa risaltare.
-        modifier = Modifier.fillMaxWidth().sharedItem(SharedKeys.WEATHER, rounded = true)
-            .background(heroBrush(MaterialTheme.colorScheme.primaryContainer), MaterialTheme.shapes.extraLarge).bouncyPress(0.98f),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
+        // Il blocco colorato uguale in ogni pagina ([HeroCard], revisione congrua 10 A).
+        modifier = Modifier.sharedItem(SharedKeys.WEATHER, rounded = true),
     ) {
         // Una riga sola, niente ore (Antonio, 2026-11-22, scelta C): le ore si leggono aprendo la pagina.
         WeatherSummary(state, hasPermission, onRequestPermission, onRetry, alone = briefing.isEmpty())

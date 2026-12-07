@@ -716,16 +716,8 @@ internal fun SettingsBlock(title: String, content: @Composable () -> Unit) {
 /** La card in fondo: l'app, la sua versione e le novità. */
 @Composable
 private fun AppHero(onClick: () -> Unit) {
-    CanvasCard(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+    HeroCard(onClick = onClick) {
+        Row(Modifier.padding(HERO_PAD), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
                     .size(52.dp)

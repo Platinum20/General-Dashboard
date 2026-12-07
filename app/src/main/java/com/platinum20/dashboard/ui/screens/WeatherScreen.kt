@@ -119,15 +119,8 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
         // Mentre cerca (1.357): la forma del blocco colorato e delle righe, come in Adesso, invece della rotella.
         if (forecast == null && state.loading) {
             Column(Modifier.fillMaxSize().padding(inner).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                CanvasCard(
-                    shape = MaterialTheme.shapes.extraLarge,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = androidx.compose.material3.CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                ) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HeroCard {
+                    Column(Modifier.padding(HERO_PAD), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Placeholder(110.dp, 10.dp)
                         Placeholder(84.dp, 34.dp)
                         Placeholder(150.dp, 12.dp)
@@ -186,19 +179,12 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
             }
             item {
                 // Lo stesso blocco colorato di "Adesso" in Oggi: chi tocca la card ritrova la stessa cosa.
-                CanvasCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = androidx.compose.material3.CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                ) {
+                HeroCard {
                     WeatherNowHeader(forecast, state.loading)
                     // La pioggia sta dentro l'eroe (punto 45): un solo blocco colorato, la stessa frase di Adesso.
                     forecast.rainAlert?.let { alert -> HeroRainLine(alert) }
                     // La curva delle prossime 24 ore con massima, minima e pioggia (1.528 scelta B, numeri 2026-11-22).
-                    TempCurve(forecast, Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp))
+                    TempCurve(forecast, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp))
                 }
             }
             // Prima i giorni, poi i dettagli come tessere (1.528, scelta B): la pagina sta quasi in uno schermo.
@@ -245,7 +231,7 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
 @Composable
 private fun HeroRainLine(alert: String) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.Umbrella, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -397,7 +383,7 @@ internal fun WeatherNowHeader(forecast: Forecast, loading: Boolean) {
 internal fun WeatherNowCompact(forecast: Forecast, loading: Boolean, bottom: Dp = 6.dp) {
     val content = LocalContentColor.current
     Row(
-        modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = bottom),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = bottom),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

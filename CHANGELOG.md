@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.718.0
+**Un blocco colorato uguale in ogni pagina**
+- Adesso, Meteo, il Quando di eventi e promemoria, Aggiornamenti e la card dell'app nelle Impostazioni hanno la stessa forma: stessi angoli, stessa sfumatura, stessi margini
+- Aggiornamenti: un errore lo dice il titolo, il blocco resta del colore del tema
+- Nei video tornano indietro · play · avanti in mezzo, nello stesso ordine della musica (il doppio tocco sui lati salta sempre di 10 secondi)
+- Col testo grande del telefono i nomi di sezioni, card, righe e righe di stato vanno a capo una volta invece di tagliarsi
+
 ## 1.717.0
 **Una card Media in Home**
 - Media, Musica e Video sono una card sola: in cima quello che suona o da dove riprendere, sotto la fila Musica e la fila Video
