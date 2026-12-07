@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.713.0
+
+**Il colore degli eventi si cambia dal pallino**
+
+- Nella pagina di un evento tocchi il pallino colorato davanti al titolo: si apre il fumetto con i colori
+- Scegli un colore e l'evento lo prende ovunque, anche in Google Calendar; ritocchi quello acceso e torna del colore del suo calendario
+- La Guida di Canvas lo spiega nella pagina dell'Agenda
+
 ## 1.712.0
 **Le card della Home si somigliano, e cambiano ordine con l'ora**
 - La mattina Adesso, Agenda e Appunti salgono in cima, la sera la musica, i video e le News; di giorno resta il tuo ordine (le card sono sempre le stesse)

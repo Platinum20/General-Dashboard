@@ -32,6 +32,10 @@ data class EventDetail(
     /** Chi ha creato l'evento e di chi è il calendario: se sono diversi è un invito ([EventEdits.invited]). */
     val organizer: String = "",
     val owner: String = "",
+    /** Il colore dato al solo evento (0 = quello del calendario) e la sua chiave: il pallino nella pagina li cambia. */
+    val eventColor: Int = 0,
+    val colorKey: String? = null,
+    val accountName: String = "",
 )
 
 data class CalendarInfo(

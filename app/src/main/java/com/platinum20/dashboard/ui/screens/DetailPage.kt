@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Column
@@ -211,12 +213,32 @@ internal fun rememberBackLabel(): String? {
 
 /** Il titolo grande col pallino colorato davanti (il colore del calendario, o del tipo). */
 @Composable
-fun DetailTitle(title: String, dot: Color) {
+fun DetailTitle(title: String, dot: Color, onDot: (() -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
-        Spacer(Modifier.width(12.dp))
+        TitleDot(dot, onDot)
         // Il colore scritto: senza, fuori da una Surface il titolo veniva nero sul fondo scuro.
         Text(title.ifBlank { "(Senza titolo)" }, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/**
+ * Il pallino davanti al titolo e lo spazio dopo, insieme: con [onDot] tutto quel pezzo si tocca (Antonio 2026-12-06:
+ * "cambiare colore agli eventi cliccando sul pallino"), così il dito lo prende senza spostare il titolo.
+ */
+@Composable
+private fun TitleDot(dot: Color, onDot: (() -> Unit)?) {
+    Box(
+        Modifier
+            .width(22.dp)
+            .height(32.dp)
+            .then(
+                if (onDot == null) Modifier
+                else Modifier.bouncyPress(0.9f).clickable(onClickLabel = "Cambia colore", onClick = onDot)
+                    .semantics { contentDescription = "Colore" },
+            ),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
     }
 }
 
@@ -262,7 +284,7 @@ fun DetailMissing(icon: ImageVector, text: String) {
  * da solo mezzo secondo dopo l'ultima lettera; vuoto non si salva.
  */
 @Composable
-fun EditableDetailTitle(key: Any, value: String, dot: Color, sharedKey: String? = null, onCommit: (String) -> Unit) {
+fun EditableDetailTitle(key: Any, value: String, dot: Color, sharedKey: String? = null, onDot: (() -> Unit)? = null, onCommit: (String) -> Unit) {
     var text by androidx.compose.runtime.saveable.rememberSaveable(key) { androidx.compose.runtime.mutableStateOf(value) }
     val commit by androidx.compose.runtime.rememberUpdatedState(onCommit)
     // La lista da cui si è aperta la scheda, letta una volta: tornando indietro il titolo vola nella stessa riga.
@@ -272,8 +294,7 @@ fun EditableDetailTitle(key: Any, value: String, dot: Color, sharedKey: String? 
         if (text.isNotBlank() && text.trim() != value.trim()) commit(text.trim())
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
-        Spacer(Modifier.width(12.dp))
+        TitleDot(dot, onDot)
         androidx.compose.foundation.text.BasicTextField(
             value = text,
             onValueChange = { text = it },
