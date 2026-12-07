@@ -252,7 +252,7 @@ private fun TitleDot(dot: Color, onDot: (() -> Unit)?) {
 val DetailRowPad: Modifier = Modifier.fillMaxWidth().heightIn(min = RowSize.COMPACT.min)
     // Il contenuto più basso dell'altezza minima sta in mezzo, non in alto (foto di Antonio, 7 dic: icone e testo alti).
     .wrapContentHeight(Alignment.CenterVertically)
-    .padding(horizontal = RowSpec.H_PAD, vertical = 12.dp)
+    .padding(start = RowSpec.LEAD_PAD, end = RowSpec.H_PAD, top = 12.dp, bottom = 12.dp)
 
 /**
  * L'icona a sinistra di una riga della scheda, nella colonna della riga Canvas, centrata sulla PRIMA riga di testo

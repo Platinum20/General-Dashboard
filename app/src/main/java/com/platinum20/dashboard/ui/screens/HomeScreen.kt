@@ -611,7 +611,7 @@ private fun BriefRow(line: BriefLine, onAction: () -> Unit, onClick: () -> Unit)
             .clickable(enabled = line.kind != BriefKind.FREE, onClick = onClick)
             // Le misure della riga compatta di Canvas (giro 2, 8): stesso margine, colonna e spazio delle altre liste.
             .heightIn(min = 44.dp)
-            .padding(start = RowSpec.H_PAD, end = if (line.action != null) 12.dp else RowSpec.H_PAD, top = RowSize.COMPACT.vertical, bottom = RowSize.COMPACT.vertical),
+            .padding(start = RowSpec.LEAD_PAD, end = if (line.action != null) 12.dp else RowSpec.H_PAD, top = RowSize.COMPACT.vertical, bottom = RowSize.COMPACT.vertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(RowSpec.LEAD), contentAlignment = Alignment.Center) {
