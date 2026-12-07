@@ -99,9 +99,45 @@ object EventFacts {
         if (rrule.uppercase().contains("INTERVAL=") && !rrule.uppercase().contains("INTERVAL=1")) return null
         val z = if (allDay) ZoneOffset.UTC else zone
         val years = Instant.ofEpochMilli(begin).atZone(z).year - Instant.ofEpochMilli(firstBegin).atZone(z).year
-        if (years !in 1..120) return null
-        return if (birthday.containsMatchIn(title)) "compie $years anni" else "$years° anniversario"
+        // Da 2 in su, come per le vecchie date: una serie cominciata l'anno scorso di solito non sa l'anno vero
+        // (un compleanno salvato senza anno «compieva 1 anni»). L'anno si scrive nella pagina dell'evento.
+        if (years !in 2..120) return null
+        return when {
+            isMine(title) -> "compi $years anni"
+            birthday.containsMatchIn(title) -> "compie $years anni"
+            else -> "$years° anniversario"
+        }
     }
+
+    /** Un compleanno o un anniversario: tutto il giorno e ogni anno. Nella sua pagina si scrive l'anno vero. */
+    fun isYearly(rrule: String, allDay: Boolean): Boolean = allDay && rrule.uppercase().contains("FREQ=YEARLY")
+
+    /**
+     * Il proprio compleanno: Google lo mette come «Buon compleanno!» (Antonio, 2026-12-07: "si riferisce a me,
+     * quindi compi, non compie"); anche «il mio compleanno».
+     */
+    fun isMine(title: String): Boolean = mine.containsMatchIn(title.trim())
+
+    private val mine = Regex("^(?:buon compleanno|happy birthday)\\b|\\b(?:mio compleanno|my birthday)\\b", RegexOption.IGNORE_CASE)
+
+    /** Un compleanno (non un anniversario), dal titolo: cambia le parole della riga dell'anno. */
+    fun isBirthday(title: String): Boolean = birthday.containsMatchIn(title)
+
+    /** L'anno vero della serie, se si sa: almeno due anni prima di [begin] (vedi [anniversary]). */
+    fun knownYear(firstBegin: Long, begin: Long): Int? {
+        if (firstBegin <= 0L) return null
+        val first = Instant.ofEpochMilli(firstBegin).atZone(ZoneOffset.UTC).year
+        return first.takeIf { it <= Instant.ofEpochMilli(begin).atZone(ZoneOffset.UTC).year - 2 }
+    }
+
+    /** L'anno scritto nella pagina: 4 cifre, non nel futuro e non prima del 1900; null se non va. */
+    fun parseYear(text: String, today: java.time.LocalDate): Int? =
+        text.trim().takeIf { it.length == 4 }?.toIntOrNull()?.takeIf { it in 1900..today.year }
+
+    /** Il nuovo inizio della serie (tutto il giorno, UTC): stesso giorno e mese, nell'anno [year]. */
+    fun startInYear(firstBegin: Long, year: Int): Long =
+        Instant.ofEpochMilli(firstBegin).atZone(ZoneOffset.UTC).toLocalDate().withYear(year)
+            .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
     private val birthday = Regex("compleanno|birthday|\\bcompie\\b", RegexOption.IGNORE_CASE)
 

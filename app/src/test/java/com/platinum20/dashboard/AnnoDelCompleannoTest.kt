@@ -1,0 +1,46 @@
+package com.platinum20.dashboard
+
+import com.platinum20.dashboard.calendar.EventFacts
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+class AnnoDelCompleannoTest {
+    private val zone = ZoneId.of("Europe/Rome")
+    private fun day(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    @Test
+    fun senzaLAnnoVeroNonDiceUnAnno() {
+        // Il compleanno di Sara salvato senza anno: la serie parte dal 2027, nel 2028 non «compie 1 anni».
+        assertNull(EventFacts.anniversary("Compleanno di Sara", "FREQ=YEARLY", day(2027, 3, 9), day(2028, 3, 9), true, zone))
+        assertNull(EventFacts.anniversary("Anniversario con Sara", "FREQ=YEARLY", day(2027, 1, 1), day(2028, 1, 1), true, zone))
+        assertNull(EventFacts.knownYear(day(2027, 3, 9), day(2028, 3, 9)))
+    }
+
+    @Test
+    fun ilMioCompleannoDiceCompi() {
+        assertEquals("compi 29 anni", EventFacts.anniversary("Buon compleanno!", "FREQ=YEARLY", day(1999, 1, 29), day(2028, 1, 29), true, zone))
+        assertEquals("compie 31 anni", EventFacts.anniversary("Compleanno di Sara", "FREQ=YEARLY", day(1997, 3, 9), day(2028, 3, 9), true, zone))
+        assertTrue(EventFacts.isMine("Il mio compleanno"))
+        assertFalse(EventFacts.isMine("Compleanno di Sara"))
+    }
+
+    @Test
+    fun lAnnoScrittoSpostaLInizioDellaSerie() {
+        val today = LocalDate.of(2026, 12, 7)
+        assertEquals(1997, EventFacts.parseYear(" 1997 ", today))
+        assertNull(EventFacts.parseYear("97", today))
+        assertNull(EventFacts.parseYear("2030", today))
+        assertEquals(day(1997, 3, 9), EventFacts.startInYear(day(2027, 3, 9), 1997))
+        // Il 29 febbraio in un anno non bisestile diventa il 28.
+        assertEquals(day(1999, 2, 28), EventFacts.startInYear(day(2028, 2, 29), 1999))
+        assertEquals(1997, EventFacts.knownYear(day(1997, 3, 9), day(2028, 3, 9)))
+        assertTrue(EventFacts.isYearly("FREQ=YEARLY", true))
+        assertFalse(EventFacts.isYearly("FREQ=YEARLY", false))
+    }
+}
