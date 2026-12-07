@@ -57,7 +57,8 @@ object PromemoriaMove {
         val r = t.repeat ?: return saved
         val next = t.nextAt(today, zone) ?: saved
         val first = t.firstYear
-        return if (r == Repeat.YEARLY && first != null && first < next.year) next.withYear(first) else next
+        // Come [TaskItem.yearsAtNext]: con l'anno corrente o quello prima l'anno vero non si sa.
+        return if (r == Repeat.YEARLY && first != null && first <= next.year - 2) next.withYear(first) else next
     }
 
     /** I campi dell'evento nuovo, come li vuole il provider (con la regola DURATION, senza DTEND). */
