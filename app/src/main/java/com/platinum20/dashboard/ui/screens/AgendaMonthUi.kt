@@ -265,7 +265,7 @@ internal fun showMonthDay(
     ActionBubble.source = "day:${day.toEpochDay()}"
     ActionBubble.show(
         BubbleHead("Giorno", name),
-        *(rows.map { (_, item) -> act(BubbleGroup.VAI, monthRowIcon(item.row), item.text, item.detail) { openRow(item.row) }.copy(lead = item.lead) } +
+        *(rows.map { (_, item) -> act(BubbleGroup.VAI, monthRowIcon(item.row), item.text, item.detail) { openRow(item.row) } } +
             listOfNotNull(
                 add?.let {
                     act(BubbleGroup.CREA, Icons.Outlined.Add, "Aggiungi in questo giorno", "Il + con la data già scritta") {

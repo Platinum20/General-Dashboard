@@ -110,8 +110,6 @@ internal data class BubbleAction(
     val stay: Boolean = false,
     /** Sotto la barra, sempre: cosa porta via con sé (Elimina, idea R3-30). */
     val also: String? = null,
-    /** Al posto dell'icona, l'ora della cosa («9:30»), come nelle righe dell'Agenda (revisione congrua 44). */
-    val lead: String? = null,
     val onClick: () -> Unit = {},
 )
 
@@ -371,7 +369,6 @@ internal fun BoxScope.ActionBubbleLayer() {
             Appear(i) {
                 BubbleRow(
                     a.icon, a.title, a.detail, a.danger,
-                    lead = a.lead,
                     onLongClick = a.onLongClick?.let { long -> { haptic(Haptic.LONG_PRESS); long() } },
                 ) { run(a) }
             }

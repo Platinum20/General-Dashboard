@@ -23,7 +23,7 @@ internal data class MonthItem(
     val row: DueRow,
     /** Il nome nella casella ([monthShort]): corto, la parte che dice qualcosa. Nella bolla resta [text]. */
     val short: String = text,
-    /** L'ora a sinistra nella bolla, come nella lista (revisione congrua 44); null = l'icona. */
+    /** L'ora d'inizio, per il testo condiviso; nella bolla a sinistra c'è sempre l'icona. */
     val lead: String? = null,
 )
 
@@ -144,16 +144,18 @@ internal fun monthRange(days: List<LocalDate>, today: LocalDate, loadedFrom: Loc
 }
 
 /**
- * La riga sotto nella bolla, come nella lista (revisione congrua 44): l'ora d'inizio sta a sinistra ([monthLead]),
- * qui «fino alle 23:00» e quello che la lista scrive sotto il nome; «Tutto il giorno» se non c'è altro.
+ * La riga sotto nella bolla: a sinistra c'è l'icona (Antonio, 2026-12-07: «qua voglio icone, non orario di inizio»),
+ * quindi l'ora sta qui, «10:00–11:00», poi quello che la lista scrive sotto il nome; «Tutto il giorno» se non c'è altro.
  */
 internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): String {
     val hour = DateTimeFormatter.ofPattern("H:mm")
-    val until = row.event?.takeIf { !it.allDay && it.end > it.begin }?.let { "fino alle " + Instant.ofEpochMilli(it.end).atZone(zone).format(hour) }
-    return listOfNotNull(until, entry.detail).joinToString(" · ").ifEmpty { if (monthLead(entry, row, zone) != null) "" else "Tutto il giorno" }
+    val start = monthLead(entry, row, zone)
+    val end = row.event?.takeIf { !it.allDay && it.end > it.begin }?.let { Instant.ofEpochMilli(it.end).atZone(zone).format(hour) }
+    val time = start?.let { if (end != null && end != it) "$it–$end" else it }
+    return listOfNotNull(time, entry.detail?.takeIf { it.isNotBlank() }).joinToString(" · ").ifEmpty { "Tutto il giorno" }
 }
 
-/** L'ora d'inizio, a sinistra della riga nella bolla del giorno; null per le cose senza ora. */
+/** L'ora d'inizio (riga sotto nella bolla, testo condiviso); null per le cose senza ora. */
 internal fun monthLead(entry: TimelineEntry, row: DueRow, zone: ZoneId): String? =
     row.event?.takeIf { !it.allDay }?.let { Instant.ofEpochMilli(it.begin).atZone(zone).format(DateTimeFormatter.ofPattern("H:mm")) } ?: entry.time
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.720.0
+**Icone a sinistra nei fumetti, l'ora sotto il nome**
+- Nel fumetto del giorno (vista mese dell'Agenda) a sinistra c'è l'icona della cosa (evento, treno, turno, pacco…), non più l'ora d'inizio
+- L'ora sta nella riga sotto il nome, «10:00–11:00»
+- Lo stesso nel fumetto delle abitudini di oggi: l'ora del promemoria va sotto il nome
+
 ## 1.718.0
 **Un blocco colorato uguale in ogni pagina**
 - Adesso, Meteo, il Quando di eventi e promemoria, Aggiornamenti e la card dell'app nelle Impostazioni hanno la stessa forma: stessi angoli, stessa sfumatura, stessi margini
