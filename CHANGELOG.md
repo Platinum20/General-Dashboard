@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.745.0
+**WindTre non resta più fermo per giorni**
+- Se l'area clienti di WindTre chiude la sessione senza mostrare il modulo d'accesso, Canvas ora se ne accorge: quando WindTre rifiuta le chiamate, o dopo tre riletture di fila a vuoto con dati più vecchi di 12 ore
+- A quel punto la card dice «Accesso scaduto · Rientra» e Canvas riprova a rientrare da sola senza la sessione vecchia (sempre al massimo un codice per mail ogni 12 ore)
+
 ## 1.744.0
 **Gli anni giusti nei compleanni**
 - Un compleanno o un anniversario salvato senza l'anno non dice più «compie 1 anni»: senza anno non dice niente
