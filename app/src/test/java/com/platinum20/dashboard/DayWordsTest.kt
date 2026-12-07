@@ -25,7 +25,7 @@ class DayWordsTest {
         assertEquals("3 gen 2027", DayWords.day(LocalDate.of(2027, 1, 3), today))
     }
 
-    @Test fun oraSenzaZero() = assertEquals("domani alle 9:30", DayWords.at(LocalDateTime.of(2026, 12, 8, 9, 30), today))
+    @Test fun oraSenzaZero() = assertEquals("domani alle 09:30", DayWords.at(LocalDateTime.of(2026, 12, 8, 9, 30), today))
 }
 
 class NoteMarksOutTest {

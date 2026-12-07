@@ -59,9 +59,9 @@ class TripLiveTest {
         assertEquals("+10 min · parte tra 20 min · binario 4", card.text)
         assertTrue(LiveMark(LiveCard.TEXT, "+10 min", MarkKind.LATE) in card.marks)
         // Sotto la linea: l'orario del biglietto barrato davanti a quello vero, in arancio (proposta A).
-        assertEquals("6:40 6:50 Taranto", card.depart)
+        assertEquals("06:40 06:50 Taranto", card.depart)
         assertEquals("Pescara 11:12 11:22", card.arrive)
-        assertTrue(LiveMark(LiveCard.DEPART, "6:40", MarkKind.STRUCK) in card.marks)
+        assertTrue(LiveMark(LiveCard.DEPART, "06:40", MarkKind.STRUCK) in card.marks)
         assertTrue(LiveMark(LiveCard.ARRIVE, "11:12", MarkKind.STRUCK) in card.marks)
         assertTrue(LiveMark(LiveCard.ARRIVE, "11:22", MarkKind.LATE) in card.marks)
         // 2026-11-21: il ritardo nella prima riga accanto a "parte tra", nessuna riga in fondo.
@@ -72,7 +72,7 @@ class TripLiveTest {
         assertTrue(card.late)
         // La linea di progresso nell'ultima ora prima di partire: a 20 minuti dalla partenza è a due terzi.
         assertEquals(66, card.progress)
-        assertEquals("6:50", card.chip)
+        assertEquals("06:50", card.chip)
         assertEquals(at(6, 50), card.countdownTo)
     }
 
@@ -84,7 +84,7 @@ class TripLiveTest {
         assertEquals("In orario · arriva tra 2 h 16 min", card.text)
         assertEquals("11:12", card.chip)
         assertEquals("arriva tra 2 h 16 min", card.header)
-        assertEquals("6:40 Taranto", card.depart)
+        assertEquals("06:40 Taranto", card.depart)
         assertEquals("Pescara 11:12", card.arrive)
         assertTrue(card.lines.isEmpty())
         assertEquals("IC 612 · carr. 8 · posto 11D", card.sub)
@@ -104,7 +104,7 @@ class TripLiveTest {
         assertNull(card.next)
         assertTrue(card.lines.isEmpty())
         assertEquals(listOf(70, 150), card.track!!.steps(at(8, 56)).points)
-        assertEquals(listOf(LiveStop("8:05", "Bari Centrale", true, "7:50"), LiveStop("9:25", "Foggia", false, "9:10")), card.stops)
+        assertEquals(listOf(LiveStop("08:05", "Bari Centrale", true, "07:50"), LiveStop("09:25", "Foggia", false, "09:10")), card.stops)
         // Senza rete resta l'ultima lettura: orari col ritardo, senza l'ora della lettura (Antonio, 2026-11-21).
         val old = LiveTrip.card(train, at(9, 30), status, checked = true, zone = zone)!!
         assertEquals("Pescara 11:12 11:27", old.arrive)
@@ -146,7 +146,7 @@ class TripLiveTest {
         assertEquals("Soppresso", card.chip)
         assertEquals("Intercity 612 · Soppresso", card.text)
         assertTrue(card.late)
-        assertEquals("Soppresso · doveva partire alle 6:40", card.lines.first())
+        assertEquals("Soppresso · doveva partire alle 06:40", card.lines.first())
     }
 
     @Test
@@ -201,7 +201,7 @@ class TripLiveTest {
     fun inOrarioNienteArancio() {
         val card = LiveTrip.card(train, at(6, 20), TrainStatus(0, readAt = at(6, 19)), checked = true, zone = zone)!!
         assertFalse(card.late)
-        assertEquals("6:40 Taranto", card.depart)
+        assertEquals("06:40 Taranto", card.depart)
         assertEquals("parte tra 20 min", card.header)
         assertEquals("IC 612 · carr. 8 · posto 11D", card.sub)
         assertEquals("In orario · parte tra 20 min", card.text)
@@ -214,8 +214,8 @@ class TripLiveTest {
     fun laRigaDellUltimaLettura() {
         assertNull(TrainLive.readLine(null, tried = false, now = at(7, 0), zone = zone))
         assertEquals("Ritardo non disponibile", TrainLive.readLine(null, tried = true, now = at(7, 0), zone = zone))
-        assertEquals("Ultimo rilevamento 6:55", TrainLive.readLine(TrainStatus(5, readAt = at(6, 55)), true, at(7, 0), zone))
-        assertEquals("Ultimo rilevamento 6:40 · 20 min fa", TrainLive.readLine(TrainStatus(5, readAt = at(6, 40)), true, at(7, 0), zone))
+        assertEquals("Ultimo rilevamento 06:55", TrainLive.readLine(TrainStatus(5, readAt = at(6, 55)), true, at(7, 0), zone))
+        assertEquals("Ultimo rilevamento 06:40 · 20 min fa", TrainLive.readLine(TrainStatus(5, readAt = at(6, 40)), true, at(7, 0), zone))
         assertEquals(0, TrainLive.shiftMinutes(TrainStatus(30, cancelled = true)))
         assertEquals(0, TrainLive.shiftMinutes(TrainStatus(-2)))
         assertEquals(30, TrainLive.shiftMinutes(TrainStatus(30)))

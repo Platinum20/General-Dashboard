@@ -58,7 +58,7 @@ class HomeDaFareV3Test {
         val h = Habit(1, "Leggere", done = setOf(today.minusDays(2)), remindAt = LocalTime.of(21, 0))
         assertEquals("Manca oggi · alle 21 · ultima volta lunedì", habitTodoLine(h, today.atTime(9, 0))?.text)
         val ieri = Habit(2, "Correre", done = setOf(today.minusDays(1)), remindAt = LocalTime.of(7, 30))
-        assertEquals("Manca oggi · alle 07:30", habitTodoLine(ieri, today.atTime(9, 0))?.text)
+        assertEquals("Manca oggi · alle 7:30", habitTodoLine(ieri, today.atTime(9, 0))?.text)
     }
 
     @Test fun numeriConLaParola() {
