@@ -52,10 +52,11 @@ internal data class DueRow(
     val endOf: Boolean = false,
 )
 
-/** La chiave del colore scelto per la riga: Da fare, pacchi, turni e viaggi (gli eventi lo tengono nel calendario). */
+/** La chiave del colore scelto per la riga: Da fare, pacchi, note, turni e viaggi (gli eventi lo tengono nel calendario). */
 internal fun itemColorKey(r: DueRow): String? = when {
     r.task != null -> com.platinum20.dashboard.notes.ItemColors.task(r.task.id)
     r.parcel != null -> com.platinum20.dashboard.notes.ItemColors.parcel(r.parcel.id)
+    r.note != null -> com.platinum20.dashboard.notes.ItemColors.note(r.note.id)
     r.event != null && (r.event.trip != null || r.event.eventId < -1) -> com.platinum20.dashboard.notes.ItemColors.event(r.event.eventId)
     else -> null
 }

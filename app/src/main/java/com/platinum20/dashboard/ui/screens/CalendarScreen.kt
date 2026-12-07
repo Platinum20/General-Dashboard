@@ -120,10 +120,11 @@ internal fun agendaDayTitle(day: LocalDate, today: LocalDate): String {
 internal fun eventColorActions(
     palette: List<com.platinum20.dashboard.calendar.EventColors.Choice>,
     now: com.platinum20.dashboard.calendar.EventColors.Choice?,
+    title: String = "Colore dell'evento",
     apply: (com.platinum20.dashboard.calendar.EventColors.Choice?) -> Unit,
 ): List<BubbleAction> = listOf(
     dots(
-        "Colore dell'evento",
+        title,
         *palette.map { c ->
             BubbleChip(c.name, selected = c == now, color = Color(c.argb)) { apply(com.platinum20.dashboard.calendar.EventColors.pick(now, c)) }
         }.toTypedArray(),

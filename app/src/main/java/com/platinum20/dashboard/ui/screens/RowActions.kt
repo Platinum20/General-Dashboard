@@ -233,6 +233,15 @@ internal fun showNoteBubble(context: android.content.Context, n: Note, openRoute
                 undo("Archiviata", Icons.Outlined.Archive) { NotesStore.toggleNoteArchive(n.id) }
             } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti negli appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n.id) },
             noteEmojiDots(n.id, n.emoji),
+            // Il colore della nota nell'Agenda (Antonio 2026-12-07: "qualunque cosa in agenda"): le note non hanno il
+            // pallino nella pagina (si aprono nell'editor), quindi qui, gli stessi 11 colori su una fila.
+            *com.platinum20.dashboard.notes.ItemColors.note(n.id).let { key ->
+                com.platinum20.dashboard.notes.ItemColors.init(context)
+                val now = com.platinum20.dashboard.calendar.EventColors.current(com.platinum20.dashboard.calendar.EventColors.DEFAULT, null, com.platinum20.dashboard.notes.ItemColors.of(key))
+                eventColorActions(com.platinum20.dashboard.calendar.EventColors.DEFAULT, now, title = "Colore in Agenda") { c ->
+                    com.platinum20.dashboard.notes.ItemColors.set(context, key, c?.argb)
+                }.toTypedArray()
+            },
             if (open) Slot.open { openRoute(Routes.noteEdit(n.id)) } else null,
             Slot.pin(n.pinned) { NotesStore.togglePin(n.id) },
             noteShare(context, n),
