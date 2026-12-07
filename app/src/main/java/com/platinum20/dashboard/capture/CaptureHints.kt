@@ -39,7 +39,7 @@ internal object CaptureHints {
     fun example(index: Int): String = examples[Math.floorMod(index, examples.size)]
 
     private val day = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN)
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
 
     /** "Evento · domani 9:00": in una riga sola, cosa diventerà. */
     fun summary(mode: CaptureMode, text: String, now: LocalDateTime = LocalDateTime.now()): String? {

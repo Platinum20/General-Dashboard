@@ -27,7 +27,7 @@ object ShiftLive {
     /** Quanto il riepilogo può ancora aggiornarsi col guadagno che Creators Pro segna dopo la fine. */
     const val DONE_MS = 12 * 60 * 60_000L
 
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
 
     fun phase(event: CalendarEvent, now: Long): ShiftPhase? {
         if (event.allDay || event.end <= event.begin) return null

@@ -40,7 +40,7 @@ object QuickAlarm {
     private const val PREFS = "quick_alarm"
     private const val KEY_AT = "at"
 
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
 
     /** Quando suona: fra [minutes] minuti da [now], al minuto pieno (niente secondi che spostano l'orario detto). */
     fun ringAt(now: Long, minutes: Int): Long = (now / 60_000L + minutes) * 60_000L

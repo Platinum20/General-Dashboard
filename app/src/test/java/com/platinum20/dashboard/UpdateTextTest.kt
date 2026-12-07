@@ -17,7 +17,7 @@ class UpdateTextTest {
 
     @Test fun controlloDiOggi() {
         val at = Instant.parse("2026-11-10T01:20:00Z").toEpochMilli()
-        assertEquals("Ultimo controllo alle 1:20 · controlla da sola ogni 15 min", UpdateText.checked(at, true, 15, now, zone))
+        assertEquals("Ultimo controllo alle 01:20 · controlla da sola ogni 15 min", UpdateText.checked(at, true, 15, now, zone))
     }
 
     @Test fun maiControllatoESpento() {
@@ -45,7 +45,7 @@ class UpdateTextTest {
     }
 
     @Test fun dataComeNelCalendario() {
-        assertEquals("oggi 4:17", UpdateText.releaseWhen("2026-11-10T04:17:00Z", now, zone))
+        assertEquals("oggi 04:17", UpdateText.releaseWhen("2026-11-10T04:17:00Z", now, zone))
         assertEquals("ieri 23:51", UpdateText.releaseWhen("2026-11-09T23:51:00Z", now, zone))
         assertEquals("3 nov", UpdateText.releaseWhen("2026-11-03T10:00:00Z", now, zone))
     }

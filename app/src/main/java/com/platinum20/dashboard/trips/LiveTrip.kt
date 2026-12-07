@@ -96,7 +96,7 @@ object LiveTrip {
     /** Quanto resta dopo l'arrivo, per vedere che sei arrivato. */
     const val AFTER_MS = 5 * 60_000L
 
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
 
     /** Da quanto prima compare per questo viaggio: un'ora il treno, tre il volo (al gate si arriva prima). */
     fun leadOf(event: CalendarEvent): Long = event.trip?.mode?.leadMs ?: LEAD_MS

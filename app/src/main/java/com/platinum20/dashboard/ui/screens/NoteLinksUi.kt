@@ -52,7 +52,7 @@ import java.util.Locale
  */
 
 private fun dayOf(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-private fun hm(ms: Long) = dayOf(ms).let { "%d:%02d".format(it.hour, it.minute) }
+private fun hm(ms: Long) = dayOf(ms).let { "%02d:%02d".format(it.hour, it.minute) }
 
 /** Una riga Canvas: icona a sinistra, nome + una riga, valore a destra. Tieni premuto = le stesse scelte. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)

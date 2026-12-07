@@ -72,7 +72,7 @@ object YtPremiere {
         return YtUpcomingException(start)
     }
 
-    private val time = DateTimeFormatter.ofPattern("H:mm", Locale.ITALIAN)
+    private val time = DateTimeFormatter.ofPattern("HH:mm", Locale.ITALIAN)
     private val dayMonth = DateTimeFormatter.ofPattern("d MMM", Locale.ITALIAN)
     private val weekday = DateTimeFormatter.ofPattern("EEEE", Locale.ITALIAN)
 

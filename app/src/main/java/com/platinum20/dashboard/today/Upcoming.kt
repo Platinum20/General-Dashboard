@@ -59,7 +59,7 @@ object Upcoming {
         return if (day.year == today.year) name else "$name ${day.year}"
     }
 
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
 
     fun build(
         today: LocalDate,

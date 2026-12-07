@@ -14,7 +14,7 @@ class FreshnessTest {
 
     @Test fun appenaAggiornatoNonDiceNiente() = assertNull(Freshness.label(at(now.minusSeconds(90)), now, zone))
     @Test fun minutiFa() = assertEquals("5 min fa", Freshness.label(at(now.minusMinutes(5)), now, zone))
-    @Test fun oggiPiuDiUnOraFa() = assertEquals("alle 9:05", Freshness.label(at(now.withHour(9).withMinute(5)), now, zone))
+    @Test fun oggiPiuDiUnOraFa() = assertEquals("alle 09:05", Freshness.label(at(now.withHour(9).withMinute(5)), now, zone))
     @Test fun ieri() = assertEquals("ieri 18:20", Freshness.label(at(LocalDateTime.of(2026, 10, 22, 18, 20)), now, zone))
     @Test fun piuVecchio() = assertEquals("20/10", Freshness.label(at(LocalDateTime.of(2026, 10, 20, 8, 0)), now, zone))
     @Test fun maiScaricato() = assertNull(Freshness.label(0L, now, zone))

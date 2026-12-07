@@ -32,7 +32,7 @@ object NoteText {
         return (if (edited) "Modificata " else "Scritta ") + day(t.toLocalDate(), today) + ", " + hour(t)
     }
 
-    private fun hour(t: java.time.ZonedDateTime): String = "%d:%02d".format(t.hour, t.minute)
+    private fun hour(t: java.time.ZonedDateTime): String = "%02d:%02d".format(t.hour, t.minute)
 
     private fun day(d: java.time.LocalDate, today: java.time.LocalDate): String = when (d) {
         today -> "oggi"

@@ -23,7 +23,7 @@ enum class AppTheme(val label: String, val description: String) {
 enum class HomeCard(val label: String, val description: String) {
     // Il nome resta WEATHER per le preferenze salvate.
     WEATHER("Adesso", "Meteo e cose da sapere ora"),
-    RESUME("Media", "Quello che suona, musica e video"),
+    RESUME("Media", "Quello che suona o da riprendere"),
     // Il nome resta DAY per le preferenze salvate: dalla 1.314 è il calendario unico, con le note dentro.
     DAY("Agenda", "Oggi e prossimi giorni"),
     // 1.490: le cose senza scadenza escono dal Calendario in una card loro (Antonio, 2026-11-12).
@@ -42,20 +42,8 @@ enum class HomeCard(val label: String, val description: String) {
 }
 
 data class HomeLayout(val order: List<HomeCard>, val hidden: Set<HomeCard>) {
+    // L'ordine è sempre quello scelto, a ogni ora (Antonio 2026-12-07: tolto il riordino con l'ora).
     val visible: List<HomeCard> get() = order.filter { it !in hidden }
-
-    /**
-     * Le stesse card, in ordine secondo l'ora (revisione congrua 39 A): la mattina Adesso, Agenda e Appunti in cima,
-     * la sera quello che suona, Musica, Video e News; di giorno l'ordine scelto. Le altre restano nel loro ordine.
-     */
-    fun visibleAt(hour: Int): List<HomeCard> {
-        val first = when (hour) {
-            in 5..11 -> listOf(HomeCard.WEATHER, HomeCard.DAY, HomeCard.LATER)
-            in 18..23, in 0..4 -> listOf(HomeCard.WEATHER, HomeCard.RESUME, HomeCard.MUSIC, HomeCard.VIDEO, HomeCard.RECAP)
-            else -> emptyList()
-        }.filter { it in visible }
-        return first + visible.filter { it !in first }
-    }
 
     companion object {
         val DEFAULT = HomeLayout(HomeCard.entries, emptySet())
@@ -99,7 +87,7 @@ data class HomeLayout(val order: List<HomeCard>, val hidden: Set<HomeCard>) {
 }
 
 data class MorningBrief(val enabled: Boolean = false, val hour: Int = 7, val minute: Int = 30) {
-    val timeLabel: String get() = "%d:%02d".format(hour, minute)
+    val timeLabel: String get() = "%02d:%02d".format(hour, minute)
 }
 
 /** Preferenze dell'app, salvate sul telefono e osservabili dalla UI. */

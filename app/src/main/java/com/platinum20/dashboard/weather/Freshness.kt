@@ -14,7 +14,7 @@ object Freshness {
         if (fetchedAt <= 0) return null
         val at = Instant.ofEpochMilli(fetchedAt).atZone(zone).toLocalDateTime()
         val minutes = java.time.Duration.between(at, now).toMinutes()
-        val time = "%d:%02d".format(at.hour, at.minute)
+        val time = "%02d:%02d".format(at.hour, at.minute)
         return when {
             minutes < 2 -> null
             minutes < 60 -> "$minutes min fa"

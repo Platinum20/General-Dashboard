@@ -643,7 +643,7 @@ fun MusicAllScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenRoute
                             val time = at.atZone(zone).toLocalTime()
                             MediaRow(
                                 title = track.title,
-                                line = listOf(track.subtitle, "%d:%02d".format(time.hour, time.minute)).filter { it.isNotBlank() }.joinToString(" · "),
+                                line = listOf(track.subtitle, "%02d:%02d".format(time.hour, time.minute)).filter { it.isNotBlank() }.joinToString(" · "),
                                 image = track.image, now = track.uri == playingKey,
                                 click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.spotify(track) }) {
                                     playTracks(context, played.map { it.first }, track)

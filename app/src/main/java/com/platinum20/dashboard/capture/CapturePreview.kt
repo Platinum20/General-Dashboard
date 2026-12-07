@@ -21,7 +21,7 @@ internal data class CapturePreviewRow(
 )
 
 internal object CapturePreview {
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
     private val shortDay = DateTimeFormatter.ofPattern("EEE d", Locale.ITALIAN)
     private val longDay = DateTimeFormatter.ofPattern("EEE d MMMM", Locale.ITALIAN)
 

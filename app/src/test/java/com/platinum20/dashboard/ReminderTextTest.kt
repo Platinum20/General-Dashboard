@@ -22,7 +22,7 @@ class ReminderTextTest {
 
     @Test fun ilGiornoPrimaDiceDomaniEOra() {
         val task = TaskItem(1, "Dentista", dueAt = nine, alert = Alert.DAY_BEFORE, place = "Via Roma 3")
-        assertEquals("Domani alle 9:00 · Via Roma 3", ReminderText.detail(task, today, zone))
+        assertEquals("Domani alle 09:00 · Via Roma 3", ReminderText.detail(task, today, zone))
     }
 
     @Test fun unaDataTuttoIlGiornoDiceOggi() {

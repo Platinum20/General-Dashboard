@@ -84,10 +84,10 @@ class CaptureAskTest {
         )
         val q = Ask.parse("quando ho il prossimo turno con Marco?", today)!!
         val a = Ask.answer(q, data(shifts = shifts))!!
-        assertEquals("Turno sabato 14 alle 9:00–15:00 · In doppio con Marco", a.text)
+        assertEquals("Turno sabato 14 alle 09:00–15:00 · In doppio con Marco", a.text)
         assertEquals(OpenRequest.EVENT, a.open!!.target)
         val any = Ask.answer(Ask.parse("quando lavoro?", today)!!, data(shifts = shifts))!!
-        assertTrue(any.text.startsWith("Turno domani alle 7:00–13:00"))
+        assertTrue(any.text.startsWith("Turno domani alle 07:00–13:00"))
         assertEquals("Niente turni in arrivo con Paolo", Ask.answer(Ask.parse("turno con paolo?", today)!!, data(shifts = shifts))!!.text)
     }
 
@@ -107,7 +107,7 @@ class CaptureAskTest {
     fun prossimoTreno() {
         val train = CalendarEvent(9, "Treno per Pescara Centrale", ms(13, 6, 40), ms(13, 11, 12), false, "", 0, trip = Trip("Taranto", "Pescara Centrale", "Intercity 612", "8", "11D"))
         val a = Ask.answer(Ask.parse("quando parto?", today)!!, data(events = listOf(train)))!!
-        assertEquals("Treno per Pescara Centrale venerdì 13 alle 6:40–11:12 · Intercity 612 · Carrozza 8 · Posto 11D", a.text)
+        assertEquals("Treno per Pescara Centrale venerdì 13 alle 06:40–11:12 · Intercity 612 · Carrozza 8 · Posto 11D", a.text)
     }
 
     @Test

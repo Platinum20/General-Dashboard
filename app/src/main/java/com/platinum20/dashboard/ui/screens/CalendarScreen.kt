@@ -102,7 +102,7 @@ import java.util.Locale
 
 private val agendaDayFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)
 private val shortDayFormat = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN)
-private val clockFormat = DateTimeFormatter.ofPattern("H:mm")
+private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 /** "Oggi · giovedì 22 ottobre", "Domani · …", poi solo il giorno. */
 internal fun agendaDayTitle(day: LocalDate, today: LocalDate): String {

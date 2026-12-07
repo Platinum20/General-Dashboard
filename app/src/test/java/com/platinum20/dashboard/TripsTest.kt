@@ -85,7 +85,7 @@ class TripsTest {
         val stop = LocalDateTime.of(2026, 11, 14, 12, 0).atZone(zone).toInstant().toEpochMilli()
         val shift = CalendarEvent(-3, "Turno Morning", start, stop, false, "Ufficio", 0)
         val row = tripStops(shift, LocalDate.of(2026, 11, 9), zone)!!
-        assertEquals("7:00", row.departAt)
+        assertEquals("07:00", row.departAt)
         // Il nome accanto all'ora d'inizio, nessuna riga sopra.
         assertEquals(null, row.title)
         assertEquals("Turno Morning", row.from)
@@ -199,14 +199,14 @@ class TripsTest {
     @Test fun ilRitardoPortaLArrivoDopoMezzanotte() {
         val late = ic.copy(begin = at(20, 19, 30), end = at(20, 23, 40))
         val s = tripStops(late, day20, zoneR, live = TrainStatus(45, readAt = 1L))!!
-        assertEquals("0:25", s.arriveAt)
+        assertEquals("00:25", s.arriveAt)
         assertEquals("23:40", s.plannedArrive)
         assertEquals("Arrivo a Taranto · Domani", s.to)
         assertEquals("Arrivo a Taranto", tripStops(late, day20, zoneR, live = null)!!.to)
         // Anche la partenza oltre mezzanotte lo dice.
         val night = ic.copy(begin = at(20, 23, 50), end = at(21, 3, 0))
         val n = tripStops(night, day20, zoneR, live = TrainStatus(20, readAt = 1L))!!
-        assertEquals("0:10", n.departAt)
+        assertEquals("00:10", n.departAt)
         assertEquals("Treno da Pescara Centrale · Domani", n.from)
     }
 }

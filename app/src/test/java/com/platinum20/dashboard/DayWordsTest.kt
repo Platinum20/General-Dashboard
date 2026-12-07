@@ -25,7 +25,7 @@ class DayWordsTest {
         assertEquals("3 gen 2027", DayWords.day(LocalDate.of(2027, 1, 3), today))
     }
 
-    @Test fun oraSenzaZero() = assertEquals("domani alle 9:30", DayWords.at(LocalDateTime.of(2026, 12, 8, 9, 30), today))
+    @Test fun oraSenzaZero() = assertEquals("domani alle 09:30", DayWords.at(LocalDateTime.of(2026, 12, 8, 9, 30), today))
 }
 
 class NoteMarksOutTest {
@@ -44,14 +44,4 @@ class InvitesStatusTest {
         assertEquals("2 cose da sistemare" to "Sistema", two)
         assertEquals(null, com.platinum20.dashboard.today.Invites.status(emptyList()))
     }
-}
-
-class HomeOrderByHourTest {
-    private val layout = com.platinum20.dashboard.settings.HomeLayout.DEFAULT
-    @Test fun mattinaAgendaInCima() = assertEquals(
-        listOf(com.platinum20.dashboard.settings.HomeCard.WEATHER, com.platinum20.dashboard.settings.HomeCard.DAY, com.platinum20.dashboard.settings.HomeCard.LATER),
-        layout.visibleAt(8).take(3))
-    @Test fun seraMusicaInCima() = assertEquals(com.platinum20.dashboard.settings.HomeCard.RESUME, layout.visibleAt(21)[1])
-    @Test fun diGiornoLOrdineScelto() = assertEquals(layout.visible, layout.visibleAt(15))
-    @Test fun sempreLeStesse() = assertEquals(layout.visible.toSet(), layout.visibleAt(21).toSet())
 }

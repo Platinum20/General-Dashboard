@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v28"
+    private const val GUIDE_V2_KEY = "guide_v29"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -232,7 +232,9 @@ object ExampleNotes {
             ## Le card, dall'alto
             | Card | Cosa mostra |
             | Adesso | il meteo e le cose che contano ora: il prossimo impegno, la pioggia, quello scaduto |
-            | Media | in cima quello che suona o da riprendere, sotto la fila Musica (mix, playlist, radio, podcast) e la fila Video (i canali che segui) |
+            | Media | quello che suona, o da dove riprendere |
+            | Musica | mix, playlist, radio e podcast |
+            | Video | i nuovi video dei canali che segui |
             | Agenda | oggi e domani, e quante cose restano fino a fine mese |
             | Appunti | le cose da spuntare, le abitudini, le liste, le note e quello che salvi |
             | SIM | giga, minuti, credito e quando si rinnova |
@@ -252,7 +254,7 @@ object ExampleNotes {
             ## La riga arancione
             Compare in cima solo quando c'è qualcosa da fare per te, con le parole giuste: «Rientra in Creators Pro», «Consenti l'agenda», «Attiva Compila da solo». Toccala e ti porta lì.
             ## Sceglile tu
-            Impostazioni › Home › **Card della Home**: accendi o spegni ogni card e trascinale nell'ordine che vuoi. Ripristina rimette l'ordine iniziale. La mattina Adesso, Agenda e Appunti salgono in cima, la sera la musica, i video e le News; di giorno resta il tuo ordine.
+            Impostazioni › Home › **Card della Home**: accendi o spegni ogni card e trascinale nell'ordine che vuoi. Ripristina rimette l'ordine iniziale.
             > Dietro le pagine c'è l'alone: cambia con l'ora del giorno e con il cielo, ma tiene sempre i colori del tema.
             ${back(ids)}
             #guida

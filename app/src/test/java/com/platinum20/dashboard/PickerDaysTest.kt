@@ -37,7 +37,7 @@ class PickerDaysTest {
 
     @Test fun tastoDiConferma() {
         assertEquals("Ven 4 · 18:30", PickerDays.confirmLabel(LocalDate.of(2026, 12, 4), LocalTime.of(18, 30), today))
-        assertEquals("Domani · 9:05", PickerDays.confirmLabel(today.plusDays(1), LocalTime.of(9, 5), today))
+        assertEquals("Domani · 09:05", PickerDays.confirmLabel(today.plusDays(1), LocalTime.of(9, 5), today))
         assertEquals("Mar 15", PickerDays.confirmLabel(LocalDate.of(2026, 12, 15), null, today))
         assertEquals("12 feb 2027", PickerDays.confirmLabel(LocalDate.of(2027, 2, 12), null, today))
     }

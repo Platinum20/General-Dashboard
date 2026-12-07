@@ -759,7 +759,7 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
                     val time = java.time.Instant.ofEpochMilli(w.watchedAt).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
                     MediaRow(
                         title = w.title,
-                        line = listOf(w.channel, "%d:%02d".format(time.hour, time.minute)).filter { it.isNotBlank() }.joinToString(" · "),
+                        line = listOf(w.channel, "%02d:%02d".format(time.hour, time.minute)).filter { it.isNotBlank() }.joinToString(" · "),
                         image = video.thumbnail, wide = true, mark = videoMark(video), now = w.id == playingKey,
                         click = Modifier.tapOrSave({ SavedLinks.youtube(video) }) { onPlay(video.watchUrl) },
                     )

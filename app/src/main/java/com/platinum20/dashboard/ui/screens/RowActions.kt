@@ -171,7 +171,7 @@ internal fun snoozeAction(t: TaskItem): BubbleAction? = t.dueAt?.takeIf { !t.don
 
 /** "9:00" di un istante. */
 internal fun clock(ms: Long): String =
-    java.time.Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("H:mm"))
+    java.time.Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
 
 internal fun clockRange(begin: Long, end: Long): String = clock(begin) + "-" + clock(end)
 

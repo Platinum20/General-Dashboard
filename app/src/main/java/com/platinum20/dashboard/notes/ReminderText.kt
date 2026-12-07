@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter
  * Nella tendina si legge solo la prima riga: prima erano sette notifiche che dicevano "Promemoria".
  */
 object ReminderText {
-    private val clock = DateTimeFormatter.ofPattern("H:mm")
+    private val clock = DateTimeFormatter.ofPattern("HH:mm")
 
     fun title(task: TaskItem): String = task.text
 

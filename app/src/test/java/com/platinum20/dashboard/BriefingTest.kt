@@ -69,7 +69,7 @@ class BriefingTest {
         )
         val texts = lines.map { it.text }
         assertTrue(texts.contains("Domani: Compleanno di Marta"))
-        assertTrue(texts.contains("Domani alle 9:30: Treno"))
+        assertTrue(texts.contains("Domani alle 09:30: Treno"))
     }
 
     @Test
@@ -133,7 +133,7 @@ class BriefingTest {
         )
         val widget = build(widget = true)
         assertTrue(widget.any { it.kind == BriefKind.WEATHER })
-        assertTrue(widget.any { it.text == "Domani alle 9:30: Treno" })
+        assertTrue(widget.any { it.text == "Domani alle 09:30: Treno" })
         val card = build(widget = false)
         assertFalse(card.any { it.text.startsWith("Domani") })
         assertFalse(card.any { it.kind == BriefKind.WEATHER })

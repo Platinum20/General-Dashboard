@@ -63,7 +63,7 @@ object Ask {
     private val starters = Regex(
         """^(quando|quanti|quante|quanto|che tempo|cosa ho|che ho|che impegni|dove|a che ora|piove|piovera|devo prendere|dov'e|com'e|come sara)\b""",
     )
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
     private val dayName = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)
 
     /** È una domanda? Finisce col punto di domanda o comincia come una domanda; corta e su una riga. */

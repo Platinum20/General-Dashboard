@@ -36,7 +36,7 @@ class YtPremiereTest {
     @Test
     fun quandoInizia() {
         assertEquals("oggi alle 20:00", YtPremiere.whenText(Instant.parse("2026-10-27T19:00:00Z"), now, rome))
-        assertEquals("domani alle 9:30", YtPremiere.whenText(Instant.parse("2026-10-28T08:30:00Z"), now, rome))
+        assertEquals("domani alle 09:30", YtPremiere.whenText(Instant.parse("2026-10-28T08:30:00Z"), now, rome))
         assertEquals("giovedì alle 21:00", YtPremiere.whenText(Instant.parse("2026-10-29T20:00:00Z"), now, rome))
         assertEquals("3 nov alle 20:00", YtPremiere.whenText(Instant.parse("2026-11-03T19:00:00Z"), now, rome))
     }

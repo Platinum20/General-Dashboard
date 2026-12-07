@@ -27,7 +27,7 @@ object DayWords {
             if (day.year != today.year) " ${day.year}" else ""
 
     /** Come [day], con l'ora «9:30» quando c'è. */
-    fun at(at: java.time.LocalDateTime, today: LocalDate): String = day(at.toLocalDate(), today) + " alle " + "%d:%02d".format(at.hour, at.minute)
+    fun at(at: java.time.LocalDateTime, today: LocalDate): String = day(at.toLocalDate(), today) + " alle " + "%02d:%02d".format(at.hour, at.minute)
 
     fun cap(s: String): String = s.replaceFirstChar { it.uppercase() }
 }

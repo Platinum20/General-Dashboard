@@ -42,7 +42,7 @@ class CaptureHintsTest {
     }
 
     @Test fun conIlQuandoEUnEvento() {
-        assertEquals("Evento · domani 9:00", line("domani alle 9 chiamare il dentista"))
+        assertEquals("Evento · domani 09:00", line("domani alle 9 chiamare il dentista"))
         assertEquals("Evento · domani · tutto il giorno", line("domani dentista"))
     }
 

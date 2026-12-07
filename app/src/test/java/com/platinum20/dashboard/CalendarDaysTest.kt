@@ -98,9 +98,9 @@ class CalendarDaysTest {
         fun label(from: LocalDateTime, to: LocalDateTime) = CalendarDays.timeLabel(ms(from), ms(to), false, day, zone)
         assertEquals("10:00 – 11:30", label(day.atTime(10, 0), day.atTime(11, 30)))
         assertEquals("Dalle 22:00", label(day.atTime(22, 0), day.plusDays(1).atTime(2, 0)))
-        assertEquals("Fino alle 9:00", label(day.minusDays(1).atTime(20, 0), day.atTime(9, 0)))
+        assertEquals("Fino alle 09:00", label(day.minusDays(1).atTime(20, 0), day.atTime(9, 0)))
         assertEquals("Tutto il giorno", label(day.minusDays(1).atTime(20, 0), day.plusDays(1).atTime(9, 0)))
-        assertEquals("22:00 – 0:00", label(day.atTime(22, 0), day.plusDays(1).atStartOfDay()))
+        assertEquals("22:00 – 00:00", label(day.atTime(22, 0), day.plusDays(1).atStartOfDay()))
     }
 
     @Test
@@ -184,7 +184,7 @@ class CalendarDaysTest {
         assertEquals("Giovedì 22 ottobre · tutto il giorno", eventWhen(utc(day), utc(day.plusDays(1)), true, zone))
         assertEquals("Giovedì 22 ottobre – sabato 24 ottobre", eventWhen(utc(day), utc(day.plusDays(3)), true, zone))
         assertEquals(
-            "Giovedì 22 ottobre 22:00 – ven 23 ott 2:00",
+            "Giovedì 22 ottobre 22:00 – ven 23 ott 02:00",
             eventWhen(ms(day.atTime(22, 0)), ms(day.plusDays(1).atTime(2, 0)), false, zone),
         )
     }

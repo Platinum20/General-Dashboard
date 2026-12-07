@@ -148,7 +148,7 @@ internal fun monthRange(days: List<LocalDate>, today: LocalDate, loadedFrom: Loc
  * quindi l'ora sta qui, «10:00–11:00», poi quello che la lista scrive sotto il nome; «Tutto il giorno» se non c'è altro.
  */
 internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): String {
-    val hour = DateTimeFormatter.ofPattern("H:mm")
+    val hour = DateTimeFormatter.ofPattern("HH:mm")
     val start = monthLead(entry, row, zone)
     val end = row.event?.takeIf { !it.allDay && it.end > it.begin }?.let { Instant.ofEpochMilli(it.end).atZone(zone).format(hour) }
     val time = start?.let { if (end != null && end != it) "$it–$end" else it }
@@ -157,7 +157,7 @@ internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): Strin
 
 /** L'ora d'inizio (riga sotto nella bolla, testo condiviso); null per le cose senza ora. */
 internal fun monthLead(entry: TimelineEntry, row: DueRow, zone: ZoneId): String? =
-    row.event?.takeIf { !it.allDay }?.let { Instant.ofEpochMilli(it.begin).atZone(zone).format(DateTimeFormatter.ofPattern("H:mm")) } ?: entry.time
+    row.event?.takeIf { !it.allDay }?.let { Instant.ofEpochMilli(it.begin).atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm")) } ?: entry.time
 
 /**
  * Il mese [month] dalle righe della lista (le stesse [timelineEntries]): ogni voce nel suo giorno, la riga OGGI e le

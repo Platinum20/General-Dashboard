@@ -1188,7 +1188,7 @@ fun ProvidePlusAction(action: (() -> Unit)?) {
     }
 }
 
-private val timeFormatter = DateTimeFormatter.ofPattern("H:mm")
+private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Tempo trascorso a parole: "5 min fa", "3 h fa", poi "ieri 14:30", "lunedì 9:15", "12 ott" (regola di [DayWords]). */
 fun relativeTime(instant: Instant): String {
@@ -1531,7 +1531,7 @@ internal fun ExactTimeText(text: String, at: Long, style: androidx.compose.ui.te
 internal fun exactTime(at: Long, today: java.time.LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
     val t = Instant.ofEpochMilli(at).atZone(zone)
     val day = com.platinum20.dashboard.search.SearchRecents.dayLabel(at, today, zone)
-    return day + " alle " + t.format(java.time.format.DateTimeFormatter.ofPattern("H:mm"))
+    return day + " alle " + t.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
 }
 
 /** Dopo quanto una lista che carica dice che ci vuole un po'. */

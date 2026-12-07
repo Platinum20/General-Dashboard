@@ -142,7 +142,7 @@ internal fun recentIcon(kind: String): ImageVector = when (kind) {
     else -> Icons.Outlined.Event
 }
 
-private val hourFormat = DateTimeFormatter.ofPattern("H:mm")
+private val hourFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
  * Chi costruisce i risultati: le fonti sul telefono (note, calendario, posta, documenti, impostazioni, la tua

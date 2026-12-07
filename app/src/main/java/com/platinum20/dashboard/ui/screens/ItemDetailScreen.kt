@@ -98,7 +98,7 @@ internal fun taskLines(t: TaskItem, now: LocalDateTime, zone: ZoneId = ZoneId.sy
     )
 }
 
-private val hourFormat = DateTimeFormatter.ofPattern("H:mm")
+private val hourFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 /** La riga piccola sopra la data nella pagina di un pacco: «In viaggio · Amazon», «Problema · in ritardo da 2 giorni», «Consegnato». */
 internal fun parcelPageStatus(p: com.platinum20.dashboard.notes.Parcel, today: LocalDate): String {
@@ -140,7 +140,7 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                 h.title,
                 listOf(
                     DetailLine(LineKind.REPEAT, if (h.weekly) "${h.perWeek} volte a settimana" else "Ogni giorno"),
-                    DetailLine(LineKind.WHEN, h.remindAt?.let { "Avviso alle " + it.format(DateTimeFormatter.ofPattern("H:mm")) } ?: "Niente avviso"),
+                    DetailLine(LineKind.WHEN, h.remindAt?.let { "Avviso alle " + it.format(DateTimeFormatter.ofPattern("HH:mm")) } ?: "Niente avviso"),
                     DetailLine(LineKind.STATUS, h.statusLine(now).text + HabitReminder.suffix(h)),
                 ),
             )

@@ -34,7 +34,7 @@ data class WhenText3(val countdown: String, val big: String, val sub: String, va
  * Pura, per i test: "Tra 2 ore" / "18:30 – 19:30" / "Oggi · 1 ora".
  */
 object WhenHero {
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
     private val dayFmt = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)
 
     fun of(from: Long, to: Long, allDay: Boolean, now: Long, zone: ZoneId = ZoneId.systemDefault()): WhenText3 {

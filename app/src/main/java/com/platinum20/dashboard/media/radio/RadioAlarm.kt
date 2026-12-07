@@ -35,7 +35,7 @@ data class AlarmSettings(
     val weekdaysOnly: Boolean = true,
     val station: RadioStation? = null,
 ) {
-    val timeLabel: String get() = "%d:%02d".format(hour, minute)
+    val timeLabel: String get() = "%02d:%02d".format(hour, minute)
     val daysLabel: String get() = if (weekdaysOnly) "lun-ven" else "tutti i giorni"
 }
 

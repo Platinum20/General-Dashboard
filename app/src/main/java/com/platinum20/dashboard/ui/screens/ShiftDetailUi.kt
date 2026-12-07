@@ -76,7 +76,7 @@ private fun ShiftEarningCard(e: ShiftEarning, staleSince: Long? = null) {
         RowDivider()
         PayLine("Venduto", ShiftPay.money(e.sold))
         if (e.hours > 0) PayLine("Ore lavorate", ShiftPay.hours(e.hours))
-        staleSince?.let { PayLine("Letto alle", java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("H:mm"))) }
+        staleSince?.let { PayLine("Letto alle", java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))) }
     }
 }
 
