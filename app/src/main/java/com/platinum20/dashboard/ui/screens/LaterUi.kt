@@ -538,7 +538,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
             },
         )
     }
-    val noteText: (String) -> String = { id -> data.notes.firstOrNull { it.id == id }?.text.orEmpty() }
+    val noteText: (Long) -> String = { id -> data.notes.firstOrNull { it.id == id }?.text.orEmpty() }
     val archived = remember(data, only) { (archivedItems(data.tasks) + archivedNotes(data.notes)).filter { only.keeps(it) } }
     val groups = remember(archived, today) { archiveGroups(archived, byMonth = false, today = today) }
     val loose = remember(data, today) {
