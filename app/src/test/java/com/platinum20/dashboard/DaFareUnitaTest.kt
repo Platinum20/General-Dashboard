@@ -39,8 +39,8 @@ class DaFareUnitaTest {
     }
 
     @Test fun sottotitoloDellaPagina() {
-        assertEquals("3 da fare · 2 appunti · 12 fatte o archiviate", laterPageLine(3, 2, 12))
-        assertEquals("1 appunto", laterPageLine(0, 1, 0))
-        assertEquals("Niente da fare", laterPageLine(0, 0, 0))
+        assertEquals("3 da fare · 2 appunti", laterPageLine(3, 2))
+        assertEquals("1 appunto", laterPageLine(0, 1))
+        assertEquals("Niente da fare", laterPageLine(0, 0))
     }
 }
