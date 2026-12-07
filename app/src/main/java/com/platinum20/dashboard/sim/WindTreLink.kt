@@ -35,12 +35,19 @@ object WindTreLink {
     private val busy = java.util.concurrent.atomic.AtomicBoolean(false)
     /** L'ultima pagina vista dallo script (anche i cambi di pagina interni dell'app web, che la WebView non dice). */
     @Volatile private var jsUrl: String? = null
+    /** L'ultima volta che il server ha risposto 401/403 a una chiamata della pagina. */
+    @Volatile private var deniedAt = 0L
+    /** Dopo quante riletture di fila senza niente, e dato più vecchio di quanto, si dà l'accesso per finito. */
+    internal const val GIVE_UP_MISSES = 3
+    internal const val GIVE_UP_AGE_MS = 12 * 60 * 60 * 1000L
 
     /** Intercetta fetch e XMLHttpRequest della pagina e passa a Canvas le risposte JSON di WindTre. */
     private val script = """
         (function () {
           if (window.__canvasSim) return; window.__canvasSim = true;
           function mine(u) { u = String(u || ''); return u.indexOf('://') < 0 || /windtre\.it/.test(u); }
+          // 401/403 dal server WindTre: la pagina crede d'essere dentro (sessionStorage) ma l'accesso è morto.
+          function deny(u, st) { try { if (st === 401 || st === 403) CanvasSim.denied(String(u)); } catch (e) {} }
           function send(u, t) {
             try { if (t && t.length < 2000000 && /^\s*[\[{]/.test(t)) CanvasSim.capture(String(u), t); } catch (e) {}
           }
@@ -48,7 +55,7 @@ object WindTreLink {
           if (f) window.fetch = function () {
             var a = arguments;
             return f.apply(this, a).then(function (r) {
-              try { var u = r.url || (a[0] && a[0].url) || a[0]; if (mine(u)) r.clone().text().then(function (t) { send(u, t); }); } catch (e) {}
+              try { var u = r.url || (a[0] && a[0].url) || a[0]; if (mine(u)) deny(u, r.status); if (mine(u)) r.clone().text().then(function (t) { send(u, t); }); } catch (e) {}
               return r;
             });
           };
@@ -60,6 +67,7 @@ object WindTreLink {
               try {
                 var u = x.responseURL || x.__u;
                 if (!mine(u)) return;
+                deny(u, x.status);
                 if (x.responseType === '' || x.responseType === 'text') send(u, x.responseText);
                 else if (x.responseType === 'json') send(u, JSON.stringify(x.response));
               } catch (e) {}
@@ -80,6 +88,13 @@ object WindTreLink {
 
         @JavascriptInterface
         fun storage(origin: String, json: String) = WindTreSession.offer(origin, json)
+
+        /** Una chiamata dell'area clienti rifiutata (401/403): solo l'indirizzo, nel registro una volta per giro. */
+        @JavascriptInterface
+        fun denied(url: String) {
+            if (deniedAt < WindTreAuto.startedAt) SimStore.note("WindTre rifiuta le chiamate (" + url.substringBefore('?').substringAfter("windtre.it") + "): accesso finito")
+            deniedAt = System.currentTimeMillis()
+        }
 
         @JavascriptInterface
         fun typed(user: String, pass: String) = WindTreAuto.typed(user, pass)
@@ -211,8 +226,19 @@ object WindTreLink {
             busy.set(false)
         }
         val got = (SimStore.status.value?.at ?: 0) > before
-        SimStore.note(if (got) "letto" else "niente letto")
-        if (!got && sessionGone(WindTreAuto.loginSeenAt >= asked || WindTreAuto.codeAskedAt >= asked, jsUrl ?: lastUrl)) SimStore.setExpired(true)
+        val misses = SimStore.missed(got)
+        SimStore.note(if (got) "letto" else "niente letto ($misses di fila)")
+        if (!got && !SimStore.expired.value && sessionGone(
+                loginSeen = WindTreAuto.loginSeenAt >= asked || WindTreAuto.codeAskedAt >= asked,
+                lastUrl = jsUrl ?: lastUrl,
+                denied = deniedAt >= asked,
+                misses = misses,
+                dataAge = if (before > 0) System.currentTimeMillis() - before else Long.MAX_VALUE,
+            )
+        ) {
+            SimStore.note("accesso considerato scaduto: si riprova senza la sessione vecchia")
+            SimStore.setExpired(true)
+        }
         return got
     }
 
@@ -245,9 +271,15 @@ object WindTreLink {
         delay(4_000)
     }
 
-    /** Fuori dall'area clienti: il modulo d'accesso si è visto, o la pagina è finita su un indirizzo d'accesso. */
-    internal fun sessionGone(loginSeen: Boolean, lastUrl: String?) =
-        loginSeen || (lastUrl != null && Regex("(?i)login|/accedi|signin|/auth").containsMatchIn(lastUrl))
+    /**
+     * Fuori dall'area clienti: il modulo d'accesso si è visto, la pagina è finita su un indirizzo d'accesso,
+     * il server rifiuta le chiamate (401/403), o da [GIVE_UP_MISSES] riletture di fila non arriva niente e il
+     * dato ha più di 12 ore. Prima solo i primi due: con la sessione morta ma la pagina convinta d'essere
+     * dentro (sessionStorage rimesso) non si accorgeva di niente e restava ferma per giorni (dicembre 2026).
+     */
+    internal fun sessionGone(loginSeen: Boolean, lastUrl: String?, denied: Boolean = false, misses: Int = 0, dataAge: Long = 0L) =
+        loginSeen || denied || (lastUrl != null && Regex("(?i)login|/accedi|signin|/auth").containsMatchIn(lastUrl)) ||
+            (misses >= GIVE_UP_MISSES && dataAge >= GIVE_UP_AGE_MS)
 
     /** Toglie la sessione WindTre dal telefono. */
     fun forget(context: Context) {
