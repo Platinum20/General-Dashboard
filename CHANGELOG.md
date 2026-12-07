@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.725.0
+**Icone delle righe al centro e più vicine**
+- Nelle schede (eventi, Da fare, pacchi…) icona e testo stanno al centro della riga, non più in alto
+- Meno spazio a sinistra e a destra delle icone in tutte le righe dell'app
+
 ## 1.724.0
 **Un colore per qualunque cosa in Agenda**
 - Il pallino colorato davanti al titolo si tocca anche nelle pagine di Da fare, date, pacchi, abitudini, turni e treni
