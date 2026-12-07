@@ -3,6 +3,7 @@ package com.platinum20.dashboard.capture
 import com.platinum20.dashboard.ui.screens.ConfirmButton
 import com.platinum20.dashboard.ui.screens.DismissButton
 import com.platinum20.dashboard.ui.screens.CanvasDialog
+import com.platinum20.dashboard.ui.screens.CaptureFeedbackLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -142,7 +143,7 @@ class QuickCaptureActivity : ComponentActivity() {
                                 }
                             } else {
                                 NoteInbox.appendTo(note.id, shared.orEmpty().lines())
-                                CaptureFeedback.tell(this, "In \"${note.title}\"", CaptureMode.NOTE.icon)
+                                CaptureFeedback.tell(this@QuickCaptureActivity, "In \"${note.title}\"", CaptureMode.NOTE.icon)
                                 closeSoon()
                             }
                         },
@@ -152,7 +153,7 @@ class QuickCaptureActivity : ComponentActivity() {
                     CaptureDialog(initial = shared.orEmpty(), initialMode = mode, onClose = ::closeSoon)
                 }
                 // La stessa bolla di vetro dell'app, al posto dell'avviso grigio del telefono.
-                com.platinum20.dashboard.ui.screens.CaptureFeedbackLayer(onNotes = false)
+                CaptureFeedbackLayer(onNotes = false)
                 }
             }
         }
