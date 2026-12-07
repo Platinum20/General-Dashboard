@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.710.0
+**Durate scritte in un modo solo**
+- Nel testo le durate dicono sempre ore e minuti per intero: «5 h 30 min», «Parte tra 1 h 12 min»; il formato «1:12:00» resta solo sulla barra del player
+
 ## 1.709.0
 **Far scorrere per togliere**
 - Nella pagina Appunti fai scorrere di lato una cosa da fare o una nota per toglierla, con Annulla, come nella coda e nelle notizie

@@ -37,7 +37,7 @@ class WhenHeroTest {
         assertEquals("45 minuti", WhenHero.span(45 * 60_000L))
         assertEquals("1 ora e 30", WhenHero.span(90 * 60_000L))
         assertEquals("3 ore", WhenHero.span(170 * 60_000L))
-        assertEquals("5 h 30", WhenHero.duration(330 * 60_000L))
+        assertEquals("5 h 30 min", WhenHero.duration(330 * 60_000L))
         assertEquals("45 min", WhenHero.duration(45 * 60_000L))
     }
 }
