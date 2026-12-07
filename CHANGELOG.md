@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.735.0
+**Documenti ha la sua pagina**
+- Tocca il titolo «Documenti ›» della card in Home: si apre il portafoglio, le tessere impilate con il nome e quanto manca alla scadenza
+- In cima quella che scade prima, poi le altre, quelli senza scadenza e gli scaduti in fondo; le scadenze vicine sono in arancione
+- Tieni premuto una tessera: Mostra, Copia il numero, Condividi, Elimina e il nuovo «Avvisami prima», che mette «Rinnovare» in Agenda un mese prima della scadenza
+- Il + di questa pagina fotografa un documento nuovo (o il retro di quello appena fatto), anche dalla galleria
+
 ## 1.734.0
 **Niente più titoli che volano**
 - Toccando una cosa nella card Appunti, nelle News o nell'Agenda la sua pagina si apre e basta: il titolo non si sposta più dalla riga alla pagina

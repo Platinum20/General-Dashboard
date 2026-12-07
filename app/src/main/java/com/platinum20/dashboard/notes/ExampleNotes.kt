@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v32"
+    private const val GUIDE_V2_KEY = "guide_v33"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -477,7 +477,8 @@ object ExampleNotes {
             ## I documenti
             Fotografa un documento dal +: Canvas lo riconosce da solo.
             ‖ **Riconosce**: carta d'identità, patente, tessera sanitaria, passaporto, libretto, assicurazione, permesso di soggiorno ‖ **Nella card**: fronte e retro, il numero, la scadenza ‖
-            Tieni premuto un documento: Mostra (a tutto schermo, fronte e retro), Copia il numero, Aggiungi la scadenza, PDF, Ruota.
+            Tocca il titolo **Documenti ›** della card: si apre il portafoglio, le tessere impilate con prima quella che scade prima e gli scaduti in fondo. Il + di quella pagina fotografa un documento nuovo.
+            Tieni premuto un documento: Mostra (a tutto schermo, fronte e retro), Copia il numero, **Avvisami prima** (in Agenda un mese prima della scadenza), PDF, Ruota.
             !!✦ Il + risponde anche a «quando scade la patente?».
             ${back(ids)}
             #guida

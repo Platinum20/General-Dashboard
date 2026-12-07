@@ -32,6 +32,8 @@ object SharedKeys {
     const val LATER = "later-card"
     const val MUSIC = "music-card"
     const val VIDEO = "video-card"
+    /** 2026-12-07: la card Documenti cresce nella sua pagina. */
+    const val DOCS = "docs-card"
     fun document(id: Long) = "document-$id"
 
     fun item(kind: ItemKind, id: Long): String? = when (kind) {
