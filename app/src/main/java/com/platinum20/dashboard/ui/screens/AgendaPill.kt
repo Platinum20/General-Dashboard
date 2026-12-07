@@ -22,7 +22,13 @@ import androidx.compose.ui.unit.dp
 object BarPill {
     data class Pill(val text: String, val onClick: () -> Unit)
     var now by androidx.compose.runtime.mutableStateOf<Pill?>(null)
+    /** Il filtro acceso («Solo turni ✕»): passa davanti a «Oggi», un tocco lo spegne (bozza B, 2026-12-07). */
+    var filter by androidx.compose.runtime.mutableStateOf<Pill?>(null)
+    val shown: Pill? get() = filter ?: now
 }
+
+/** La pillola di un filtro acceso: il nome e la croce per spegnerlo. */
+internal fun filterPill(text: String) = "$text  ✕"
 
 /**
  * Una pillola di vetro che galleggia sulla lista (idee 86 e 87): «Oggi ↑», «↑ 2 nuove». Blu perché è un'azione:
