@@ -95,8 +95,10 @@ fun CustomizeScreen(onBack: () -> Unit) {
             ),
         ) {
             // Due gruppi (punto 53): sopra esattamente la Home dall'alto in basso, sotto quelle nascoste.
-            val shown = layout.order.filter { it !in layout.hidden }
-            val hidden = layout.order.filter { it in layout.hidden }
+            // Musica e Video stanno dentro Media (revisione congrua 36 A): non si spostano da sole.
+            val inMedia = setOf(HomeCard.MUSIC, HomeCard.VIDEO)
+            val shown = layout.order.filter { it !in layout.hidden && it !in inMedia }
+            val hidden = layout.order.filter { it in layout.hidden && it !in inMedia }
             item(key = "h-shown") { SectionHeader("In Home", Modifier.padding(bottom = 8.dp)) }
             itemsIndexed(shown, key = { _, card -> card.name }) { i, card ->
                 val haptic = rememberHaptic()

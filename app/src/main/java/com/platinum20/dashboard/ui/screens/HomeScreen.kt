@@ -270,11 +270,11 @@ fun HomeScreen(
     val todos = remember(loose) { loose.todos() }
     val jottings = remember(loose) { loose.jottings() }
     // Una card compare solo se ha qualcosa da dire.
-    val cards = layout.visibleAt(minute.hour).filter { card ->
+    // Media, Musica e Video sono una card sola (revisione congrua 36 A): sta dove era la prima delle tre.
+    val cards = mediaMerged(layout.visibleAt(minute.hour)).filter { card ->
         when (card) {
             // Senza permesso l'agenda non occupa la cima: l'invito sta in fondo (InvitesRow).
-            // La card media resta anche quando c'è il mini player: allora mostra quello che suona.
-            HomeCard.RESUME -> resume != null || playingNow != null
+            HomeCard.RESUME -> true
             HomeCard.MAIL -> gmailConnected
             HomeCard.DOCS -> docs.isNotEmpty()
             // Proposta 38 (Antonio, 2026-12-07): Agenda e Appunti restano anche vuote, con la loro frase;
@@ -341,17 +341,19 @@ fun HomeScreen(
                 },
             )
             // La stessa card di Media: quello che suona adesso oppure l'ultima cosa da riprendere.
-            HomeCard.RESUME -> playingNow?.let { playing ->
-                MediaNowCard(playing, hero = false, onOpen = {
+            HomeCard.RESUME -> HomeMediaCard(
+                now = playingNow,
+                resume = resume,
+                onNow = {
                     haptic(Haptic.TICK)
                     inApp?.openRoute?.invoke(Routes.PLAYER)
-                })
-            } ?: resume?.let { item ->
-                MediaResumeCard(item, hero = false, onClick = {
+                },
+                onResume = { item ->
                     haptic(Haptic.TICK)
                     openResumeItem(context, item) { route -> inApp?.openRoute?.invoke(route) }
-                })
-            }
+                },
+                open = { inApp?.openRoute?.invoke(it) },
+            )
             HomeCard.LATER -> LaterCard(todos, jottings, habits = notes.habits, notes = notes.notes, onOpen = {
                 haptic(Haptic.TICK)
                 inApp?.openRoute?.invoke(Routes.LATER_ARCHIVE)
@@ -371,8 +373,8 @@ fun HomeScreen(
                 },
                 onOpenNews = onOpenNews,
             )
-            HomeCard.MUSIC -> HomeMusicCard(open = { inApp?.openRoute?.invoke(it) })
-            HomeCard.VIDEO -> HomeVideoCard(open = { inApp?.openRoute?.invoke(it) })
+            // Dentro la card Media ([mediaMerged]): qui non arrivano più.
+            HomeCard.MUSIC, HomeCard.VIDEO -> Unit
         }
     }
 
@@ -788,3 +790,11 @@ private fun CardMessage(
  */
 // Le abitudini stanno nel Calendario, sotto OGGI (punto 19): in Adesso solo pioggia e meteo.
 private val ADESSO_KINDS = setOf(BriefKind.RAIN, BriefKind.WEATHER)
+
+/** Pura: Media, Musica e Video diventano una card sola (RESUME), al posto della prima delle tre che si vede. */
+internal fun mediaMerged(cards: List<HomeCard>): List<HomeCard> {
+    val media = setOf(HomeCard.RESUME, HomeCard.MUSIC, HomeCard.VIDEO)
+    val at = cards.indexOfFirst { it in media }
+    if (at < 0) return cards
+    return cards.filterIndexed { i, c -> c !in media || i == at }.map { if (it in media) HomeCard.RESUME else it }
+}

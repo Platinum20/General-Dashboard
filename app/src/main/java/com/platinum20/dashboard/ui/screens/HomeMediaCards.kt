@@ -40,6 +40,19 @@ import com.platinum20.dashboard.settings.AppSettings
  */
 @Composable
 internal fun HomeMusicCard(open: (String) -> Unit) {
+    val on = rememberSpotifyOn()
+    CardSection(
+        title = "Musica",
+        modifier = Modifier.sharedItem(SharedKeys.MUSIC.takeIf { on }, rounded = true),
+        onClick = { open(if (on) Routes.MUSIC_DISCOVER else Routes.login(MediaService.SPOTIFY)) },
+        // Tenendo premuta la card: le strade che ha dentro (regola della pressione lunga, 2026-11-25).
+        onLongClick = if (!on) null else ({ ActionBubble.show(BubbleHead("Musica"), *musicCardActions(open)) }),
+    ) { MusicShelf(open) }
+}
+
+/** Spotify collegato (o entrato), e il riproduttore che si prepara già dalla Home. */
+@Composable
+private fun rememberSpotifyOn(): Boolean {
     val context = LocalContext.current
     SpotifyAuth.init(context)
     PodcastStore.init(context)
@@ -55,13 +68,12 @@ internal fun HomeMusicCard(open: (String) -> Unit) {
             SpotifyStore.refreshListened()
         }
     }
-    CardSection(
-        title = "Musica",
-        modifier = Modifier.sharedItem(SharedKeys.MUSIC.takeIf { spotifyOn }, rounded = true),
-        onClick = { open(if (spotifyOn) Routes.MUSIC_DISCOVER else Routes.login(MediaService.SPOTIFY)) },
-        // Tenendo premuta la card: le strade che ha dentro (regola della pressione lunga, 2026-11-25).
-        onLongClick = if (!spotifyOn) null else ({ ActionBubble.show(BubbleHead("Musica"), *musicCardActions(open)) }),
-    ) {
+    return spotifyOn
+}
+
+/** La fila della musica: mix, playlist, radio e podcast (dentro la card Media o la card Musica). */
+@Composable
+private fun MusicShelf(open: (String) -> Unit) {
         PerTeRow(
             onOpen = { open(Routes.spotifyItem(it)) },
             onOpenMix = { open(Routes.mix(it.id)) },
@@ -76,12 +88,27 @@ internal fun HomeMusicCard(open: (String) -> Unit) {
             onOpenAll = { open(Routes.MUSIC_ALL) },
             inCard = true,
         )
-    }
 }
 
 /** I video dei canali a cui sei iscritto, dal più nuovo, grandi; in testa i salvati. Senza YouTube un invito a collegarlo. */
 @Composable
 internal fun HomeVideoCard(open: (String) -> Unit) {
+    val context = LocalContext.current
+    YouTubeAuth.init(context)
+    val youTubeLinked by YouTubeAuth.connected.collectAsState()
+    val loggedIn by Accounts.loggedIn.collectAsState()
+    val on = youTubeLinked || MediaService.YOUTUBE in loggedIn
+    CardSection(
+        title = "Video",
+        modifier = Modifier.sharedItem(SharedKeys.VIDEO.takeIf { on }, rounded = true),
+        onClick = { open(if (on) Routes.MEDIA_NEWS else Routes.login(MediaService.YOUTUBE)) },
+        onLongClick = if (!on) null else ({ ActionBubble.show(BubbleHead("Video"), *videoCardActions(open)) }),
+    ) { VideoShelf(open) }
+}
+
+/** La fila dei video dei canali che segui; senza YouTube l'invito a collegarlo. */
+@Composable
+private fun VideoShelf(open: (String) -> Unit) {
     val context = LocalContext.current
     YouTubeAuth.init(context)
     val youTubeLinked by YouTubeAuth.connected.collectAsState()
@@ -98,12 +125,7 @@ internal fun HomeVideoCard(open: (String) -> Unit) {
         (MediaShelves.newestFirst(subVideos) + pickFeed(subsMore, hideShorts = true, hideLive = hideLive, hideMembers = hideMembers).videos)
             .distinctBy { it.id }
     }
-    CardSection(
-        title = "Video",
-        modifier = Modifier.sharedItem(SharedKeys.VIDEO.takeIf { youTubeOn }, rounded = true),
-        onClick = { open(if (youTubeOn) Routes.MEDIA_NEWS else Routes.login(MediaService.YOUTUBE)) },
-        onLongClick = if (!youTubeOn) null else ({ ActionBubble.show(BubbleHead("Video"), *videoCardActions(open)) }),
-    ) {
+    run {
         // Dentro la card i video sono larghi quanto la card meno il margine: il prossimo spunta a destra.
         val big = bigVideoWidth() - 32.dp
         val bigHeight = big * 9f / 16f
@@ -150,6 +172,42 @@ internal fun HomeVideoCard(open: (String) -> Unit) {
             }
         }
     }
+}
+
+/**
+ * Una card sola per la musica e i video (revisione congrua 36 A): in cima quello che suona o da dove riprendere,
+ * sotto la fila Musica e la fila Video, ognuna col suo nome che apre la pagina intera.
+ */
+@Composable
+internal fun HomeMediaCard(now: com.platinum20.dashboard.media.Playing?, resume: com.platinum20.dashboard.media.ResumeItem?, onNow: () -> Unit, onResume: (com.platinum20.dashboard.media.ResumeItem) -> Unit, open: (String) -> Unit) {
+    val spotifyOn = rememberSpotifyOn()
+    CardSection(
+        title = "Media",
+        onClick = { open(Routes.MEDIA) },
+        onLongClick = { ActionBubble.show(BubbleHead("Media"), *(musicCardActions(open).filter { it.slot == null } + videoCardActions(open)).toTypedArray()) },
+    ) {
+        Column(Modifier.padding(bottom = 4.dp)) {
+            when {
+                now != null -> MediaNowCard(now, hero = false, bare = true, onOpen = onNow)
+                resume != null -> MediaResumeCard(resume, hero = false, bare = true, onClick = { onResume(resume) })
+            }
+            ShelfLabel("Musica") { open(if (spotifyOn) Routes.MUSIC_DISCOVER else Routes.login(MediaService.SPOTIFY)) }
+            MusicShelf(open)
+            ShelfLabel("Video") { open(Routes.MEDIA_NEWS) }
+            VideoShelf(open)
+        }
+    }
+}
+
+/** Il nome di una fila dentro la card Media: tocca e apre la pagina intera. */
+@Composable
+private fun ShelfLabel(text: String, onClick: () -> Unit) {
+    androidx.compose.material3.Text(
+        sectionCase(text) + " ›",
+        style = SectionTitleStyle,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.clickable(onClick = onClick).padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
+    )
 }
 
 /** Pura: il fumetto della card Musica tenuta premuta. */

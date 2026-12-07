@@ -23,7 +23,7 @@ enum class AppTheme(val label: String, val description: String) {
 enum class HomeCard(val label: String, val description: String) {
     // Il nome resta WEATHER per le preferenze salvate.
     WEATHER("Adesso", "Meteo e cose da sapere ora"),
-    RESUME("Media", "Quello che suona o da riprendere"),
+    RESUME("Media", "Quello che suona, la musica e i video"),
     // Il nome resta DAY per le preferenze salvate: dalla 1.314 è il calendario unico, con le note dentro.
     DAY("Agenda", "Oggi e prossimi giorni"),
     // 1.490: le cose senza scadenza escono dal Calendario in una card loro (Antonio, 2026-11-12).
