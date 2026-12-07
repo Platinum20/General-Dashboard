@@ -1,10 +1,14 @@
 # Changelog
 
-## 1.745.0
+## 1.746.0
 **Come l'ultima volta**
 - Scrivi nel + l'inizio di un evento che hai già fatto (es. «Barb»): sopra compare «Come l'ultima volta» con luogo, durata e avviso di quella volta
 - Toccalo: il nome si scrive intero, la chip Evento si accende e il nuovo evento copia luogo, durata e avviso. Dici solo il giorno
 - Se non scrivi l'ora, nel fumetto «A che ora?» la prima è quella dell'ultima volta. Toccalo di nuovo per non copiare
+
+## 1.745.0
+**Appunti senza il conto delle cose fatte**
+- Nella pagina intera di Appunti, in alto a destra, non c'è più «fatte o archiviate»: restano solo quante cose hai da fare e quanti appunti
 
 ## 1.744.0
 **Gli anni giusti nei compleanni**
