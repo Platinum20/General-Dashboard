@@ -38,7 +38,7 @@ class SearchSourcesTest {
         val b = SearchRecents.Opened("Nota", "Nota", "notes/edit?id=2", "note")
         val list = SearchRecents.addOpened(SearchRecents.addOpened(SearchRecents.addOpened(emptyList(), a), b), a)
         assertEquals(listOf(a, b), list)
-        val full = (1..8).fold(emptyList<SearchRecents.Opened>()) { acc, i -> SearchRecents.addOpened(acc, a.copy(route = "r$i")) }
+        val full = (1..SearchRecents.MAX_OPENED + 3).fold(emptyList<SearchRecents.Opened>()) { acc, i -> SearchRecents.addOpened(acc, a.copy(route = "r$i")) }
         assertEquals(SearchRecents.MAX_OPENED, full.size)
     }
 }

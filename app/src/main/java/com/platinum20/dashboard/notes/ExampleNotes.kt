@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v33"
+    private const val GUIDE_V2_KEY = "guide_v35"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -456,7 +456,7 @@ object ExampleNotes {
             1. Le parole vanno in qualsiasi ordine, anche con un errore di battitura
             2. In cima il risultato migliore, poi i gruppi: prima le tue cose, poi il resto
             3. Capisce anche il tempo: domani, venerdì, marzo
-            4. Una riga sola di filtri per restringere: Agenda, Musica, Video, Posta…
+            4. Una riga sola di filtri per restringere: Agenda, Appunti, News, Musica (anche radio e podcast), Video
             | Scrivi | Trovi |
             | luca cena | la cena da Luca, anche se hai scritto il contrario |
             | venerdì | tutto quello che hai venerdì |
@@ -466,7 +466,7 @@ object ExampleNotes {
             ## Dove cerca
             - Sul telefono: note (anche il testo nelle foto), Agenda, turni, posta, documenti, biglietti, etichette e persone, impostazioni
             - In rete: Spotify, YouTube, radio e podcast; senza rete cerca solo sul telefono
-            !!✓ Tornando indietro Cerca ricorda i risultati, e a campo vuoto mostra le ricerche recenti e le cose aperte da poco.
+            !!✓ Tornando indietro Cerca ricorda i risultati, e a campo vuoto mostra le ricerche recenti e le cose aperte da poco: con un filtro scelto, solo quelle di quel filtro.
             ${back(ids)}
             #guida
         """.trimIndent()

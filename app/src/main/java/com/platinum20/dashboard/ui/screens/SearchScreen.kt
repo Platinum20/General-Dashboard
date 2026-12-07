@@ -27,7 +27,7 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Newspaper
-import androidx.compose.material.icons.outlined.Radio
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Today
@@ -99,31 +99,57 @@ import java.time.LocalDate
 
 /** I filtri di Cerca ovunque: Tutto, oppure una sola parte dell'app. */
 enum class SearchFilter(val label: String) {
-    // Dalla 1.357 note ed eventi sono un filtro solo, "Calendario", come il calendario unico. AGENDA resta per le
-    // ricerche salvate nelle rotte, ma non ha più il suo chip.
-    ALL("Tutto"), NOTES("Agenda"), AGENDA("Agenda"), NEWS("News"),
-    // Dalla 1.437 i podcast stanno con la Musica, come in Media; Radio è solo radio.
-    MUSIC("Musica"), VIDEO("Video"), RADIO("Radio");
+    // Antonio, 2026-12-07: Agenda (eventi, date, pacchi, turni) e Appunti (note, da fare, abitudini) separati;
+    // radio e podcast stanno in Musica, che si chiama solo Musica.
+    ALL("Tutto"), AGENDA("Agenda"), NOTES("Appunti"), NEWS("News"),
+    MUSIC("Musica"), VIDEO("Video");
 
     /** L'icona del chip: scelto mostra anche il nome, gli altri solo questa (punto 10). */
     val icon: ImageVector get() = when (this) {
         ALL -> Icons.Outlined.Apps
-        NOTES, AGENDA -> Icons.Outlined.CalendarMonth
+        AGENDA -> Icons.Outlined.CalendarMonth
+        NOTES -> Icons.AutoMirrored.Outlined.Notes
         NEWS -> Icons.Outlined.Newspaper
         MUSIC -> Icons.Outlined.MusicNote
         VIDEO -> Icons.Outlined.SmartDisplay
-        RADIO -> Icons.Outlined.Radio
     }
 
     companion object {
         /** Il filtro già scelto quando si tira giù dentro una pagina di Media (es. "media/spotify" → Musica). */
         fun forRoute(route: String?): SearchFilter? = when {
             route == null -> null
-            route.startsWith("media/spotify") || route.startsWith("media/podcast") -> MUSIC
+            route.startsWith("media/spotify") || route.startsWith("media/podcast") || route.startsWith("media/radio") -> MUSIC
             route.startsWith("media/youtube") || route.startsWith("media/video") -> VIDEO
-            route.startsWith("media/radio") -> RADIO
             else -> null
         }
+
+        /** Dove sta un risultato delle note: le cose con un giorno in Agenda, il resto in Appunti. */
+        fun ofKind(kind: SearchKind, dated: Boolean): SearchFilter = when (kind) {
+            SearchKind.DATE, SearchKind.PARCEL -> AGENDA
+            SearchKind.TASK -> if (dated) AGENDA else NOTES
+            SearchKind.NOTE, SearchKind.HABIT -> NOTES
+        }
+
+        /** Il filtro di una cosa aperta di recente (dal suo tipo); null = posta, documenti, impostazioni: solo in Tutto. */
+        fun ofOpened(icon: String): SearchFilter? = when (icon) {
+            "event", "shift", "date", "parcel", "person" -> AGENDA
+            "note", "task", "habit", "tag" -> NOTES
+            "news" -> NEWS
+            "music", "radio", "podcast" -> MUSIC
+            "video", "channel" -> VIDEO
+            else -> null
+        }
+
+        /** Pura: le ricerche recenti da mostrare con questo filtro (Tutto = tutte). */
+        fun recentsFor(filter: SearchFilter, list: List<String>): List<String> =
+            list.filter { filter == ALL || named(SearchRecents.filterOf(it)) == filter }.take(SearchRecents.SHOWN)
+
+        /** Pura: le cose aperte di recente da mostrare con questo filtro (Tutto = tutte). */
+        fun openedFor(filter: SearchFilter, list: List<SearchRecents.Opened>): List<SearchRecents.Opened> =
+            list.filter { filter == ALL || ofOpened(it.icon) == filter }.take(SearchRecents.SHOWN)
+
+        /** Il filtro salvato con una ricerca recente (nome dell'enum); vecchi o sconosciuti = Tutto. */
+        fun named(name: String?): SearchFilter = entries.firstOrNull { it.name == name } ?: ALL
     }
 }
 
@@ -267,10 +293,11 @@ fun SearchScreen(
     }
     // Uscendo da Cerca l'ultima ricerca diventa una "recente".
     val lastQuery by rememberUpdatedState(query)
-    DisposableEffect(Unit) { onDispose { SearchRecents.keep(lastQuery) } }
-    fun shows(f: SearchFilter) = filter == SearchFilter.ALL || filter == f ||
-        (f == SearchFilter.AGENDA && filter == SearchFilter.NOTES) || (f == SearchFilter.NOTES && filter == SearchFilter.AGENDA)
-    val calendar = shows(SearchFilter.NOTES)
+    val lastFilter by rememberUpdatedState(filter)
+    DisposableEffect(Unit) { onDispose { SearchRecents.keep(lastQuery, lastFilter.name) } }
+    fun shows(f: SearchFilter) = filter == SearchFilter.ALL || filter == f
+    val calendar = shows(SearchFilter.AGENDA)
+    val appunti = shows(SearchFilter.NOTES)
     val all = filter == SearchFilter.ALL
 
     // I gruppi, nell'ordine in cui si vedono: prima le tue cose, poi la rete.
@@ -287,8 +314,12 @@ fun SearchScreen(
             }.mapNotNull { t -> finder.notes(data.copy(tasks = listOf(t), notes = emptyList(), parcels = emptyList(), habits = emptyList()), t.text, emptyMap(), today).firstOrNull()?.second }
             add("when" to (inSpan + dated))
         }
+        if (calendar || appunti) {
+            finder.notes(data, q, photoText, today)
+                .filter { (kind, found) -> shows(SearchFilter.ofKind(kind, found.whenMs != null)) }
+                .groupBy({ it.first }, { it.second }).forEach { (kind, list) -> add(kind.name to list) }
+        }
         if (calendar) {
-            finder.notes(data, q, photoText, today).groupBy({ it.first }, { it.second }).forEach { (kind, list) -> add(kind.name to list) }
             val ticketsAsked = SearchSources.asksTickets(q)
             val found = EverywhereSearch.events(events, q, today).map { (d, e) -> finder.event(d, e, q, tickets, SearchMatch.score(q, e.title, e.location)) }
             val withTickets = if (!ticketsAsked) emptyList() else events.flatMap { (d, list) -> list.map { d to it } }
@@ -296,11 +327,15 @@ fun SearchScreen(
                 .distinctBy { it.second.eventId }.sortedBy { it.second.begin }
                 .map { (d, e) -> finder.event(d, e, q, tickets, 0) }
             add("events" to (withTickets + found).distinctBy { it.key })
-            val tags = SearchSources.names(NoteSmart.allTags(data), q).map { (t, s) ->
+        }
+        // Le #etichette stanno con gli Appunti, le persone dei turni con l'Agenda.
+        if (calendar || appunti) {
+            val tags = if (!appunti) emptyList() else SearchSources.names(NoteSmart.allTags(data), q).map { (t, s) ->
                 val (n, tk) = NoteSmart.tagged(data, t)
                 finder.tag(t, n.size + tk.size, s, q)
             }
-            val people = SearchSources.names(NoteSmart.people(shifts.map { it.mates }), q).map { (p, s) -> finder.person(p, s, q) }
+            val people = if (!calendar) emptyList() else
+                SearchSources.names(NoteSmart.people(shifts.map { it.mates }), q).map { (p, s) -> finder.person(p, s, q) }
             add("names" to tags + people)
         }
         if (all) {
@@ -340,7 +375,7 @@ fun SearchScreen(
             .filter { it.kind != SpKind.SHOW && it.kind != SpKind.EPISODE && it.kind != SpKind.ARTIST && it.id !in mine }
             .map { finder.spotify(it, q) })
         if (fresh && shows(SearchFilter.VIDEO)) add("youtube" to media.videos.filter { it.id !in mine }.map { finder.video(it, q) })
-        if (fresh && shows(SearchFilter.RADIO)) add("radio" to media.radio.map { finder.radio(it, q) })
+        if (fresh && shows(SearchFilter.MUSIC)) add("radio" to media.radio.map { finder.radio(it, q) })
         if (shows(SearchFilter.MUSIC) && q.length >= 2) add("podcasts" to podcasts.data.orEmpty().take(MAX_ONLINE).map { podcast ->
             Found(
                 "pod:${podcast.feedUrl}", podcast.title, "Ultimo episodio · ${podcast.author}",
@@ -392,8 +427,9 @@ fun SearchScreen(
             if (q.isEmpty()) {
                 item(key = "empty-hints") {
                     EmptyHints(
-                        recents = recents,
-                        opened = opened,
+                        filter = filter,
+                        recents = SearchFilter.recentsFor(filter, recents),
+                        opened = SearchFilter.openedFor(filter, opened),
                         tags = NoteSmart.allTags(data).take(2),
                         hasTickets = tickets.isNotEmpty(),
                         setQuery = { query = it },
@@ -473,8 +509,8 @@ private fun groupTitle(key: String, query: String, today: LocalDate): String = w
 private fun SearchFilters(selected: SearchFilter, onPick: (SearchFilter) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        SearchFilter.entries.filter { it != SearchFilter.AGENDA }.forEach { f ->
-            val on = selected == f || (f == SearchFilter.NOTES && selected == SearchFilter.AGENDA)
+        SearchFilter.entries.forEach { f ->
+            val on = selected == f
             val weight by animateFloatAsState(if (on) 3.4f else 1f, Motion.settle(), label = "filtro")
             val container by animateColorAsState(if (on) colors.onSurface else colors.glassTile, Motion.settle(), label = "filtroFondo")
             val content by animateColorAsState(if (on) colors.surface else colors.onSurfaceVariant, Motion.settle(), label = "filtroTesto")
@@ -509,6 +545,7 @@ private fun SearchFilters(selected: SearchFilter, onPick: (SearchFilter) -> Unit
  */
 @Composable
 private fun EmptyHints(
+    filter: SearchFilter,
     recents: List<String>,
     opened: List<SearchRecents.Opened>,
     tags: List<String>,
@@ -537,18 +574,23 @@ private fun EmptyHints(
         }
         if (recents.isNotEmpty()) Section(title = "Ricerche recenti") {
             recents.forEach { r ->
-                HintRow(Icons.Outlined.History, r, onLongClick = {
-                    ActionBubble.show(BubbleHead("Ricerca recente", r), Slot.remove { SearchRecents.forget(r) })
-                }) { haptic(Haptic.TICK); setQuery(r) }
+                val words = SearchRecents.queryOf(r)
+                HintRow(Icons.Outlined.History, words, onLongClick = {
+                    ActionBubble.show(BubbleHead("Ricerca recente", words), Slot.remove { SearchRecents.forget(r) })
+                }) { haptic(Haptic.TICK); setQuery(words) }
             }
         }
-        // Cosa si può cercare, con un tocco: insegna senza spiegare.
-        Section(title = "Prova") {
-            HintRow(Icons.Outlined.Today, "Domani") { haptic(Haptic.TICK); setQuery("domani") }
-            HintRow(Icons.Outlined.DateRange, "Questa settimana") { haptic(Haptic.TICK); setQuery("questa settimana") }
-            HintRow(Icons.Outlined.Work, "Turni") { haptic(Haptic.TICK); setFilter(SearchFilter.NOTES); setQuery("Turno") }
-            tags.forEach { t -> HintRow(Icons.Outlined.Tag, "#$t") { haptic(Haptic.TICK); setQuery("#$t") } }
-            if (hasTickets) HintRow(Icons.Outlined.ConfirmationNumber, "Biglietti") { haptic(Haptic.TICK); setQuery("biglietti") }
+        // Cosa si può cercare, con un tocco: insegna senza spiegare. Solo quello del filtro aperto.
+        val agenda = filter == SearchFilter.ALL || filter == SearchFilter.AGENDA
+        val appunti = filter == SearchFilter.ALL || filter == SearchFilter.NOTES
+        if (agenda || (appunti && tags.isNotEmpty())) Section(title = "Prova") {
+            if (agenda) {
+                HintRow(Icons.Outlined.Today, "Domani") { haptic(Haptic.TICK); setQuery("domani") }
+                HintRow(Icons.Outlined.DateRange, "Questa settimana") { haptic(Haptic.TICK); setQuery("questa settimana") }
+                HintRow(Icons.Outlined.Work, "Turni") { haptic(Haptic.TICK); setFilter(SearchFilter.AGENDA); setQuery("Turno") }
+            }
+            if (appunti) tags.forEach { t -> HintRow(Icons.Outlined.Tag, "#$t") { haptic(Haptic.TICK); setQuery("#$t") } }
+            if (agenda && hasTickets) HintRow(Icons.Outlined.ConfirmationNumber, "Biglietti") { haptic(Haptic.TICK); setQuery("biglietti") }
         }
     }
 }
