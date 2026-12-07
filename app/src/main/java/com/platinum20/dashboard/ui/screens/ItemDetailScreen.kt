@@ -189,6 +189,10 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
     val inApp = LocalInAppNav.current
     var picker by remember { mutableStateOf<Picker?>(null) }
     val detail = itemDetail(data, kind, id)
+    // Il colore scelto dal pallino (Antonio 2026-12-07: "qualunque cosa in agenda"), se no quello del tipo.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val itemColors by com.platinum20.dashboard.notes.ItemColors.colors.collectAsState()
+    val dotColor = itemColors[kind.colorKey(id)]?.let { Color(it) } ?: kind.dot()
     // Eliminata dal dialogo o da qui: si torna indietro e l'"Annulla" resta in fondo.
     fun gone(message: String, restore: () -> Unit) {
         haptic(Haptic.CONFIRM)
@@ -226,7 +230,6 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
     val tracking = if (kind == ItemKind.PARCEL) data.parcels.firstOrNull { it.id == id }?.takeIf { !it.delivered }?.let { p ->
         p.trackingUrl()?.let { url -> { inApp?.openWeb?.invoke(url, p.carrier.label); Unit } }
     } else null
-    val context = androidx.compose.ui.platform.LocalContext.current
     val task = if (kind == ItemKind.TASK) data.tasks.firstOrNull { it.id == id } else null
     val share = when (kind) {
         ItemKind.TASK -> task?.let { taskShare(context, it) }
@@ -242,7 +245,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         // La pagina del corriere si apre dentro Canvas, non nel browser.
         // Le azioni che prima stavano tenendo premuta la riga (Antonio, 2026-11-11): qui, con un tocco.
         // "Altro" = il fumetto del tieni premuto, senza Apri (ci sei già).
-        head = detail?.let { BubbleHead(kind.metaLabel(), it.title, kind.dot().toArgb()) },
+        head = detail?.let { BubbleHead(kind.metaLabel(), it.title, dotColor.toArgb()) },
         more = listOfNotNull(
             tracking?.let { open -> act(BubbleGroup.VAI, Icons.Outlined.LocalShipping, "Traccia la spedizione", "dove si trova adesso, in Canvas", onClick = open) },
             task?.let { snoozeAction(it) },
@@ -254,7 +257,13 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
             return@DetailPage
         }
         // Si modifica tutto qui, senza dialogo (Antonio): il titolo si scrive, le righe si toccano.
-        EditableDetailTitle("$kind-$id", detail.title, kind.dot(), sharedKey = SharedKeys.item(kind, id)) { title -> rename(kind, id, data, title) }
+        EditableDetailTitle(
+            "$kind-$id", detail.title, dotColor, sharedKey = SharedKeys.item(kind, id),
+            onDot = {
+                haptic(Haptic.TICK)
+                showItemColorBubble(context, kind.colorKey(id), kind.metaLabel(), detail.title, dotColor.toArgb())
+            },
+        ) { title -> rename(kind, id, data, title) }
         // Il quando nel blocco colorato (1.528, Antonio scelta B): quanto manca sopra, la data grande; toccandolo si cambia.
         val whenLine = detail.lines.firstOrNull { it.kind == LineKind.WHEN }?.takeIf { it.text != "Senza data" }
         val statusLine = detail.lines.firstOrNull { it.kind == LineKind.STATUS }

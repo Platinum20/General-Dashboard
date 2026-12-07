@@ -171,7 +171,8 @@ internal fun CalendarCard(
     // Un nuovo ritardo letto ridisegna le righe dei treni con gli orari spostati.
     val trains by com.platinum20.dashboard.trips.TrainLive.statuses.collectAsState()
     val allNotes by com.platinum20.dashboard.notes.NotesStore.data.collectAsState()
-    val all = remember(pending, today, trains, allNotes.notes) { timelineEntries(pending.withoutLoose().let { if (habits.isEmpty()) it.withoutEmptyToday(today) else it }, today, notes = allNotes.notes) }
+    val itemColors by com.platinum20.dashboard.notes.ItemColors.colors.collectAsState()
+    val all = remember(pending, today, trains, allNotes.notes, itemColors) { timelineEntries(pending.withoutLoose().let { if (habits.isEmpty()) it.withoutEmptyToday(today) else it }, today, notes = allNotes.notes, colors = itemColors) }
     val todayCount = all.count { it.second.day == today && !it.first.past }
     // Dopo oggi tutto domani e sempre le prossime 3 cose, anche più avanti (Antonio, 2026-11-22).
     val (later, _) = calendarCardCut(all.drop(todayCount).map { it.second.day }, today)

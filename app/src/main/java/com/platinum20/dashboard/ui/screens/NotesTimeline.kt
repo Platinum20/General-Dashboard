@@ -52,6 +52,14 @@ internal data class DueRow(
     val endOf: Boolean = false,
 )
 
+/** La chiave del colore scelto per la riga: Da fare, pacchi, turni e viaggi (gli eventi lo tengono nel calendario). */
+internal fun itemColorKey(r: DueRow): String? = when {
+    r.task != null -> com.platinum20.dashboard.notes.ItemColors.task(r.task.id)
+    r.parcel != null -> com.platinum20.dashboard.notes.ItemColors.parcel(r.parcel.id)
+    r.event != null && (r.event.trip != null || r.event.eventId < -1) -> com.platinum20.dashboard.notes.ItemColors.event(r.event.eventId)
+    else -> null
+}
+
 /** Da 24 ore in su, con un orario: la fine va su una riga sua nel giorno in cui finisce, non attaccata all'inizio. */
 internal fun CalendarEvent.isLong(): Boolean =
     if (allDay) end - begin > 25 * 3_600_000L else end - begin >= 24 * 3_600_000L
@@ -502,6 +510,8 @@ internal fun timelineEntries(
     months: Boolean = false,
     /** Tutte le note: gli appunti di un evento danno la riga "📝 …" sotto il nome ([AttachedNotes]). */
     notes: List<com.platinum20.dashboard.notes.Note> = emptyList(),
+    /** I colori scelti dal pallino delle pagine (Da fare, pacchi, turni, viaggi): chiave di [com.platinum20.dashboard.notes.ItemColors] → colore. */
+    colors: Map<String, Int> = com.platinum20.dashboard.notes.ItemColors.colors.value,
     /**
      * I segni della pagina Agenda (non della card in Home, che mostra solo oggi e domani): la settimana nuova,
      * le ore libere fra due impegni e «libero» nelle settimane di turni.
@@ -614,6 +624,7 @@ internal fun timelineEntries(
                 dayLabel = if (i == 0) label else null,
                 dayNumber = if (i == 0 && !g.late) day?.dayOfMonth else null,
                 color = r.event?.color ?: 0,
+                custom = itemColorKey(r)?.let { colors[it] } ?: 0,
                 late = g.late || r.overdueFrom != null,
                 done = r.task?.done == true,
                 past = g.past,
