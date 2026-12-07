@@ -621,6 +621,19 @@ private fun InfoBlock() {
         )
         RowDivider()
         DiagLogItem()
+        // Il manuale vivo dei pezzi (revisione congrua 68): solo col registro per il debug acceso.
+        val diag by AppSettings.diagLog.collectAsState()
+        if (diag) {
+            RowDivider()
+            SettingsItem(
+                icon = Icons.Outlined.Info,
+                accent = TileAccent.NEUTRAL,
+                title = "Pezzi dell'app",
+                subtitle = "Ogni pezzo in una pagina, per vedere se esce dalla regola",
+                showChevron = true,
+                onClick = { inApp?.openRoute?.invoke(com.platinum20.dashboard.Routes.PIECES) },
+            )
+        }
     }
     if (showLicenses) {
         CanvasDialog(

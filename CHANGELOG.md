@@ -11,6 +11,8 @@
 - L'articolo web è una scheda come il lettore: freccia e fonte in alto, Condividi e Altro in basso
 - I risultati di Cerca hanno le misure delle altre righe dell'app
 - I widget dicono tutti il nome della sezione con la freccia: «AGENDA ›», «METEO ›», «NEWS ›»
+- Scegliere giorno e ora è un fumetto solo, uguale ovunque: in testa «Quando · domani · 9:30», sotto il mese e l'ora, poi Fatto
+- Col registro per il debug acceso, in Impostazioni › Informazioni c'è «Pezzi dell'app»: ogni pezzo dell'app in una pagina
 - La Guida lo dice
 
 ## 1.711.0
