@@ -155,7 +155,7 @@ internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): Strin
 
 /** L'ora d'inizio, a sinistra della riga nella bolla del giorno; null per le cose senza ora. */
 internal fun monthLead(entry: TimelineEntry, row: DueRow, zone: ZoneId): String? =
-}
+    row.event?.takeIf { !it.allDay }?.let { Instant.ofEpochMilli(it.begin).atZone(zone).format(DateTimeFormatter.ofPattern("H:mm")) } ?: entry.time
 
 /**
  * Il mese [month] dalle righe della lista (le stesse [timelineEntries]): ogni voce nel suo giorno, la riga OGGI e le
