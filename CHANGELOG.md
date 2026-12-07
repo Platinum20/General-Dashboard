@@ -5,6 +5,12 @@
 - Nella Guida, pagina delle note, «Condividi» e «Togli le fatte» sono due righe della tabella «Altro, in basso», non più una riga a parte sotto
 - Guida aggiornata
 
+## 1.729.0
+**Icone più strette e linee in mezzo**
+- Le linee fra le righe delle schede hanno lo stesso spazio a sinistra e a destra
+- Le icone a sinistra (Da solo, treno, avviso, Scrivi un appunto…) hanno metà del vuoto intorno: lo stesso spazio prima e dopo l'icona
+- Un turno che deve ancora iniziare non mostra più Venduto e Guadagnato: solo il mese
+
 ## 1.728.0
 **Le ore con lo zero, le card nel tuo ordine e di nuovo separate**
 - Le ore tornano con lo zero davanti in tutta l'app e nei widget: «09:30», «07:00»

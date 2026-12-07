@@ -43,13 +43,17 @@ import androidx.compose.ui.unit.sp
  */
 object RowSpec {
     val H_PAD = 16.dp
-    /** Larga quanto le tessere delle Impostazioni: meno vuoto intorno alle icone (Antonio, 7 dic). */
-    val LEAD = 36.dp
+    /**
+     * La colonna dell'icona a sinistra è larga quanto l'icona, con lo stesso vuoto prima ([LEAD_PAD]) e dopo ([GAP]):
+     * circa la metà del vuoto di prima (Antonio, 7 dic). Le tessere e le copertine più larghe la allargano da sole.
+     */
+    val LEAD = 22.dp
+    val LEAD_PAD = 12.dp
     val GAP = 12.dp
     val ICON = 22.dp
     val COVER = 44.dp
-    /** Dove parte il testo, dal bordo della riga: anche i fili fra le righe partono da qui (revisione congrua 23). */
-    val TEXT_START: Dp get() = H_PAD + LEAD + GAP
+    /** Dove parte il testo di una riga con l'icona, dal bordo della card. */
+    val TEXT_START: Dp get() = LEAD_PAD + LEAD + GAP
 }
 
 /** Le tre altezze della riga: compatta (brani, coda), normale (quasi tutto), grande (copertina o due righe). */
@@ -85,7 +89,9 @@ fun CanvasRow(
         Modifier.clip(MaterialTheme.shapes.medium).combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
     } else Modifier
     Row(
-        modifier.entrance().fillMaxWidth().heightIn(min = size.min).then(click).padding(horizontal = horizontal, vertical = size.vertical),
+        modifier.entrance().fillMaxWidth().heightIn(min = size.min).then(click)
+            // Con l'icona a sinistra il vuoto prima dell'icona è uguale a quello dopo (Antonio, 7 dic).
+            .padding(start = if (lead != null && horizontal == RowSpec.H_PAD) RowSpec.LEAD_PAD else horizontal, end = horizontal, top = size.vertical, bottom = size.vertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (lead != null) {
@@ -147,10 +153,11 @@ fun RowValue(text: String, color: Color = Color.Unspecified) = Text(
     maxLines = 1,
 )
 
-/** Il filo fra due righe: parte dove parte il testo, non dal bordo (revisione congrua 23). */
+/** Il filo fra due righe: lo stesso margine a sinistra e a destra (Antonio, 7 dic). */
 @Composable
 fun RowLine(modifier: Modifier = Modifier) = androidx.compose.material3.HorizontalDivider(
-    modifier.padding(start = RowSpec.TEXT_START, end = RowSpec.H_PAD),
+    // Lo stesso margine a sinistra e a destra (Antonio, 7 dic).
+    modifier.padding(horizontal = RowSpec.H_PAD),
     thickness = 1.dp,
     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
 )
