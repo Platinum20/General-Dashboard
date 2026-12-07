@@ -136,34 +136,18 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
                 PlaceholderList(rows = 4, thumb = false, label = "Cerco il meteo")
             }
         } else if (forecast == null) {
-            Column(
+            if (state.loading) Column(
                 modifier = Modifier.fillMaxSize().padding(inner).padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                if (state.loading) {
-                    // Righe-ombra al posto del pallino (revisione congrua 17), come in ogni altra lista.
-                    PlaceholderList(rows = 4, thumb = false)
-                } else {
-                    Icon(
-                        Icons.Outlined.CloudOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(40.dp),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        state.error ?: "Meteo non disponibile.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    // Senza posizione l'uscita più rapida è scegliere una città: il pulsante è subito qui.
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CanvasButton("Scegli località", onClick = onPickPlace)
-                        CanvasButton("Riprova", onClick = { WeatherStore.refresh(context, force = true) })
-                    }
-                }
+                // Righe-ombra al posto del pallino (revisione congrua 17), come in ogni altra lista.
+                PlaceholderList(rows = 4, thumb = false)
+            } else Column(Modifier.fillMaxSize().padding(inner).padding(top = 8.dp)) {
+                // L'errore è la riga di stato in alto, come in ogni pagina (giro 2, 5).
+                StatusRow(state.error ?: "Meteo non disponibile", warn = true, action = "Riprova", onAction = { WeatherStore.refresh(context, force = true) })
+                // Senza posizione l'uscita più rapida è scegliere una città: il tasto è subito qui.
+                CanvasButton("Scegli località", onClick = onPickPlace, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
             }
         } else androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(top = inner.calculateTopPadding())) {
         // Tirare giù apre Cerca come in ogni pagina (revisione congrua 30 A): si aggiorna dalla riga di stato.

@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -268,8 +269,6 @@ fun HomeScreen(
     val loose = remember(calendar, notes, minute) { looseItems(calendar.filter { it.rows.isNotEmpty() }, notes.notes, minute.toLocalDate()).pending() }
     val todos = remember(loose) { loose.todos() }
     val jottings = remember(loose) { loose.jottings() }
-    val doneCount = remember(notes) { notes.tasks.count { it.tickable && it.done } }
-    val archivedCount = remember(notes) { archivedNotes(notes.notes).size }
     // Una card compare solo se ha qualcosa da dire.
     val cards = layout.visibleAt(minute.hour).filter { card ->
         when (card) {
@@ -278,9 +277,10 @@ fun HomeScreen(
             HomeCard.RESUME -> resume != null || playingNow != null
             HomeCard.MAIL -> gmailConnected
             HomeCard.DOCS -> docs.isNotEmpty()
-            // Vuota non c'è: compare quando hai qualcosa per dopo.
-            // Compare anche vuota se c'è l'archivio: si apre da qui.
-            HomeCard.LATER -> todos.isNotEmpty() || doneCount > 0 || notes.habits.isNotEmpty() || jottings.isNotEmpty() || archivedCount > 0
+            // Proposta 38 (Antonio, 2026-12-07): Agenda e Appunti restano anche vuote, con la loro frase;
+            // le altre card vuote si nascondono.
+            HomeCard.LATER -> true
+            HomeCard.SIM -> simLinked || sim != null
             // La card News resta sempre: senza nuove mostra le ultime già viste (Antonio, 2026-11-21).
             else -> true
         }
@@ -614,11 +614,15 @@ private fun BriefRow(line: BriefLine, onAction: () -> Unit, onClick: () -> Unit)
             .fillMaxWidth()
             .then(if (line.kind != BriefKind.FREE) Modifier.bouncyPress(0.98f) else Modifier)
             .clickable(enabled = line.kind != BriefKind.FREE, onClick = onClick)
-            .padding(start = 18.dp, end = if (line.action != null) 12.dp else 18.dp, top = 5.dp, bottom = 5.dp),
+            // Le misure della riga compatta di Canvas (giro 2, 8): stesso margine, colonna e spazio delle altre liste.
+            .heightIn(min = 44.dp)
+            .padding(start = RowSpec.H_PAD, end = if (line.action != null) 12.dp else RowSpec.H_PAD, top = RowSize.COMPACT.vertical, bottom = RowSize.COMPACT.vertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(17.dp))
-        Spacer(Modifier.size(12.dp))
+        Box(Modifier.width(RowSpec.LEAD), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(RowSpec.ICON))
+        }
+        Spacer(Modifier.width(RowSpec.GAP))
         Text(
             line.text,
             style = MaterialTheme.typography.bodyMedium,

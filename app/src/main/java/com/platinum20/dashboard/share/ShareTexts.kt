@@ -59,6 +59,7 @@ object ShareTexts {
         return if (to == from) "$start$sep${clock(end, zone)}" else "$start $arrow ${day(to, today)}, ${clock(end, zone)}"
     }
 
+    private val bookmarkLine = Regex("""^(\s*)\[🔗\uFE0F?([^\]\n]*)]\((https?://[^)\s]+)\)\s*$""")
     private val linkText = Regex("""\[([^\]\n]*)]\(([^)\s]+)\)""")
 
     private fun place(where: String?) = where?.trim()?.takeIf { it.isNotEmpty() }?.let { "📍 $it" }
@@ -127,7 +128,18 @@ object ShareTexts {
      * che fuori non si vedono (foto, vocali) tolti.
      */
     fun note(text: String): String {
-        val plain = NoteFormat.plain(text)
+        // I segnalibri: «Titolo (sito)» al loro posto, gli indirizzi una volta sola in fondo (giro 2, 16). Si leggono
+        // dal testo vero, prima di togliere i segni: senza segni il link non c'è più.
+        val links = mutableListOf<String>()
+        val raw = text.lines().joinToString("\n") { line ->
+            val m = bookmarkLine.find(line) ?: return@joinToString line
+            val url = m.groupValues[3]
+            if (url !in links) links += url
+            val host = NoteLines.host(url)
+            val label = m.groupValues[2].trim()
+            m.groupValues[1] + if (label.isBlank() || label == host) host else "$label ($host)"
+        }
+        val plain = NoteFormat.plain(raw)
         val out = NoteLines.parse(plain).mapNotNull { l ->
             val content = plain.substring(l.contentStart.coerceAtMost(l.end), l.end)
             val indent = "  ".repeat(l.level)
@@ -138,11 +150,12 @@ object ShareTexts {
                 NoteLines.Kind.DIVIDER -> "———"
                 NoteLines.Kind.CALLOUT -> com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(plain.substring(l.start, l.end))) + " " + content
                 NoteLines.Kind.PAGE -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(1) ?: it }
-                NoteLines.Kind.BOOKMARK -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(2) ?: it }
+                NoteLines.Kind.BOOKMARK -> plain.substring(l.start, l.end)
                 else -> plain.substring(l.start, l.end)
             }
         }
-        return NoteLines.withoutMarks(out.joinToString("\n")).replace(Regex("\n{3,}"), "\n\n").trim()
+        val body = NoteLines.withoutMarks(out.joinToString("\n")).replace(Regex("\n{3,}"), "\n\n").trim()
+        return if (links.isEmpty()) body else body + "\n\n" + links.joinToString("\n")
     }
 
     /** L'indirizzo di Spotify che si apre anche fuori ("spotify:album:ID" → open.spotify.com/album/ID). */

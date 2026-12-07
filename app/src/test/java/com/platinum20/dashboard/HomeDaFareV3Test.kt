@@ -62,8 +62,8 @@ class HomeDaFareV3Test {
     }
 
     @Test fun numeriConLaParola() {
-        assertEquals("9 a dicembre", calendarCountLabel(9, today))
-        assertEquals("3 ad aprile", calendarCountLabel(3, LocalDate.of(2027, 4, 1)))
+        assertEquals("9", calendarCountLabel(9, today))
+        assertEquals("3", calendarCountLabel(3, LocalDate.of(2027, 4, 1)))
     }
 
     @Test fun meteoChe() {

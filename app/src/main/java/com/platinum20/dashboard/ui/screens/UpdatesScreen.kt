@@ -125,7 +125,7 @@ internal fun UpdatesContent(
                 }
                 state.releases.isEmpty() -> item {
                     Text(
-                        "Nessuna versione pubblicata ancora.",
+                        "Niente versioni pubblicate",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(4.dp),
@@ -280,7 +280,7 @@ private fun ReleaseNotes(notes: String) {
     val lines = notes.lines().map { it.trimEnd() }.filter { it.isNotBlank() }
     if (lines.isEmpty()) {
         Text(
-            "Nessuna nota per questa versione.",
+            "Niente note per questa versione",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -169,7 +169,7 @@ fun VideoPlayerScreen(
                         }
                         phoneVideos != null && phoneShown.isEmpty() -> item {
                             Text(
-                                if (phoneVideos.isNullOrEmpty()) "Nessun video sul telefono" else "Sono tutti nei Recenti",
+                                if (phoneVideos.isNullOrEmpty()) "Niente video sul telefono" else "Sono tutti nei Recenti",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 4.dp),

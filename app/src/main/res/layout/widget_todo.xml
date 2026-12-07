@@ -31,7 +31,7 @@
                 style="@style/WidgetCardTitle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:text="DA FARE ›" />
+                android:text="APPUNTI ›" />
 
             <TextView
                 android:id="@+id/todo_count"

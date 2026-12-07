@@ -100,7 +100,7 @@ enum class LooseCardKind(
     internal val mode: CaptureMode,
 ) {
     TODO("Appunti", "Niente da fare · scrivilo col +", CaptureMode.TASK),
-    JOTTINGS("Appunti", "Nessun appunto · salvalo col +", CaptureMode.NOTE),
+    JOTTINGS("Appunti", "Niente appunti · salvali col +", CaptureMode.NOTE),
 }
 
 
@@ -167,7 +167,7 @@ internal fun LaterCard(
         )
     }) {
         CardTitle(kind.title, opens = true, trailing = {
-            if (count > 0) Text(looseCount(count), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp))
+            CardCount(count)
         })
         Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             if (waiting.isEmpty() && items.isEmpty() && habits.isEmpty() && lists.isEmpty() && notesBelow.isEmpty()) {
@@ -227,13 +227,10 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
             .padding(horizontal = 16.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+        // Una colonna sola da 48 per spunte, foto e icone (giro 2, 6).
+        if (onTick != null) CheckZone(item.done, if (item.done) "Da fare" else "Fatto", onTick, height = 32.dp)
+        else Box(Modifier.size(48.dp, 32.dp), contentAlignment = Alignment.Center) {
             when {
-                onTick != null -> CanvasCheck(
-                    item.done,
-                    description = if (item.done) "Da fare" else "Fatto",
-                    onToggle = onTick,
-                )
                 item.image.isNotBlank() -> Box(contentAlignment = Alignment.Center) {
                     AsyncImage(
                         model = item.image.let { if (it.startsWith("/")) java.io.File(it) else it },
@@ -307,7 +304,7 @@ private fun NoteListRow(row: NoteLists.Row) {
                 .padding(horizontal = 16.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp, 32.dp), contentAlignment = Alignment.Center) {
                 IconTile(Icons.Outlined.Checklist, TileAccent.NEUTRAL, size = 32.dp, iconSize = 18.dp)
             }
             Spacer(Modifier.width(12.dp))
@@ -332,7 +329,7 @@ private fun NoteListRow(row: NoteLists.Row) {
             )
         }
         androidx.compose.animation.AnimatedVisibility(expanded) {
-            Column(Modifier.fillMaxWidth().padding(start = 44.dp, bottom = 4.dp)) {
+            Column(Modifier.fillMaxWidth().padding(start = 60.dp, bottom = 4.dp)) {
                 row.entries.filter { !it.done || it.index in ticked }.forEach { e ->
                     val tick = {
                         haptic(if (e.done) Haptic.TICK else Haptic.CONFIRM)
@@ -395,12 +392,7 @@ private fun HabitTodoRow(
             .padding(horizontal = 16.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-            CanvasCheck(
-                done,
-                description = if (done) "Togli da oggi" else "Fatta oggi",
-                onToggle = onTick,
-            )
+        CheckZone(done, if (done) "Togli da oggi" else "Fatta oggi", onTick, height = 32.dp) {
             // Le frecce in cerchio sull'angolo (Antonio, 2026-11-24): è un'abitudine, si ripete. La serie resta a destra.
             Icon(
                 Icons.Outlined.Repeat, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,

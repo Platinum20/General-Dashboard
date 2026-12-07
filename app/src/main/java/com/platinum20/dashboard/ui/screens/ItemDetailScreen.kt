@@ -64,7 +64,6 @@ data class DetailLine(val kind: LineKind, val text: String)
 /** La scheda di una cosa: titolo e righe, come quella di un evento. */
 data class ItemDetail(val title: String, val lines: List<DetailLine>)
 
-private val shortDate = DateTimeFormatter.ofPattern("d MMMM", Locale.ITALIAN)
 
 private fun daysText(days: Long): String = when (days) {
     0L -> "Oggi"
@@ -88,7 +87,7 @@ internal fun taskLines(t: TaskItem, now: LocalDateTime, zone: ZoneId = ZoneId.sy
         else -> daysText(ChronoUnit.DAYS.between(today, day)) + (t.yearsAtNext(today, zone)?.let { " · compie $it anni" } ?: "")
     }
     return listOfNotNull(
-        DetailLine(LineKind.WHEN, day?.let { longDate(it) + (time?.let { h -> ", $h" } ?: "") } ?: "Senza data"),
+        DetailLine(LineKind.WHEN, day?.let { com.platinum20.dashboard.today.DayWords.cap(com.platinum20.dashboard.today.DayWords.day(it, today)) + (time?.let { h -> ", $h" } ?: "") } ?: "Senza data"),
         // Con una data si vede sempre tutto: sono le righe che si toccano per cambiarlo.
         day?.let { DetailLine(LineKind.ALL_DAY, if (t.allDay) "Tutto il giorno" else "A un'ora precisa") },
         day?.let { DetailLine(LineKind.REPEAT, WhenText.repeat(t.repeat)) },
@@ -120,16 +119,15 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                     DetailLine(
                         LineKind.WHEN,
                         when {
-                            p.deliveredOn != null -> "Consegnato il " + p.deliveredOn.format(shortDate)
-                            p.pickup != null -> "Da ritirare"
+                            p.deliveredOn != null -> "Consegnato " + com.platinum20.dashboard.today.DayWords.day(p.deliveredOn, today)
+                            // Dove ritirarlo al posto di un secondo «Da ritirare» (giro 2, 4).
+                            p.pickup != null -> p.pickup.ifBlank { "Da ritirare" }
                             // Il reso "torna", il pacco "arriva"; con la fascia della notifica (idea 23).
                             p.expected != null -> (if (p.returning) "Torna " else "Arriva ") +
-                                longDate(p.expected).replaceFirstChar { it.lowercase() } + (p.window?.let { ", $it" } ?: "")
+                                com.platinum20.dashboard.today.DayWords.day(p.expected, today) + (p.window?.let { ", $it" } ?: "")
                             else -> "Data di arrivo non nota"
                         },
                     ),
-                    // Dove ritirarlo, sulla pagina come sulla riga (idea 21).
-                    p.pickup?.takeIf { !p.delivered && it.isNotBlank() }?.let { DetailLine(LineKind.PLACE, it) },
                     DetailLine(LineKind.CODE, p.code.takeIf { it.isNotBlank() }?.let { "$it · ${p.carrier.label}" } ?: "Nessun codice"),
                     // Sopra la data: chi lo porta e com'è messo, senza ripetere fascia, punto di ritiro e codice che
                     // stanno già sotto (in ritardo e fermo in arancio come in Agenda).
@@ -306,7 +304,11 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
 
     when (val p = picker) {
         null -> Unit
-        is Picker.DateTime -> DateTimePickDialog(p.initial, onDismiss = { picker = null }) { p.onPick(it); picker = null }
+        is Picker.DateTime -> DateTimePickDialog(
+            p.initial,
+            onDismiss = { picker = null },
+            onAllDay = p.onAllDay?.let { f -> { d: LocalDate -> f(d); picker = null } },
+        ) { p.onPick(it); picker = null }
         is Picker.Date -> DatePickDialog(p.initial, onDismiss = { picker = null }) { p.onPick(it); picker = null }
         is Picker.Time -> TimePickDialog(p.initial, onDismiss = { picker = null }) { p.onPick(it); picker = null }
     }
@@ -314,7 +316,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
 
 /** Le scelte che si aprono toccando una riga: data e ora, solo data, solo ora. */
 private sealed interface Picker {
-    class DateTime(val initial: Long?, val onPick: (Long) -> Unit) : Picker
+    class DateTime(val initial: Long?, val onAllDay: ((LocalDate) -> Unit)? = null, val onPick: (Long) -> Unit) : Picker
     class Date(val initial: LocalDate, val onPick: (LocalDate) -> Unit) : Picker
     class Time(val initial: java.time.LocalTime, val onPick: (java.time.LocalTime) -> Unit) : Picker
 }
@@ -342,7 +344,7 @@ private fun lineEdit(kind: ItemKind, id: Long, data: NotesData, line: LineKind):
                 // Tutto il giorno si sceglie solo il giorno; con l'ora, giorno e ora.
                 LineKind.WHEN -> LineEdit.Tap(
                     if (t.allDay) Picker.Date(t.nextDay() ?: LocalDate.now()) { NotesStore.setTaskDay(id, it) }
-                    else Picker.DateTime(t.dueAt) { NotesStore.setTaskDue(id, it) },
+                    else Picker.DateTime(t.dueAt, onAllDay = { NotesStore.setTaskDay(id, it); NotesStore.setTaskAllDay(id, true) }) { NotesStore.setTaskDue(id, it) },
                     onClear = t.dueAt?.let { { NotesStore.setTaskRepeat(id, null); NotesStore.setTaskDue(id, null) } },
                 )
                 LineKind.ALL_DAY -> LineEdit.Tap(onClick = { NotesStore.setTaskAllDay(id, !t.allDay) })

@@ -91,7 +91,7 @@ class LooseItemsTest {
         assertTrue(items.last().done)
         // Ogni riga ha al massimo una riga sotto.
         assertTrue(items.all { it.line == null || '\n' !in it.line!! })
-        assertEquals("7 da fare", looseCount(items.size))
+        assertEquals("7", looseCount(items.size))
     }
 
     @Test fun leCoseFatteVannoInArchivio() {

@@ -32,7 +32,7 @@ class SettingsSummaryTest {
             sim = all, simStale = false, shifts = all, shiftsExpired = shiftsExpired,
         )
         assertEquals("5 collegati su 5", AccountTiles.summary(tiles()))
-        assertEquals("Nessun account collegato", AccountTiles.summary(tiles(all = false)))
+        assertEquals("Niente account · collegane uno", AccountTiles.summary(tiles(all = false)))
         assertEquals("Creators Pro da sistemare", AccountTiles.summary(tiles(shiftsExpired = true)))
         assertEquals("2 account da sistemare", AccountTiles.summary(tiles(shiftsExpired = true, gmailBroken = true)))
         AccountTiles.summary(tiles(shiftsExpired = true)).let { assertTrue(it.length <= SettingsSummary.MAX) }

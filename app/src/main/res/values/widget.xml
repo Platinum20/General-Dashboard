@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Nomi e descrizioni nell'elenco dei widget del telefono. -->
-    <string name="widget_today_label">Oggi</string>
+    <string name="widget_today_label">Adesso</string>
     <string name="widget_description">Il meteo con le prossime ore e la prossima cosa da fare</string>
     <string name="widget_calendar_label">Agenda</string>
     <string name="widget_tasks_description">Oggi e i prossimi giorni: eventi, turni, treni, date</string>
-    <string name="widget_todo_label">Da fare</string>
+    <string name="widget_todo_label">Appunti</string>
     <string name="widget_todo_description">Le cose da fare e le abitudini, da spuntare col dito</string>
     <string name="widget_note_label">Nota</string>
     <string name="widget_note_description">Una nota sulla schermata, con le spunte da mettere col dito</string>

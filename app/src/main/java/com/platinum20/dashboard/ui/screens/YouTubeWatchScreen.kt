@@ -348,18 +348,12 @@ fun YouTubeWatchScreen(
                         when {
                             thread == null || !thread.loaded -> item(key = "comments-l") { PlaceholderList(rows = 3, thumb = false, label = "Carico i commenti") }
                             thread.failed && thread.comments.isEmpty() -> item(key = "comments-f") {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        "Non riesco a caricare i commenti",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    CanvasButton("Riprova", { scope.launch { thread.load(stream.id, null) } })
-                                }
+                                // La riga di stato di ogni errore (giro 2, 5).
+                                StatusRow("Commenti non caricati", warn = true, action = "Riprova", onAction = { scope.launch { thread.load(stream.id, null) } }, start = 0.dp)
                             }
                             thread.comments.isEmpty() -> item(key = "comments-e") {
                                 Text(
-                                    if (thread.disabled) "Commenti disattivati" else "Nessun commento",
+                                    if (thread.disabled) "Commenti disattivati" else "Niente commenti",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -375,7 +369,7 @@ fun YouTubeWatchScreen(
                 // I prossimi video stanno sempre sotto, in grande come nella Home di YouTube (giro 2).
                 if (stream != null && panel != WatchPanel.COMMENTS) {
                     if (upNext.isEmpty()) {
-                        item(key = "next-e") { Text("Nessun video correlato", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        item(key = "next-e") { Text("Niente video correlati", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     } else {
                         item(key = "next-h") { CardTitle(if (related.isEmpty()) "Dai canali che segui" else "Prossimi", modifier = Modifier.padding(top = 4.dp)) }
                         items(upNext, key = { it.id }) { video -> VideoCard(video, onClick = { YtPlayer.play(context, video.watchUrl) }) }
@@ -690,14 +684,8 @@ private fun VideoArea(
                 title = com.platinum20.dashboard.media.CanvasPlayer.now.value?.item?.title.orEmpty(),
                 onRetry = onRetry,
             )
-            error != null -> Column(
-                Modifier.align(Alignment.Center).padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(error, color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
-                CanvasButton("Riprova", onClick = onRetry)
-            }
+            // La stessa riga di stato di ogni errore, nel riquadro del video (giro 2, 5).
+            error != null -> StatusRow(error, warn = true, action = "Riprova", onAction = onRetry, modifier = Modifier.align(Alignment.Center).padding(horizontal = 8.dp))
         }
         // Mentre il video arriva (1.357): la sua miniatura al posto del nero con la rotella, con un punto che
         // pulsa piano; al primo fotogramma si dissolve nel video.
@@ -1111,16 +1099,6 @@ private fun TitleBlock(
                     YtVideo(stream.id, stream.title, stream.channel, "", null, durationSec = stream.durationSec.toInt(), channelAvatar = stream.channelAvatar),
                 )
             }
-            // Tasto vero come il Mi piace; accanto il numero stimato da Return YouTube Dislike, se acceso.
-            PillButton(
-                icon = if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
-                label = votes?.dislikes?.takeIf { it >= 0 }?.let { compactCount(it) },
-                selected = disliked,
-                description = if (disliked) "Togli Non mi piace" else "Non mi piace",
-            ) {
-                haptic(if (disliked) Haptic.TICK else Haptic.CONFIRM)
-                YtRatings.toggleDislike(context, stream.id)
-            }
             // Salva = un tocco salva per dopo (con "Annulla"), un altro tocco lo toglie: niente fumetto che ripete "Salva".
             NotesStore.init(context)
             val notes by NotesStore.data.collectAsState()
@@ -1148,6 +1126,16 @@ private fun TitleBlock(
                         send = { runCatching { shareText(context, text) } },
                 ).toTypedArray(),
                 )
+            }
+            // In fondo, dopo Mi piace · Salva · Condividi come nella musica (giro 2, 11): tasto vero come il Mi piace; accanto il numero stimato da Return YouTube Dislike, se acceso.
+            PillButton(
+                icon = if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                label = votes?.dislikes?.takeIf { it >= 0 }?.let { compactCount(it) },
+                selected = disliked,
+                description = if (disliked) "Togli Non mi piace" else "Non mi piace",
+            ) {
+                haptic(if (disliked) Haptic.TICK else Haptic.CONFIRM)
+                YtRatings.toggleDislike(context, stream.id)
             }
         }
     }
@@ -1213,7 +1201,7 @@ private fun CommentsPeek(thread: CommentThread?, onOpen: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Text(first.text, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         } else Text(
-            if (thread == null || !thread.loaded) "Carico…" else "Nessun commento, scrivi il primo",
+            if (thread == null || !thread.loaded) "Carico…" else "Niente commenti · scrivi il primo",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),

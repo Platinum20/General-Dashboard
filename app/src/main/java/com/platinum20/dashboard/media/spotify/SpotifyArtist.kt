@@ -178,11 +178,7 @@ object SpotifyArtist {
         }
 
     /** "1,2 Mln di follower", "15.300 follower"; vuoto se non si sa. */
-    fun followersLine(n: Long): String = when {
-        n <= 0 -> ""
-        n >= 1_000_000 -> "%.1f Mln di follower".format(java.util.Locale.ITALY, n / 1_000_000.0).replace(",0 ", " ")
-        else -> "%,d follower".format(java.util.Locale.ITALY, n)
-    }
+    fun followersLine(n: Long): String = if (n <= 0) "" else "${com.platinum20.dashboard.ui.screens.compactCount(n)} follower"
 
     private fun JSONArray?.objects(): List<JSONObject> =
         if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
