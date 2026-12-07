@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.721.0
+## 1.722.0
 **Le stesse parole e gli stessi blocchi ovunque (revisione, giro 3)**
 - Gli errori dicono cosa non va in parole semplici («Niente connessione a Internet», «Spotify non risponde»), senza punto finale; «Niente…» al posto di «Nessun…»
 - Agenda: la spunta delle cose da fare sta al centro di una colonna larga, allineata alle ore
@@ -13,6 +13,10 @@
 - Quello che suona dice ovunque «Artista · Spotify» sotto il titolo (mini player, card Media, notifica); «In pausa» solo quando è in pausa
 - A ogni versione si fotografano anche Home, Agenda e una scheda col testo grande (130% e 160%)
 - Guida aggiornata
+
+## 1.721.0
+**I colori degli eventi su una fila sola**
+- Toccando il pallino di un evento, gli 11 colori stanno tutti su una fila
 
 ## 1.720.0
 **Icone a sinistra nei fumetti, l'ora sotto il nome**
