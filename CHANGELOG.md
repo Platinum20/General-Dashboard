@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.717.0
+**Una card Media in Home**
+- Media, Musica e Video sono una card sola: in cima quello che suona o da dove riprendere, sotto la fila Musica e la fila Video
+- Il nome di ogni fila apre la sua pagina; tenendo premuta la card ci sono Brani che ti piacciono, Radio, Podcast e Da vedere dopo
+- In Personalizza la card è una sola, «Media»
+- La Guida lo spiega
+- Nel widget Agenda sotto il nome c'è la stessa riga dell'app (durata, luogo, stato)
+
 ## 1.716.0
 **Musica e video con gli stessi tasti, e più cose si tengono premute**
 - Nel player della musica Mi piace · Salva · Condividi sono una fila sotto il titolo, come nei video

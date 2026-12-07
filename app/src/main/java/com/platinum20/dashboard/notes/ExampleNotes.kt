@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v23"
+    private const val GUIDE_V2_KEY = "guide_v24"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -231,16 +231,14 @@ object ExampleNotes {
             ## Le card, dall'alto
             | Card | Cosa mostra |
             | Adesso | il meteo e le cose che contano ora: il prossimo impegno, la pioggia, quello scaduto |
-            | Media | quello che suona, o da dove riprendere |
+            | Media | in cima quello che suona o da riprendere, sotto la fila Musica (mix, playlist, radio, podcast) e la fila Video (i canali che segui) |
             | Agenda | oggi e domani, e quante cose restano fino a fine mese |
             | Appunti | le cose da spuntare, le abitudini, le liste, le note e quello che salvi |
             | SIM | giga, minuti, credito e quando si rinnova |
             | Documenti | carta d'identità, patente e le loro scadenze |
             | Dalla posta | le mail importanti non lette |
             | News | le notizie nuove dall'ultima visita |
-            | Musica | mix, playlist, radio e podcast |
-            | Video | i nuovi video dei canali che segui |
-            !!✦ Una card vuota si nasconde da sola: se oggi non hai niente, OGGI sparisce e resta domani.
+            !!✦ Agenda e Appunti restano anche vuote, con una frase; le altre card vuote si nascondono da sole.
             ## Come si usano
             - **Tocca** il titolo o la card: diventa la sua pagina; Indietro la rimette al suo posto
             - In alto nella pagina, a sinistra, c'è la freccia col nome di dove torni («← Home»); a destra, sulla stessa riga, cosa è o i numeri che contano («2 oggi · 1 scaduta»), nel Meteo la città da toccare

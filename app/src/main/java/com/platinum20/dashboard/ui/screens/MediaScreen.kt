@@ -97,6 +97,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.runtime.remember
 import com.platinum20.dashboard.media.MediaHistory
@@ -433,6 +434,8 @@ internal fun MediaNowCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     hero: Boolean = true,
+    /** Senza card intorno: una riga dentro la card Media della Home (revisione congrua 36 A). */
+    bare: Boolean = false,
     /** La coda dentro il blocco (1.475, Antonio): "Dopo: titolo · altri N", un tocco la apre. */
     next: String? = null,
     more: Int = 0,
@@ -441,6 +444,7 @@ internal fun MediaNowCard(
     MediaRowCard(
         footer = if (next != null && onQueue != null) ({ QueueLine(next, more, onQueue) }) else null,
         hero = hero,
+        bare = bare,
         label = (if (now.playing) "In riproduzione" else "In pausa") + " · " + now.source.label,
         title = now.title,
         detail = if (now.live) "● In diretta" else now.subtitle,
@@ -472,6 +476,7 @@ internal fun MediaResumeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     hero: Boolean = true,
+    bare: Boolean = false,
     /** Come in [MediaNowCard]: "Dopo: titolo · altri N" in fondo al blocco, un tocco apre la coda. */
     next: String? = null,
     more: Int = 0,
@@ -480,6 +485,7 @@ internal fun MediaResumeCard(
     MediaRowCard(
         footer = if (next != null && onQueue != null) ({ QueueLine(next, more, onQueue) }) else null,
         hero = hero,
+        bare = bare,
         label = if (item.unfinished) "Riprendi" else if (item.listened) "Ascolta di nuovo" else "Guarda di nuovo",
         title = item.title,
         detail = listOf(item.subtitle, Resume.progressLabel(item)).filter { it.isNotBlank() }.joinToString(" · "),
@@ -500,10 +506,12 @@ internal fun MediaResumeCard(
 private const val THUMB = 64
 
 /** Il corpo della card media: copertina, tre righe di testo e un tasto; identico nei due stati. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun MediaRowCard(
     /** Il blocco colorato della pagina (in Media); in Home il blocco colorato è già Adesso, qui la card è normale. */
     hero: Boolean,
+    bare: Boolean,
     label: String,
     title: String,
     detail: String,
@@ -515,18 +523,7 @@ private fun MediaRowCard(
     action: @Composable () -> Unit,
     footer: (@Composable () -> Unit)? = null,
 ) {
-    CanvasCard(
-        onClick = onClick,
-        onLongClick = onLongClick,
-        modifier = modifier.fillMaxWidth().bouncyPress(0.98f),
-        shape = MaterialTheme.shapes.extraLarge,
-        // Come "Adesso": il blocco colorato è quello che sta succedendo (o che riprende) ora. In Home no:
-        // un solo blocco colorato per pagina, e lì è Adesso.
-        colors = if (hero) CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ) else null,
-    ) {
+    val body: @Composable () -> Unit = {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             thumb()
             Spacer(Modifier.size(12.dp))
@@ -545,6 +542,24 @@ private fun MediaRowCard(
             action()
         }
         footer?.invoke()
+    }
+    if (bare) {
+        Column(modifier.fillMaxWidth().bouncyPress(0.98f).then(Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick))) { body() }
+        return
+    }
+    CanvasCard(
+        onClick = onClick,
+        onLongClick = onLongClick,
+        modifier = modifier.fillMaxWidth().bouncyPress(0.98f),
+        shape = MaterialTheme.shapes.extraLarge,
+        // Come "Adesso": il blocco colorato è quello che sta succedendo (o che riprende) ora. In Home no:
+        // un solo blocco colorato per pagina, e lì è Adesso.
+        colors = if (hero) CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ) else null,
+    ) {
+        body()
     }
 }
 

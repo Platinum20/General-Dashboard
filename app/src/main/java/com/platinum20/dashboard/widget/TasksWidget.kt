@@ -96,6 +96,8 @@ class TasksWidget : CanvasWidget(Renderer, WidgetSize(250, 250)) {
             }
             is AgendaRow.Item -> RemoteViews(context.packageName, R.layout.widget_row_item).apply {
                 setTextViewText(R.id.item_text, row.title)
+                setTextViewText(R.id.item_detail, row.detail.orEmpty())
+                setViewVisibility(R.id.item_detail, if (row.detail == null) View.GONE else View.VISIBLE)
                 setTextViewText(R.id.item_time, row.time.orEmpty())
                 setViewVisibility(R.id.item_time, if (row.time == null) View.GONE else View.VISIBLE)
                 setTextColor(R.id.item_time, context.getColor(if (row.late) R.color.widget_late else R.color.widget_text_secondary))

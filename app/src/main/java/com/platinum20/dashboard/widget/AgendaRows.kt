@@ -29,6 +29,8 @@ sealed interface AgendaRow {
         val done: Boolean = false,
         /** Quando (ms): l'ora di un promemoria o l'inizio di un evento, per la "prossima cosa" del widget Oggi. */
         val at: Long = 0,
+        /** La riga sotto, la stessa dell'Agenda («6 h 30 min · Via Roma»): stessi testi in tre posti (revisione congrua 40). */
+        val detail: String? = null,
     ) : AgendaRow {
         val key: String get() = "${kind.name}:$id:$begin"
     }
@@ -158,6 +160,7 @@ object AgendaRows {
                 end = row.event?.end ?: 0,
                 done = entry.done,
                 at = row.at,
+                detail = (entry.detail ?: entry.trip?.middle)?.takeIf { it.isNotBlank() },
             )
         }
 
