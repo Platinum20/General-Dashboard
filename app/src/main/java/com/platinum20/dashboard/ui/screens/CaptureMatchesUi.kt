@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -160,7 +163,7 @@ private fun TemplateRow(t: com.platinum20.dashboard.capture.LastTime.Template, s
                 ActionBubble.show(
                     BubbleHead("Come l'ultima volta", t.title),
                     BubbleAction(
-                        if (selected) androidx.compose.material.icons.Icons.Outlined.Close else androidx.compose.material.icons.Icons.Outlined.History,
+                        if (selected) Icons.Outlined.Close else Icons.Outlined.History,
                         if (selected) "Non copiare" else "Copia quella volta",
                         line, group = BubbleGroup.CREA,
                     ) { pick() },
@@ -169,7 +172,7 @@ private fun TemplateRow(t: com.platinum20.dashboard.capture.LastTime.Template, s
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
-        IconTile(if (selected) androidx.compose.material.icons.Icons.Outlined.Check else androidx.compose.material.icons.Icons.Outlined.History, TileAccent.NEUTRAL, size = 38.dp, iconSize = 20.dp)
+        IconTile(if (selected) Icons.Outlined.Check else Icons.Outlined.History, TileAccent.NEUTRAL, size = 38.dp, iconSize = 20.dp)
         androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 12.dp))
         Column(Modifier.weight(1f)) {
             Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
