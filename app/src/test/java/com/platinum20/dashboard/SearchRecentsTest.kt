@@ -20,8 +20,8 @@ class SearchRecentsTest {
         assertEquals(listOf("rinnovo"), SearchRecents.add(listOf("rinnovo"), "p"))
     }
 
-    @Test fun alMassimoCinque() {
-        val full = (1..5).map { "cosa $it" }
+    @Test fun alMassimoMax() {
+        val full = (1..SearchRecents.MAX).map { "cosa $it" }
         val next = SearchRecents.add(full, "nuova")
         assertEquals(SearchRecents.MAX, next.size)
         assertEquals("nuova", next.first())
