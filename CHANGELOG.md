@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.747.0
+## 1.749.0
 **Agenda: lista, mese, settimana, anno**
 - In alto a destra quattro icone in fila (lista, mese, settimana, anno): quella accesa è la vista scelta, il cerchio scivola sulla nuova
 - Settimana: sette colonne con le ore, gli eventi come blocchi alti quanto durano; quelli di tutto il giorno in una riga sopra. Scorri a destra e sinistra per le settimane
@@ -9,6 +9,16 @@
 **Rifai, dentro Già in Canvas**
 - «Come l'ultima volta» non è più una lista a parte: l'evento di quella volta sta in «Già in Canvas», in cima, con «Rifai» a destra
 - Compare anche se scrivi il nome intero
+
+## 1.748.0
+**Il compleanno con l'anno non sparisce più**
+- Scrivere l'anno vero in un compleanno lo faceva sparire dall'Agenda: ora la serie resta e si ripete ogni anno
+- Quelli già spariti tornano da soli appena apri Canvas, con l'anno che avevi scritto
+
+## 1.747.0
+**WindTre non resta più fermo per giorni**
+- Se l'area clienti di WindTre chiude la sessione senza mostrare il modulo d'accesso, Canvas ora se ne accorge: quando WindTre rifiuta le chiamate, o dopo tre riletture di fila a vuoto con dati più vecchi di 12 ore
+- A quel punto la card dice «Accesso scaduto · Rientra» e Canvas riprova a rientrare da sola senza la sessione vecchia (sempre al massimo un codice per mail ogni 12 ore)
 
 ## 1.746.0
 **Come l'ultima volta**

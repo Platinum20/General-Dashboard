@@ -561,9 +561,9 @@ fun EventDetailScreen(
                                 val year = facts.parseYear(t, LocalDate.now()) ?: return@DetailFieldRow
                                 val before = current.begin
                                 change("Anno $year", undo = {
-                                    CalendarRepository.update(context, current.id, mapOf(android.provider.CalendarContract.Events.DTSTART to before))
+                                    CalendarRepository.update(context, current.id, com.platinum20.dashboard.calendar.EventEdits.seriesStartValues(before, current.rrule, current.end - current.begin, true, zone))
                                 }) {
-                                    CalendarRepository.update(context, current.id, mapOf(android.provider.CalendarContract.Events.DTSTART to facts.startInYear(before, year)))
+                                    CalendarRepository.update(context, current.id, com.platinum20.dashboard.calendar.EventEdits.seriesStartValues(facts.startInYear(before, year), current.rrule, current.end - current.begin, true, zone))
                                 }
                             },
                             trailing = age?.let { a -> { Text(a, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
