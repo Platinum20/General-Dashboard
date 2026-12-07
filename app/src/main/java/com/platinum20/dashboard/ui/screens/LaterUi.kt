@@ -537,10 +537,28 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     val (savedOpen, savedLong) = rememberSavedTaps()
     val (articleOpen, articleLong) = rememberArticleTaps()
     val haptic = rememberHaptic()
-    // Si apre sulla linea ADESSO: sopra c'è il passato, come nel Calendario.
+    // Si apre con ADESSO in cima, come l'Agenda (Antonio, 2026-12-07): l'archivio sta sopra, si trascina giù per
+    // vederlo, con la stessa resistenza e la stessa vibrazione sul confine.
     val marker = groups.sumOf { it.items.size + 1 }
-    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = if (groups.isEmpty()) 0 else marker)
-    ScrollsToTop(list)
+    val nowItem = if (groups.isEmpty()) null else marker
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = nowItem ?: 0)
+    // Toccando la riga in alto si torna su ADESSO, non in cima all'archivio.
+    androidx.compose.runtime.LaunchedEffect(list, nowItem) {
+        ScrollTop.taps.collect { list.animateScrollToItem(nowItem ?: 0) }
+    }
+    val barrier = rememberPastBarrier(list, nowItem ?: -1, nowItem?.let { 0 })
+    // Quanto c'è sotto ADESSO: sotto serve spazio perché ADESSO stia in cima anche con poche cose attive.
+    var below by remember { androidx.compose.runtime.mutableStateOf<Int?>(null) }
+    androidx.compose.runtime.LaunchedEffect(nowItem) {
+        if (nowItem == null) return@LaunchedEffect
+        androidx.compose.runtime.snapshotFlow {
+            val info = list.layoutInfo
+            val now = info.visibleItemsInfo.firstOrNull { it.index == nowItem } ?: return@snapshotFlow null
+            val last = info.visibleItemsInfo.lastOrNull { it.key != "bottom-space" }
+                ?: return@snapshotFlow null
+            if (last.index < info.totalItemsCount - 2) info.viewportSize.height else last.offset + last.size - now.offset
+        }.collect { if (it != null) below = it }
+    }
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     val activeCount = active.size + habits.count { !it.isDone(today) } + lists.count { it.open > 0 }
     val swipeContext = androidx.compose.ui.platform.LocalContext.current
@@ -577,7 +595,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
         modifier = Modifier.sharedItem(SharedKeys.LATER, rounded = true).nestedScroll(bar.nestedScrollConnection).pageFloor(),
         topBar = { TopLevelBar(title = LooseCardKind.TODO.title, subtitle = laterPageLine(activeCount, jottings.size, archived.size), scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
-        androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().padding(inner), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = listBottom(160.dp))) {
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().padding(inner).nestedScroll(barrier), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = listBottom(160.dp))) {
             groups.forEach { g ->
                 item(key = "g-${g.label}") { SectionHeader(g.label, modifier = Modifier.padding(start = 12.dp, end = 16.dp, top = 8.dp)) }
                 g.items.forEach { item ->
@@ -593,7 +611,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            if (groups.isNotEmpty()) item(key = "adesso") { NewsVisitMarker("Adesso", Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
+            if (groups.isNotEmpty()) item(key = "adesso") { TimelineNowMarker(Modifier.padding(horizontal = 16.dp), label = "ADESSO", rail = false) }
             if (active.isEmpty() && habits.isEmpty() && lists.isEmpty() && jottings.isEmpty()) item(key = "empty") {
                 Text(LooseCardKind.TODO.empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
             }
@@ -625,6 +643,15 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                     }
                     rows.forEach { item -> item(key = item.key) { rowFor(item) } }
                 }
+            }
+            // Spazio in fondo perché ADESSO possa stare in cima allo schermo anche con poco sotto (come l'Agenda).
+            if (nowItem != null) item(key = "bottom-space") {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                val viewport = list.layoutInfo.viewportSize.height
+                val screen = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
+                val pad = with(density) { listBottom(160.dp).roundToPx() }
+                val room = if (below == null) screen else with(density) { nowRoom(viewport, pad, below).toDp() }
+                Spacer(Modifier.height(room))
             }
         }
     }
