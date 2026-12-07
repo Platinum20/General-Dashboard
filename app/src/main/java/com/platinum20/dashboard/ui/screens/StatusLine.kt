@@ -95,7 +95,7 @@ fun StatusRow(
             text,
             style = MaterialTheme.typography.bodyMedium,
             color = tint,
-            maxLines = 1,
+            maxLines = nameLines(),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
