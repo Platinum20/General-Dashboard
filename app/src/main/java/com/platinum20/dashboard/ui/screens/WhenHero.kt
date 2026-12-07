@@ -167,27 +167,10 @@ object WhenHero {
  */
 @Composable
 fun WhenHeroCard(text: WhenText3, onClick: (() -> Unit)? = null, onLongClick: (() -> Unit)? = null) {
-    CanvasCard(
-        // Pieno con una sfumatura come il meteo in Home (1.646, A+B).
-        modifier = Modifier.fillMaxWidth()
-            .background(
-                // Sempre il colore del tema: il ritardo lo dice la scritta in arancio, non il blocco (Antonio, 1.670: "perché è giallo?").
-                heroBrush(MaterialTheme.colorScheme.primaryContainer),
-                MaterialTheme.shapes.extraLarge,
-            )
-            .then(if (onClick != null) Modifier.bouncyPress(0.98f) else Modifier),
-        onClick = onClick,
-        onLongClick = onLongClick,
-        shape = MaterialTheme.shapes.extraLarge,
-        // Un treno in ritardo: blocco arancio, "Parte tra" in arancio pieno (una sola cosa da guardare).
-        colors = CardDefaults.cardColors(
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    ) {
+    HeroCard(onClick = onClick, onLongClick = onLongClick    ) {
         val soft = LocalContentColor.current.copy(alpha = 0.72f)
         val urgent = Urgent.current
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+        Column(Modifier.padding(HERO_PAD)) {
             if (text.countdown.isNotBlank()) {
                 Text(
                     text.countdown.uppercase(Locale.ITALIAN),

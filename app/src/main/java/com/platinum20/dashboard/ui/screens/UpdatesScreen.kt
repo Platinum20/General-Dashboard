@@ -199,15 +199,9 @@ private fun StatusHero(state: UpdateUiState, onUpdate: () -> Unit, onGrantPermis
         }
     }
 
-    CanvasCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = if (status is UpdateStatus.Error) MaterialTheme.colorScheme.errorContainer
-            else MaterialTheme.colorScheme.primaryContainer,
-        ),
-    ) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+    // Lo stesso blocco colorato di ogni pagina (revisione congrua 10 A): l'errore lo dice il titolo, non il colore.
+    HeroCard {
+        Column(Modifier.padding(HERO_PAD)) {
             Text(top, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.alpha(0.75f))
             Text(
                 title,

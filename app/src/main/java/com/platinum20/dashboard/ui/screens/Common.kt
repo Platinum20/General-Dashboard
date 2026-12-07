@@ -9,6 +9,7 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.ui.unit.Dp
@@ -762,6 +763,39 @@ fun glassRim(): BorderStroke {
 }
 
 /** Il blocco colorato della pagina (meteo, Quando): pieno, con una sfumatura appena più chiara verso il basso a destra. */
+/**
+ * IL blocco colorato in cima a una pagina (revisione congrua 10 A): stessa forma ovunque, angoli extraLarge, colore del
+ * tema sfumato, margini [HERO_PAD]. Dentro: riga piccola sopra, valore grande, una riga sotto, al massimo due tasti.
+ */
+@Composable
+fun HeroCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    CanvasCard(
+        modifier = modifier.fillMaxWidth()
+            .background(heroBrush(MaterialTheme.colorScheme.primaryContainer), MaterialTheme.shapes.extraLarge)
+            .then(if (onClick != null) Modifier.bouncyPress(0.98f) else Modifier),
+        onClick = onClick,
+        onLongClick = onLongClick,
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+        content = content,
+    )
+}
+
+/**
+ * Quante righe ha un nome (revisione congrua 70): una, due col testo grande del telefono (oltre il 115%), così va a
+ * capo una volta invece di tagliarsi. Le sotto-righe restano una e si accorciano.
+ */
+@Composable
+fun nameLines(): Int = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 2 else 1
+
+/** I margini dentro [HeroCard]. */
+val HERO_PAD = PaddingValues(horizontal = 20.dp, vertical = 16.dp)
+
 fun heroBrush(base: Color): Brush =
     Brush.linearGradient(listOf(base, androidx.compose.ui.graphics.lerp(base, Color.White, 0.12f)))
 
@@ -838,7 +872,7 @@ fun SectionHeader(
             sectionCase(title),
             style = SectionTitleStyle,
             color = color,
-            maxLines = 1,
+            maxLines = nameLines(),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -938,7 +972,7 @@ fun CardTitle(
                 title,
                 style = SectionTitleStyle,
                 color = color,
-                maxLines = 1,
+                maxLines = nameLines(),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             )

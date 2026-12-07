@@ -77,6 +77,7 @@ import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
@@ -829,17 +830,26 @@ private fun VideoArea(
                         Icon(Icons.Outlined.QueueMusic, contentDescription = Says.QUEUE, tint = Color.White)
                     }
                 }
-                // Solo play/pausa, senza cerchio: avanti e indietro sono i gesti (doppio tocco sui lati).
-                IconButton(
-                    onClick = { YtPlayer.toggle(context); flashKey++ },
-                    modifier = Modifier.align(Alignment.Center).size(72.dp),
-                ) {
-                    Icon(
-                        if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (playing) "Pausa" else "Riproduci",
-                        tint = Color.White,
-                        modifier = Modifier.size(52.dp),
-                    )
+                // Indietro · play · avanti nello stesso ordine del player della musica (revisione congrua 46); il doppio
+                // tocco sui lati resta il salto di 10 secondi.
+                Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    IconButton(onClick = { com.platinum20.dashboard.media.Playback.previous(); flashKey++ }, modifier = Modifier.size(56.dp)) {
+                        Icon(Icons.Filled.SkipPrevious, contentDescription = Says.PREVIOUS, tint = Color.White, modifier = Modifier.size(34.dp))
+                    }
+                    IconButton(
+                        onClick = { YtPlayer.toggle(context); flashKey++ },
+                        modifier = Modifier.size(72.dp),
+                    ) {
+                        Icon(
+                            if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            contentDescription = if (playing) "Pausa" else "Riproduci",
+                            tint = Color.White,
+                            modifier = Modifier.size(52.dp),
+                        )
+                    }
+                    IconButton(onClick = { com.platinum20.dashboard.media.Playback.next(); flashKey++ }, modifier = Modifier.size(56.dp)) {
+                        Icon(Icons.Filled.SkipNext, contentDescription = Says.NEXT, tint = Color.White, modifier = Modifier.size(34.dp))
+                    }
                 }
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp)) {
                     TimeBar(

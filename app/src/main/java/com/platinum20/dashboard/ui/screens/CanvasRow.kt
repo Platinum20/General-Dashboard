@@ -97,7 +97,7 @@ fun CanvasRow(
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (titleColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else titleColor,
                 fontWeight = titleWeight,
-                maxLines = titleLines,
+                maxLines = maxOf(titleLines, nameLines()),
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null && subtitle.isNotEmpty()) Text(
