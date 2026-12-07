@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.739.0
+## 1.740.0
 **Meteo: tessere più chiare**
 - Qualità dell'aria e Alba · Tramonto ora stanno affiancate, due per riga come Umidità e Vento: la pagina è più corta
 - Ogni tessera ha la sua piccola icona accanto al titolo
@@ -8,6 +8,15 @@
 - Qualità dell'aria: una barretta da buona (verde) a pessima (viola) con il pallino sul valore di adesso
 - Alba · Tramonto: un piccolo arco con il sole dove si trova adesso e quanta luce resta
 - La scritta «Dati: Open-Meteo.com» lascia la pagina: la fonte sta in Impostazioni › Informazioni › Licenze
+## 1.739.0
+**Promemoria ed eventi sono una cosa sola**
+- Compleanni, date da ricordare e promemoria che si ripetono diventano eventi del calendario del telefono: stessa pagina, stesse modifiche, li vedi anche in Google Calendar
+- Non si perde niente: titolo, giorno, ora, ripetizione, avviso, luogo, note e colore passano all'evento
+- Un compleanno con l'anno vero dice sempre «compie 34 anni»
+- L'avviso «alle 9» di una cosa di tutto il giorno diventa «il giorno prima alle 9», come per gli eventi
+- I Da fare, anche con la data, restano in Appunti come prima e si spuntano
+- Le scadenze dei Documenti restano legate al documento
+- In Cerca compleanni e anniversari stanno sotto Agenda, non più in un gruppo «Date» a parte, e tengono la torta
 ## 1.738.0
 **Documenti ha la sua pagina**
 - Tocca il titolo «Documenti ›» della card in Home: si apre il portafoglio, le tessere impilate con il nome e quanto manca alla scadenza
