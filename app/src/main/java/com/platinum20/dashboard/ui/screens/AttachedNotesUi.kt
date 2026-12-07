@@ -75,15 +75,16 @@ internal fun AttachedNotesBlock(key: String, title: String, begin: Long = 0L, en
 }
 
 /** Il testo del calendario che va in fondo agli appunti: niente per turni e treni (è già scritto sopra, Antonio 2026-11-24). */
-internal fun appuntiSeed(description: String, shift: Boolean, train: Boolean): String = if (shift || train) "" else description
+internal fun appuntiSeed(description: String, shift: Boolean, train: Boolean): String = if (shift || train) "" else description.trim()
 
 /**
- * Il testo con cui si aprono gli appunti e dove sta il cursore: quello scritto, se c'è; se no una riga vuota in cima per
- * scrivere e sotto, in fondo, il testo del calendario ([tail]).
+ * Il testo con cui si aprono gli appunti e dove sta il cursore: quello scritto, se c'è; se no il testo del calendario
+ * ([tail]) senza righe vuote attorno, col cursore in fondo (2026-12-07, Antonio: la riga vuota in cima sembrava un
+ * difetto nelle feste, «Festività pubblica» scendeva di una riga).
  */
 internal fun appuntiStart(body: String, tail: String): Pair<String, Int> = when {
     body.isNotBlank() -> body to body.length
-    tail.isNotBlank() -> "\n" + tail.trim() to 0
+    tail.isNotBlank() -> tail.trim().let { it to it.length }
     else -> "" to 0
 }
 
