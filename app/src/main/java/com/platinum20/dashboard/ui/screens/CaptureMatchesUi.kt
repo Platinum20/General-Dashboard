@@ -6,6 +6,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -73,16 +75,23 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
         finder.myMusic(q).forEach { add(it to null) }
         finder.myVideos(q).forEach { add(it to null) }
     }.let { list -> CaptureMatch.top(list) { p -> p.first.score } }
+    // «Come l'ultima volta» (idea 11): scelta, resta solo lei finché il nome è nel riquadro; se no le proposte.
+    val chosenTemplate = com.platinum20.dashboard.capture.LastTime.active(CaptureComposer.template, text)
+    val templates = chosenTemplate?.let { listOf(it) }
+        ?: if (CaptureMatch.asks(q)) com.platinum20.dashboard.capture.LastTime.matches(events, q) else emptyList()
+    val names = templates.map { com.platinum20.dashboard.notes.NotesSearch.normalize(it.title) }.toSet()
+    val shown = found.filterNot { (_, t) -> t is CalendarEvent && com.platinum20.dashboard.notes.NotesSearch.normalize(t.title) in names }
 
     AnimatedVisibility(
-        found.isNotEmpty(),
+        shown.isNotEmpty() || templates.isNotEmpty(),
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
         modifier = modifier,
     ) {
         // L'ultima lista resta mentre sparisce, così non si svuota a metà animazione.
-        val last = remember { mutableStateOf(found) }
-        if (found.isNotEmpty()) last.value = found
+        val last = remember { mutableStateOf(shown) }
+        val lastTemplates = remember { mutableStateOf(templates) }
+        if (shown.isNotEmpty() || templates.isNotEmpty()) { last.value = shown; lastTemplates.value = templates }
         val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)
         // Alta quanto lo spazio che il riquadro le lascia sotto la barra di stato (MainActivity): se non basta si scorre
         // dentro, invece di schiacciare il riquadro (2026-12-02, foto di Antonio).
@@ -91,7 +100,17 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
                 .verticalScroll(androidx.compose.foundation.rememberScrollState())
                 .padding(vertical = 6.dp),
         ) {
-            Text(
+            if (lastTemplates.value.isNotEmpty()) {
+                Text(
+                    "COME L'ULTIMA VOLTA",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 18.dp, top = 12.dp, bottom = 2.dp),
+                )
+                lastTemplates.value.forEach { t -> TemplateRow(t, selected = t == chosenTemplate, today) }
+            }
+            if (last.value.isNotEmpty()) Text(
                 "GIÀ IN CANVAS",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
@@ -121,6 +140,41 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
                     }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             )
+        }
+    }
+}
+
+/**
+ * Una proposta «Come l'ultima volta»: tocco = il nuovo evento prende nome, luogo, durata e avviso di quella volta
+ * (la spunta lo dice); toccata di nuovo si toglie. Tenuta premuta, lo stesso fumetto che spiega cosa copia.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun TemplateRow(t: com.platinum20.dashboard.capture.LastTime.Template, selected: Boolean, today: LocalDate) {
+    val pick = { if (selected) CaptureComposer.dropTemplate() else CaptureComposer.useTemplate(t) }
+    val line = com.platinum20.dashboard.capture.LastTime.line(t, today)
+    androidx.compose.foundation.layout.Row(
+        Modifier
+            .fillMaxWidth()
+            .combinedClickable(onLongClick = {
+                ActionBubble.show(
+                    BubbleHead("Come l'ultima volta", t.title),
+                    BubbleAction(
+                        if (selected) androidx.compose.material.icons.Icons.Outlined.Close else androidx.compose.material.icons.Icons.Outlined.History,
+                        if (selected) "Non copiare" else "Copia quella volta",
+                        line, group = BubbleGroup.CREA,
+                    ) { pick() },
+                )
+            }) { pick() }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        IconTile(if (selected) androidx.compose.material.icons.Icons.Outlined.Check else androidx.compose.material.icons.Icons.Outlined.History, TileAccent.NEUTRAL, size = 38.dp, iconSize = 20.dp)
+        androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+            Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
