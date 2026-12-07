@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Notes
+import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -616,7 +617,12 @@ internal val ShiftIcon: androidx.compose.ui.graphics.vector.ImageVector get() = 
 
 /** L'icona di un evento dove serve il tipo: il mezzo per i viaggi, la valigetta per i turni, il calendario per il resto. */
 internal fun eventIcon(e: com.platinum20.dashboard.calendar.CalendarEvent): androidx.compose.ui.graphics.vector.ImageVector =
-    e.trip?.let { tripIcon(it.mode) } ?: if (e.eventId < -1) ShiftIcon else Icons.Outlined.Event
+    e.trip?.let { tripIcon(it.mode) } ?: when {
+        e.eventId < -1 -> ShiftIcon
+        // Compleanni e date che tornano ogni anno (anche gli ex promemoria) tengono la torta.
+        e.allDay && e.rrule.uppercase().contains("FREQ=YEARLY") -> Icons.Outlined.Cake
+        else -> Icons.Outlined.Event
+    }
 
 /** L'icona del mezzo: treno, aereo, bus o nave. */
 internal fun tripIcon(mode: com.platinum20.dashboard.calendar.TripMode?): androidx.compose.ui.graphics.vector.ImageVector = when (mode) {

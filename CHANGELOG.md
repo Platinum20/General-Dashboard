@@ -8,6 +8,7 @@
 - L'avviso «alle 9» di una cosa di tutto il giorno diventa «il giorno prima alle 9», come per gli eventi
 - I Da fare, anche con la data, restano in Appunti come prima e si spuntano
 - Le scadenze dei Documenti restano legate al documento
+- In Cerca compleanni e anniversari stanno sotto Agenda, non più in un gruppo «Date» a parte, e tengono la torta
 ## 1.738.0
 **Documenti ha la sua pagina**
 - Tocca il titolo «Documenti ›» della card in Home: si apre il portafoglio, le tessere impilate con il nome e quanto manca alla scadenza
