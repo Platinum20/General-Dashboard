@@ -347,8 +347,9 @@ fun NotesScreen(
                 value = System.currentTimeMillis() / 60_000L
             }
         }
-        val entries = remember(groups, today, trains, data.notes, minute) {
-            timelineEntries(groups, today, months = true, notes = data.notes, marks = true)
+        val itemColors by com.platinum20.dashboard.notes.ItemColors.colors.collectAsState()
+        val entries = remember(groups, today, trains, data.notes, minute, itemColors) {
+            timelineEntries(groups, today, months = true, notes = data.notes, colors = itemColors, marks = true)
         }
         val entryKeys = remember(entries) { timelineKeys(entries.map { it.first.key }) }
         // Tenendo premuto il nome di un giorno: aggiungere qualcosa proprio lì, o mandare la giornata a qualcuno.

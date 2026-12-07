@@ -271,18 +271,30 @@ fun EventDetailScreen(
     if (showTicket && codes.isNotEmpty()) TicketSheet(codes) { showTicket = false }
     // I turni di Creators Pro: scheda tutta loro (con chi, guadagno, mese), niente righe da calendario (Antonio).
     val shift = if (eventId < -1) rememberShift(eventId) else null
-    // Il pallino davanti al titolo cambia il colore del solo evento (Antonio 2026-12-06); i turni non sono nel calendario.
-    val pickColor: (() -> Unit)? = current?.takeIf { writable && pageId > 0 && shift == null }?.let { ev ->
-        {
-            haptic(Haptic.TICK)
-            scope.launch {
-                val palette = CalendarRepository.eventColors(context, ev.accountName, ev.accountType)
-                val now = com.platinum20.dashboard.calendar.EventColors.current(palette, ev.colorKey, ev.eventColor)
-                ActionBubble.show(
-                    BubbleHead("Colore", ev.title, ev.color),
-                    *eventColorActions(palette, now) { choice -> change(null) { CalendarRepository.setColor(context, ev.id, choice) } }.toTypedArray(),
-                )
-            }
+    // Il pallino davanti al titolo cambia il colore (Antonio 2026-12-06/07). Gli eventi lo scrivono nel calendario;
+    // turni e viaggi, che nell'Agenda hanno il pallino del tipo, lo tengono in Canvas (ItemColors).
+    val itemColors by com.platinum20.dashboard.notes.ItemColors.colors.collectAsState()
+    val ownKey = current?.takeIf { shift != null || pageId < -1 || isTrip }?.let { com.platinum20.dashboard.notes.ItemColors.event(it.id) }
+    val ownColor = ownKey?.let { itemColors[it] }
+    val pickColor: (() -> Unit)? = current?.let { ev ->
+        when {
+            ownKey != null -> ({
+                haptic(Haptic.TICK)
+                val kind = if (shift != null) "Turno" else com.platinum20.dashboard.calendar.Trips.mode(ev.title, ev.description + "\n" + ev.location)?.noun ?: "Viaggio"
+                showItemColorBubble(context, ownKey, kind, ev.title, ownColor ?: ev.color)
+            })
+            writable && pageId > 0 -> ({
+                haptic(Haptic.TICK)
+                scope.launch {
+                    val palette = CalendarRepository.eventColors(context, ev.accountName, ev.accountType)
+                    val now = com.platinum20.dashboard.calendar.EventColors.current(palette, ev.colorKey, ev.eventColor)
+                    ActionBubble.show(
+                        BubbleHead("Colore", ev.title, ev.color),
+                        *eventColorActions(palette, now) { choice -> change(null) { CalendarRepository.setColor(context, ev.id, choice) } }.toTypedArray(),
+                    )
+                }
+            })
+            else -> null
         }
     }
     DetailPage(
@@ -341,7 +353,11 @@ fun EventDetailScreen(
             val ticketAll = if (train) com.platinum20.dashboard.calendar.Trips.details(current.title, current.description) else emptyList()
             val ticket = ticketAll.filter { it.first == "PNR" }
             val notes = com.platinum20.dashboard.calendar.Trips.cleanDescription(current.description)
-            val tint = if (current.color != 0) Color(current.color) else MaterialTheme.colorScheme.primary
+            val tint = when {
+                ownColor != null -> Color(ownColor)
+                current.color != 0 -> Color(current.color)
+                else -> MaterialTheme.colorScheme.primary
+            }
             if (ownEvent) {
                 // Il titolo si scrive qui, come nei Da fare; si salva da solo quando smetti di scrivere.
                 EditableDetailTitle("ev-${current.id}", current.title, tint, onDot = pickColor) { t ->

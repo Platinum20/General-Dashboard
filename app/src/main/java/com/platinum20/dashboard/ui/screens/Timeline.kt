@@ -111,6 +111,8 @@ data class TimelineEntry(
     val dayNumber: Int? = null,
     /** Il tipo per il pallino colorato sulla linea; null = quello di [kind]. */
     val dot: RowDot? = null,
+    /** Il colore scelto toccando il pallino nella pagina della cosa ([com.platinum20.dashboard.notes.ItemColors]); 0 = quello del tipo. */
+    val custom: Int = 0,
     /** Un evento lungo ([isLong]): al posto del pallino un pezzetto di linea che sfuma ([LongSpan]). */
     val span: LongSpan? = null,
     /** La riga sotto in arancio: un pacco in ritardo ("In ritardo da ieri"). Arancio = attenzione. */
@@ -130,7 +132,7 @@ data class TimelineEntry(
     val dim: Boolean get() = past || finished
 
     /** Il colore del pallino (e del pezzo di linea degli eventi con orario). */
-    fun dotColor(): Int = (dot ?: RowDot.of(kind)).argb(color)
+    fun dotColor(): Int = if (custom != 0) custom else (dot ?: RowDot.of(kind)).argb(color)
 }
 
 /**

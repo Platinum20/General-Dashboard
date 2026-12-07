@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.722.0
+**Un colore per qualunque cosa in Agenda**
+- Il pallino colorato davanti al titolo si tocca anche nelle pagine di Da fare, date, pacchi, abitudini, turni e treni
+- Il colore scelto si vede nell'Agenda, nel mese, nella card in Home e nel widget; ritoccandolo torna quello di prima
+- La Guida lo dice
+
 ## 1.721.0
 **I colori degli eventi su una fila sola**
 - Toccando il pallino di un evento, gli 11 colori stanno tutti su una fila

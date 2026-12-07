@@ -319,6 +319,8 @@ object NotesStore {
     val readProblem: StateFlow<String?> = _readProblem.asStateFlow()
 
     fun init(context: Context) {
+        // I colori scelti dal pallino servono ovunque si legga l'Agenda (app, widget): si caricano insieme.
+        ItemColors.init(context)
         if (::file.isInitialized) return
         appContext = context.applicationContext
         file = File(appContext.filesDir, FILE)
