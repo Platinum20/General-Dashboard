@@ -2443,9 +2443,8 @@ internal fun DetailRichRow(key: Any, icon: ImageVector, value: String, placehold
         kotlinx.coroutines.delay(600)
         if (field.text.trim() != value.trim()) commit(field.text.trim())
     }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 1.dp).size(20.dp))
-        Spacer(Modifier.width(14.dp))
+    Row(DetailRowPad, verticalAlignment = Alignment.Top) {
+        DetailLead(icon)
         RichNoteField(
             value = field,
             onValueChange = { field = it },
