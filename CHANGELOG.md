@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.732.0
+**«Oggi» nella vista mese, Agenda più pulita**
+- Nella vista mese dell'Agenda, quando guardi un altro mese compare la pillola «← Oggi» (sei avanti) o «Oggi →» (sei indietro): un tocco e torni al mese di adesso
+- In Agenda niente più «SETTIMANA 50», «2 h libere» e «1 scaduta» in alto: la lista è più pulita
+- Le festività hanno l'icona della festa al posto della matita, e la riga «Festività pubblica» si vede sempre, anche quando nel calendario comincia con una riga vuota
+- Guida aggiornata
+
 ## 1.731.0
 **Appunti si apre come l'Agenda**
 - La pagina intera di Da fare si apre con ADESSO in cima, come l'Agenda: sopra c'è l'archivio

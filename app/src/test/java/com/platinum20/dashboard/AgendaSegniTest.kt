@@ -217,8 +217,8 @@ class AgendaSegniTest {
         assertTrue(byText.getValue("Dentista").trip!!.clash)
         // Ore libere solo davanti, e non fra due cose che si accavallano.
         assertNull(byText.getValue("Dentista").freeBefore)
-        // La settimana nuova sopra martedì 8.
-        assertEquals("SETTIMANA 50", byText.getValue("Cena").week)
+        // Niente «SETTIMANA» in Agenda (Antonio, 2026-12-07).
+        assertNull(byText.getValue("Cena").week)
         // Nella card in Home niente segni.
         val home = timelineEntries(groups, today, zone, nowMs = nowMs).map { it.first }
         assertNull(home.first { it.text == "Cena" }.week)
@@ -231,8 +231,21 @@ class AgendaSegniTest {
         val gym = CalendarEvent(10, "Palestra", at(day, 14), at(day, 15, 30), false, "", 0)
         val groups = dueDays(emptyList(), emptyList(), listOf(shift, gym), now = now, zone = zone, withToday = true)
         val entries = timelineEntries(groups, today, zone, months = true, marks = true, nowMs = ms(now)).map { it.first }
-        assertEquals("2 h libere", entries.first { it.text == "Palestra" }.freeBefore)
+        // Tolte dall'Agenda (Antonio, 2026-12-07).
+        assertNull(entries.first { it.text == "Palestra" }.freeBefore)
         assertNull(entries.first { it.text == "Turno su Debora" }.freeBefore)
+    }
+
+    @Test fun festivitaConLaSuaRiga() {
+        assertEquals("Festività pubblica", com.platinum20.dashboard.calendar.EventFacts.holiday("\nFestività pubblica\nPer nascondere…"))
+        assertEquals("Ricorrenza", com.platinum20.dashboard.calendar.EventFacts.holiday("Ricorrenza"))
+        assertNull(com.platinum20.dashboard.calendar.EventFacts.holiday("Portare il badge"))
+        val day = today.plusDays(1)
+        val feast = CalendarEvent(20, "Immacolata", at(day, 0), at(day.plusDays(1), 0), true, "", 0, description = "\nFestività pubblica")
+        val groups = dueDays(emptyList(), emptyList(), listOf(feast), now = today.atTime(9, 0), zone = zone, withToday = true)
+        val row = timelineEntries(groups, today, zone, months = true, marks = true, nowMs = ms(today.atTime(9, 0))).map { it.first }.first { it.text == "Immacolata" }
+        assertEquals("Festività pubblica", row.detail)
+        assertTrue(row.holiday)
     }
 
     // --- Pacchi ---
@@ -320,5 +333,9 @@ class AgendaSegniTest {
         assertEquals(listOf(3, 5), AgendaPills.newAbove(listOf(5, 3, 12), 10))
         assertEquals("↑ 2 nuove", AgendaPills.newLabel(2))
         assertEquals("↑ 1 nuova", AgendaPills.newLabel(1))
+        val dic = java.time.YearMonth.of(2026, 12)
+        assertNull(AgendaPills.todayMonth(dic, dic))
+        assertEquals("← Oggi", AgendaPills.todayMonth(dic.plusMonths(2), dic))
+        assertEquals("Oggi →", AgendaPills.todayMonth(dic.minusMonths(1), dic))
     }
 }

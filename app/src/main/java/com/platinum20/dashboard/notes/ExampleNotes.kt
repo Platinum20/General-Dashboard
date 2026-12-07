@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v31"
+    private const val GUIDE_V2_KEY = "guide_v32"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -244,7 +244,7 @@ object ExampleNotes {
             !!✦ Agenda e Appunti restano anche vuote, con una frase; le altre card vuote si nascondono da sole.
             ## Come si usano
             - **Tocca** il titolo o la card: diventa la sua pagina; Indietro la rimette al suo posto
-            - In alto nella pagina, a sinistra, c'è la freccia col nome di dove torni («← Home»); a destra, sulla stessa riga, cosa è o i numeri che contano («2 oggi · 1 scaduta»), nel Meteo la città da toccare
+            - In alto nella pagina, a sinistra, c'è la freccia col nome di dove torni («← Home»); a destra, sulla stessa riga, cosa è o i numeri che contano («2 oggi»), nel Meteo la città da toccare
             - **Tieni premuta** una card per le sue scorciatoie, per esempio:
               - Meteo: Aggiorna adesso, Cambia località
               - News: Ascolta, Segna come lette
@@ -277,14 +277,13 @@ object ExampleNotes {
             - Tocca un giorno: il fumetto con le sue cose (un tocco le apre), Aggiungi in questo giorno, Apri (la lista su quel giorno)
             ## I segni piccoli
             | Segno | Vuol dire |
-            | SETTIMANA 49 | comincia una settimana nuova (il numero è quello dell'anno) |
-            | 2 h libere | il tempo libero fra due impegni, da un'ora in su |
             | pallino {r:rosso} | due cose nello stesso momento |
             | libero | nelle settimane di turni, il giorno senza turno |
             | ritorno | il treno di andata sa quando torni |
             | Note | ci sono note attaccate a quell'evento |
             ## Le pillole
             - «Oggi ↑» o «Oggi ↓» compare quando ti allontani: un tocco e torni a oggi
+            - Nella vista mese è «← Oggi» o «Oggi →»: la freccia dice da che parte sta il mese di adesso
             - «↑ 2 nuove» quando arriva qualcosa sopra lo schermo
             ## Tieni premuto una riga
             Il fumetto cambia con quello che è:
