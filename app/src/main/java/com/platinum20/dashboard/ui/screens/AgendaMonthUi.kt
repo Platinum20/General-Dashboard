@@ -170,7 +170,7 @@ private fun androidx.compose.foundation.layout.RowScope.DayCell(
     val lines = items.map { labelLines(it.short, perLine) }
     val (shown, more) = cellFit(lines, room)
     Column(
-        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp))
+        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .combinedClickable(onLongClick = { onDay(day) }) { onDay(day) },
     ) {
         DayNumber(day, today, ink, dim)

@@ -10,7 +10,7 @@ import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.widthIn
@@ -79,7 +79,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Cloud
@@ -445,7 +445,7 @@ fun TopLevelBar(
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         Icon(
-                            Icons.Filled.KeyboardArrowDown,
+                            Icons.Outlined.KeyboardArrowDown,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.outline,
                             modifier = Modifier.padding(start = 2.dp).size(22.dp),
@@ -533,7 +533,7 @@ fun TopLevelBar(
                         ) {
                             Text(title, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                             Icon(
-                                Icons.Filled.KeyboardArrowDown,
+                                Icons.Outlined.KeyboardArrowDown,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.outline,
                                 modifier = Modifier.padding(start = 2.dp).size(26.dp),
@@ -778,12 +778,23 @@ fun CanvasCard(
     }
 }
 
-/** Etichetta di gruppo in maiuscoletto ("DA FARE · 3"), con un'azione testuale a destra. */
+/**
+ * Il titolo di gruppo di tutta l'app (revisione congrua 9 A): come quello delle card, «Da fare ›», in frase e non in
+ * maiuscoletto. [sectionCase] porta in frase anche i titoli scritti tutti maiuscoli.
+ */
+internal fun sectionCase(title: String): String =
+    if (title.any { it.isLetter() } && title == title.uppercase()) title.lowercase().replaceFirstChar { it.uppercase() } else title
+
+/** Lo stile dei titoli di gruppo: lo stesso di [CardTitle]. */
+internal val SectionTitleStyle: androidx.compose.ui.text.TextStyle
+    @Composable get() = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)
+
+/** Titolo di gruppo («Da fare · 3»), con un'azione testuale a destra. */
 @Composable
 fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    color: Color = MaterialTheme.colorScheme.onSurface,
     action: String? = null,
     onAction: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
@@ -793,8 +804,8 @@ fun SectionHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            title.uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp, fontWeight = FontWeight.SemiBold),
+            sectionCase(title),
+            style = SectionTitleStyle,
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -835,8 +846,8 @@ fun OpenableHeader(title: String, onOpen: () -> Unit, modifier: Modifier = Modif
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            title.uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp, fontWeight = FontWeight.SemiBold),
+            sectionCase(title),
+            style = SectionTitleStyle,
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -894,7 +905,7 @@ fun CardTitle(
             // Dal 1.646 (A+B) in minuscolo e più grande: "Da fare ›" invece di "DA FARE ›".
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
+                style = SectionTitleStyle,
                 color = color,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -931,10 +942,15 @@ fun CardSection(
 /** Campi di testo sulla carta: fondo della card e bordo sottile, l'accento solo quando si scrive. */
 @Composable
 fun canvasFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
-    // Nel fumetto ([CanvasDialog]) il campo è un velo di vetro senza riquadro, come la mockup di dicembre.
-    unfocusedContainerColor = if (LocalInBubble.current) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f) else MaterialTheme.colorScheme.glassCard,
-    focusedContainerColor = if (LocalInBubble.current) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f) else MaterialTheme.colorScheme.glassCard,
-    unfocusedBorderColor = if (LocalInBubble.current) Color.Transparent else MaterialTheme.colorScheme.outlineVariant,
+    // Un campo solo (revisione congrua 16): fondo tenue, niente bordo, uguale in bolle, impostazioni e pagine.
+    unfocusedContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+    focusedContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
+    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
+    unfocusedBorderColor = Color.Transparent,
+    focusedBorderColor = Color.Transparent,
+    disabledBorderColor = Color.Transparent,
+    errorContainerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.10f),
+    errorBorderColor = Color.Transparent,
     // I segnaposto nel grigio del testo (1.402): quello dei bordi era sotto il contrasto minimo, al sole non si leggeva.
     unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
     focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -979,31 +995,31 @@ fun Modifier.cardGroupItem(
 /** Separatore tra le righe di una card. */
 @Composable
 fun RowDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    // Parte dove parte il testo della riga, non dal bordo (revisione congrua 23).
+    RowLine(modifier)
 }
 
-/** Chip di filtro: inchiostro pieno quando è scelto, bordo sottile altrimenti. */
+/**
+ * Chip di filtro, uguale alle chip delle bolle (revisione congrua 13): scelta = piena col colore del tema,
+ * le altre tenui, niente bordo e niente spunta dentro.
+ */
 @Composable
 fun CanvasChip(selected: Boolean, onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
-    FilterChip(
+    val colors = MaterialTheme.colorScheme
+    val container by androidx.compose.animation.animateColorAsState(if (selected) colors.primary else colors.onSurface.copy(alpha = 0.08f), Motion.settle(), label = "chip")
+    val content by androidx.compose.animation.animateColorAsState(if (selected) colors.onPrimary else colors.onSurface, Motion.settle(), label = "chipText")
+    Surface(
         selected = selected,
         onClick = onClick,
-        label = { Text(label, style = MaterialTheme.typography.labelLarge) },
         shape = CircleShape,
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.glassCard,
-            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            selectedContainerColor = MaterialTheme.colorScheme.onSurface,
-            selectedLabelColor = MaterialTheme.colorScheme.surface,
-        ),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = MaterialTheme.colorScheme.outlineVariant,
-            selectedBorderColor = Color.Transparent,
-        ),
-        modifier = modifier.bouncyPress(0.94f),
-    )
+        color = container,
+        contentColor = content,
+        modifier = modifier.heightIn(min = 36.dp).bouncyPress(0.94f),
+    ) {
+        Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+    }
 }
 
 /**
@@ -1025,10 +1041,10 @@ fun CanvasTabChip(
     val colors = MaterialTheme.colorScheme
     val base = MaterialTheme.typography.labelLarge
     var style by remember(label, base) { mutableStateOf(base) }
-    val on = if (tonal) colors.primary.copy(alpha = 0.14f).compositeOver(colors.background) else colors.onSurface
-    val container by androidx.compose.animation.animateColorAsState(if (selected) on else colors.glassCard, Motion.settle(), label = "chip")
+    val on = if (tonal) colors.primary.copy(alpha = 0.14f).compositeOver(colors.background) else colors.primary
+    val container by androidx.compose.animation.animateColorAsState(if (selected) on else colors.onSurface.copy(alpha = 0.08f), Motion.settle(), label = "chip")
     val content by androidx.compose.animation.animateColorAsState(
-        if (!selected) colors.onSurfaceVariant else if (tonal) colors.primary else colors.surface, Motion.settle(), label = "chipText",
+        if (!selected) colors.onSurface else if (tonal) colors.primary else colors.onPrimary, Motion.settle(), label = "chipText",
     )
     Surface(
         selected = selected,
@@ -1038,10 +1054,9 @@ fun CanvasTabChip(
         contentColor = content,
         border = when {
             selected && tonal -> BorderStroke(1.dp, colors.primary.copy(alpha = 0.4f))
-            selected -> null
-            else -> glassRim()
+            else -> null
         },
-        modifier = modifier.height(32.dp).bouncyPress(0.94f),
+        modifier = modifier.height(36.dp).bouncyPress(0.94f),
     ) {
         Box(Modifier.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
             Text(
@@ -1286,7 +1301,7 @@ fun CanvasButton(
                 modifier = modifier.bouncyPress(),
                 shape = CircleShape,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f),
+                    containerColor = Urgent.current,
                     contentColor = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White,
                 ),
                 content = content,
@@ -1388,7 +1403,7 @@ private fun Modifier.barButton(): Modifier =
 
 @Composable
 private fun barShape(): androidx.compose.ui.graphics.Shape =
-    if (LocalInBubble.current) androidx.compose.foundation.shape.RoundedCornerShape(16.dp) else CircleShape
+    if (LocalInBubble.current) androidx.compose.foundation.shape.RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD) else CircleShape
 
 /** Un'azione di riga che toglie qualcosa ("Esci"): testo rosso, il livello più basso dei tre. */
 @Composable
@@ -1459,3 +1474,12 @@ fun rememberToday(): java.time.LocalDate {
     }
     return day
 }
+
+/**
+ * L'evidenziatore delle note: giallo trasparente sul chiaro, ocra pieno al buio, dove il giallo trasparente
+ * diventava una macchia scura (revisione congrua 7: i colori seguono il tema).
+ */
+@Composable
+fun noteMarker(): androidx.compose.ui.graphics.Color =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) androidx.compose.ui.graphics.Color(0xD97A5F1A)
+    else androidx.compose.ui.graphics.Color(0x66FFD54F)

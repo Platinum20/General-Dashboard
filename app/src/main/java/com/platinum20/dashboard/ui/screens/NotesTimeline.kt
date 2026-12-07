@@ -316,9 +316,12 @@ internal fun CalendarInvite(onAllow: () -> Unit, onLater: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onLater) { Text("Non ora") }
-                TextButton(onClick = onAllow) { Text("Consenti") }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                CanvasButton("Non ora", onLater)
+                CanvasButton("Consenti", onAllow, primary = true)
             }
         }
     }

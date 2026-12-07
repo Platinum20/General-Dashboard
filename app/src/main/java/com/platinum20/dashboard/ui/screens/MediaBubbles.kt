@@ -6,15 +6,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.SwapVert
-import androidx.compose.material.icons.rounded.AddCircleOutline
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.PlaylistAdd
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.PlaylistAdd
+import androidx.compose.material.icons.outlined.PlaylistPlay
+import androidx.compose.material.icons.outlined.QueueMusic
+import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -109,16 +109,16 @@ internal fun showMediaBubble(
         if (queue && (SavedLinks.queueable(item) || collection && spotifyParent(item) != null)) add(
             choice(
                 "Coda",
-                BubbleChip("Subito dopo", icon = Icons.Rounded.PlaylistPlay) {
+                BubbleChip("Subito dopo", icon = Icons.Outlined.PlaylistPlay) {
                     if (collection) queueCollection(context, item, next = true) else {
                         CanvasPlayer.addNext(item)
-                        CaptureFeedback.tell(context, "Dopo questo: ${item.title}", Icons.Rounded.PlaylistPlay)
+                        CaptureFeedback.tell(context, "Dopo questo: ${item.title}", Icons.Outlined.PlaylistPlay)
                     }
                 },
-                BubbleChip("In fondo", icon = Icons.Rounded.QueueMusic) {
+                BubbleChip("In fondo", icon = Icons.Outlined.QueueMusic) {
                     if (collection) queueCollection(context, item, next = false) else {
                         CanvasPlayer.add(item)
-                        CaptureFeedback.tell(context, "In coda: ${item.title}", Icons.Rounded.QueueMusic)
+                        CaptureFeedback.tell(context, "In coda: ${item.title}", Icons.Outlined.QueueMusic)
                     }
                 },
             ),
@@ -136,7 +136,7 @@ internal fun showMediaBubble(
         if (playing != null && openRoute != null) {
             val at = playing.positionMs
             add(
-                act(BubbleGroup.CREA, Icons.Rounded.EditNote, "Annota al minuto", "a ${com.platinum20.dashboard.notes.NoteSeek.clock(at)}, toccandolo riparte da lì") {
+                act(BubbleGroup.CREA, Icons.Outlined.EditNote, "Annota al minuto", "a ${com.platinum20.dashboard.notes.NoteSeek.clock(at)}, toccandolo riparte da lì") {
                     com.platinum20.dashboard.notes.NoteSeek.init(context)
                     com.platinum20.dashboard.notes.NoteSeek.annotate(playing, at)?.let { openRoute(com.platinum20.dashboard.Routes.noteEdit(it)) }
                 },
@@ -144,10 +144,10 @@ internal fun showMediaBubble(
         }
         if (seed != null) {
             // Vai all'artista, Aggiungi a una playlist, poi Radio in fondo alle righe (Antonio 2026-11-24).
-            add(act(BubbleGroup.METTI, Icons.Rounded.PlaylistAdd, "Aggiungi a una playlist", "una delle tue o una nuova") { PlaylistPicker.open(context, seed) })
+            add(act(BubbleGroup.METTI, Icons.Outlined.PlaylistAdd, "Aggiungi a una playlist", "una delle tue o una nuova") { PlaylistPicker.open(context, seed) })
             add(
-                act(BubbleGroup.METTI, Icons.Rounded.Radio, "Radio del brano", "brani simili, poi resta in Musica") {
-                    CaptureFeedback.tell(context, "Preparo la radio di ${item.title}", Icons.Rounded.Radio)
+                act(BubbleGroup.METTI, Icons.Outlined.Radio, "Radio del brano", "brani simili, poi resta in Musica") {
+                    CaptureFeedback.tell(context, "Preparo la radio di ${item.title}", Icons.Outlined.Radio)
                     com.platinum20.dashboard.media.spotify.MadeStore.startRadio(context, seed) { error -> CaptureFeedback.tell(context, error) }
                 },
             )
@@ -191,7 +191,7 @@ private fun spotifyParent(item: ResumeItem): com.platinum20.dashboard.media.spot
 /** Tutti i brani della raccolta in coda, subito dopo (nell'ordine dell'album) o in fondo. */
 private fun queueCollection(context: Context, item: ResumeItem, next: Boolean) {
     val parent = spotifyParent(item) ?: return
-    CaptureFeedback.tell(context, "Leggo i brani di ${item.title}…", Icons.Rounded.QueueMusic)
+    CaptureFeedback.tell(context, "Leggo i brani di ${item.title}…", Icons.Outlined.QueueMusic)
     bubbleScope.launch {
         val found = com.platinum20.dashboard.media.spotify.SpotifyStore.tracksOf(parent)
         val tracks = found.data.orEmpty()
@@ -199,7 +199,7 @@ private fun queueCollection(context: Context, item: ResumeItem, next: Boolean) {
         val now = System.currentTimeMillis()
         val items = tracks.map { t -> ResumeItem(ResumeKind.SPOTIFY, t.uri, t.title, t.subtitle, t.image, durationMs = t.durationMs, at = now) }
         if (next) items.asReversed().forEach { CanvasPlayer.addNext(it) } else items.forEach { CanvasPlayer.add(it) }
-        CaptureFeedback.tell(context, (if (next) "Dopo questo: " else "In coda: ") + "${items.size} brani", Icons.Rounded.QueueMusic)
+        CaptureFeedback.tell(context, (if (next) "Dopo questo: " else "In coda: ") + "${items.size} brani", Icons.Outlined.QueueMusic)
     }
 }
 
@@ -210,7 +210,7 @@ private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = 
         listOf(
             act(
                 BubbleGroup.SEGNA,
-                if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                if (liked) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
                 if (liked) "Ti piace" else "Mi piace",
                 if (liked) "toccalo per toglierlo" else "fra i video che ti piacciono",
             ) {
@@ -227,19 +227,19 @@ private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = 
         val alarm = com.platinum20.dashboard.media.radio.RadioAlarm.settings.value
         val already = alarm.enabled && alarm.station?.id == station.id
         listOf(
-            act(BubbleGroup.SEGNA, if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (fav) "Ti piace" else "Mi piace", if (fav) "toccalo per toglierlo" else "fra le tue radio preferite") {
+            act(BubbleGroup.SEGNA, if (fav) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder, if (fav) "Ti piace" else "Mi piace", if (fav) "toccalo per toglierlo" else "fra le tue radio preferite") {
                 com.platinum20.dashboard.media.radio.RadioStore.toggleFavorite(station)
             },
             // Sveglia con questa radio (1.529): all'ora già scelta, Annulla rimette com'era.
             act(
-                BubbleGroup.CAMBIA, Icons.Rounded.Alarm,
+                BubbleGroup.CAMBIA, Icons.Outlined.Alarm,
                 if (already) "Ti sveglia questa radio" else "Svegliami con questa radio",
                 (if (alarm.weekdaysOnly) "dal lunedì al venerdì alle " else "ogni giorno alle ") + alarm.timeLabel,
             ) {
                 if (!already) {
                     val before = alarm
                     com.platinum20.dashboard.media.radio.RadioAlarm.update(context, alarm.copy(enabled = true, station = station))
-                    CaptureFeedback.tell(context, "Sveglia alle ${alarm.timeLabel} con ${station.name}", Icons.Rounded.Alarm) {
+                    CaptureFeedback.tell(context, "Sveglia alle ${alarm.timeLabel} con ${station.name}", Icons.Outlined.Alarm) {
                         com.platinum20.dashboard.media.radio.RadioAlarm.update(context, before)
                     }
                 }
@@ -252,7 +252,7 @@ private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = 
             ?: com.platinum20.dashboard.media.podcast.Podcast(feed, media.subtitle, "", feed, media.image)
         val following = followed.any { it.feedUrl == feed }
         listOf(
-            act(BubbleGroup.SEGNA, Icons.Rounded.AddCircleOutline, "Segui il podcast", if (following) "già lo segui: toccalo per smettere" else "i nuovi episodi in Musica") {
+            act(BubbleGroup.SEGNA, Icons.Outlined.AddCircleOutline, "Segui il podcast", if (following) "già lo segui: toccalo per smettere" else "i nuovi episodi in Musica") {
                 com.platinum20.dashboard.media.podcast.PodcastStore.toggleFollow(podcast)
             },
         )
@@ -263,7 +263,7 @@ private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = 
         val store = com.platinum20.dashboard.media.spotify.SpotifyStore
         val liked = store.likes.value[id] == true
         listOf(
-            act(BubbleGroup.SEGNA, if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (liked) "Ti piace" else "Mi piace", if (liked) "toccalo per toglierlo" else "fra i brani che ti piacciono") {
+            act(BubbleGroup.SEGNA, if (liked) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder, if (liked) "Ti piace" else "Mi piace", if (liked) "toccalo per toglierlo" else "fra i brani che ti piacciono") {
                 bubbleScope.launch { store.toggleLiked(id)?.let { CaptureFeedback.tell(context, it) } }
             },
         )

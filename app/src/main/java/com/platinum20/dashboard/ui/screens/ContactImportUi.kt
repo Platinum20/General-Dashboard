@@ -99,7 +99,7 @@ fun ContactImportDialog(existing: List<TaskItem>, onDismiss: () -> Unit, onImpor
                         ) {
                             // La spunta Canvas come ovunque (prima la casella di Material; revisione congrua, bug 7).
                             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                                CanvasCheck(on || c.already, size = 22.dp, modifier = Modifier.alpha(if (c.already) 0.5f else 1f))
+                                CanvasCheck(on || c.already, modifier = Modifier.alpha(if (c.already) 0.5f else 1f))
                             }
                             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                                 Text(c.date.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)

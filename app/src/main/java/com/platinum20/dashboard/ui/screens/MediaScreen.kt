@@ -37,7 +37,6 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -99,7 +98,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.remember
 import com.platinum20.dashboard.media.MediaHistory
 import com.platinum20.dashboard.media.Resume
@@ -540,11 +538,7 @@ private fun MediaRowCard(
                 }
                 progress?.let {
                     Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(
-                        progress = { it },
-                        modifier = Modifier.fillMaxWidth().height(3.dp).clip(MaterialTheme.shapes.small),
-                        drawStopIndicator = {},
-                    )
+                    ProgressLine(progress = { it })
                 }
             }
             Spacer(Modifier.size(8.dp))
@@ -588,10 +582,10 @@ private fun ContinueTile(item: ResumeItem, onClick: () -> Unit) {
         click = Modifier.tapOrSave({ SavedLink.Media(item) }, onClick),
     ) {
         if (item.unfinished && item.durationMs > 0) {
-            LinearProgressIndicator(
+            ProgressLine(
                 progress = { item.progress },
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp),
-                drawStopIndicator = {},
+                modifier = Modifier.align(Alignment.BottomCenter),
+                track = Color.Black.copy(alpha = 0.4f),
             )
         }
     }

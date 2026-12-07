@@ -284,7 +284,7 @@ fun MediaNewsScreen(onBack: () -> Unit, onPlayVideo: (String) -> Unit) {
                     footer = if (!ended && home.data != null) ({
                         // Composto solo vicino al fondo: lì arrivano altri consigliati, come scorrendo la Home di YouTube.
                         LaunchedEffect(count) { YouTubeStore.loadMoreHome(context) }
-                        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { LoadingPulse() }
+                        PlaceholderList(Modifier.padding(vertical = 8.dp), rows = 2)
                     }) else null,
                 ) { _, v ->
                     androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {

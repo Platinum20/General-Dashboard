@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -123,7 +123,7 @@ fun BoxScope.PullToSearchIndicator(state: PullToSearchState) {
             modifier = Modifier.size(48.dp).glass(CircleShape),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Search, contentDescription = "Lascia per cercare", modifier = Modifier.padding(12.dp))
+                Icon(Icons.Outlined.Search, contentDescription = "Lascia per cercare", modifier = Modifier.padding(12.dp))
             }
         }
     }

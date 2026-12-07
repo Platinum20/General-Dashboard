@@ -479,7 +479,7 @@ internal fun FoundRow(f: Found, query: String, modifier: Modifier = Modifier, bi
 
 @Composable
 internal fun LeadBox(lead: Lead, sizeDp: Int) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)
     when (lead) {
         is Lead.Mark -> Box(
             Modifier.size(sizeDp.dp).clip(shape).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),

@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkAdded
-import androidx.compose.material.icons.rounded.BookmarkRemove
+import androidx.compose.material.icons.outlined.BookmarkRemove
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -279,7 +279,7 @@ object SavedLinks {
                 CaptureMode.NOTE,
                 "Tolto: ${link.title}",
                 undo = { removed.forEach(NotesStore::restoreNote) },
-                icon = Icons.Rounded.BookmarkRemove,
+                icon = Icons.Outlined.BookmarkRemove,
             ),
         )
     }
@@ -295,7 +295,7 @@ object SavedLinks {
     fun forget(note: Note, message: String) {
         NotesStore.deleteNote(note.id)
         CaptureFeedback.show(
-            CaptureNotice(CaptureMode.NOTE, message, undo = { NotesStore.restoreNote(note) }, icon = Icons.Rounded.BookmarkRemove, fly = false),
+            CaptureNotice(CaptureMode.NOTE, message, undo = { NotesStore.restoreNote(note) }, icon = Icons.Outlined.BookmarkRemove, fly = false),
         )
     }
 

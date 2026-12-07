@@ -13,7 +13,6 @@ import android.graphics.drawable.Icon
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
-import android.widget.Toast
 import com.platinum20.dashboard.MainActivity
 import com.platinum20.dashboard.R
 import java.time.Instant
@@ -79,7 +78,7 @@ object QuickAlarm {
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_AT, at).apply()
         val text = confirm(at, minutes)
         notifySet(app, at)
-        Toast.makeText(app, text, Toast.LENGTH_SHORT).show()
+        com.platinum20.dashboard.capture.CaptureFeedback.tell(app, text)
     }
 
     internal fun cancel(context: Context) {
@@ -87,7 +86,7 @@ object QuickAlarm {
         app.getSystemService(AlarmManager::class.java)?.cancel(fireIntent(app))
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_AT).apply()
         app.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
-        Toast.makeText(app, "Sveglia tolta", Toast.LENGTH_SHORT).show()
+        com.platinum20.dashboard.capture.CaptureFeedback.tell(app, "Sveglia tolta")
     }
 
     internal fun stop(context: Context) {

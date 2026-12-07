@@ -10,11 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -119,7 +118,7 @@ fun LoginScreen(
                     title = { Text("Accedi a ${service.label}") },
                     navigationIcon = {
                         IconButton(onClick = onDone) {
-                            Icon(Icons.Filled.Close, contentDescription = "Chiudi")
+                            Icon(Icons.Outlined.Close, contentDescription = "Chiudi")
                         }
                     },
                     actions = {
@@ -127,7 +126,7 @@ fun LoginScreen(
                     },
                 )
                 if (loading) {
-                    LinearProgressIndicator(progress = { loadProgress }, modifier = Modifier.fillMaxWidth())
+                    ProgressLine(progress = { loadProgress })
                 } else {
                     Text(
                         if (service == MediaService.SPOTIFY) {

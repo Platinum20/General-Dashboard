@@ -41,14 +41,14 @@ import androidx.compose.material.icons.Icons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,12 +63,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.border
-import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -83,7 +83,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.ui.unit.sp
 import com.platinum20.dashboard.capture.CaptureHints
 import com.platinum20.dashboard.capture.icon
@@ -308,7 +308,7 @@ internal fun CaptureComposerInput(modifier: Modifier = Modifier, onSend: () -> U
                 if (pasted.isNotEmpty()) CaptureComposer.text = TextFieldValue(pasted, TextRange(pasted.length))
             },
             label = { Text("Incolla quello che hai copiato", style = MaterialTheme.typography.labelLarge, maxLines = 1) },
-            leadingIcon = { Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            leadingIcon = { Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp)) },
             shape = androidx.compose.foundation.shape.CircleShape,
             modifier = Modifier.padding(start = 6.dp, bottom = 8.dp).then(appear),
         )
@@ -355,7 +355,7 @@ internal fun CaptureComposerInput(modifier: Modifier = Modifier, onSend: () -> U
             Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(bottom = 14.dp)) {
                 Box(Modifier.fillMaxWidth().padding(bottom = 10.dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.align(Alignment.CenterStart)) {
-                        ComposerKey(Icons.Rounded.Close, "Chiudi", plain = true) { haptic(Haptic.TICK); tray = false }
+                        ComposerKey(Icons.Outlined.Close, "Chiudi", plain = true) { haptic(Haptic.TICK); tray = false }
                     }
                     Text("Allega", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 }
@@ -373,7 +373,7 @@ internal fun CaptureComposerInput(modifier: Modifier = Modifier, onSend: () -> U
             Box(appear) {
                 // Tenuta premuta apre subito la fotocamera (1.641, Antonio).
                 ComposerKey(
-                    Icons.Rounded.AttachFile,
+                    Icons.Outlined.AttachFile,
                     if (tray) "Chiudi allegati" else "Allega",
                     onLongClick = { if (!reading) { haptic(Haptic.CONFIRM); tray = false; attach.camera() } },
                 ) { if (!reading) { haptic(Haptic.TICK); tray = !tray } }
@@ -386,7 +386,7 @@ internal fun CaptureComposerInput(modifier: Modifier = Modifier, onSend: () -> U
                 translationX = settle.value * 10.dp.toPx()
                 translationY = settle.value * 10.dp.toPx()
             }) {
-                ComposerKey(Icons.Rounded.ArrowUpward, "Inserisci", main = true, touch = false) { onSend() }
+                ComposerKey(Icons.Outlined.ArrowUpward, "Inserisci", main = true, touch = false) { onSend() }
             }
         }
         }
@@ -399,7 +399,7 @@ internal fun CaptureComposerInput(modifier: Modifier = Modifier, onSend: () -> U
             modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = CLEAR_LIFT_DP.dp).then(appear),
         ) {
             // Solo la X, senza bollino (Antonio, 2026-12-02).
-            ComposerKey(Icons.Rounded.Close, "Cancella tutto", plain = true) {
+            ComposerKey(Icons.Outlined.Close, "Cancella tutto", plain = true) {
                 haptic(Haptic.TICK)
                 CaptureComposer.clear()
             }
@@ -506,8 +506,8 @@ private fun TrayTile(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .bouncyPress(0.95f)
-            .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .clickable(onClick = onClick)
             .padding(vertical = 16.dp),
     ) {

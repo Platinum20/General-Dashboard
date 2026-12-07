@@ -26,22 +26,22 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
-import androidx.compose.material.icons.automirrored.rounded.Article
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.BookmarkRemove
+import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.BookmarkRemove
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.PlaylistAdd
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Radio
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.outlined.PlaylistAdd
+import androidx.compose.material.icons.outlined.PlaylistPlay
+import androidx.compose.material.icons.outlined.QueueMusic
+import androidx.compose.material.icons.outlined.Radio
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.FileCopy
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -99,8 +99,8 @@ enum class LooseCardKind(
     val empty: String,
     internal val mode: CaptureMode,
 ) {
-    TODO("Appunti", "Tutto fatto.", CaptureMode.TASK),
-    JOTTINGS("Appunti", "Nessun appunto.", CaptureMode.NOTE),
+    TODO("Appunti", "Niente da fare · scrivilo col +", CaptureMode.TASK),
+    JOTTINGS("Appunti", "Nessun appunto · salvalo col +", CaptureMode.NOTE),
 }
 
 
@@ -238,7 +238,6 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
             when {
                 onTick != null -> CanvasCheck(
                     item.done,
-                    size = 21.dp,
                     description = if (item.done) "Da fare" else "Fatto",
                     onToggle = onTick,
                 )
@@ -247,7 +246,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
                         model = item.image.let { if (it.startsWith("/")) java.io.File(it) else it },
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                        modifier = Modifier.size(32.dp).clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)).background(MaterialTheme.colorScheme.surfaceVariant),
                     )
                     // Un video o un brano salvato ha il ▶ sulla copertina: si capisce che si guarda o si ascolta (1.616).
                     if (item.kind == LooseKind.SAVED) Icon(
@@ -261,7 +260,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             // Importante (idea 10): il «!» arancio davanti, la cosa sta già in cima.
-            val urgent = Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f)
+            val urgent = Urgent.current
             Text(
                 if (item.important) androidx.compose.ui.text.buildAnnotatedString {
                     withStyle(androidx.compose.ui.text.SpanStyle(color = urgent, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) { append("! ") }
@@ -276,7 +275,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
             item.line?.let {
                 // In ritardo in arancio: attenzione (una cosa da fare con data già passata).
                 Text(it, style = MaterialTheme.typography.bodySmall,
-                    color = if (item.urgent) Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (item.urgent) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -333,7 +332,7 @@ private fun NoteListRow(row: NoteLists.Row) {
             }
             Spacer(Modifier.width(8.dp))
             Icon(
-                Icons.Rounded.KeyboardArrowDown,
+                Icons.Outlined.KeyboardArrowDown,
                 contentDescription = if (expanded) "Chiudi la lista" else "Apri la lista",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = turn },
@@ -355,7 +354,7 @@ private fun NoteListRow(row: NoteLists.Row) {
                             .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CanvasCheck(e.done, size = 19.dp, description = if (e.done) "Da fare" else "Fatto", onToggle = tick)
+                        CanvasCheck(e.done, description = if (e.done) "Da fare" else "Fatto", onToggle = tick)
                         Spacer(Modifier.width(12.dp))
                         Text(
                             e.text,
@@ -406,13 +405,12 @@ private fun HabitTodoRow(
         Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
             CanvasCheck(
                 done,
-                size = 21.dp,
                 description = if (done) "Togli da oggi" else "Fatta oggi",
                 onToggle = onTick,
             )
             // Le frecce in cerchio sull'angolo (Antonio, 2026-11-24): è un'abitudine, si ripete. La serie resta a destra.
             Icon(
-                Icons.Rounded.Repeat, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                Icons.Outlined.Repeat, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.BottomEnd).size(14.dp)
                     .background(MaterialTheme.colorScheme.card, CircleShape).padding(1.dp),
             )
@@ -425,7 +423,7 @@ private fun HabitTodoRow(
                     it.text,
                     style = MaterialTheme.typography.bodySmall,
                     // Arancione vero in ogni tema: con Material You il terziario viene dallo sfondo e sembrava grigio.
-                    color = if (it.urgent) Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (it.urgent) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -508,12 +506,12 @@ private fun rememberArticleTaps(): Pair<(SavedLinks.ToRead) -> Unit, (SavedLinks
     }
 }
 
-/** Il nome piccolo di un gruppo di salvati in Appunti («MEDIA», «NEWS»), allineato al testo delle righe. */
+/** Il nome di un gruppo di salvati in Appunti («Media», «News»), allineato al testo delle righe. */
 @Composable
 private fun SavedGroupLabel(label: String) {
     Text(
-        label.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
+        sectionCase(label),
+        style = SectionTitleStyle,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 4.dp),
     )
@@ -669,7 +667,7 @@ internal fun SavedArticlesBlock(modifier: Modifier = Modifier) {
                     .padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(width = 64.dp, height = 44.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                Box(Modifier.size(width = 64.dp, height = 44.dp).clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)).background(MaterialTheme.colorScheme.surfaceVariant)) {
                     if (entry.article.image.isNotBlank()) {
                         AsyncImage(model = entry.article.image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                     }

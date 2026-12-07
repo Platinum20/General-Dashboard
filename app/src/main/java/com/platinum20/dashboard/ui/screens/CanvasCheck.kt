@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 fun CanvasCheck(
     done: Boolean,
     modifier: Modifier = Modifier,
-    size: Dp = 20.dp,
+    size: Dp = 22.dp,
     border: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     fill: Color = MaterialTheme.colorScheme.primary,
     check: Color = MaterialTheme.colorScheme.onPrimary,

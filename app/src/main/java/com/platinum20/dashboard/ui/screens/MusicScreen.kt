@@ -1,8 +1,8 @@
 package com.platinum20.dashboard.ui.screens
 
-import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.outlined.DragHandle
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.rounded.PlayArrow
 import com.platinum20.dashboard.media.spotify.SpotifyPlaylists
 import com.platinum20.dashboard.media.podcast.Episode
@@ -15,7 +15,7 @@ import com.platinum20.dashboard.media.ResumeKind
 import com.platinum20.dashboard.media.browserUserAgent
 import com.platinum20.dashboard.media.inFrame
 import com.platinum20.dashboard.media.loadWhenAttached
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.viewinterop.AndroidView
@@ -733,7 +733,7 @@ private fun ArrangeRow(item: SpItem, modifier: Modifier, handle: Modifier, onCli
                 Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Icon(
-                Icons.Rounded.DragHandle, contentDescription = "Sposta",
+                Icons.Outlined.DragHandle, contentDescription = "Sposta",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = handle.padding(8.dp).size(24.dp),
             )

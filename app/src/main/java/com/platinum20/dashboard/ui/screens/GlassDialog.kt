@@ -181,7 +181,7 @@ private fun ColumnScope.DialogBubbleBody(
     dismissButton: @Composable (() -> Unit)?,
 ) {
     // I campi con gli angoli tondi del fumetto (OutlinedTextField usa la forma più piccola del tema).
-    MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(16.dp))) {
+    MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))) {
         CompositionLocalProvider(LocalInBubble provides true) {
             icon?.let {
                 Box(Modifier.padding(start = 16.dp, top = 10.dp)) {

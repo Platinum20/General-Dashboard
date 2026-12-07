@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.703.0
+**Un pezzo per ogni cosa**
+- Il colore dell'attenzione si adatta al tema: sui temi rossi diventa ambra, così non si confonde con il colore dell'app
+- Testi in sei grandezze sole e angoli in quattro misure: titoli, righe e card hanno le stesse proporzioni ovunque
+- Icone tutte a contorno, piene solo quando dicono uno stato (mi piace, salvato, in riproduzione)
+- Una riga sola per le liste: stessi margini, stessa colonna a sinistra, tre altezze; i fili fra le righe partono dal testo
+- Titoli dei gruppi in frase come nelle card («Da fare ›»), niente più maiuscoletto
+- Una barra di avanzamento sola (4 dp, tonda) per download, articoli, video visti, podcast e SIM; sulla SIM quasi finita è arancione
+- Interruttori Canvas più piccoli, chip tutte uguali (scelta piena, le altre tenui), spunta quadrata sempre da 22
+- Campi di testo senza bordo, con fondo tenue, uguali in fumetti e impostazioni
+- Tasti: pieno per l'azione principale, tenue per le altre, rosso solo per togliere
+- Caricamento solo con righe-ombra al loro posto; liste vuote che dicono cosa fare («Niente da fare · scrivilo col +»)
+- Avvisi sempre nel fumetto Canvas, anche dalla sveglia rapida e svuotando la cronologia (con Annulla)
+- L'evidenziatore delle note ha lo stesso giallo nel testo e nelle tabelle
+
 ## 1.702.0
 **Dieci correzioni dalla revisione**
 - L'Agenda non si ferma più un attimo la prima volta che la apri: il calendario si legge in sottofondo dalla Home

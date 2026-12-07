@@ -22,3 +22,17 @@ class UrgentColorTest {
         assertTrue(Urgent.contrast(Color.White, Color.White) < 1.01f)
     }
 }
+
+class UrgentAmberTest {
+    @Test
+    fun colTemaRossoLAttenzioneDiventaAmbra() {
+        // Material You rossastro (il telefono di Antonio): primario salmone.
+        assertTrue(Urgent.warm(Color(0xFFFFB4A8)))
+        org.junit.Assert.assertEquals(Urgent.amberOnDark, Urgent.color(darkTheme = true, primary = Color(0xFFFFB4A8)))
+        // Canvas blu: resta l'arancio.
+        org.junit.Assert.assertEquals(Urgent.onDark, Urgent.color(darkTheme = true, primary = Color(0xFF9AABFF)))
+        // Leggibile sul blocco colorato rossastro.
+        assertTrue(Urgent.contrast(Urgent.amberOnDark, Color(0xFF73342A)) >= 4.5f)
+        assertTrue(Urgent.contrast(Urgent.amberOnLight, Color(0xFFFFDAD4)) >= 4.5f)
+    }
+}

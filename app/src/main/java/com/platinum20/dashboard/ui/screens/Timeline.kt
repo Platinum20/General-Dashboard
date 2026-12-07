@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.CheckCircle
@@ -393,7 +393,7 @@ fun TimelineRow(
                 model = entry.image.let { if (it.startsWith("/")) java.io.File(it) else it },
                 contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                modifier = Modifier.padding(vertical = 4.dp).size(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
+                modifier = Modifier.padding(vertical = 4.dp).size(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)),
             )
             Spacer(Modifier.width(10.dp))
         } else if (entry.time != null && entry.span == null) {
@@ -432,7 +432,7 @@ fun TimelineRow(
             // La riga sotto come quella di mezzo degli eventi ("6 h 30 min"): stessa misura ovunque.
             entry.detail?.let {
                 Text(it, style = MaterialTheme.typography.labelMedium,
-                    color = if (entry.detailUrgent && !entry.dim) Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (entry.detailUrgent && !entry.dim) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -482,7 +482,7 @@ internal fun TripBlock(
     val text = if (past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
     val sub = MaterialTheme.colorScheme.onSurfaceVariant
     val here = MaterialTheme.colorScheme.primary
-    val urgent = Urgent.color(darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f)
+    val urgent = Urgent.current
     val progress = trip.progress(System.currentTimeMillis())
     val lineH = tripLine()
     Column(modifier.padding(vertical = TRIP_PAD)) {
@@ -872,7 +872,7 @@ fun TimelineNowMarker(
             },
         )
         Icon(
-            Icons.Rounded.KeyboardArrowUp,
+            Icons.Outlined.KeyboardArrowUp,
             contentDescription = null,
             tint = primary,
             modifier = Modifier.padding(start = 4.dp).size(14.dp).graphicsLayer {
