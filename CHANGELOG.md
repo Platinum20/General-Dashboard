@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.729.0
+**La tabella della Guida tutta intera**
+- Nella Guida, pagina delle note, «Condividi» e «Togli le fatte» sono due righe della tabella «Altro, in basso», non più una riga a parte sotto
+- Guida aggiornata
+
 ## 1.728.0
 **Le ore con lo zero, le card nel tuo ordine e di nuovo separate**
 - Le ore tornano con lo zero davanti in tutta l'app e nei widget: «09:30», «07:00»

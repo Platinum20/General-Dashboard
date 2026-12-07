@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v29"
+    private const val GUIDE_V2_KEY = "guide_v30"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -377,7 +377,8 @@ object ExampleNotes {
             appendLine("| Versioni | i testi di prima, da rimettere |")
             appendLine("| Nel widget Nota | la nota sulla schermata del telefono |")
             appendLine("| Duplica, Archivia | una copia nuova, o fuori dalla card |")
-            appendLine("‖ **Condividi**: PDF, copia, manda a qualcuno ‖ **Togli le fatte**: via le spunte già fatte ‖")
+            appendLine("| Condividi | PDF, copia, manda a qualcuno |")
+            appendLine("| Togli le fatte | via le spunte già fatte |")
             appendLine("## Note attaccate")
             appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Note, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
             appendLine("[x] Una lista con tutte le spunte fatte non finisce in Appunti")
