@@ -1,6 +1,7 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -248,7 +249,10 @@ private fun TitleDot(dot: Color, onDot: (() -> Unit)?) {
  * Il margine di ogni riga della scheda: uguale per righe da leggere, da toccare e da scrivere, così icone e testi
  * stanno in colonna (foto di Antonio, 7 dic: "Luogo" partiva più a sinistra delle righe sopra).
  */
-val DetailRowPad: Modifier = Modifier.fillMaxWidth().heightIn(min = RowSize.COMPACT.min).padding(horizontal = RowSpec.H_PAD, vertical = 12.dp)
+val DetailRowPad: Modifier = Modifier.fillMaxWidth().heightIn(min = RowSize.COMPACT.min)
+    // Il contenuto più basso dell'altezza minima sta in mezzo, non in alto (foto di Antonio, 7 dic: icone e testo alti).
+    .wrapContentHeight(Alignment.CenterVertically)
+    .padding(horizontal = RowSpec.H_PAD, vertical = 12.dp)
 
 /**
  * L'icona a sinistra di una riga della scheda, nella colonna della riga Canvas, centrata sulla PRIMA riga di testo

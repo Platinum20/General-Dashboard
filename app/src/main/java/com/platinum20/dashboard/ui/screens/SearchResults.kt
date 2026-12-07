@@ -445,7 +445,7 @@ internal fun FoundRow(f: Found, query: String, modifier: Modifier = Modifier, bi
             .heightIn(min = if (big) RowSize.LARGE.min else RowSize.NORMAL.min)
             .padding(horizontal = RowSpec.H_PAD, vertical = if (big) RowSize.LARGE.vertical else RowSize.NORMAL.vertical),
     ) {
-        Box(Modifier.widthIn(min = RowSpec.LEAD), contentAlignment = Alignment.Center) { LeadBox(f.lead, if (big) 52 else RowSpec.LEAD.value.toInt()) }
+        Box(Modifier.widthIn(min = RowSpec.LEAD), contentAlignment = Alignment.Center) { LeadBox(f.lead, if (big) 52 else RowSpec.COVER.value.toInt()) }
         Spacer(Modifier.width(RowSpec.GAP))
         Column(Modifier.weight(1f)) {
             // Il simbolo della nota davanti al titolo è un'icona vera (2026-12-02): come carattere certi telefoni

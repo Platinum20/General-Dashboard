@@ -43,8 +43,9 @@ import androidx.compose.ui.unit.sp
  */
 object RowSpec {
     val H_PAD = 16.dp
-    val LEAD = 44.dp
-    val GAP = 14.dp
+    /** Larga quanto le tessere delle Impostazioni: meno vuoto intorno alle icone (Antonio, 7 dic). */
+    val LEAD = 36.dp
+    val GAP = 12.dp
     val ICON = 22.dp
     val COVER = 44.dp
     /** Dove parte il testo, dal bordo della riga: anche i fili fra le righe partono da qui (revisione congrua 23). */

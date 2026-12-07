@@ -1,9 +1,14 @@
 # Changelog
 
-## 1.725.0
+## 1.726.0
 **Un colore anche alle note in Agenda**
 - Tenendo premuta una nota, nel fumetto c'è la fila dei colori: il colore scelto si vede sulla sua riga in Agenda
 - La Guida lo dice
+
+## 1.725.0
+**Icone delle righe al centro e più vicine**
+- Nelle schede (eventi, Da fare, pacchi…) icona e testo stanno al centro della riga, non più in alto
+- Meno spazio a sinistra e a destra delle icone in tutte le righe dell'app
 
 ## 1.724.0
 **Un colore per qualunque cosa in Agenda**
