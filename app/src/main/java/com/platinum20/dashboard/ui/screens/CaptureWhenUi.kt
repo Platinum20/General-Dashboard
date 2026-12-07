@@ -28,30 +28,33 @@ import java.time.LocalTime
  */
 internal object CaptureWhenAsk {
     /** Il selettore aperto adesso: testo, giorno già scelto (null = si sceglie il giorno). */
-    internal data class Picking(val text: String, val day: LocalDate?)
+    internal data class Picking(val text: String, val day: LocalDate?, val template: com.platinum20.dashboard.capture.LastTime.Template? = null)
 
     var picking by mutableStateOf<Picking?>(null)
 
-    fun askDay(context: Context, scope: CoroutineScope, text: String) {
+    fun askDay(context: Context, scope: CoroutineScope, text: String, template: com.platinum20.dashboard.capture.LastTime.Template? = null) {
         val now = LocalDateTime.now()
         val today = now.toLocalDate()
         val chips = CaptureWhen.days(today).take(3).map { day ->
-            BubbleChip(CaptureWhen.dayLabel(day, today)) { askTime(context, scope, text, day) }
-        } + BubbleChip("Scegli") { picking = Picking(text, null) }
+            BubbleChip(CaptureWhen.dayLabel(day, today)) { askTime(context, scope, text, day, template) }
+        } + BubbleChip("Scegli") { picking = Picking(text, null, template) }
         ActionBubble.show(BubbleHead("Quando?", text.trim()), choice("", *chips.toTypedArray()))
     }
 
-    fun askTime(context: Context, scope: CoroutineScope, text: String, day: LocalDate) {
+    fun askTime(context: Context, scope: CoroutineScope, text: String, day: LocalDate, template: com.platinum20.dashboard.capture.LastTime.Template? = null) {
         val now = LocalDateTime.now()
-        val chips = listOf(BubbleChip("Tutto il giorno") { save(context, scope, text, day, null) }) +
-            CaptureWhen.hours(day, now).map { t -> BubbleChip(CaptureWhen.hourLabel(t)) { save(context, scope, text, day, t) } } +
-            BubbleChip("Altra ora") { picking = Picking(text, day) }
+        // «Come l'ultima volta»: l'ora di quella volta per prima, se oggi non è già passata.
+        val last = template?.time?.takeIf { day != now.toLocalDate() || it.isAfter(now.toLocalTime()) }
+        val hours = listOfNotNull(last) + CaptureWhen.hours(day, now).filter { it != last }
+        val chips = listOf(BubbleChip("Tutto il giorno") { save(context, scope, text, day, null, template) }) +
+            hours.take(5).map { t -> BubbleChip(CaptureWhen.hourLabel(t)) { save(context, scope, text, day, t, template) } } +
+            BubbleChip("Altra ora") { picking = Picking(text, day, template) }
         ActionBubble.show(BubbleHead("A che ora?", CaptureWhen.dayLabel(day, now.toLocalDate())), choice("", *chips.toTypedArray()))
     }
 
-    fun save(context: Context, scope: CoroutineScope, text: String, day: LocalDate, time: LocalTime?) {
+    fun save(context: Context, scope: CoroutineScope, text: String, day: LocalDate, time: LocalTime?, template: com.platinum20.dashboard.capture.LastTime.Template? = null) {
         scope.launch {
-            when (val outcome = VoiceCapture.saveAt(context, text, day, time)) {
+            when (val outcome = VoiceCapture.saveAt(context, text, day, time, template)) {
                 is VoiceCapture.Outcome.Saved -> {
                     AppSettings.countCaptureSave()
                     CaptureFeedback.show(CaptureNotice(outcome.mode, outcome.message, outcome.undo))
@@ -73,14 +76,14 @@ internal fun CaptureWhenPickers() {
         DatePickDialog(
             initial = LocalDate.now(),
             onDismiss = { CaptureWhenAsk.picking = null },
-            onConfirm = { CaptureWhenAsk.picking = null; CaptureWhenAsk.askTime(context, scope, picking.text, it) },
+            onConfirm = { CaptureWhenAsk.picking = null; CaptureWhenAsk.askTime(context, scope, picking.text, it, picking.template) },
         )
     } else {
         TimePickDialog(
             initial = LocalTime.now().plusHours(1).withMinute(0).withSecond(0).withNano(0),
             title = "Alle",
             onDismiss = { CaptureWhenAsk.picking = null },
-            onConfirm = { CaptureWhenAsk.picking = null; CaptureWhenAsk.save(context, scope, picking.text, day, it) },
+            onConfirm = { CaptureWhenAsk.picking = null; CaptureWhenAsk.save(context, scope, picking.text, day, it, picking.template) },
         )
     }
 }

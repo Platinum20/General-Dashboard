@@ -146,6 +146,7 @@ internal fun rememberComposerSend(onNeedsDialog: (String) -> Unit): () -> Unit {
         {
             val value = CaptureComposer.text.text.trim()
             val chosen = CaptureComposer.chosen
+            val template = com.platinum20.dashboard.capture.LastTime.active(CaptureComposer.template, value)
             CaptureComposer.finish()
             // Righe "- " (1.641, Antonio): ognuna un Da fare, un solo fumetto con Annulla per tutte.
             val items = com.platinum20.dashboard.capture.CaptureMarks.dashItems(value)
@@ -163,10 +164,10 @@ internal fun rememberComposerSend(onNeedsDialog: (String) -> Unit): () -> Unit {
             } else if (value.isNotEmpty()) {
                 haptic(Haptic.CONFIRM)
                 scope.launch {
-                    when (val outcome = VoiceCapture.save(context, value, chosen)) {
+                    when (val outcome = VoiceCapture.save(context, value, chosen, template)) {
                         VoiceCapture.Outcome.NeedsDialog -> needsDialog(value)
                         // Calendario senza giorno: si chiede solo quando, nel fumetto (1.536), non più il dialogo.
-                        is VoiceCapture.Outcome.NeedsWhen -> CaptureWhenAsk.askDay(context, scope, outcome.text)
+                        is VoiceCapture.Outcome.NeedsWhen -> CaptureWhenAsk.askDay(context, scope, outcome.text, outcome.template)
                         is VoiceCapture.Outcome.Answered -> com.platinum20.dashboard.capture.CaptureAsk.show(context, outcome.answer)
                         is VoiceCapture.Outcome.Saved -> {
                             AppSettings.countCaptureSave()

@@ -23,6 +23,9 @@ object CaptureComposer {
     /** La chip toccata a mano sopra la barra (1.532): vince su quella che sceglie Canvas. Null = automatico. */
     internal var chosen by mutableStateOf<CaptureDestination?>(null)
 
+    /** «Come l'ultima volta» toccato ([LastTime]): l'evento prende luogo, durata e avviso di quella volta. */
+    internal var template by mutableStateOf<LastTime.Template?>(null)
+
     /** Si sta dettando dentro il campo: la tastiera che si chiude non deve annullare la nota. */
     var dictating by mutableStateOf(false)
 
@@ -32,6 +35,7 @@ object CaptureComposer {
     /** Senza testo nuovo riapre la bozza lasciata (1.641, Antonio: chiudendo non si perde quello che si scriveva). */
     fun open(text: String = "") {
         val start = draftOnOpen(this.text.text, text)
+        if (text.isNotEmpty()) template = null
         this.text = TextFieldValue(start, TextRange(start.length))
         chosen = null
         request = start
@@ -44,12 +48,14 @@ object CaptureComposer {
     fun finish() {
         close()
         text = TextFieldValue("")
+        template = null
     }
 
     /** La X sopra la freccia (Antonio, 1.652): via tutto quello che c'è nel riquadro, il riquadro resta aperto. */
     fun clear() {
         text = TextFieldValue("")
         chosen = null
+        template = null
     }
 
     /** Chiuso senza salvare: il testo resta come bozza per la prossima volta. */
@@ -65,6 +71,20 @@ object CaptureComposer {
         val merged = joinDictated(text.text, dictated)
         text = TextFieldValue(merged, TextRange(merged.length))
         if (request == null) request = merged
+    }
+
+    /** Toccata una proposta «Come l'ultima volta»: il nome intero nel riquadro e la chip Evento accesa. */
+    internal fun useTemplate(t: LastTime.Template) {
+        val written = LastTime.written(text.text, t)
+        text = TextFieldValue(written, TextRange(written.length))
+        template = t
+        chosen = CaptureDestination.CALENDAR
+    }
+
+    /** Tolta la proposta: resta il testo, il tipo torna automatico. */
+    internal fun dropTemplate() {
+        template = null
+        chosen = null
     }
 
     /** Pura: campo più voce, con uno spazio solo dove serve. */
