@@ -18,8 +18,11 @@ class EventColorsTest {
     @Test
     fun leChiaviDiGoogleHannoIlLoroNomeENellOrdineDiSempre() {
         val p = EventColors.palette(listOf("1" to 0xA4BDFC, "11" to 0xDC2127, "5" to 0xFBD75B), google = true)
-        assertEquals(listOf("Pomodoro", "Banana", "Lavanda"), p.map { it.name })
+        // Sempre 11: i tre dichiarati con la loro chiave, gli altri scritti a mano.
+        assertEquals(EventColors.DEFAULT.map { it.name }, p.map { it.name })
         assertEquals("11", p.first().key)
+        assertEquals("5", p.first { it.name == "Banana" }.key)
+        assertNull(p.first { it.name == "Salvia" }.key)
         // Il colore arriva sempre opaco, anche se il telefono lo scrive senza alfa.
         assertEquals(0xFFDC2127.toInt(), p.first().argb)
     }
@@ -27,7 +30,8 @@ class EventColorsTest {
     @Test
     fun altriCalendariPrendonoIlNomePiuVicino() {
         val p = EventColors.palette(listOf("x" to 0xFF0A8040.toInt()), google = false)
-        assertEquals("Basilico", p.single().name)
+        assertEquals(11, p.size)
+        assertEquals("x", p.first { it.name == "Basilico" }.key)
     }
 
     @Test

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.718.0
+**Tutti gli 11 colori per gli eventi**
+- Toccando il pallino di un evento ci sono sempre tutti gli 11 colori, anche quando il calendario del telefono ne propone meno
+
 ## 1.717.0
 **Una card Media in Home**
 - Media, Musica e Video sono una card sola: in cima quello che suona o da dove riprendere, sotto la fila Musica e la fila Video
