@@ -112,9 +112,9 @@ internal fun AppuntiCard(
     val focus = remember { FocusRequester() }
     if (value.isBlank() && tail.isBlank() && !writing && photos.isEmpty()) {
         CanvasCard(Modifier.fillMaxWidth().padding(top = 12.dp), onClick = { haptic(Haptic.TICK); writing = true }) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.EditNote, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(12.dp))
+            // Le stesse misure delle righe della scheda sopra: icona e testo in colonna con loro.
+            Row(DetailRowPad, verticalAlignment = Alignment.Top) {
+                DetailLead(Icons.Outlined.EditNote)
                 Text("Scrivi un appunto", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

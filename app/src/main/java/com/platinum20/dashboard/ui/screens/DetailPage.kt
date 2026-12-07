@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -220,18 +222,32 @@ fun DetailTitle(title: String, dot: Color) {
     }
 }
 
+/**
+ * Il margine di ogni riga della scheda: uguale per righe da leggere, da toccare e da scrivere, così icone e testi
+ * stanno in colonna (foto di Antonio, 7 dic: "Luogo" partiva più a sinistra delle righe sopra).
+ */
+val DetailRowPad: Modifier = Modifier.fillMaxWidth().heightIn(min = RowSize.COMPACT.min).padding(horizontal = RowSpec.H_PAD, vertical = 12.dp)
+
+/**
+ * L'icona a sinistra di una riga della scheda, nella colonna della riga Canvas, centrata sulla PRIMA riga di testo
+ * (non sul blocco): con il testo su più righe resta accanto alla prima, con una riga sola è centrata.
+ */
+@Composable
+fun DetailLead(icon: ImageVector, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    val line = MaterialTheme.typography.bodyMedium.lineHeight
+    val lineDp = with(androidx.compose.ui.platform.LocalDensity.current) { if (line.isSpecified) line.toDp() else 20.dp }
+    Box(Modifier.width(RowSpec.LEAD).height(lineDp), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.requiredSize(RowSpec.ICON))
+    }
+    Spacer(Modifier.width(RowSpec.GAP))
+}
+
 /** Una riga della scheda: icona grigia e testo. */
 @Composable
 fun DetailRow(icon: ImageVector, text: String, maxLines: Int = 3) {
     // Le misure della riga Canvas (revisione congrua 8): stessa icona, stesso rientro del testo.
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = RowSize.COMPACT.min).padding(horizontal = RowSpec.H_PAD, vertical = 12.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Box(Modifier.width(RowSpec.LEAD), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(RowSpec.ICON))
-        }
-        Spacer(Modifier.width(RowSpec.GAP))
+    Row(DetailRowPad, verticalAlignment = Alignment.Top) {
+        DetailLead(icon)
         Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -313,11 +329,10 @@ fun DetailTapRow(icon: ImageVector, text: String, onClick: () -> Unit, onClear: 
 @Composable
 fun DetailLinkRow(icon: ImageVector, text: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().bouncyPress(0.98f).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.bouncyPress(0.98f).clickable(onClick = onClick).then(DetailRowPad),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(14.dp))
+        DetailLead(icon, tint = MaterialTheme.colorScheme.primary)
         Text(
             text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
             maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
@@ -371,12 +386,8 @@ fun DetailFieldRow(
         kotlinx.coroutines.delay(600)
         if (text.trim() != value.trim()) commit(text.trim())
     }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(14.dp))
+    Row(DetailRowPad, verticalAlignment = Alignment.Top) {
+        DetailLead(icon)
         androidx.compose.foundation.text.BasicTextField(
             value = text,
             onValueChange = { text = it },
