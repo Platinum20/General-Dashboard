@@ -1,10 +1,15 @@
 # Changelog
 
-## 1.723.0
+## 1.724.0
 **Un colore per qualunque cosa in Agenda**
 - Il pallino colorato davanti al titolo si tocca anche nelle pagine di Da fare, date, pacchi, abitudini, turni e treni
 - Il colore scelto si vede nell'Agenda, nel mese, nella card in Home e nel widget; ritoccandolo torna quello di prima
 - La Guida lo dice
+
+## 1.723.0
+**Canvas non si chiude quando si riapre da sola**
+- Se Android ricrea la schermata (cambio di tema del telefono, ritorno dopo tanto tempo) Canvas non rischia più di chiudersi all'avvio
+- Le foto automatiche di ogni versione col testo grande funzionano di nuovo
 
 ## 1.722.0
 **Le stesse parole e gli stessi blocchi ovunque (revisione, giro 3)**
