@@ -212,16 +212,8 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
                     }
                 }
             }
+            // Niente riga "Dati: Open-Meteo.com": la fonte sta in Impostazioni › Informazioni › Licenze (2026-12-07).
             item { DetailTiles(weatherDetails(forecast)) }
-            item {
-                // Solo la fonte: da quando è il dato lo dice la riga in cima, quando conta.
-                Text(
-                    "Dati: Open-Meteo.com",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
-            }
         }
         }
     }
@@ -244,22 +236,28 @@ private fun HeroRainLine(alert: String) {
  * I dettagli come tessere, due per riga (1.528; prima una card a righe, punto 45). Niente pressione né "pioggia oggi"
  * (la curva la dice già); l'UV solo quando conta, da 3 in su. Sotto ogni numero una parola che lo spiega (2026-11-22).
  */
-internal fun weatherDetails(forecast: Forecast): List<WeatherDetail> {
+internal fun weatherDetails(forecast: Forecast, now: LocalDateTime = LocalDateTime.now()): List<WeatherDetail> {
     val c = forecast.current
     val today = forecast.today
     val time = DateTimeFormatter.ofPattern("HH:mm")
     return listOfNotNull(
-        WeatherDetail("Umidità", "${c.humidity}%", WeatherText.humidity(c.humidity)),
-        WeatherDetail("Vento", "${c.windSpeed.roundToInt()} km/h", WeatherText.wind(c.windSpeed, c.windDirection)),
-        forecast.air?.let { WeatherDetail("Qualità dell'aria", it.label, "Indice europeo ${it.europeanAqi}") },
+        WeatherDetail("Umidità", "${c.humidity}%", WeatherText.humidity(c.humidity), DetailKind.HUMIDITY),
+        WeatherDetail(
+            "Vento", "${c.windSpeed.roundToInt()} km/h", WeatherText.wind(c.windSpeed, c.windDirection), DetailKind.WIND,
+            windFrom = c.windDirection.takeIf { c.windSpeed >= 2 },
+        ),
+        // La barretta da buona a pessima al posto del numero dell'indice (2026-12-07).
+        forecast.air?.let { WeatherDetail("Qualità dell'aria", it.label, null, DetailKind.AIR, airAt = WeatherText.airPosition(it.europeanAqi)) },
         today?.uvMax?.takeIf { !it.isNaN() && it >= 3.0 }?.let {
-            WeatherDetail("Indice UV", "%.0f".format(Locale.ITALIAN, it), WeatherText.uv(it))
+            WeatherDetail("Indice UV", "%.0f".format(Locale.ITALIAN, it), WeatherText.uv(it), DetailKind.UV)
         },
         today?.let {
             WeatherDetail(
                 "Alba · Tramonto",
                 "${it.sunrise?.format(time) ?: "–"} · ${it.sunset?.format(time) ?: "–"}",
-                WeatherText.daylight(it.sunrise, it.sunset),
+                WeatherText.daylightShort(it.sunrise, it.sunset, now),
+                DetailKind.SUN,
+                sunAt = WeatherText.sunProgress(it.sunrise, it.sunset, now),
             )
         },
     )

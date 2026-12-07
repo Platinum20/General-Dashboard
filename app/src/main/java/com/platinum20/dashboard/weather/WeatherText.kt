@@ -130,6 +130,34 @@ object WeatherText {
         }
     }
 
+    /** Dove sta il sole sull'arco da alba (0) a tramonto (1); prima dell'alba 0, dopo il tramonto 1. */
+    fun sunProgress(sunrise: LocalDateTime?, sunset: LocalDateTime?, now: LocalDateTime): Float? {
+        if (sunrise == null || sunset == null || !sunset.isAfter(sunrise)) return null
+        val total = Duration.between(sunrise, sunset).toMinutes().toFloat()
+        return (Duration.between(sunrise, now).toMinutes() / total).coerceIn(0f, 1f)
+    }
+
+    /**
+     * La riga sotto l'arco, corta perché la tessera è mezza riga: di giorno quanta luce resta ("Ancora 2 h 10 min"),
+     * altrimenti quanta ce n'è in tutto ("9 h 24 min di luce").
+     */
+    fun daylightShort(sunrise: LocalDateTime?, sunset: LocalDateTime?, now: LocalDateTime): String? {
+        if (sunrise == null || sunset == null || !sunset.isAfter(sunrise)) return null
+        val day = now.isAfter(sunrise) && now.isBefore(sunset)
+        val minutes = Duration.between(if (day) now else sunrise, sunset).toMinutes()
+        val h = minutes / 60
+        val m = minutes % 60
+        val span = when {
+            h == 0L -> "$m min"
+            m == 0L -> "$h h"
+            else -> "$h h $m min"
+        }
+        return if (day) "Ancora $span di luce" else "$span di luce"
+    }
+
+    /** Il pallino sulla barra dell'aria: l'indice europeo da 0 (buona) a 100 e oltre (pessima). */
+    fun airPosition(europeanAqi: Int): Float = (europeanAqi / 100f).coerceIn(0f, 1f)
+
     /**
      * La riga del dato vecchio in cima alla pagina, da [Freshness.label]: "Dati di 5 min fa", "Dati delle 9:05",
      * "Dati di ieri 18:20", "Dati del 20/10".

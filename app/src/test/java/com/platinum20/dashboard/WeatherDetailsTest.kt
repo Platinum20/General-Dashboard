@@ -35,10 +35,16 @@ class WeatherDetailsTest {
     }
 
     @Test
-    fun albaTramontoSempreLargaDaSola() {
+    fun dueTesserePerRiga() {
         val rows = detailRows(weatherDetails(forecast(5.0))).map { r -> r.map { it.label } }
-        assertEquals(listOf(listOf("Umidità", "Vento"), listOf("Indice UV"), listOf("Alba · Tramonto")), rows)
+        assertEquals(listOf(listOf("Umidità", "Vento"), listOf("Indice UV", "Alba · Tramonto")), rows)
         val noUv = detailRows(weatherDetails(forecast(1.0))).map { r -> r.map { it.label } }
         assertEquals(listOf(listOf("Umidità", "Vento"), listOf("Alba · Tramonto")), noUv)
+    }
+
+    @Test
+    fun ogniTesseraHaLaSuaIcona() {
+        assertTrue(weatherDetails(forecast(5.0)).all { it.kind != null })
+        assertEquals(180, weatherDetails(forecast(5.0)).first { it.label == "Vento" }.windFrom)
     }
 }

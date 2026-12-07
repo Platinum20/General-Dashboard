@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.739.0
+**Meteo: tessere più chiare**
+- Qualità dell'aria e Alba · Tramonto ora stanno affiancate, due per riga come Umidità e Vento: la pagina è più corta
+- Ogni tessera ha la sua piccola icona accanto al titolo
+- Vento: una freccetta mostra dove va l'aria
+- Qualità dell'aria: una barretta da buona (verde) a pessima (viola) con il pallino sul valore di adesso
+- Alba · Tramonto: un piccolo arco con il sole dove si trova adesso e quanta luce resta
+- La scritta «Dati: Open-Meteo.com» lascia la pagina: la fonte sta in Impostazioni › Informazioni › Licenze
 ## 1.738.0
 **Documenti ha la sua pagina**
 - Tocca il titolo «Documenti ›» della card in Home: si apre il portafoglio, le tessere impilate con il nome e quanto manca alla scadenza

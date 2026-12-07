@@ -644,7 +644,7 @@ private fun InfoBlock() {
                     "Caratteri Inter e Inter Display di Rasmus Andersson, SIL Open Font License 1.1.\n\n" +
                         "Liste del blocco pubblicità: EasyList ed EasyPrivacy (CC BY-SA 3.0, GPLv3), " +
                         "filtri di uBlock Origin (GPLv3), scaricate dai loro siti.\n\n" +
-                        "Meteo e località: Open-Meteo (CC BY 4.0).\n\n" +
+                        "Dati del meteo e località: Open-Meteo.com (CC BY 4.0).\n\n" +
                         "Voci di lettura: Piper (voci paola e riccardo) con sherpa-onnx (Apache 2.0).",
                     style = MaterialTheme.typography.bodyMedium,
                 )
