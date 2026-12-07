@@ -128,14 +128,14 @@ object Briefing {
                 BriefKind.TASK, "Scaduto: ${it.text}", urgent = true,
                 action = BriefAction.TASK_DONE, targetIds = listOf(it.id), openId = it.id,
             ) }
-            else -> lines += BriefLine(BriefKind.TASK, "${overdue.size} promemoria scaduti", urgent = true)
+            else -> lines += BriefLine(BriefKind.TASK, "${overdue.size} cose da fare scadute", urgent = true)
         }
         when {
             dueToday.isEmpty() -> Unit
             dueToday.size <= each -> dueToday.forEach { lines += BriefLine(
                 BriefKind.TASK, "Alle ${it.dueAt!!.at(zone)}: ${it.text}", openId = it.id,
             ) }
-            else -> lines += BriefLine(BriefKind.TASK, "${dueToday.size} promemoria entro stasera")
+            else -> lines += BriefLine(BriefKind.TASK, "${dueToday.size} cose da fare entro stasera")
         }
 
         // Date: oggi sempre, domani solo la sera (al mattino è presto per pensarci).
