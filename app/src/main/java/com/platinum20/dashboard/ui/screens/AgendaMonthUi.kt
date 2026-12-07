@@ -55,7 +55,8 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 private val NUMBER_H = 28.dp
-private val LANE_H = 16.dp
+/** Una corsia delle barre di più giorni: bassa, così sotto ci stanno le cose di un giorno (Antonio, 2026-12-07). */
+private val LANE_H = 14.dp
 /**
  * L'altezza di una riga di nome: segue la grandezza del testo del telefono. Fissa in dp, col testo più grande
  * la seconda riga non ci stava e il nome finiva coi puntini invece di andare a capo (Antonio, 1.698).
@@ -179,12 +180,17 @@ private fun MonthGrid(page: MonthPage, today: LocalDate, onDay: (LocalDate) -> U
                 val cellW = maxWidth / 7
                 // Lettere per riga di una casella, a occhio: oltre, il nome va a capo.
                 val perLine = ((cellW - 10.dp) / CHAR_W).toInt().coerceAtLeast(4)
-                val room = ((maxHeight - NUMBER_H - LANE_H * week.lanes - 4.dp) / LINE_H).toInt()
+                val cellH = maxHeight
                 Row(Modifier.fillMaxSize()) {
                     // Niente return dentro il ciclo: in un @Composable un'uscita a metà rompe i gruppi di Compose e
                     // l'app cade sfogliando i mesi (1.695, Antonio). Le caselle vuote sono un ramo dell'if.
-                    week.days.forEach { day ->
-                        if (day == null) Spacer(Modifier.weight(1f)) else DayCell(page, day, today, room, perLine, week.lanes, ink, dim, onDay)
+                    week.days.forEachIndexed { col, day ->
+                        if (day == null) OtherMonthCell(week.all.getOrNull(col), dim) else {
+                            // Ogni giorno conta solo le barre che passano da lui: le corsie libere si riusano.
+                            val occupied = week.lanesAt(col)
+                            val room = ((cellH - NUMBER_H - LANE_H * occupied.size - 4.dp) / LINE_H).toInt()
+                            DayCell(page, day, today, room, perLine, occupied, ink, dim, onDay)
+                        }
                     }
                 }
                 // Le barre degli eventi di più giorni, sopra le caselle: col nome in ogni settimana che attraversano.
@@ -197,29 +203,55 @@ private fun MonthGrid(page: MonthPage, today: LocalDate, onDay: (LocalDate) -> U
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.DayCell(
-    page: MonthPage, day: LocalDate, today: LocalDate, room: Int, perLine: Int, lanes: Int, ink: Color, dim: Color, onDay: (LocalDate) -> Unit,
+    page: MonthPage, day: LocalDate, today: LocalDate, room: Int, perLine: Int, occupied: List<Boolean>, ink: Color, dim: Color, onDay: (LocalDate) -> Unit,
 ) {
     val items = page.items[day].orEmpty()
     val lines = items.map { labelLines(it.short, perLine) }
-    val (shown, more) = cellFit(lines, room)
-    Column(
+    val plan = cellPlan(occupied, lines, room)
+    val lifted = plan.inLanes.size
+    Box(
         Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .combinedClickable(onLongClick = { onDay(day) }) { onDay(day) },
     ) {
-        DayNumber(day, today, ink, dim)
-        Spacer(Modifier.height(LANE_H * lanes))
-        items.take(shown).forEachIndexed { i, it -> CellLabel(it.short, Color(it.color), ink, lines[i]) }
-        if (more > 0) Text(
-            "+$more", fontSize = 10.sp, lineHeight = 14.sp, color = dim, maxLines = 1,
-            modifier = Modifier.height(LINE_H).padding(start = 6.dp),
-        )
+        Column {
+            DayNumber(day, today, ink, dim, redDay(day, items))
+            Spacer(Modifier.height(LANE_H * plan.top))
+            items.drop(lifted).take(plan.below).forEachIndexed { i, it -> CellLabel(it.short, Color(it.color), ink, lines[lifted + i], pill = it.holiday) }
+            if (plan.more > 0) Text(
+                "+${plan.more}", fontSize = 10.sp, lineHeight = 14.sp, color = dim, maxLines = 1,
+                modifier = Modifier.height(LINE_H).padding(start = 6.dp),
+            )
+        }
+        // Le prime cose del giorno nelle corsie che le barre lasciano libere, su una riga come le barre.
+        plan.inLanes.forEachIndexed { i, lane ->
+            val it = items[i]
+            Box(Modifier.offset(y = NUMBER_H + LANE_H * lane).height(LANE_H - 2.dp)) {
+                CellLabel(it.short, Color(it.color), ink, 1, single = true, pill = it.holiday)
+            }
+        }
     }
 }
 
+/** Il giorno del mese prima o dopo: solo il numero, grigio, come nel calendario di Samsung. Niente cose, niente tocco. */
 @Composable
-private fun DayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Color) {
+private fun androidx.compose.foundation.layout.RowScope.OtherMonthCell(day: LocalDate?, dim: Color) {
+    Box(Modifier.weight(1f).fillMaxHeight()) {
+        if (day != null) Box(Modifier.fillMaxWidth().padding(top = 2.dp).height(24.dp), contentAlignment = Alignment.Center) {
+            val sunday = day.dayOfWeek == java.time.DayOfWeek.SUNDAY
+            Text(day.dayOfMonth.toString(), fontSize = 13.sp, color = (if (sunday) RED_DAY else dim).copy(alpha = 0.4f))
+        }
+    }
+}
+
+/** Il rosso delle domeniche e delle feste: solo il numero, come nei calendari di carta. */
+private val RED_DAY = Color(0xFFE5534B)
+
+@Composable
+private fun DayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Color, red: Boolean = false) {
     val isToday = day == today
-    Box(Modifier.padding(start = 4.dp, top = 2.dp).size(24.dp).clip(CircleShape)
+    // Il numero al centro della casella, sopra le lettere dei giorni (Antonio, 2026-12-07).
+    Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(24.dp).clip(CircleShape)
         .then(if (isToday) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier), contentAlignment = Alignment.Center) {
         Text(
             day.dayOfMonth.toString(),
@@ -227,24 +259,43 @@ private fun DayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Color) 
             fontWeight = if (day.isBefore(today)) FontWeight.Normal else FontWeight.SemiBold,
             color = when {
                 isToday -> MaterialTheme.colorScheme.onPrimary
+                red && day.isBefore(today) -> RED_DAY.copy(alpha = 0.6f)
+                red -> RED_DAY
                 day.isBefore(today) -> dim
                 else -> ink
             },
         )
     }
+    }
     Spacer(Modifier.height(NUMBER_H - 26.dp))
 }
 
 @Composable
-private fun CellLabel(text: String, color: Color, ink: Color, lines: Int) {
+private fun CellLabel(text: String, color: Color, ink: Color, lines: Int, single: Boolean = false, pill: Boolean = false) {
+    if (pill) {
+        // Le feste: una pillola piena del loro colore, così non si confondono coi turni (Antonio, 2026-12-07).
+        val on = if (color.luminance() > 0.45f) Color(0xFF1B1312) else Color.White
+        Box(
+            Modifier.padding(start = 2.dp, end = 2.dp, bottom = if (single) 0.dp else 2.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(4.dp)).background(color),
+        ) {
+            Text(
+                text, fontSize = if (single) 10.sp else 10.5.sp, lineHeight = if (single) 12.sp else 14.sp, color = on,
+                fontWeight = FontWeight.Medium, maxLines = if (single) 1 else maxOf(lines, 3), overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 3.dp),
+            )
+        }
+    } else {
     // Il nome va a capo (fino a tre righe) invece di essere tagliato (Antonio, 2026-12-03). Niente altezza fissa:
     // con un'altezza in dp il testo non ci stava e finiva coi puntini sulla prima riga. La barretta segue il testo.
-    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(start = 3.dp, end = 1.dp, bottom = 2.dp)) {
+    // [single]: dentro una corsia libera fra le barre, una riga sola alta come una barra.
+    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(start = 3.dp, end = 1.dp, bottom = if (single) 0.dp else 2.dp)) {
         Box(Modifier.padding(vertical = 2.dp).width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(color))
         Text(
-            text, fontSize = 10.5.sp, lineHeight = 14.sp, color = ink, maxLines = maxOf(lines, 3),
+            text, fontSize = if (single) 10.sp else 10.5.sp, lineHeight = if (single) 12.sp else 14.sp, color = ink, maxLines = if (single) 1 else maxOf(lines, 3),
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 3.dp),
         )
+    }
     }
 }
 
@@ -259,7 +310,7 @@ private fun SpanBar(ws: WeekSpan, cellW: Dp) {
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
-            ws.span.text, fontSize = 10.5.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = onColor,
+            ws.span.text, fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold, color = onColor,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp),
         )
     }

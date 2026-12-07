@@ -25,7 +25,19 @@ internal data class MonthItem(
     val short: String = text,
     /** L'ora d'inizio, per il testo condiviso; nella bolla a sinistra c'è sempre l'icona. */
     val lead: String? = null,
+    /** Una festa (Natale, Santo Stefano): nella casella è una pillola piena del suo colore. */
+    val holiday: Boolean = false,
+    /** Una festa in cui non si lavora («Festività pubblica»): il numero del giorno è rosso come la domenica. */
+    val dayOff: Boolean = false,
 )
+
+/** «Festività pubblica» / «Public holiday»: le feste rosse; le «Ricorrenze» (festa del papà) no. */
+internal fun isDayOff(holidayLine: String?): Boolean =
+    holidayLine != null && Regex("^(festività pubblica|public holiday)", RegexOption.IGNORE_CASE).containsMatchIn(holidayLine)
+
+/** Il numero rosso come nei calendari di carta: le domeniche e le feste in cui non si lavora. */
+internal fun redDay(day: LocalDate, items: List<MonthItem>): Boolean =
+    day.dayOfWeek == DayOfWeek.SUNDAY || items.any { it.dayOff }
 
 /**
  * Il nome nella casella del mese (Antonio, 2026-12-03: «Turno su», «Treno pe» tagliati non dicevano niente; i nomi
@@ -95,8 +107,35 @@ internal data class MonthSpan(
 internal data class WeekSpan(val span: MonthSpan, val from: Int, val to: Int, val lane: Int)
 
 /** Una riga della griglia: sette giorni (null = fuori dal mese) e le barre che la attraversano. */
-internal data class MonthWeek(val days: List<LocalDate?>, val spans: List<WeekSpan>) {
+internal data class MonthWeek(
+    val days: List<LocalDate?>,
+    val spans: List<WeekSpan>,
+    /** I sette giorni comunque, anche quelli del mese prima e dopo: in grigio, solo il numero (Antonio, 2026-12-07). */
+    val all: List<LocalDate> = emptyList(),
+) {
     val lanes: Int get() = (spans.maxOfOrNull { it.lane } ?: -1) + 1
+
+    /** Le corsie prese da una barra nel giorno [col] (0 = lunedì), fino all'ultima presa: le altre sono libere. */
+    fun lanesAt(col: Int): List<Boolean> {
+        val used = spans.filter { col in it.from..it.to }.map { it.lane }.toSet()
+        val top = (used.maxOrNull() ?: -1) + 1
+        return (0 until top).map { it in used }
+    }
+}
+
+/**
+ * Come stanno le cose di un giorno nella sua casella: le prime nelle corsie lasciate libere dalle barre ([inLanes]:
+ * la corsia di ognuna, su una riga sola), le altre sotto l'ultima barra di quel giorno ([below] mostrate, [more]
+ * nel «+N»). Antonio, 2026-12-07: finita «Reunion con Morgan» la sua corsia restava vuota e Natale finiva in «+1».
+ */
+internal data class CellPlan(val inLanes: List<Int>, val top: Int, val below: Int, val more: Int)
+
+/** [occupied] = [MonthWeek.lanesAt]; [lines] = righe di ogni nome; [room] = righe di testo che stanno sotto le barre. */
+internal fun cellPlan(occupied: List<Boolean>, lines: List<Int>, room: Int): CellPlan {
+    val free = occupied.indices.filter { !occupied[it] }
+    val inLanes = free.take(lines.size)
+    val (below, more) = cellFit(lines.drop(inLanes.size), room)
+    return CellPlan(inLanes, occupied.size, below, more)
 }
 
 internal data class MonthPage(
@@ -179,7 +218,10 @@ internal fun monthPage(month: YearMonth, entries: List<Pair<TimelineEntry, DueRo
             return@forEach
         }
         if (day.isBefore(first) || day.isAfter(last)) return@forEach
-        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r, zone), monthLead(e, r, zone))
+        items.getOrPut(day) { mutableListOf() } += MonthItem(
+            r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r, zone), monthLead(e, r, zone),
+            holiday = e.holiday, dayOff = e.holiday && isDayOff(e.detail),
+        )
     }
     return MonthPage(month, monthWeeks(month, spans), items, spans.sortedBy { it.start })
 }
@@ -206,7 +248,7 @@ internal fun monthWeeks(month: YearMonth, spans: List<MonthSpan>): List<MonthWee
                 (from..to).forEach { lanes[lane][it] = true }
                 WeekSpan(s, from, to, lane)
             }
-        weeks += MonthWeek(days, placed)
+        weeks += MonthWeek(days, placed, (0..6).map { start.plusDays(it.toLong()) })
         monday = monday.plusWeeks(1)
     }
     return weeks

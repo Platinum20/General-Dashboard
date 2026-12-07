@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v38"
+    private const val GUIDE_V2_KEY = "guide_v39"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -273,7 +273,8 @@ object ExampleNotes {
             ## Lista o mese
             Il tasto tondo in alto a destra passa dalla lista al mese e ritorno: la lista riparte dal mese che stavi guardando, e il mese si apre su quello che guardavi nella lista. L'Agenda si riapre come l'hai lasciata.
             - Nel mese ogni casella ha i nomi corti delle cose di quel giorno, «+2» se non ci stanno
-            - Un evento di più giorni è una barra col nome che attraversa i giorni
+            - Un evento di più giorni è una barra col nome che attraversa i giorni; quando finisce, sotto il suo posto si riusa
+            - Le feste sono pillole colorate; domeniche e feste hanno il numero rosso; i giorni del mese prima e dopo sono grigi
             - Trascina a sinistra o a destra per cambiare mese; in alto quanti impegni ha quel mese
             - Tocca un giorno: il fumetto con le sue cose (un tocco le apre), Aggiungi in questo giorno, Apri (la lista su quel giorno)
             ## I segni piccoli

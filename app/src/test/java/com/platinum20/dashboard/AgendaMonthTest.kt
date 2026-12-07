@@ -3,6 +3,10 @@ package com.platinum20.dashboard
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.ui.screens.MonthSpan
 import com.platinum20.dashboard.ui.screens.cellFit
+import com.platinum20.dashboard.ui.screens.cellPlan
+import com.platinum20.dashboard.ui.screens.isDayOff
+import com.platinum20.dashboard.ui.screens.redDay
+import com.platinum20.dashboard.ui.screens.MonthItem
 import com.platinum20.dashboard.ui.screens.labelLines
 import com.platinum20.dashboard.ui.screens.monthShort
 import com.platinum20.dashboard.ui.screens.dueDays
@@ -127,5 +131,36 @@ class AgendaMonthTest {
         assertEquals(YearMonth.of(2026, 10), listMonthAt(days, 0))
         assertEquals(YearMonth.of(2027, 1), listMonthAt(days, 2))
         assertEquals(null, listMonthAt(days, 5))
+    }
+
+    /** Antonio, 2026-12-07: finita «Reunion con Morgan» la sua corsia restava vuota e Natale finiva in «+1». */
+    @Test
+    fun coseDelGiornoNelleCorsieLibere() {
+        val row = DueRow("x", null, 0L)
+        val morgan = MonthSpan("m", "Reunion con Morgan", 0, LocalDate.of(2026, 12, 16), LocalDate.of(2026, 12, 23), row)
+        val sara = MonthSpan("s", "Sara", 0, LocalDate.of(2026, 12, 17), LocalDate.of(2027, 1, 3), row)
+        val week = monthWeeks(YearMonth.of(2026, 12), listOf(morgan, sara))[3]
+        // Lun 21 – mer 23: tutte e due; da giovedì 24 la corsia 0 è libera, la 1 no.
+        assertEquals(listOf(true, true), week.lanesAt(0))
+        assertEquals(listOf(false, true), week.lanesAt(4))
+        // Natale va nella corsia libera, il resto sotto la barra.
+        val plan = cellPlan(week.lanesAt(4), listOf(1, 1), room = 3)
+        assertEquals(listOf(0), plan.inLanes)
+        assertEquals(2, plan.top)
+        assertEquals(1 to 0, plan.below to plan.more)
+        // Ultima settimana: niente barre dopo il 31 = si parte dall'alto.
+        assertEquals(emptyList<Boolean>(), monthWeeks(YearMonth.of(2026, 12), listOf(morgan))[4].lanesAt(3))
+        // Anche i giorni del mese dopo ci sono, per il numero grigio.
+        assertEquals(LocalDate.of(2027, 1, 3), monthWeeks(YearMonth.of(2026, 12), emptyList())[4].all[6])
+    }
+
+    @Test
+    fun domenicheEFesteRosse() {
+        val row = DueRow("x", null, 0L)
+        assertTrue(isDayOff("Festività pubblica"))
+        assertTrue(!isDayOff("Ricorrenza"))
+        assertTrue(redDay(LocalDate.of(2026, 12, 27), emptyList()))
+        assertTrue(!redDay(LocalDate.of(2026, 12, 24), emptyList()))
+        assertTrue(redDay(LocalDate.of(2026, 12, 25), listOf(MonthItem("n", "Natale", 0, "", row, holiday = true, dayOff = true))))
     }
 }
