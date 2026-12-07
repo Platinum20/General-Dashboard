@@ -629,7 +629,7 @@ private fun InfoBlock() {
                 icon = Icons.Outlined.Info,
                 accent = TileAccent.NEUTRAL,
                 title = "Pezzi dell'app",
-                subtitle = "Ogni pezzo in una pagina, per vedere se esce dalla regola",
+                subtitle = "Ogni pezzo in una pagina",
                 showChevron = true,
                 onClick = { inApp?.openRoute?.invoke(com.platinum20.dashboard.Routes.PIECES) },
             )
