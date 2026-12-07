@@ -322,6 +322,23 @@ object CalendarRepository {
         }.getOrNull()?.also { CalendarChanges.bump() }
     }
 
+    /** Un evento nuovo da campi già pronti (i promemoria diventati eventi); il suo id, null se il calendario rifiuta. */
+    suspend fun insert(context: Context, fields: Map<String, Any?>): Long? = withContext(Dispatchers.IO) {
+        if (!canWrite(context)) return@withContext null
+        val values = ContentValues()
+        fields.forEach { (key, value) ->
+            when (value) {
+                null -> values.putNull(key)
+                is Long -> values.put(key, value)
+                is Int -> values.put(key, value)
+                else -> values.put(key, value.toString())
+            }
+        }
+        runCatching {
+            context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)?.let { ContentUris.parseId(it) }?.takeIf { it > 0 }
+        }.getOrNull()?.also { CalendarChanges.bump() }
+    }
+
     /** "Solo questa volta" su una serie: aggiunge l'eccezione e restituisce il suo id, null se il calendario rifiuta. */
     suspend fun addException(context: Context, seriesId: Long, fields: Map<String, Any?>): Long? = withContext(Dispatchers.IO) {
         if (!canWrite(context) || seriesId < 0) return@withContext null

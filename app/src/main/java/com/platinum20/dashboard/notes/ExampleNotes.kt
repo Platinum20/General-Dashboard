@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v36"
+    private const val GUIDE_V2_KEY = "guide_v37"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -200,7 +200,7 @@ object ExampleNotes {
             | Scrivi | Diventa |
             | venerdì alle 20 cena da Luca | un evento in Agenda |
             | domani alle 10 dentista | un evento in Agenda |
-            | compleanno di Marta 12 marzo | una data che torna ogni anno |
+            | compleanno di Marta 12 marzo | un evento che torna ogni anno |
             | ogni giorno leggere | un'abitudine |
             | palestra 3 volte a settimana | un'abitudine con l'obiettivo della settimana |
             | comprare le lampadine | una cosa Da fare, in Appunti |
@@ -261,7 +261,8 @@ object ExampleNotes {
         """.trimIndent()
         val agenda = """
             ${GuidePage.AGENDA.title}
-            Un calendario solo per tutto: eventi del telefono, turni, treni, voli, cose da fare con la data, compleanni e pacchi.
+            Un calendario solo per tutto: eventi, turni, treni, voli, cose da fare con la data e pacchi.
+            > Promemoria, compleanni e date da ricordare sono eventi come gli altri: stanno nel calendario del telefono, si ripetono, hanno l'avviso, e un compleanno con l'anno dice quanti anni compie. Quello che si spunta è un Da fare e resta in Appunti.
             ## Come si legge
             - La linea a sinistra è il tempo, il segno {b:blu} è **adesso**
             - Sotto OGGI c'è tutto quello di oggi, anche quello già finito, in ordine di ora
