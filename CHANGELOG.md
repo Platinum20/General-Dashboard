@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.733.0
+**Niente più titoli che volano**
+- Toccando una cosa nella card Appunti, nelle News o nell'Agenda la sua pagina si apre e basta: il titolo non si sposta più dalla riga alla pagina
+- Restano solo le card della Home che si allargano nella loro pagina
+
 ## 1.732.0
 **«Oggi» nella vista mese, Agenda più pulita**
 - Nella vista mese dell'Agenda, quando guardi un altro mese compare la pillola «← Oggi» (sei avanti) o «Oggi →» (sei indietro): un tocco e torni al mese di adesso
