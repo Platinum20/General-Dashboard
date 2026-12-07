@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.743.0
+**Il mese dell'Agenda come un calendario vero**
+- Quando un evento di più giorni finisce, il suo posto si riusa: Natale, Santo Stefano e Capodanno si vedono invece di «+1»
+- Le barre di più giorni sono più basse, così sotto ci sta di più
+- Le feste sono pillole colorate, non si confondono più coi turni
+- Domeniche e feste hanno il numero rosso
+- I giorni del mese prima e dopo riempiono la griglia, in grigio
+- I numeri dei giorni sono al centro della casella
+
 ## 1.742.0
 **Un compleanno non dice più «Da fare»**
 - La pagina di una data che non si spunta (compleanno, anniversario) dice «Evento» in alto, non «Da fare», anche se il calendario del telefono non è ancora permesso
