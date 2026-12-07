@@ -369,6 +369,10 @@ class MainActivity : ComponentActivity() {
         // YouTube uguale al PC: Guarda più tardi = Note, Mi piace, cronologia (solo con l'accesso fatto nell'app).
         com.platinum20.dashboard.media.youtube.YtSync.start(this)
         lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, event ->
+            // Promemoria = eventi: quelli nuovi passano nel calendario del telefono all'apertura e all'uscita.
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START || event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                com.platinum20.dashboard.calendar.PromemoriaMove.runLater(this)
+            }
             if (event == androidx.lifecycle.Lifecycle.Event.ON_START) com.platinum20.dashboard.media.youtube.YtSync.foreground(this)
             // Spotify pronto mentre l'app è aperta; chiusa e in silenzio, il suo riproduttore si spegne (batteria).
             if (event == androidx.lifecycle.Lifecycle.Event.ON_START) com.platinum20.dashboard.media.spotify.SpotifyPlayer.setBackground(this, false)

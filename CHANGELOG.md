@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.739.0
+**Promemoria ed eventi sono una cosa sola**
+- Compleanni, date da ricordare e promemoria che si ripetono diventano eventi del calendario del telefono: stessa pagina, stesse modifiche, li vedi anche in Google Calendar
+- Non si perde niente: titolo, giorno, ora, ripetizione, avviso, luogo, note e colore passano all'evento
+- Un compleanno con l'anno vero dice sempre «compie 34 anni»
+- L'avviso «alle 9» di una cosa di tutto il giorno diventa «il giorno prima alle 9», come per gli eventi
+- I Da fare, anche con la data, restano in Appunti come prima e si spuntano
+- Le scadenze dei Documenti restano legate al documento
 ## 1.738.0
 **Documenti ha la sua pagina**
 - Tocca il titolo «Documenti ›» della card in Home: si apre il portafoglio, le tessere impilate con il nome e quanto manca alla scadenza
