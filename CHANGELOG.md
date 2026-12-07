@@ -8,6 +8,8 @@
 - La serie delle abitudini scritta sempre «5 di fila»
 - Nel PDF e quando condividi una nota niente più emoji per pagine, link, foto e audio
 - TalkBack dice la stessa parola per lo stesso tasto (Precedente, Successivo, Coda, Indietro)
+- Una riga di stato sola, in Home e nelle pagine: pallino, cosa succede, il verbo a destra («WindTre è uscito · Rientra», «Le notizie non sono arrivate · Riprova»)
+- Impostazioni con quattro regole: interruttore per accendere, valore con › per scegliere, › per aprire, verbo blu per fare (Esporta, Ripristina, Dimentica); l'ora della notifica del mattino è nella riga sotto
 
 ## 1.710.0
 **Durate scritte in un modo solo**
