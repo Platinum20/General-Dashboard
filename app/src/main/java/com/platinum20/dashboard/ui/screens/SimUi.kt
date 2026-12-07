@@ -198,29 +198,19 @@ internal fun simRows(s: SimStatus, big: Boolean = false): List<SimRow> = buildLi
 }
 
 
-/** Una barra orizzontale arrotondata: quanto resta. Sotto il 10% diventa rossa. */
+/** Quanto resta, con la barra di tutta l'app. Sotto il 10% diventa arancione (attenzione, non cancellare). */
 @Composable
 private fun SimBar(fraction: Float, color: Color, track: Color, height: Dp) {
-    val fill = if (fraction < 0.1f) MaterialTheme.colorScheme.error else color
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(RoundedCornerShape(50))
-            .background(track),
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .height(height)
-                .clip(RoundedCornerShape(50))
-                .background(fill),
-        )
-    }
+    ProgressLine(
+        progress = { fraction },
+        color = if (fraction < 0.1f) Urgent.current else color,
+        track = track,
+        height = height,
+    )
 }
 
 /**
- * La pagina della SIM (dalla card): tutto nel blocco colorato, si aggiorna tirando giù. Accesso, condivisione
+ * La pagina della SIM (dalla card): tutto nel blocco colorato, si aggiorna da "Aggiorna" sulla riga di stato. Accesso, condivisione
  * dei dati letti e scollegamento stanno in Impostazioni › Account (Antonio). Senza collegamento si apre
  * direttamente l'accesso sulla pagina ufficiale di WindTre.
  */

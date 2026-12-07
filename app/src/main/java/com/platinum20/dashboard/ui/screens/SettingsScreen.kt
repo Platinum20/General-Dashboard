@@ -102,7 +102,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -249,6 +248,7 @@ fun SettingsScreen(
         topBar = { TopLevelBar(title = "Impostazioni", subtitle = "Versione ${BuildConfig.VERSION_NAME}", scrollBehavior = scrollBehavior, onBack = onBack) },
     ) { inner ->
         LazyColumn(
+            state = rememberTopListState(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -382,6 +382,7 @@ fun SettingsPageScreen(
         topBar = { TopLevelBar(title = page.title, scrollBehavior = scrollBehavior, onBack = onBack) },
     ) { inner ->
         LazyColumn(
+            state = rememberTopListState(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -496,6 +497,7 @@ private fun LastFmSetting() {
                         onValueChange = { value = it },
                         singleLine = true,
                         label = { Text("API key") },
+                        colors = canvasFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -546,6 +548,7 @@ private fun SongIdSetting() {
                         onValueChange = { value = it },
                         singleLine = true,
                         label = { Text("API token") },
+                        colors = canvasFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -590,7 +593,7 @@ private fun QueueFillSetting() {
         title = "Riempi la coda in automatico",
         subtitle = "Tuoi brani Spotify a fine coda",
         onClick = { CanvasPlayer.setAutoFill(!on) },
-        trailing = { Switch(checked = on, onCheckedChange = hapticToggle { v: Boolean -> CanvasPlayer.setAutoFill(v) }) },
+        trailing = { CanvasSwitch(checked = on, onCheckedChange = hapticToggle { v: Boolean -> CanvasPlayer.setAutoFill(v) }) },
     )
 }
 
@@ -683,7 +686,7 @@ private fun DiagLogItem() {
         subtitle = if (on) SettingsLines.DIAG else SettingsLines.DIAG_OFF,
         onClick = if (on) open else toggle,
         onLongClick = if (on) open else null,
-        trailing = { Switch(checked = on, onCheckedChange = hapticToggle { toggle() }) },
+        trailing = { CanvasSwitch(checked = on, onCheckedChange = hapticToggle { toggle() }) },
     )
 }
 
@@ -742,7 +745,7 @@ private fun AppHero(onClick: () -> Unit) {
  * Il tema si sceglie guardandolo: tre anteprime in miniatura (fondo, una card, il colore d'accento),
  * quella scelta ha l'anello e si ingrandisce appena.
  */
-private val ThemeTileShape = RoundedCornerShape(18.dp)
+private val ThemeTileShape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -887,57 +890,41 @@ internal fun SettingsItem(
     /** Il sottotitolo in arancione: qui c'è qualcosa da sistemare. */
     attention: Boolean = false,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                when {
-                    onLongClick != null -> Modifier.bouncyPress(0.98f).combinedClickable(onClick = onClick ?: onLongClick, onLongClick = onLongClick)
-                    onClick != null -> Modifier.bouncyPress(0.98f).clickable(onClick = onClick)
-                    else -> Modifier
-                },
-            )
-            .heightIn(min = 60.dp)
-            .padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconTile(icon, accent, size = 34.dp, iconSize = 19.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle != null) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (attention) Urgent.color(MaterialTheme.colorScheme.background.luminance() < 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+    // La riga Canvas (revisione congrua 8 e 59): stesse misure di tutte le altre righe dell'app. Un valore che si
+    // tocca per cambiarlo ha la freccia accanto, come una riga che apre una pagina: si vede che si tocca.
+    val showChevron = showChevron || (value != null && onClick != null)
+    CanvasRow(
+        title = title,
+        subtitle = subtitle,
+        subtitleColor = if (attention) Urgent.current else androidx.compose.ui.graphics.Color.Unspecified,
+        modifier = if (onClick != null || onLongClick != null) Modifier.bouncyPress(0.98f) else Modifier,
+        lead = { IconTile(icon, accent, size = 36.dp, iconSize = RowSpec.ICON - 2.dp) },
+        trailing = if (value == null && trailing == null && !showChevron) null else {
+            {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (value != null) Text(
+                        value,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 140.dp),
+                    )
+                    if (trailing != null) {
+                        if (value != null) Spacer(Modifier.width(8.dp))
+                        trailing()
+                    }
+                    if (showChevron) Icon(
+                        Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.outline,
+                    )
+                }
             }
-        }
-        if (value != null) {
-            Spacer(Modifier.width(8.dp))
-            Text(
-                value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 120.dp),
-            )
-        }
-        if (trailing != null) {
-            Spacer(Modifier.width(8.dp))
-            trailing()
-        }
-        if (showChevron) {
-            Icon(
-                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
-            )
-        }
-    }
+        },
+        onClick = onClick ?: onLongClick,
+        onLongClick = onLongClick,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -993,7 +980,7 @@ private fun MorningSettings() {
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (morning.enabled) TextButton(onClick = { pickTime = true }) { Text(morning.timeLabel) }
-                    Switch(checked = morning.enabled, onCheckedChange = hapticToggle { toggle() })
+                    CanvasSwitch(checked = morning.enabled, onCheckedChange = hapticToggle { toggle() })
                 }
             },
         )
@@ -1161,7 +1148,7 @@ private fun WifiOnlySetting() {
         title = "Scarica solo col Wi-Fi",
         subtitle = if (enabled) "Voci, salvati e aggiornamenti" else "Scarica con qualunque rete",
         onClick = toggle,
-        trailing = { Switch(checked = enabled, onCheckedChange = hapticToggle { toggle() }) },
+        trailing = { CanvasSwitch(checked = enabled, onCheckedChange = hapticToggle { toggle() }) },
     )
 }
 
@@ -1197,7 +1184,7 @@ private fun RainAlertSetting() {
             else -> "Una notifica quando la pioggia è in arrivo"
         },
         onClick = toggle,
-        trailing = { Switch(checked = enabled && !blocked, onCheckedChange = hapticToggle { toggle() }) },
+        trailing = { CanvasSwitch(checked = enabled && !blocked, onCheckedChange = hapticToggle { toggle() }) },
     )
 }
 
@@ -1228,7 +1215,7 @@ private fun SavedDownloadSetting() {
             else -> "Video e podcast salvati, appena li salvi"
         },
         onClick = { set(!enabled) },
-        trailing = { Switch(checked = enabled, onCheckedChange = hapticToggle { set(it) }) },
+        trailing = { CanvasSwitch(checked = enabled, onCheckedChange = hapticToggle { set(it) }) },
     )
     if (enabled) {
         // 1.557 (Antonio): Full HD di default; i file pesano circa cinque volte quelli a 360p.
@@ -1311,7 +1298,7 @@ private fun LiveTripSettings() {
         },
         onClick = { change(!trains || needsPermission, AppSettings::setLiveTrips) },
         onLongClick = trainActions,
-        trailing = { Switch(checked = trains && !needsPermission, onCheckedChange = hapticToggle { change(it, AppSettings::setLiveTrips) }) },
+        trailing = { CanvasSwitch(checked = trains && !needsPermission, onCheckedChange = hapticToggle { change(it, AppSettings::setLiveTrips) }) },
     )
     RowDivider()
     SettingsItem(
@@ -1320,7 +1307,7 @@ private fun LiveTripSettings() {
         title = "Turno dal vivo",
         subtitle = if (shifts) SHIFT_LIVE_ON else SHIFT_LIVE_OFF,
         onClick = { change(!shifts, AppSettings::setLiveShifts) },
-        trailing = { Switch(checked = shifts && !needsPermission, onCheckedChange = hapticToggle { change(it, AppSettings::setLiveShifts) }) },
+        trailing = { CanvasSwitch(checked = shifts && !needsPermission, onCheckedChange = hapticToggle { change(it, AppSettings::setLiveShifts) }) },
     )
 }
 
@@ -1358,7 +1345,7 @@ private fun UpdateNotifySetting() {
             else -> "Una notifica quando esce un aggiornamento"
         },
         onClick = toggle,
-        trailing = { Switch(checked = enabled && !blocked, onCheckedChange = hapticToggle { toggle() }) },
+        trailing = { CanvasSwitch(checked = enabled && !blocked, onCheckedChange = hapticToggle { toggle() }) },
     )
 }
 
@@ -1380,7 +1367,7 @@ private fun NewsSourcesSettings() {
             title = source.name,
             subtitle = if (on) com.platinum20.dashboard.news.NewsStories.todayLabel(counts[source.id] ?: 0) else "Nascosta",
             onClick = { AppSettings.setNewsSourceHidden(source.id, on) },
-            trailing = { Switch(checked = on, onCheckedChange = hapticToggle { v: Boolean -> AppSettings.setNewsSourceHidden(source.id, !v) }) },
+            trailing = { CanvasSwitch(checked = on, onCheckedChange = hapticToggle { v: Boolean -> AppSettings.setNewsSourceHidden(source.id, !v) }) },
         )
     }
 }
@@ -1396,7 +1383,7 @@ private fun VideoFilterSettings() {
         title = "Escludi Shorts",
         subtitle = "Niente Shorts in Video",
         onClick = { AppSettings.setHideShorts(!shorts) },
-        trailing = { Switch(checked = shorts, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setHideShorts(on) }) },
+        trailing = { CanvasSwitch(checked = shorts, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setHideShorts(on) }) },
     )
     RowDivider()
     SettingsItem(
@@ -1405,7 +1392,7 @@ private fun VideoFilterSettings() {
         title = "Escludi live",
         subtitle = "Niente dirette in Video",
         onClick = { AppSettings.setHideLive(!live) },
-        trailing = { Switch(checked = live, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setHideLive(on) }) },
+        trailing = { CanvasSwitch(checked = live, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setHideLive(on) }) },
     )
     RowDivider()
     SettingsItem(
@@ -1414,7 +1401,7 @@ private fun VideoFilterSettings() {
         title = "Escludi video per membri",
         subtitle = SettingsLines.HIDE_MEMBERS,
         onClick = { AppSettings.setHideMembers(!members) },
-        trailing = { Switch(checked = members, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setHideMembers(on) }) },
+        trailing = { CanvasSwitch(checked = members, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setHideMembers(on) }) },
     )
 }
 
@@ -1428,7 +1415,7 @@ private fun AutoplaySetting() {
         title = "Riproduci il video successivo",
         subtitle = "Dopo un video, parte un proposto",
         onClick = { AppSettings.setAutoplayNext(!autoplay) },
-        trailing = { Switch(checked = autoplay, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setAutoplayNext(on) }) },
+        trailing = { CanvasSwitch(checked = autoplay, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setAutoplayNext(on) }) },
     )
 }
 
@@ -1453,7 +1440,7 @@ private fun SponsorBlockSettings() {
             else -> "${stats.skips} salti · ${savedLabel(stats.savedMs)} risparmiati"
         },
         onClick = { AppSettings.setSponsorBlock(!enabled) },
-        trailing = { Switch(checked = enabled, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setSponsorBlock(on) }) },
+        trailing = { CanvasSwitch(checked = enabled, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setSponsorBlock(on) }) },
     )
     AnimatedVisibility(
         visible = enabled,
@@ -1543,7 +1530,7 @@ private fun DislikeSettings() {
         title = "Mostra i Non mi piace",
         subtitle = "Stima di Return YouTube Dislike",
         onClick = { AppSettings.setDislikes(!enabled) },
-        trailing = { Switch(checked = enabled, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setDislikes(on) }) },
+        trailing = { CanvasSwitch(checked = enabled, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setDislikes(on) }) },
     )
 }
 
@@ -1559,7 +1546,7 @@ private fun AdBlockSettings() {
         title = "Blocco pubblicità",
         subtitle = if (enabled) "Player e articoli · $blocked bloccate" else "Spento",
         onClick = { toggle(!enabled) },
-        trailing = { Switch(checked = enabled, onCheckedChange = hapticToggle(toggle)) },
+        trailing = { CanvasSwitch(checked = enabled, onCheckedChange = hapticToggle(toggle)) },
     )
     if (enabled) {
         RowDivider()
@@ -1577,7 +1564,7 @@ private fun AdBlockListsRow() {
         title = "Liste dei filtri",
         subtitle = adBlockStatusText(status),
         trailing = {
-            TextButton(onClick = { AdBlocker.updateNow() }, enabled = !status.updating) { Text("Aggiorna") }
+            CanvasButton("Aggiorna", { AdBlocker.updateNow() }, enabled = !status.updating)
         },
     )
 }

@@ -1,6 +1,6 @@
 package com.platinum20.dashboard.ui.screens
 
-import androidx.compose.material.icons.rounded.VerticalAlignBottom
+import androidx.compose.material.icons.outlined.VerticalAlignBottom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,8 +31,8 @@ import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
-import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.VerticalAlignTop
+import androidx.compose.material.icons.outlined.DragHandle
+import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -386,8 +386,8 @@ private fun SwipeQueueRow(entry: QueueEntry, modifier: Modifier = Modifier, hand
                 val last = upcoming.lastOrNull()
                 ActionBubble.show(BubbleHead(mediaKindLabel(entry.item), entry.item.title), *listOfNotNull(
                     listOfNotNull(
-                        first?.takeIf { it.id != entry.id }?.let { top -> BubbleChip("Subito dopo", icon = Icons.Rounded.VerticalAlignTop) { CanvasPlayer.moveTo(entry.id, top.id) } },
-                        last?.takeIf { it.id != entry.id }?.let { end -> BubbleChip("In fondo", icon = Icons.Rounded.VerticalAlignBottom) { CanvasPlayer.moveTo(entry.id, end.id) } },
+                        first?.takeIf { it.id != entry.id }?.let { top -> BubbleChip("Subito dopo", icon = Icons.Outlined.VerticalAlignTop) { CanvasPlayer.moveTo(entry.id, top.id) } },
+                        last?.takeIf { it.id != entry.id }?.let { end -> BubbleChip("In fondo", icon = Icons.Outlined.VerticalAlignBottom) { CanvasPlayer.moveTo(entry.id, end.id) } },
                     ).takeIf { it.isNotEmpty() }?.let { choice("Sposta", *it.toTypedArray()) },
                     goToCreatorAction(context, entry.item, inApp?.openRoute),
                     Slot.play { CanvasPlayer.jump(entry.id) },
@@ -438,7 +438,7 @@ private fun QueueRow(
         }
         if (handle != null) {
             Icon(
-                Icons.Rounded.DragHandle,
+                Icons.Outlined.DragHandle,
                 contentDescription = "Trascina per spostare",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = handle.padding(start = 4.dp).padding(8.dp).size(24.dp),

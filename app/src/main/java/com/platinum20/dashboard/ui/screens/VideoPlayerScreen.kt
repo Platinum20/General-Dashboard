@@ -33,7 +33,6 @@ import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -348,10 +347,9 @@ private fun RecentVideo(
                 },
             )
             if (entry.progress > 0f) {
-                LinearProgressIndicator(
+                ProgressLine(
                     progress = { entry.progress },
                     modifier = Modifier
-                        .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .padding(bottom = 10.dp),
                 )
@@ -374,6 +372,7 @@ private fun LinkDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                 placeholder = { Text("https://…") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                colors = canvasFieldColors(),
                 modifier = Modifier.fillMaxWidth(),
             )
         },

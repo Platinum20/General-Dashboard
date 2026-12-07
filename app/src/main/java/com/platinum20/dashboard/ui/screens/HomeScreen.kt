@@ -168,7 +168,7 @@ fun HomeScreen(
     }
 
     val news = rememberNewsCardState()
-    val listState = rememberLazyListState()
+    val listState = rememberTopListState()
     LaunchedEffect(Unit) {
         TabReselect.events.collect { if (it == Routes.HOME) listState.animateScrollToItem(0) }
     }
@@ -553,11 +553,36 @@ internal object Urgent {
     val onLight = Color(0xFFA63C17)
     val onDark = Color(0xFFFF9466)
 
-    fun color(darkTheme: Boolean): Color = if (darkTheme) onDark else onLight
+    /**
+     * Ambra al posto dell'arancio quando il tema è già rosso o arancio (Material You rossastro): lì "adesso", "attenzione"
+     * ed "Elimina" diventavano tre rossi uguali (revisione congrua 1 A, Antonio 2026-12-04).
+     */
+    val amberOnLight = Color(0xFF6E4A00)
+    val amberOnDark = Color(0xFFF2C14E)
 
-    /** L'arancio giusto per il tema che si vede adesso. */
+    /** Il colore del tema è caldo (rosso, arancio, rosa): l'arancio non si distinguerebbe. */
+    fun warm(primary: Color): Boolean {
+        val r = primary.red; val g = primary.green; val b = primary.blue
+        val max = maxOf(r, g, b); val min = minOf(r, g, b)
+        val delta = max - min
+        if (max <= 0f || delta / max < 0.2f) return false
+        val hue = when (max) {
+            r -> 60f * (((g - b) / delta) % 6f)
+            g -> 60f * ((b - r) / delta + 2f)
+            else -> 60f * ((r - g) / delta + 4f)
+        }.let { if (it < 0f) it + 360f else it }
+        return hue <= 50f || hue >= 320f
+    }
+
+    fun color(darkTheme: Boolean, primary: Color? = null): Color = when {
+        primary != null && warm(primary) -> if (darkTheme) amberOnDark else amberOnLight
+        darkTheme -> onDark
+        else -> onLight
+    }
+
+    /** Il colore dell'attenzione giusto per il tema che si vede adesso. */
     val current: Color
-        @Composable get() = color(MaterialTheme.colorScheme.background.luminance() < 0.5f)
+        @Composable get() = color(MaterialTheme.colorScheme.background.luminance() < 0.5f, MaterialTheme.colorScheme.primary)
 
     /** Rapporto di contrasto WCAG tra due colori (1..21). */
     fun contrast(a: Color, b: Color): Float {
@@ -582,7 +607,7 @@ private fun BriefRow(line: BriefLine, onAction: () -> Unit, onClick: () -> Unit)
         BriefKind.FREE -> Icons.Outlined.CheckCircle
     }
     val content = LocalContentColor.current
-    val urgent = Urgent.color(darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f)
+    val urgent = Urgent.current
     val color = if (line.urgent) urgent else content.copy(alpha = 0.7f)
     Row(
         modifier = Modifier

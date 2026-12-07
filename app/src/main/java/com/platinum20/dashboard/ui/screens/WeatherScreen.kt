@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Compress
@@ -86,7 +86,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.graphicsLayer
 
@@ -142,7 +142,8 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (state.loading) {
-                    LoadingPulse()
+                    // Righe-ombra al posto del pallino (revisione congrua 17), come in ogni altra lista.
+                    PlaceholderList(rows = 4, thumb = false)
                 } else {
                     Icon(
                         Icons.Outlined.CloudOff,
@@ -301,7 +302,7 @@ private fun DayHours(day: DailyPoint, hours: List<HourlyPoint>) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 10.dp, vertical = 10.dp),
     ) {
@@ -359,7 +360,7 @@ private fun DayRow(day: DailyPoint, low: Double, high: Double, expanded: Boolean
         // La freccia dice che il giorno si apre; girata quando è aperto.
         val turn by androidx.compose.animation.core.animateFloatAsState(if (expanded) 90f else 0f, Motion.settle(), label = "dayArrow")
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = if (expanded) "Chiudi" else "Apri le ore",
             tint = MaterialTheme.colorScheme.outline.copy(alpha = if (canOpen) 1f else 0f),
             modifier = Modifier.padding(start = 4.dp).size(20.dp).graphicsLayer { rotationZ = turn },

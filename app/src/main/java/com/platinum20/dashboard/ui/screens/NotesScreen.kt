@@ -406,7 +406,7 @@ fun NotesScreen(
         val lastItem = timelineIndex + entries.lastIndex + habitCount
         // La lista nasce già su OGGI (1.357): niente salto né dissolvenza dopo. Sotto c'è spazio quanto lo schermo
         // finché non si misura quanto c'è davvero dopo OGGI, così il primo fotogramma è già quello giusto.
-        val listState = rememberReselectListState(Routes.NOTES, initialIndex = nowItem ?: 0)
+        val listState = rememberReselectListState(Routes.NOTES, initialIndex = nowItem ?: 0, topTap = false)
         LaunchedEffect(Unit) {
             androidx.compose.runtime.withFrameNanos { }
             startedAtNow = true
@@ -758,7 +758,6 @@ private fun habitItems(habits: List<Habit>, onDeleted: (Habit) -> Unit): LazyLis
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = toggleHabit), contentAlignment = Alignment.Center) {
                         CanvasCheck(
                             doneToday,
-                            size = 28.dp,
                             border = MaterialTheme.colorScheme.outline,
                             description = if (doneToday) "Fatta oggi" else "Segna fatta oggi",
                             onToggle = toggleHabit,

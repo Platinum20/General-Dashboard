@@ -9,7 +9,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -69,15 +69,15 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.FullscreenExit
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.filled.Favorite
@@ -145,7 +145,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.withLink
 import kotlinx.coroutines.delay
-import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import com.platinum20.dashboard.capture.CaptureFeedback
@@ -155,7 +154,7 @@ import com.platinum20.dashboard.media.youtube.SponsorBlock
 import com.platinum20.dashboard.media.youtube.YtVotes
 import com.platinum20.dashboard.media.youtube.YtRatings
 import androidx.compose.material.icons.filled.ThumbDown
-import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.outlined.HowToReg
 import androidx.compose.material.icons.outlined.PersonAdd
 import com.platinum20.dashboard.settings.AppSettings
 
@@ -355,7 +354,7 @@ fun YouTubeWatchScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    TextButton(onClick = { scope.launch { thread.load(stream.id, null) } }) { Text("Riprova") }
+                                    CanvasButton("Riprova", { scope.launch { thread.load(stream.id, null) } })
                                 }
                             }
                             thread.comments.isEmpty() -> item(key = "comments-e") {
@@ -803,7 +802,7 @@ private fun VideoArea(
                 }
                 Spacer(Modifier.height(10.dp))
                 Icon(
-                    if (volume <= 0f) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                    if (volume <= 0f) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
                     contentDescription = "Volume",
                     tint = Color.White,
                     modifier = Modifier.size(20.dp),
@@ -816,7 +815,7 @@ private fun VideoArea(
                 Row(Modifier.align(Alignment.TopStart).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     // A tutto schermo la freccia esce dal tutto schermo; altrimenti dice dove si torna.
                     if (fullscreen) IconButton(onClick = onToggleFullscreen) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Esci da schermo intero", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Esci da schermo intero", tint = Color.White)
                     } else BackArrow(onBack, tint = Color.White)
                     if (fullscreen) {
                         Text(
@@ -1014,7 +1013,7 @@ private fun TimeBar(
         Spacer(Modifier.weight(1f))
         IconButton(onClick = onFullscreen) {
             Icon(
-                if (fullscreen) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
+                if (fullscreen) Icons.Outlined.FullscreenExit else Icons.Outlined.Fullscreen,
                 contentDescription = if (fullscreen) "Esci da schermo intero" else "Schermo intero",
                 tint = Color.White,
             )
@@ -1432,7 +1431,7 @@ private fun CommentField(placeholder: String, initial: String, focus: Boolean = 
                 LoadingPulse()
             } else {
                 IconButton(onClick = ::send, enabled = text.isNotBlank()) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Pubblica")
+                    Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = "Pubblica")
                 }
             }
         },
@@ -1635,7 +1634,7 @@ private fun SponsorSkipButton(modifier: Modifier) {
                     .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Close, contentDescription = "Non saltare", tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Close, contentDescription = "Non saltare", tint = Color.White, modifier = Modifier.size(18.dp))
             }
         }
     }

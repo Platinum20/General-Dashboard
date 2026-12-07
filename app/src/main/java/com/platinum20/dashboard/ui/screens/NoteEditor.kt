@@ -56,7 +56,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
@@ -698,7 +698,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                 ) {
                     // Col nome della pagina dove si torna; mentre si cerca nella nota la casella prende il posto.
                     if (finding != null) IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Indietro")
                     }
                     finding?.let { query ->
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)) {
@@ -817,7 +817,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                             .padding(bottom = 14.dp)
                             .fillMaxWidth()
                             .height(150.dp)
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD))
                             .combinedClickable(
                                 onLongClick = { id?.let { nid -> haptic(Haptic.LONG_PRESS); ActionBubble.show(BubbleHead("Copertina"), *coverActions(nid, path)) } },
                             ) { id?.let { nid -> haptic(Haptic.TICK); ActionBubble.show(BubbleHead("Copertina"), *coverActions(nid, path)) } },
@@ -1104,7 +1104,7 @@ private fun PhotoMosaic(
                                 scaleX = lift
                                 scaleY = lift
                             }
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD))
                             .pointerInput(path) {
                                 awaitEachGesture {
                                     val down = awaitFirstDown(requireUnconsumed = false)
@@ -1166,9 +1166,9 @@ private fun PhotoMosaic(
                     .offset { androidx.compose.ui.unit.IntOffset(ax.roundToInt(), ay.roundToInt()) }
                     .size(with(density) { aside.toDp() })
                     .bouncyPress(0.95f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD))
                     .background(MaterialTheme.colorScheme.glassTile)
-                    .border(glassRim(), RoundedCornerShape(16.dp))
+                    .border(glassRim(), RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD))
                     .combinedClickable(onClickLabel = "Aggiungi foto", onLongClick = onAddMenu, onClick = onAdd),
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = "Aggiungi foto", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
@@ -1231,7 +1231,7 @@ private fun PhotoViewer(
                 .padding(start = 4.dp, end = 24.dp, top = 4.dp),
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Chiudi", tint = Color.White)
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Chiudi", tint = Color.White)
             }
             Spacer(Modifier.weight(1f))
             Text("${page + 1} di ${photos.size}", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f))

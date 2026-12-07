@@ -20,14 +20,14 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -113,7 +113,7 @@ internal fun MediaHero(
         }
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
             if (onBack != null) Box(Modifier.padding(start = 4.dp, top = 4.dp)) {
-                BackArrow(onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack)
+                BackArrow(onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack)
             }
             when (style) {
                 HeroStyle.PHOTO -> Spacer(Modifier.height(MediaPage.HERO_PHOTO - 150.dp))
@@ -183,11 +183,11 @@ internal fun MediaHero(
                 } else {
                     buttons()
                     if (onMore != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onMore() }) {
-                        Icon(Icons.Rounded.MoreHoriz, contentDescription = "Altro")
+                        Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
                     }
                     Spacer(Modifier.weight(1f))
                     if (onShuffle != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onShuffle() }) {
-                        Icon(Icons.Rounded.Shuffle, contentDescription = "Casuale")
+                        Icon(Icons.Outlined.Shuffle, contentDescription = "Casuale")
                     }
                     if (onPlay != null) {
                         Spacer(Modifier.width(8.dp))
@@ -334,13 +334,15 @@ internal fun MediaRow(
     now: Boolean = false,
 ) {
     val accent = MaterialTheme.colorScheme.primary
+    // Misure della riga Canvas (revisione congrua 8): stessi margini, stessa colonna a sinistra, stesse altezze.
+    val size = if (wide) RowSize.LARGE else if (number != null) RowSize.COMPACT else RowSize.NORMAL
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).bouncyPress(0.98f).clip(MaterialTheme.shapes.medium).then(click)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+        Modifier.entrance().fillMaxWidth().heightIn(min = size.min).bouncyPress(0.98f).clip(MaterialTheme.shapes.medium).then(click)
+            .padding(horizontal = RowSpec.H_PAD, vertical = size.vertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when {
-            number != null -> Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+            number != null -> Box(Modifier.width(RowSpec.LEAD), contentAlignment = Alignment.Center) {
                 if (now) Icon(Icons.Outlined.GraphicEq, contentDescription = "Suona adesso", tint = accent, modifier = Modifier.size(18.dp))
                 else Text("$number", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
@@ -350,9 +352,9 @@ internal fun MediaRow(
                 if (!image.isNullOrBlank()) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 MediaMarkOverlay(mark, compact = true, inset = 3.dp)
             }
-            image != null -> Cover(image, if (round) CircleShape else MaterialTheme.shapes.small, 44.dp, mark)
+            image != null -> Cover(image, if (round) CircleShape else MaterialTheme.shapes.small, RowSpec.COVER, mark)
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(RowSpec.GAP))
         Column(Modifier.weight(1f)) {
             Text(
                 title,

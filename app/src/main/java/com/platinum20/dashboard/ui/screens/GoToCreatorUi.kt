@@ -1,8 +1,8 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.platinum20.dashboard.capture.CaptureFeedback
 import com.platinum20.dashboard.media.GoToCreator
@@ -10,8 +10,8 @@ import com.platinum20.dashboard.media.ResumeItem
 
 /** Titolo e icona di "Vai all'artista" / "Vai al canale" per [item], o null se non ha un autore da aprire. */
 internal fun goToCreatorLabel(item: ResumeItem): Pair<String, ImageVector>? = when (GoToCreator.targetOf(item)) {
-    GoToCreator.Target.ARTIST -> "Vai all'artista" to Icons.Rounded.Person
-    GoToCreator.Target.CHANNEL -> "Vai al canale" to Icons.Rounded.AccountCircle
+    GoToCreator.Target.ARTIST -> "Vai all'artista" to Icons.Outlined.Person
+    GoToCreator.Target.CHANNEL -> "Vai al canale" to Icons.Outlined.AccountCircle
     null -> null
 }
 

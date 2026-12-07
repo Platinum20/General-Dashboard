@@ -30,7 +30,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -127,10 +126,7 @@ fun ArticleScreen(
                     },
                 )
                 if (loading) {
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    ProgressLine(progress = { progress })
                 }
             }
         },
@@ -170,7 +166,7 @@ private fun ArticleError(onRetry: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text("Riprova") }
+        CanvasButton("Riprova", onRetry, primary = true)
     }
 }
 

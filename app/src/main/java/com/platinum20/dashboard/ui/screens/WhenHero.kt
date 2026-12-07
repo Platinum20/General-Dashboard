@@ -186,7 +186,7 @@ fun WhenHeroCard(text: WhenText3, onClick: (() -> Unit)? = null, onLongClick: ((
         ),
     ) {
         val soft = LocalContentColor.current.copy(alpha = 0.72f)
-        val urgent = Urgent.color(darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f)
+        val urgent = Urgent.current
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             if (text.countdown.isNotBlank()) {
                 Text(

@@ -128,7 +128,7 @@ internal fun PlayerSheet(
             val scope = rememberCoroutineScope()
             val drag = remember { Animatable(0f) }
             val view = LocalView.current
-            val shape = if (sideways) RoundedCornerShape(26.dp)
+            val shape = if (sideways) RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.BUBBLE)
             else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
             val size = when {
                 sideways -> Modifier.width(width).fillMaxHeight()

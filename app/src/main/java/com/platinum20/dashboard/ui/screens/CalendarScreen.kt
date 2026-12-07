@@ -57,7 +57,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -544,10 +543,8 @@ fun EventDetailScreen(
                 // Google rimette ora e luogo di chi invita: qui si cambiano solo avviso e appunti.
                 DetailNote("Invito: ora, titolo e luogo li decide chi ti ha invitato.")
             }
-            // Le note che citano questo evento, turno o treno con "@" (2026-11-23).
-            CitedIn(listOf(com.platinum20.dashboard.notes.NoteFormat.APP_LINK + com.platinum20.dashboard.Routes.calendarEvent(eventId)), Modifier.padding(top = 12.dp))
             // Gli appunti di questa cosa (idea 1, 2026-11-23): "portare badge" sta sul turno, non altrove.
-            // Sempre l'ultima card della pagina, anche dopo "Citato in" (Antonio, 2026-11-23).
+            // Ordine di ogni scheda (revisione congrua 34): Quando › Dettagli › Appunti › Citato in.
             val shownTitle = if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title, current.description + "\n" + current.location)
             AttachedNotesBlock(
                 key = com.platinum20.dashboard.notes.AttachedNotes.event(current.id, from, current.recurring, zone),
@@ -559,6 +556,8 @@ fun EventDetailScreen(
                 // guadagnato, venduto, ore, partenza, arrivo e biglietto stanno già sopra, i loro appunti partono vuoti.
                 seed = appuntiSeed(notes, shift = shift != null, train = train),
             )
+            // Le note che citano questo evento, turno o treno con "@" (2026-11-23).
+            CitedIn(listOf(com.platinum20.dashboard.notes.NoteFormat.APP_LINK + com.platinum20.dashboard.Routes.calendarEvent(eventId)), Modifier.padding(top = 12.dp))
         }
     }
 }

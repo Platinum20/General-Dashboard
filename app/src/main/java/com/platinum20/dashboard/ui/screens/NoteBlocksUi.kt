@@ -110,7 +110,7 @@ private fun ColumnText(
             },
             readOnly = readOnly,
             textStyle = style,
-            visualTransformation = InlineMarks(colors.primary),
+            visualTransformation = InlineMarks(colors.primary, noteMarker()),
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             onTextLayout = { layout = it },
@@ -277,9 +277,9 @@ internal fun NoteBoard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                             .background(colors.glassCard)
-                            .border(glassRim(), RoundedCornerShape(8.dp))
+                            .border(glassRim(), RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                             .combinedClickable(enabled = !readOnly, onClick = { onCard(c) }, onLongClick = { onCard(c) })
                             .padding(horizontal = 8.dp, vertical = 7.dp),
                     )
@@ -288,7 +288,7 @@ internal fun NoteBoard(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                             .combinedClickable(onClick = onAdd)
                             .padding(horizontal = 4.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -351,7 +351,7 @@ internal fun NoteImageBlock(path: String, modifier: Modifier, onTap: () -> Unit,
         modifier = modifier
             .padding(vertical = 6.dp)
             .heightIn(min = 60.dp, max = 420.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .combinedClickable(onClick = onTap, onLongClick = onLongPress),
     )
 }

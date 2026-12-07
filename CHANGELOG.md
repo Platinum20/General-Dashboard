@@ -1,10 +1,33 @@
 # Changelog
 
-## 1.703.0
+## 1.705.0
 **Un evento nuovo si vede subito**
 - Metti un evento col «+» e compare subito in Agenda e in Home, senza uscire e rientrare
 - Lo stesso per gli eventi cambiati o eliminati, e per quelli che arrivano dal calendario del telefono
 - Anche i widget Oggi e Calendario si aggiornano da soli
+
+## 1.704.0
+**Pagine che si comportano uguale**
+- Tocca la riga in alto di una lista (Home, News, Media, Appunti, Impostazioni) e torni in cima; l'Agenda tiene la sua pillola «Oggi»
+- Le righe delle liste entrano tutte nello stesso modo, una volta sola quando apri la pagina
+- Nelle schede di eventi, turni, treni, abitudini e cose da fare l'ordine è sempre Quando › Dettagli › Appunti › Citato in
+- L'accesso a Spotify ha la testata delle altre pagine: «← Account» e a destra cosa fare
+- La Guida dice anche il gesto nuovo
+
+## 1.703.0
+**Un pezzo per ogni cosa**
+- Il colore dell'attenzione si adatta al tema: sui temi rossi diventa ambra, così non si confonde con il colore dell'app
+- Testi in sei grandezze sole e angoli in quattro misure: titoli, righe e card hanno le stesse proporzioni ovunque
+- Icone tutte a contorno, piene solo quando dicono uno stato (mi piace, salvato, in riproduzione)
+- Una riga sola per le liste: stessi margini, stessa colonna a sinistra, tre altezze; i fili fra le righe partono dal testo
+- Titoli dei gruppi in frase come nelle card («Da fare ›»), niente più maiuscoletto
+- Una barra di avanzamento sola (4 dp, tonda) per download, articoli, video visti, podcast e SIM; sulla SIM quasi finita è arancione
+- Interruttori Canvas più piccoli, chip tutte uguali (scelta piena, le altre tenui), spunta quadrata sempre da 22
+- Campi di testo senza bordo, con fondo tenue, uguali in fumetti e impostazioni
+- Tasti: pieno per l'azione principale, tenue per le altre, rosso solo per togliere
+- Caricamento solo con righe-ombra al loro posto; liste vuote che dicono cosa fare («Niente da fare · scrivilo col +»)
+- Avvisi sempre nel fumetto Canvas, anche dalla sveglia rapida e svuotando la cronologia (con Annulla)
+- L'evidenziatore delle note ha lo stesso giallo nel testo e nelle tabelle
 
 ## 1.702.0
 **Dieci correzioni dalla revisione**

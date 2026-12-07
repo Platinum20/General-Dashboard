@@ -50,7 +50,6 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -160,7 +159,7 @@ internal fun VideoSettingsLayer() {
         ) {
             Box(contentAlignment = Alignment.Center) {
                 SwipeAwayMark(swipe)
-                val shape = RoundedCornerShape(26.dp)
+                val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.BUBBLE)
                 Surface(
                     shape = shape,
                     color = Color.Transparent,
@@ -232,7 +231,7 @@ private fun SettingsRows(
             IconTile(Icons.Outlined.Repeat, TileAccent.NEUTRAL, size = 38.dp, iconSize = 20.dp)
             Spacer(Modifier.width(12.dp))
             RowTexts("Ripeti il video", if (loop) "Ricomincia da capo alla fine" else "Alla fine passa al prossimo", Modifier.weight(1f))
-            Switch(checked = loop, onCheckedChange = toggle)
+            CanvasSwitch(checked = loop, onCheckedChange = toggle)
         }
     }
 }
@@ -246,7 +245,7 @@ private fun Group(icon: ImageVector, title: String, value: String, expanded: Boo
         Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD))
             .background(MaterialTheme.colorScheme.primary.copy(alpha = tint)),
     ) {
         Row(

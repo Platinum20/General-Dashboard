@@ -455,7 +455,7 @@ private fun BubbleBar(bar: List<BubbleAction>, armed: BubbleAction?, onTap: (Bub
                 Modifier
                     .weight(1f)
                     .heightIn(min = 60.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD))
                     .background(fill)
                     .bouncyPress(0.96f)
                     .combinedClickable(onClick = { onTap(a) })

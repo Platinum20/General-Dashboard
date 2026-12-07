@@ -134,13 +134,13 @@ internal fun BoxScope.CaptureFeedbackLayer(onNotes: Boolean) {
             Box(contentAlignment = Alignment.Center) {
             SwipeAwayMark(swipe)
             Surface(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.BUBBLE),
                 color = androidx.compose.ui.graphics.Color.Transparent,
                 // Sopra la Scaffold nessuno dà il colore del testo: senza, nel tema scuro restava nero.
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .swipeAway(swipe) { if (notice === n) notice = null }
-                    .glass(RoundedCornerShape(22.dp))
+                    .glass(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.BUBBLE))
                     .onGloballyPositioned { noticeRect = it.boundsInRoot() },
             ) {
                 Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {

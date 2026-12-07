@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,7 +64,7 @@ fun SpeechCover(modifier: Modifier = Modifier) {
                     .replaceFirstChar { it.uppercase() }
             }
             Column(Modifier.align(Alignment.BottomStart).padding(side * 0.08f)) {
-                Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.12f))
+                Icon(Icons.Outlined.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.12f))
                 Text(
                     "Il punto\ndel giorno",
                     color = Color.White,
@@ -77,7 +77,7 @@ fun SpeechCover(modifier: Modifier = Modifier) {
             }
         } else {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.5f))
+                Icon(Icons.Outlined.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.5f))
             }
         }
     }
