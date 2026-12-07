@@ -43,6 +43,27 @@ class PiecesTour {
     @Config(qualifiers = "+night")
     fun scuro() = run("scuro")
 
+    /** Testo grande del telefono (revisione congrua 70): la stessa pagina a 130% e 160%, tema del telefono. */
+    @Test
+    @Config(qualifiers = "+night")
+    fun testoGrande() {
+        var scale by mutableStateOf(1.3f)
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale)) {
+                GeneralDashboardTheme(AppTheme.DYNAMIC) { PiecesScreen(onBack = {}) }
+            }
+        }
+        for (s in listOf(1.3f, 1.6f)) {
+            scale = s
+            compose.waitForIdle()
+            val view = compose.activity.window.decorView
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            File(outDir, "pezzi_testo_${(s * 100).toInt()}.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
     private fun run(mode: String) {
         var theme by mutableStateOf(AppTheme.entries.first())
         compose.setContent { GeneralDashboardTheme(theme) { PiecesScreen(onBack = {}) } }

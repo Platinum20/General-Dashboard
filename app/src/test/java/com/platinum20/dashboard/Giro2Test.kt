@@ -31,3 +31,11 @@ class MediaUnaCardTest {
         assertEquals(listOf("WEATHER", "RESUME", "DAY"), com.platinum20.dashboard.ui.screens.mediaMerged(list).map { it.name })
     }
 }
+
+/** Revisione congrua 40: la riga del widget porta la stessa riga sotto dell'Agenda. */
+class WidgetRigaSottoTest {
+    @Test fun ilCampoCe() {
+        val item = com.platinum20.dashboard.widget.AgendaRow.Item(com.platinum20.dashboard.widget.AgendaRow.Kind.EVENT, 1, "Dentista", "9:30", detail = "1 h · Via Roma 3")
+        assertEquals("1 h · Via Roma 3", item.detail)
+    }
+}

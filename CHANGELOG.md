@@ -6,6 +6,7 @@
 - Il nome di ogni fila apre la sua pagina; tenendo premuta la card ci sono Brani che ti piacciono, Radio, Podcast e Da vedere dopo
 - In Personalizza la card è una sola, «Media»
 - La Guida lo spiega
+- Nel widget Agenda sotto il nome c'è la stessa riga dell'app (durata, luogo, stato)
 
 ## 1.716.0
 **Musica e video con gli stessi tasti, e più cose si tengono premute**
