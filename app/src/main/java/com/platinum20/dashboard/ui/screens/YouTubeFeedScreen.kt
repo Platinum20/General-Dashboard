@@ -312,7 +312,7 @@ fun YouTubeChannelScreen(
                                 val ok = YtRatings.toggleSubscribe(context, channel.id, subscribed) {
                                     CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
                                 }
-                                if (!ok) CaptureFeedback.tell(context, "Accedi a YouTube in Impostazioni › Account")
+                                if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
                             },
                             primary = !subscribed,
                         )

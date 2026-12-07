@@ -41,8 +41,8 @@ object AccountTiles {
             gmail -> AccountTile("Gmail", AccountState.OK, "Collegato", AccountKind.GMAIL)
             else -> AccountTile("Gmail", AccountState.OFF, "Collega", AccountKind.GMAIL)
         },
-        AccountTile("Spotify", if (spotify) AccountState.OK else AccountState.OFF, if (spotify) "Collegato" else "Accedi", AccountKind.SPOTIFY),
-        AccountTile("YouTube", if (youtube) AccountState.OK else AccountState.OFF, if (youtube) "Collegato" else "Accedi", AccountKind.YOUTUBE),
+        AccountTile("Spotify", if (spotify) AccountState.OK else AccountState.OFF, if (spotify) "Collegato" else "Collega", AccountKind.SPOTIFY),
+        AccountTile("YouTube", if (youtube) AccountState.OK else AccountState.OFF, if (youtube) "Collegato" else "Collega", AccountKind.YOUTUBE),
     ).sortedBy { if (it.state == AccountState.ATTENTION) -1 else it.state.ordinal }
 
     /** I gruppi della pagina Account, nell'ordine: da sistemare, collegati, da collegare (quelli vuoti spariscono). */

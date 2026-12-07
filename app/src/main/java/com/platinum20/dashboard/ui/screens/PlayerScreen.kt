@@ -411,7 +411,7 @@ private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.da
             }) {
                 Icon(
                     if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = if (liked) "Togli dai Mi piace" else "Mi piace",
+                    contentDescription = if (liked) "Togli Mi piace" else "Mi piace",
                     tint = if (liked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
                 )
             }

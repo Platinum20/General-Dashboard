@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.708.0
+**Verbi uguali dappertutto**
+- Account: «Collega» la prima volta, «Rientra» quando è scaduto, «Scollega» per toglierlo (niente più «Accedi» ed «Esci» nei fumetti)
+- Salvare dice sempre «Salva», anche per gli articoli; dopo compare «Salvato in Appunti» con Annulla
+- «Togli Mi piace» scritto allo stesso modo nel player e nei video
+
 ## 1.707.0
 **Le stesse parole, le stesse regole**
 - Nella bacheca delle note le colonne sono «Da iniziare · In corso · Fatto»: «Da fare» resta il nome delle cose da spuntare
