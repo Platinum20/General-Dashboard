@@ -128,7 +128,7 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                             else -> "Data di arrivo non nota"
                         },
                     ),
-                    DetailLine(LineKind.CODE, p.code.takeIf { it.isNotBlank() }?.let { "$it · ${p.carrier.label}" } ?: "Nessun codice"),
+                    DetailLine(LineKind.CODE, p.code.takeIf { it.isNotBlank() }?.let { "$it · ${p.carrier.label}" } ?: "Niente codice · aggiungilo"),
                     // Sopra la data: chi lo porta e com'è messo, senza ripetere fascia, punto di ritiro e codice che
                     // stanno già sotto (in ritardo e fermo in arancio come in Agenda).
                     DetailLine(LineKind.STATUS, parcelPageStatus(p, today)),
@@ -140,7 +140,7 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                 h.title,
                 listOf(
                     DetailLine(LineKind.REPEAT, if (h.weekly) "${h.perWeek} volte a settimana" else "Ogni giorno"),
-                    DetailLine(LineKind.WHEN, h.remindAt?.let { "Avviso alle " + it.format(DateTimeFormatter.ofPattern("H:mm")) } ?: "Nessun avviso"),
+                    DetailLine(LineKind.WHEN, h.remindAt?.let { "Avviso alle " + it.format(DateTimeFormatter.ofPattern("H:mm")) } ?: "Niente avviso"),
                     DetailLine(LineKind.STATUS, h.statusLine(now).text + HabitReminder.suffix(h)),
                 ),
             )
@@ -253,7 +253,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         ),
     ) {
         if (detail == null) {
-            DetailMissing(Icons.Outlined.EventBusy, "Questa cosa non c'è più.")
+            DetailMissing(Icons.Outlined.EventBusy, "Questa cosa non c'è più")
             return@DetailPage
         }
         // Si modifica tutto qui, senza dialogo (Antonio): il titolo si scrive, le righe si toccano.

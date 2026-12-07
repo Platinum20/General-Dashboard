@@ -261,7 +261,7 @@ fun EventDetailScreen(
                             icon = Icons.Outlined.EventBusy, fly = false,
                         ),
                     )
-                } else tell("Il calendario non ha accettato la modifica. Riprova.")
+                } else tell("Il calendario non ha preso la modifica · riprova")
             }
         }
     }
@@ -341,7 +341,7 @@ fun EventDetailScreen(
         }) else null,
     ) {
         if (current == null) {
-            if (missing) DetailMissing(Icons.Outlined.EventBusy, "Questo evento non c'è più.")
+            if (missing) DetailMissing(Icons.Outlined.EventBusy, "Questo evento non c'è più")
         } else {
             val zone = ZoneId.systemDefault()
             // Un treno si apre dalla partenza o dall'arrivo: si mostra sempre tutto il viaggio.
@@ -549,7 +549,7 @@ fun EventDetailScreen(
                     if (alarmOwn) DetailTapRow(Icons.Outlined.Notifications, alarmText, onClick = {
                         val old = current.reminders.minOrNull()
                         fun set(m: Int?) = change(
-                            if (m == null) "Nessun avviso" else com.platinum20.dashboard.calendar.EventEdits.alarmLine(listOf(m), current.allDay),
+                            if (m == null) "Niente avviso" else com.platinum20.dashboard.calendar.EventEdits.alarmLine(listOf(m), current.allDay),
                             undo = { CalendarRepository.setAlarm(context, current.id, old) },
                         ) { CalendarRepository.setAlarm(context, current.id, m) }
                         ActionBubble.show(
@@ -584,10 +584,10 @@ fun EventDetailScreen(
             if (shift != null) {
                 ShiftPayCards(shift)
             } else if (!current.writable) {
-                DetailNote("Questo calendario è di sola lettura: l'evento si può guardare ma non modificare.")
+                DetailNote("Questo calendario è di sola lettura: l'evento si può guardare ma non modificare")
             } else if (invited) {
                 // Google rimette ora e luogo di chi invita: qui si cambiano solo avviso e appunti.
-                DetailNote("Invito: ora, titolo e luogo li decide chi ti ha invitato.")
+                DetailNote("Invito: ora, titolo e luogo li decide chi ti ha invitato")
             }
             // Gli appunti di questa cosa (idea 1, 2026-11-23): "portare badge" sta sul turno, non altrove.
             // Ordine di ogni scheda (revisione congrua 34): Quando › Dettagli › Appunti › Citato in.

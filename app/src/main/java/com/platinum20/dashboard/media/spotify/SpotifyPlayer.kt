@@ -611,12 +611,12 @@ object SpotifyPlayer : ExternalBackend {
     fun spotifyMessage(error: Throwable, connected: Boolean = SpotifyAuth.connected.value): String = when {
         error is SpotifyApiException -> when (error.code) {
             401 -> SpotifyRelink.message(connected)
-            404 -> "Il riproduttore di Spotify si è scollegato: riprova tra qualche secondo"
-            else -> error.message ?: "Spotify non risponde, riprova più tardi"
+            404 -> "Il riproduttore di Spotify si è scollegato · riprova tra poco"
+            else -> error.message ?: "Spotify non risponde"
         }
         error is java.net.UnknownHostException || error is java.net.SocketTimeoutException || error is java.net.ConnectException ->
-            "Nessuna connessione: Spotify non è raggiungibile"
-        else -> "Spotify non risponde, riprova più tardi"
+            "Niente connessione · Spotify non risponde"
+        else -> "Spotify non risponde"
     }
 
     /** spotify:track:ID da un link di open.spotify.com (anche con /intl-it/) o da un URI già pronto. */

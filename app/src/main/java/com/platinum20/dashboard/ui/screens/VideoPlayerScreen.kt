@@ -245,8 +245,8 @@ private fun PhoneVideosInvite(denied: Boolean, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(if (denied) "Permesso negato" else "Mostra i video del telefono", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (denied) "Tocca per aprire le impostazioni di Canvas e consentire i video."
-                    else "Registrazioni e download, a portata di tocco. Restano sul telefono.",
+                    if (denied) "Tocca per aprire le impostazioni di Canvas e consentire i video"
+                    else "Registrazioni e download, a portata di tocco · restano sul telefono",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

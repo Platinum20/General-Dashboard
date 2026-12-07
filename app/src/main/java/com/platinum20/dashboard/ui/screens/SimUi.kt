@@ -267,13 +267,8 @@ fun SimScreen(onBack: () -> Unit, bottomPadding: PaddingValues = PaddingValues()
                 start = 4.dp,
             )
             // Il blocco colorato (1.528, Antonio scelta B): l'anello dei giga rimasti e la risposta "ti bastano?".
-            CanvasCard(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-            ) {
-                Column(Modifier.padding(20.dp)) {
+            HeroCard {
+                Column(Modifier.padding(HERO_PAD)) {
                     if (s == null) {
                         Text(if (refreshing) "Sto leggendo i dati…" else "Ancora nessun dato da WindTre", style = MaterialTheme.typography.titleMedium)
                     } else {

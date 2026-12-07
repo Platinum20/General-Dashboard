@@ -25,7 +25,7 @@ object WhenText {
 
     /** L'avviso di un promemoria o di una data. */
     fun alert(task: TaskItem): String = when (task.alert) {
-        Alert.NONE -> "Nessun avviso"
+        Alert.NONE -> "Niente avviso"
         Alert.ON_TIME -> if (task.allDay) "Avviso il giorno stesso alle 9" else "Avviso all'inizio"
         Alert.MIN_10 -> if (task.allDay) "Avviso il giorno stesso alle 9" else "Avviso 10 minuti prima"
         Alert.HOUR_1 -> if (task.allDay) "Avviso il giorno stesso alle 9" else "Avviso 1 ora prima"
@@ -35,7 +35,7 @@ object WhenText {
     /** Gli avvisi di un evento del calendario (minuti prima), con le stesse parole. */
     fun alert(minutes: List<Int>): String {
         val list = minutes.filter { it >= 0 }.distinct().sorted()
-        if (list.isEmpty()) return "Nessun avviso"
+        if (list.isEmpty()) return "Niente avviso"
         return "Avviso " + list.joinToString(" e ") { before(it) }
     }
 

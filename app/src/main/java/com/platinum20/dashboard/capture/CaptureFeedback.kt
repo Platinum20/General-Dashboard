@@ -45,12 +45,21 @@ internal object CaptureFeedback {
     @Volatile
     var active = false
 
-    /** False se la conferma va data in un altro modo (es. dalla finestra della condivisione). */
+    /** False se la conferma va data in un altro modo (nessuna schermata di Canvas la sa mostrare). */
     fun show(notice: CaptureNotice): Boolean {
         // Un salvataggio vero: la riga nuova che compare adesso nel calendario si può accendere.
         if (notice.fly) com.platinum20.dashboard.ui.screens.RowFlash.arm()
-        return active && _events.tryEmit(notice)
+        val ok = active && _events.tryEmit(notice)
+        if (ok) { lastShown = notice; lastShownAt = android.os.SystemClock.uptimeMillis() }
+        return ok
     }
+
+    @Volatile private var lastShown: CaptureNotice? = null
+    @Volatile private var lastShownAt = 0L
+
+    /** La bolla mostrata negli ultimi [ms]: la finestrella di cattura aspetta che finisca prima di chiudersi. */
+    fun shownWithin(ms: Long): CaptureNotice? =
+        lastShown?.takeIf { android.os.SystemClock.uptimeMillis() - lastShownAt <= ms }
 
     /**
      * Un avviso qualsiasi (errori, "In coda", "Backup salvato") nello stesso fumetto, al posto di

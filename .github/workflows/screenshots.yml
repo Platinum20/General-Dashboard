@@ -3,7 +3,8 @@ name: Screenshot
 # Giro automatico dell'app (Robolectric): fotografa ogni schermata e le pubblica
 # nel ramo "screenshots", cartella <ramo>/<run>. Si lancia a mano su qualsiasi ramo.
 on:
-  # A ogni versione nuova su main: solo la pagina dei Pezzi (giro 2, 14), foto in pezzi/<versione>.
+  # A ogni versione nuova su main: la pagina dei Pezzi (giro 2, 14) e Home, Agenda, una scheda col testo grande
+  # a 130% e 160% (giro 3, 13), foto in pezzi/<versione>.
   push:
     branches: [main]
     paths: [version.properties]
@@ -37,7 +38,7 @@ jobs:
         run: python3 scripts/update_filter_lists.py
 
       - name: Test e giro fotografico
-        run: gradle :app:testDebugUnitTest -Ptour=true ${{ github.event_name == 'push' && '--tests "*PiecesTour"' || (inputs.tests != '' && format('--tests "{0}"', inputs.tests) || '') }} --no-daemon --stacktrace
+        run: gradle :app:testDebugUnitTest -Ptour=true ${{ github.event_name == 'push' && '--tests "*PiecesTour" --tests "*ScreenshotTour.testoGrande"' || (inputs.tests != '' && format('--tests "{0}"', inputs.tests) || '') }} --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         if: always()

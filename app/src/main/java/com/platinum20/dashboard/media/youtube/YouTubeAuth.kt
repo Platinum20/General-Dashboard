@@ -76,11 +76,11 @@ object YouTubeAuth {
         }
     } catch (e: ApiException) {
         Outcome.Failed(
-            message = if (e.statusCode == CommonStatusCodes.NETWORK_ERROR) "Nessuna connessione a Internet" else "Google ha rifiutato la richiesta, riprova",
+            message = if (e.statusCode == CommonStatusCodes.NETWORK_ERROR) "Niente connessione a Internet" else "Google ha rifiutato la richiesta",
             notConfigured = e.statusCode == CommonStatusCodes.DEVELOPER_ERROR,
         )
     } catch (e: Exception) {
-        Outcome.Failed(e.userMessage("Riprova tra poco"), notConfigured = false)
+        Outcome.Failed(e.userMessage("Il collegamento non è riuscito"), notConfigured = false)
     }
 
     /** Risultato della schermata di consenso di Google. */

@@ -145,6 +145,35 @@ class ScreenshotTour {
     @Test
     fun tour() = tour(prefix = "")
 
+    /**
+     * Testo grande del telefono (giro 3, 13): Home, Agenda e una scheda (il turno) a 130% e 160%, a ogni versione
+     * accanto alla pagina dei Pezzi. Si vede subito un nome tagliato o una riga che non ci sta più.
+     */
+    @Test
+    @Config(qualifiers = "+night")
+    fun testoGrande() {
+        compose.mainClock.autoAdvance = false
+        for (scale in listOf(1.3f, 1.6f)) {
+            org.robolectric.RuntimeEnvironment.setFontScale(scale)
+            val n = "testo_${(scale * 100).toInt()}_"
+            scenario = ActivityScenario.launch(MainActivity::class.java)
+            settle(10_000) { WeatherStore.state.value.let { it.forecast != null || it.error != null } }
+            shot(n + "1_home")
+            val open = tourNavigate
+            if (open == null) missing += n + "agenda" else {
+                for ((name, route) in listOf("2_agenda" to Routes.NOTES, "3_scheda_turno" to Routes.calendarEvent(tourShift))) {
+                    scenario?.onActivity { open(route) }
+                    settle(1_500); shot(n + name)
+                    back()
+                }
+            }
+            scenario?.close()
+            scenario = null
+        }
+        org.robolectric.RuntimeEnvironment.setFontScale(1f)
+        assertTrue("Foto mancanti: ${missing.joinToString()}", missing.isEmpty())
+    }
+
     private fun tour(prefix: String) {
         compose.mainClock.autoAdvance = false
         scenario = ActivityScenario.launch(MainActivity::class.java)

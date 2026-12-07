@@ -38,9 +38,9 @@ class SpotifyLinksTest {
         assertEquals(SpotifyRelink.RELINK, SpotifyPlayer.spotifyMessage(SpotifyApiException("Accesso a Spotify scaduto", 401), connected = false))
         assertEquals(SpotifyRelink.LATER, SpotifyPlayer.spotifyMessage(SpotifyApiException("Accesso a Spotify scaduto", 401), connected = true))
         assertEquals("Per comandare la riproduzione serve Spotify Premium", SpotifyPlayer.spotifyMessage(SpotifyApiException("Per comandare la riproduzione serve Spotify Premium", 403)))
-        assertEquals("Il riproduttore di Spotify si è scollegato: riprova tra qualche secondo", SpotifyPlayer.spotifyMessage(SpotifyApiException("Device not found", 404)))
+        assertEquals("Il riproduttore di Spotify si è scollegato · riprova tra poco", SpotifyPlayer.spotifyMessage(SpotifyApiException("Device not found", 404)))
         assertEquals("Troppe richieste a Spotify, riprova tra poco", SpotifyPlayer.spotifyMessage(SpotifyApiException("Troppe richieste a Spotify, riprova tra poco", 429)))
-        assertEquals("Nessuna connessione: Spotify non è raggiungibile", SpotifyPlayer.spotifyMessage(UnknownHostException("api.spotify.com")))
+        assertEquals("Niente connessione · Spotify non risponde", SpotifyPlayer.spotifyMessage(UnknownHostException("api.spotify.com")))
         val generic = SpotifyPlayer.spotifyMessage(IOException("unexpected end of stream"))
         assertFalse(generic.contains("unexpected"))
     }

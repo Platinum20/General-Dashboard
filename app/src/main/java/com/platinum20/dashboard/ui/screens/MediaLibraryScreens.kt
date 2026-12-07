@@ -217,6 +217,7 @@ fun MixScreen(mixId: String, onBack: () -> Unit) {
                     image = mix?.image.orEmpty(),
                     onBack = onBack,
                     mark = MediaMark(MediaType.MUSIC),
+                    over = "Mix per te",
                     line = mix?.badge.orEmpty(),
                     detail = listOfNotNull("${tracks.size} brani".takeIf { tracks.isNotEmpty() }, MediaMarks.clock(tracks.sumOf { it.durationMs })).joinToString(" · "),
                     description = mix?.subtitle.orEmpty(),

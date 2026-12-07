@@ -48,7 +48,7 @@ class EventEditsTest {
         assertEquals(listOf(900, 2340), EventEdits.alarms(true).map { it.minutes })
         assertEquals("Avviso il giorno prima alle 9", EventEdits.alarmLine(listOf(900), true))
         assertEquals("Avviso 30 minuti prima", EventEdits.alarmLine(listOf(30), false))
-        assertEquals("Nessun avviso", EventEdits.alarmLine(emptyList(), true))
+        assertEquals("Niente avviso", EventEdits.alarmLine(emptyList(), true))
     }
 
     @Test

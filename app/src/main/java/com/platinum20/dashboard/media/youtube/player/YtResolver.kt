@@ -426,7 +426,7 @@ object YtResolver {
             storyboard = if (live) null else storyboard(info),
         ).also {
             if (it.hlsUrl == null && it.muxedUrl == null && (it.videoUrl == null || it.audioUrl == null) && it.audioUrl == null) {
-                throw IllegalStateException("Nessun flusso riproducibile per questo video")
+                throw IllegalStateException("Questo video non si può riprodurre")
             }
         }
     }

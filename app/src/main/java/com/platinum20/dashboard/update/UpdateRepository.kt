@@ -36,9 +36,9 @@ class UpdateRepository(private val context: Context) {
         try {
             when (val code = conn.responseCode) {
                 200 -> parse(conn.inputStream.bufferedReader().use { it.readText() })
-                404 -> throw IOException("Repository non raggiungibile. Controlla che sia pubblica.")
-                403, 429 -> throw IOException("Troppe richieste a GitHub, riprova tra qualche minuto.")
-                else -> throw IOException("Errore GitHub ($code).")
+                404 -> throw IOException("Repository non raggiungibile · controlla che sia pubblica")
+                403, 429 -> throw IOException("Troppe richieste a GitHub, riprova tra qualche minuto")
+                else -> throw IOException("GitHub non risponde")
             }
         } finally {
             conn.disconnect()
@@ -50,8 +50,8 @@ class UpdateRepository(private val context: Context) {
         release: GitHubRelease,
         onProgress: (Float) -> Unit,
     ): File = withContext(Dispatchers.IO) {
-        val url = release.apkUrl ?: throw IOException("Questa release non contiene un APK.")
-        if (!UpdateTrust.trustedUrl(url, repo)) throw IOException("Indirizzo dell'aggiornamento non riconosciuto.")
+        val url = release.apkUrl ?: throw IOException("Questa release non contiene un APK")
+        if (!UpdateTrust.trustedUrl(url, repo)) throw IOException("Indirizzo dell'aggiornamento non riconosciuto")
         // L'APK pesa decine di MB: con "solo Wi-Fi" acceso non parte sui dati.
         if (HeavyDownloads.blocked(context)) throw IOException(HeavyDownloads.BLOCKED)
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
@@ -61,7 +61,7 @@ class UpdateRepository(private val context: Context) {
         val conn = open(url).apply { setRequestProperty("Accept", "application/octet-stream") }
         try {
             if (conn.responseCode !in 200..299) {
-                throw IOException("Download non riuscito (${conn.responseCode}).")
+                throw IOException("Download non riuscito (${conn.responseCode})")
             }
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.apkSize
             conn.inputStream.use { input ->
@@ -80,7 +80,7 @@ class UpdateRepository(private val context: Context) {
             // Una connessione caduta a metà lascerebbe un APK incompleto che non si installa.
             if (total > 0 && target.length() < total) {
                 target.delete()
-                throw IOException("Download interrotto, riprova.")
+                throw IOException("Download interrotto, riprova")
             }
         } finally {
             conn.disconnect()

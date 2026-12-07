@@ -487,7 +487,7 @@ object SpotifyStore {
     } catch (e: SpotifyApiException) {
         Loadable(error = if (e.code == 403) "Spotify non dà il permesso: rientra da Impostazioni › Account › Spotify" else e.message.orEmpty())
     } catch (e: Exception) {
-        Loadable(error = e.userMessage("Spotify non è raggiungibile, riprova tra poco."))
+        Loadable(error = e.userMessage("Spotify non risponde"))
     }
 
     fun refreshLibrary(force: Boolean = false) = load(_library, force, FeedCache.spLibrary, maxAge = LIBRARY_MAX_AGE) { token ->
@@ -639,6 +639,6 @@ object SpotifyStore {
         }
         Loadable(data = data, loadedAt = System.currentTimeMillis())
     } catch (e: Exception) {
-        Loadable(error = e.userMessage("Spotify non è raggiungibile, riprova tra poco."))
+        Loadable(error = e.userMessage("Spotify non risponde"))
     }
 }

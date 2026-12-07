@@ -92,7 +92,7 @@ internal fun BackupSettings() {
                     toast("Backup ripristinato")
                 }) { Text("Ripristina") }
             },
-            dismissButton = { DismissButton(onClick = { pending = null }) { Text("Annulla") } },
+            // Niente «Annulla» dove non si cambia niente: si chiude col gesto (giro 3, 10).
         )
     }
 }

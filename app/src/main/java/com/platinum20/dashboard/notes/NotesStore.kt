@@ -145,7 +145,7 @@ enum class Alert(val label: String, val minutesBefore: Long = 0) {
     MIN_10("10 min prima", 10),
     HOUR_1("1 ora prima", 60),
     DAY_BEFORE("Il giorno prima"),
-    NONE("Nessun avviso"),
+    NONE("Niente avviso"),
 }
 
 /**

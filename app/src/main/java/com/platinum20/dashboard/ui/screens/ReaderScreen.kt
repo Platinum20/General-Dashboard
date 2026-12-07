@@ -290,7 +290,7 @@ fun ReaderScreen(
                 ArticleEnd(url, onOpenArticle, onOpenNext)
             }
             ReaderUiState.NoText -> ReaderMessage(
-                "Non riesco a ricavare il testo di questo articolo: forse è riservato agli abbonati o è solo un video.",
+                "Non riesco a ricavare il testo di questo articolo: forse è riservato agli abbonati o è solo un video",
                 onRetry = viewModel::load,
             )
             is ReaderUiState.Failed -> ReaderMessage(s.message, onRetry = viewModel::load)

@@ -27,14 +27,14 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                 val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                 if (fromUi && confirm != null) {
                     runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                        .onFailure { ApkInstaller.fail("Impossibile avviare l'installazione. Riprova tra poco.") }
+                        .onFailure { ApkInstaller.fail("Impossibile avviare l'installazione · riprova tra poco") }
                 } else {
                     UpdateCheckWorker.notifyManual(context, version)
                 }
             }
-            PackageInstaller.STATUS_FAILURE_ABORTED -> if (fromUi) ApkInstaller.fail("Installazione annullata.")
+            PackageInstaller.STATUS_FAILURE_ABORTED -> if (fromUi) ApkInstaller.fail("Installazione annullata")
             else -> {
-                if (fromUi) ApkInstaller.fail("Installazione non riuscita. Riprova tra poco.")
+                if (fromUi) ApkInstaller.fail("Installazione non riuscita · riprova tra poco")
                 else UpdateCheckWorker.notifyManual(context, version)
             }
         }

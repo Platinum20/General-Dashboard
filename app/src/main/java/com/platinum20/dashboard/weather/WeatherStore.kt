@@ -63,7 +63,7 @@ object WeatherStore {
             runCatching { fetch(app) }
                 .onSuccess { f -> _state.value = WeatherState(forecast = f) }
                 .onFailure { e ->
-                    _state.update { it.copy(loading = false, error = e.userMessage("Meteo non disponibile.")) }
+                    _state.update { it.copy(loading = false, error = e.userMessage("Il meteo non è arrivato")) }
                 }
         }
     }
@@ -86,13 +86,13 @@ object WeatherStore {
             lat = prefs.getFloat(KEY_LAT, 0f).toDouble()
             lon = prefs.getFloat(KEY_LON, 0f).toDouble()
         } else if (!LocationProvider.hasPermission(app)) {
-            throw IOException("Serve il permesso di posizione per il meteo, oppure scegli una località.")
+            throw IOException("Serve il permesso di posizione per il meteo, oppure scegli una località")
         } else {
-            throw IOException("Posizione non disponibile: attiva la localizzazione o scegli una località.")
+            throw IOException("Posizione non disponibile: attiva la localizzazione o scegli una località")
         }
 
         val raw = runCatching { Http.getText(ForecastParser.url(lat, lon)) }
-            .getOrElse { throw IOException("Meteo non raggiungibile. Controlla la connessione.") }
+            .getOrElse { throw IOException("Meteo non raggiungibile · controlla la connessione") }
 
         // Il nome del posto si cerca solo se ci si è spostati, per non chiederlo ogni volta.
         val oldPlace = prefs.getString(KEY_PLACE, null)

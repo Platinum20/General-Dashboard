@@ -94,8 +94,10 @@ private fun RadioHeroBlock(hero: RadioHero.Pick?, now: RadioNow?, onBack: () -> 
         title = station.name,
         image = station.logo,
         onBack = onBack,
+        over = listOfNotNull("Radio", com.platinum20.dashboard.media.radio.RadioGenre.of(station.tags)).joinToString(" · "),
         line = RadioHero.line(hero.why),
-        detail = RadioHero.detail(hero.why, now?.track, station.tags),
+        // Il genere è già nella riga sopra: sotto resta solo cosa trasmette.
+        detail = RadioHero.detail(hero.why, now?.track, station.tags).takeIf { it != com.platinum20.dashboard.media.radio.RadioGenre.of(station.tags) && it != "Radio" }.orEmpty(),
         picture = { StationLogo(station, MediaPage.HERO_COVER.value.toInt(), MaterialTheme.shapes.large) },
         playing = onAir && now?.playing == true,
         onPlay = { if (onAir) RadioStore.togglePause() else RadioStore.play(station) },

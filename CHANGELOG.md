@@ -1,10 +1,24 @@
 # Changelog
 
-## 1.722.0
+## 1.723.0
 **Un colore per qualunque cosa in Agenda**
 - Il pallino colorato davanti al titolo si tocca anche nelle pagine di Da fare, date, pacchi, abitudini, turni e treni
 - Il colore scelto si vede nell'Agenda, nel mese, nella card in Home e nel widget; ritoccandolo torna quello di prima
 - La Guida lo dice
+
+## 1.722.0
+**Le stesse parole e gli stessi blocchi ovunque (revisione, giro 3)**
+- Gli errori dicono cosa non va in parole semplici («Niente connessione a Internet», «Spotify non risponde»), senza punto finale; «Niente…» al posto di «Nessun…»
+- Agenda: la spunta delle cose da fare sta al centro di una colonna larga, allineata alle ore
+- Widget Oggi: in cima «ADESSO ›» e a destra il giorno e il luogo
+- Radio, Podcast, playlist, mix, artisti e canali: riga piccola col tipo sopra il nome, una riga sotto, ▶ sempre a sinistra e Segui/Mi piace a destra
+- SIM: l'anello dentro il blocco colorato, «WINDTRE · SI RINNOVA IL 12» sopra e i giga grandi accanto
+- Aggiornamenti: il blocco resta «Sei alla …», l'errore è una riga di stato sotto con Riprova
+- Fumetti: «Annulla» solo dove stai cambiando qualcosa; le scelte si chiudono col gesto
+- Scrivendo dal widget Scrivi o condividendo verso Canvas, la conferma è il fumetto di vetro di Canvas con Annulla; un problema resta scritto nella finestrella
+- Quello che suona dice ovunque «Artista · Spotify» sotto il titolo (mini player, card Media, notifica); «In pausa» solo quando è in pausa
+- A ogni versione si fotografano anche Home, Agenda e una scheda col testo grande (130% e 160%)
+- Guida aggiornata
 
 ## 1.721.0
 **I colori degli eventi su una fila sola**

@@ -98,7 +98,7 @@ class NewsRepository {
             result.exceptionOrNull()?.let { SourceFailure(source, describe(it)) }
         }
         if (failed.size == sources.size) {
-            throw IOException("Impossibile scaricare le notizie. Controlla la connessione.")
+            throw IOException("Impossibile scaricare le notizie · controlla la connessione")
         }
         NewsResult(merge(results.flatMap { it.second.getOrDefault(emptyList()) }), failed)
     }

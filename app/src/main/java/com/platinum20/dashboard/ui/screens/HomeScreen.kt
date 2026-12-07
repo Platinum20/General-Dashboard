@@ -469,7 +469,7 @@ fun rememberNewsCardState(): NewsCardState {
     LaunchedEffect(attempt) {
         error = null
         runCatching { NewsStore.load(force = attempt > 0) }
-            .onFailure { if (it !is CancellationException) error = it.userMessage("Notizie non disponibili.") }
+            .onFailure { if (it !is CancellationException) error = it.userMessage("Le notizie non sono arrivate") }
     }
     LaunchedEffect(result) { result?.let { NewsStore.verifyLatest(it.items) } }
     val context = LocalContext.current
@@ -649,7 +649,7 @@ private fun WeatherSummary(
         !hasPermission -> CardMessage(
             icon = Icons.Outlined.LocationOn,
             title = "Meteo",
-            text = "Consenti la posizione per vedere il meteo del posto in cui sei.",
+            text = "Consenti la posizione per vedere il meteo del posto in cui sei",
             action = "Consenti",
             onAction = onRequestPermission,
         )

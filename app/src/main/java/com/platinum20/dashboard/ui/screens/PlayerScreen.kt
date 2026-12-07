@@ -233,7 +233,7 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
                 Text("Non sta suonando niente", style = MaterialTheme.typography.titleMedium)
                 if (resumable.isEmpty()) {
                     Text(
-                        "Scegli musica, un video, una radio o un podcast da Media.",
+                        "Scegli musica, un video, una radio o un podcast da Media",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

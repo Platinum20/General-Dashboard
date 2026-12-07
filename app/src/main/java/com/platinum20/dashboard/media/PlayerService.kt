@@ -176,7 +176,7 @@ private class SessionPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
     private fun itemData(entry: QueueEntry, now: EngineNow?): MediaItemData {
         val item = entry.item
         val title = if (now != null && now.streamTitle.isNotBlank()) now.streamTitle else item.title
-        val artist = if (item.kind == ResumeKind.RADIO) item.title else item.subtitle
+        val artist = NowLine.detail(if (item.kind == ResumeKind.RADIO) item.title else item.subtitle, NowLine.source(item.kind))
         val metadata = MediaMetadata.Builder()
             .setTitle(title.ifBlank { "Caricamento…" })
             .setArtist(artist)

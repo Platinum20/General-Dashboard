@@ -445,9 +445,9 @@ internal fun MediaNowCard(
         footer = if (next != null && onQueue != null) ({ QueueLine(next, more, onQueue) }) else null,
         hero = hero,
         bare = bare,
-        label = (if (now.playing) "In riproduzione" else "In pausa") + " · " + now.source.label,
+        label = com.platinum20.dashboard.media.NowLine.label(now.playing),
         title = now.title,
-        detail = if (now.live) "● In diretta" else now.subtitle,
+        detail = com.platinum20.dashboard.media.NowLine.detail(if (now.live) "● In diretta" else now.subtitle, now.source.label),
         progress = if (!now.live && now.durationMs > 0) now.progress else null,
         onClick = onOpen,
         onLongClick = { Playback.currentAsItem()?.let { SavedLinks.offer(SavedLink.Media(it)) } },
@@ -528,7 +528,7 @@ private fun MediaRowCard(
             thumb()
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.labelMedium, color = LocalContentColor.current.copy(alpha = 0.7f), maxLines = 1)
+                if (label.isNotBlank()) Text(label, style = MaterialTheme.typography.labelMedium, color = LocalContentColor.current.copy(alpha = 0.7f), maxLines = 1)
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (detail.isNotBlank()) {
                     Text(detail, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v25"
+    private const val GUIDE_V2_KEY = "guide_v26"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -171,6 +171,7 @@ object ExampleNotes {
             appendLine("  - {r:Elimina} è sempre l'ultimo a destra e chiede un secondo tocco: _Tocca ancora_")
             appendLine("  - **Condividi** si trasforma nello stesso fumetto: PDF, Copia, Manda a…")
             appendLine("- Non si chiude da solo: lo chiudi tu, con Indietro o toccando fuori")
+            appendLine("- «Annulla» c'è solo dove stai cambiando qualcosa (un giorno, un'ora, un testo); «Indietro» solo nel fumetto che si è trasformato")
             appendLine("## I colori dicono una cosa sola")
             appendLine("| Colore | Vuol dire |")
             appendLine("| {b:blu} | adesso, e le azioni |")
@@ -536,7 +537,7 @@ object ExampleNotes {
             | SIM | giga rimasti e rinnovo |
             | Meteo | la temperatura adesso e le prossime ore |
             | Scrivi | scrivi o detta al volo, come il + |
-            Ogni riga di un widget apre la cosa giusta dentro Canvas.
+            Ogni riga di un widget apre la cosa giusta dentro Canvas. Anche da **Scrivi** o da Condividi, dopo il salvataggio compare il fumetto di vetro di Canvas, con Annulla.
             ## Le scorciatoie
             - Tieni premuta l'icona di Canvas: **Da fare** e **Nota**
             - Nella tendina in alto, le impostazioni rapide: «Da fare al volo» e «Nota Canvas»

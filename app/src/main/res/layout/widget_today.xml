@@ -24,11 +24,26 @@
         android:paddingEnd="16dp"
         android:paddingBottom="10dp">
 
-        <TextView
-            android:id="@+id/today_date"
-            style="@style/WidgetLabel"
-            android:textColor="@color/widget_on_hero_secondary"
-            android:text="ADESSO › LUNEDÌ 9 · ROMA" />
+        <!-- Come le card (giro 3, 5): il nome a sinistra, giorno e città piccoli a destra. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/WidgetLabel"
+                android:textColor="@color/widget_on_hero_secondary"
+                android:text="ADESSO ›" />
+
+            <TextView
+                android:id="@+id/today_date"
+                style="@style/WidgetSub"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:textColor="@color/widget_on_hero_secondary"
+                android:text="lun 9 · Roma" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

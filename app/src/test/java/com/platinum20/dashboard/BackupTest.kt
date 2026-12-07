@@ -69,7 +69,7 @@ class BackupTest {
 
     @Test fun riepilogo() {
         assertEquals("2 cose da fare, 1 abitudine, 1 data", Backup.summary(data))
-        assertEquals("Nessun dato", Backup.summary(NotesData()))
+        assertEquals("Niente dati", Backup.summary(NotesData()))
     }
 
     @Test fun nomeDelFile() = assertEquals("canvas-backup-2026-10-22.json", Backup.fileName(LocalDate.of(2026, 10, 22)))

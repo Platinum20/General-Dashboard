@@ -3,6 +3,7 @@ package com.platinum20.dashboard.capture
 import com.platinum20.dashboard.ui.screens.ConfirmButton
 import com.platinum20.dashboard.ui.screens.DismissButton
 import com.platinum20.dashboard.ui.screens.CanvasDialog
+import com.platinum20.dashboard.ui.screens.CaptureFeedbackLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -30,6 +31,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -77,6 +79,30 @@ import com.platinum20.dashboard.work.MorningWorker
  */
 class QuickCaptureActivity : ComponentActivity() {
 
+    /** Salvato: la finestrella sparisce e resta la bolla di vetro di Canvas, poi l'attività si chiude (giro 3, 11). */
+    private var leaving by mutableStateOf(false)
+
+    /** Chiude subito, o dopo la bolla se ce n'è una appena mostrata (con Annulla resta di più, come nell'app). */
+    private fun closeSoon() {
+        val shown = CaptureFeedback.shownWithin(1_000)
+        if (shown == null) return finish()
+        leaving = true
+        lifecycleScope.launch {
+            kotlinx.coroutines.delay(if (shown.undo != null || shown.open != null) 4_400L else 3_000L)
+            finish()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        CaptureFeedback.active = true
+    }
+
+    override fun onPause() {
+        CaptureFeedback.active = false
+        super.onPause()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.init(this)
@@ -98,7 +124,9 @@ class QuickCaptureActivity : ComponentActivity() {
             GeneralDashboardTheme(theme = theme) {
                 // Da Condividi (1.606, idea 23): prima dove va, una nota nuova o in fondo a una delle ultime.
                 var choosing by rememberSaveable { mutableStateOf(shared != null || image != null) }
-                if (choosing) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                if (leaving) Unit
+                else if (choosing) {
                     ShareChoice(
                         text = shared,
                         image = image,
@@ -115,14 +143,17 @@ class QuickCaptureActivity : ComponentActivity() {
                                 }
                             } else {
                                 NoteInbox.appendTo(note.id, shared.orEmpty().lines())
-                                Toast.makeText(this, "In \"${note.title}\"", Toast.LENGTH_SHORT).show()
-                                finish()
+                                CaptureFeedback.tell(this@QuickCaptureActivity, "In \"${note.title}\"", CaptureMode.NOTE.icon)
+                                closeSoon()
                             }
                         },
                         onClose = ::finish,
                     )
                 } else {
-                    CaptureDialog(initial = shared.orEmpty(), initialMode = mode, onClose = ::finish)
+                    CaptureDialog(initial = shared.orEmpty(), initialMode = mode, onClose = ::closeSoon)
+                }
+                // La stessa bolla di vetro dell'app, al posto dell'avviso grigio del telefono.
+                CaptureFeedbackLayer(onNotes = false)
                 }
             }
         }
@@ -141,8 +172,8 @@ class QuickCaptureActivity : ComponentActivity() {
         lifecycleScope.launch {
             val path = PhotoAttach.keep(this@QuickCaptureActivity, uri)
             val message = if (path == null) "La foto non si legge" else then(path)
-            Toast.makeText(this@QuickCaptureActivity, message, Toast.LENGTH_SHORT).show()
-            finish()
+            CaptureFeedback.tell(this@QuickCaptureActivity, message, CaptureMode.NOTE.icon)
+            closeSoon()
         }
     }
 
@@ -187,11 +218,13 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
     val scope = rememberCoroutineScope()
     val event = remember(text, mode) { if (mode == CaptureMode.EVENT) CaptureGuess.eventDraft(text) else null }
 
-    fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-    // Salvato: nell'app il fumetto di Canvas che vola dove è finito; fuori (condivisione) un avviso normale.
+    // Quello che non va resta scritto nella finestrella, sotto il testo (non un avviso che copre).
+    var problem by remember { mutableStateOf<String?>(null) }
+    fun toast(message: String) { problem = message }
+    // Salvato: il fumetto di vetro di Canvas, anche qui fuori dall'app; l'avviso del telefono solo se non si può.
     fun saved(mode: CaptureMode, message: String, undo: (() -> Unit)? = null, open: com.platinum20.dashboard.OpenRequest? = null) {
         val notice = CaptureNotice(mode, message, undo?.let { u -> suspend { u() } }, open = open)
-        if (!CaptureFeedback.show(notice)) toast(message)
+        if (!CaptureFeedback.show(notice)) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     // L'evento va nel calendario principale del telefono: lo vedono Oggi, Adesso, il widget e Calendario.
@@ -200,14 +233,14 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
         scope.launch {
             val calendar = CalendarRepository.writableCalendars(context).firstOrNull()
             if (calendar == null) {
-                toast("Nessun calendario in cui scrivere")
+                toast("Niente calendario in cui scrivere")
                 return@launch
             }
             val id = CalendarRepository.save(context, draft.toDraft(calendar.id))
             if (id != null) {
                 val app = context.applicationContext
                 val notice = CaptureNotice(CaptureMode.EVENT, "In Agenda · ${eventLine(draft)}", undo = { CalendarRepository.delete(app, id) })
-                if (!CaptureFeedback.show(notice)) toast(notice.message)
+                if (!CaptureFeedback.show(notice)) Toast.makeText(context, notice.message, Toast.LENGTH_SHORT).show()
                 onClose()
             } else {
                 toast("Il calendario non ha accettato l'evento")
@@ -257,7 +290,7 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
             Column {
                 OutlinedTextField(
                     value = text,
-                    onValueChange = { text = it },
+                    onValueChange = { text = it; problem = null },
                     placeholder = { Text(if (auto) AUTO_HINT else mode.hint) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     maxLines = if (mode == CaptureMode.NOTE) 8 else 3,
@@ -266,6 +299,10 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
                         .heightIn(min = if (mode == CaptureMode.NOTE) 120.dp else 56.dp)
                         .focusRequester(focus),
                 )
+                problem?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = com.platinum20.dashboard.ui.screens.Urgent.current)
+                }
                 Spacer(Modifier.height(8.dp))
                 // Non una scelta ma una risposta: che cosa diventa quello che hai scritto.
                 if (text.isNotBlank()) CaptureKindTag(mode)
@@ -368,8 +405,8 @@ internal fun ShareChoice(
                 }
             }
         },
+        // Una scelta, niente da annullare: si chiude toccando fuori o con Indietro (giro 3, 10).
         confirmButton = {},
-        dismissButton = { DismissButton(onClick = onClose) { Text("Annulla") } },
     )
 }
 

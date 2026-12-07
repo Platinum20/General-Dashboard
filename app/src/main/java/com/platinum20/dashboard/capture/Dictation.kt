@@ -31,7 +31,7 @@ class Dictation(private val context: Context) {
     var heardSound by mutableStateOf(false)
         private set
 
-    /** Messaggio da lasciare un attimo nel fumetto a fine ascolto ("Nessun suono rilevato"). */
+    /** Messaggio da lasciare un attimo nel fumetto a fine ascolto ("Niente voce sentita"). */
     var notice by mutableStateOf<String?>(null)
         private set
 
@@ -180,7 +180,7 @@ class Dictation(private val context: Context) {
     }
 
     companion object {
-        const val NO_SOUND = "Nessun suono rilevato"
+        const val NO_SOUND = "Niente voce sentita"
         /** Sopra questo volume è voce, sotto è silenzio o rumore di fondo. */
         const val VOICE_LEVEL = 0.35f
         private const val MUSIC_MIN_MS = 3_000L

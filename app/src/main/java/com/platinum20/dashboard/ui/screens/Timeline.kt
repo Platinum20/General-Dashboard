@@ -381,13 +381,16 @@ fun TimelineRow(
         // La spunta solo sulle cose che si spuntano: un promemoria con data già fatto tiene la sua ora ed è
         // barrato, come le altre righe passate (Antonio, revisione Agenda 2026-12-01).
         if (onIcon != null || (entry.done && entry.time == null)) {
-            CanvasCheck(
-                shownDone,
-                border = tint,
-                description = if (shownDone) "Da fare" else "Fatto",
-                modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value },
-                onToggle = tick,
-            )
+            // La spunta al centro della colonna dell'ora, larga come quella degli Appunti (giro 3, 4 A).
+            Box(Modifier.width(AGENDA_LEAD), contentAlignment = Alignment.Center) {
+                CanvasCheck(
+                    shownDone,
+                    border = tint,
+                    description = if (shownDone) "Da fare" else "Fatto",
+                    modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value },
+                    onToggle = tick,
+                )
+            }
             Spacer(Modifier.width(8.dp))
         } else if (entry.image != null) {
             // La foto della nota al posto dell'icona, quadrata e grande quanto la riga (1.482): si riconosce subito.
@@ -407,7 +410,7 @@ fun TimelineRow(
                 // Bianca come le ore degli eventi, grigia solo nel passato (revisione Agenda 2026-12-01).
                 color = if (entry.dim) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                modifier = Modifier.widthIn(min = 26.dp),
+                modifier = Modifier.widthIn(min = AGENDA_LEAD),
             )
             Spacer(Modifier.width(8.dp))
         }
@@ -1174,3 +1177,6 @@ fun rememberPastBarrier(listState: androidx.compose.foundation.lazy.LazyListStat
         }
     }
 }
+
+/** La colonna di sinistra delle righe dell'Agenda: l'ora o la spunta, larga come negli Appunti (giro 3, 4 A). */
+val AGENDA_LEAD = 44.dp
