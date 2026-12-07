@@ -22,6 +22,7 @@ object SimStore {
     private const val KEY_HISTORY = "history"
     private const val KEY_EXPIRED = "expired"
     private const val KEY_STEPS = "steps"
+    private const val KEY_MISSED = "missed"
     private const val FORMAT = 2
     private const val CAPTURES = "windtre-captures.json"
     private const val MAX_CAPTURES = 40
@@ -169,6 +170,14 @@ object SimStore {
     fun setExpired(value: Boolean) {
         _expired.value = value
         appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean(KEY_EXPIRED, value)?.apply()
+    }
+
+    /** Conta le riletture di fila senza niente (0 dopo una buona) e dice quante sono. */
+    fun missed(got: Boolean): Int {
+        val prefs = appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE) ?: return 0
+        val n = if (got) 0 else prefs.getInt(KEY_MISSED, 0) + 1
+        prefs.edit().putInt(KEY_MISSED, n).apply()
+        return n
     }
 
     fun setRefreshing(value: Boolean) {

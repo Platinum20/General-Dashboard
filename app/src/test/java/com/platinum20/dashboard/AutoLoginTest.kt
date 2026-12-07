@@ -138,6 +138,16 @@ class AutoLoginTest {
     }
 
     @Test
+    fun sessionGoneWhenTheServerRefusesOrNothingComesForLong() {
+        assertTrue(WindTreLink.sessionGone(false, "https://ac.windtre.it/", denied = true))
+        val day = 24 * 60 * 60 * 1000L
+        assertTrue(WindTreLink.sessionGone(false, "https://ac.windtre.it/", misses = 3, dataAge = day))
+        // Una rete che manca per un'ora non basta.
+        assertFalse(WindTreLink.sessionGone(false, "https://ac.windtre.it/", misses = 3, dataAge = 60 * 60 * 1000L))
+        assertFalse(WindTreLink.sessionGone(false, "https://ac.windtre.it/", misses = 2, dataAge = day))
+    }
+
+    @Test
     fun simExpiredAsksToComeBackIn() {
         val t = AccountTiles.build(false, false, false, false, sim = true, simStale = false, shifts = false, shiftsExpired = false, simExpired = true)
         val sim = t.first { it.name == "WindTre" }

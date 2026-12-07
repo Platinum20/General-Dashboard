@@ -1022,11 +1022,10 @@ internal fun List<LooseItem>.withoutLists(listIds: Set<Long>): List<LooseItem> =
 /** Quante cose da fare mostra la card in Home; le altre stanno nella pagina ("altre N ›"). */
 internal const val HOME_TODO_MAX = 5
 
-/** Il sottotitolo della pagina unita: "3 da fare · 2 appunti · 12 fatte". Lo zero non si dice. */
-internal fun laterPageLine(active: Int, jottings: Int, archived: Int): String = listOfNotNull(
+/** Il sottotitolo della pagina unita: "3 da fare · 2 appunti" (le cose fatte stanno sopra ADESSO, non si contano). Lo zero non si dice. */
+internal fun laterPageLine(active: Int, jottings: Int): String = listOfNotNull(
     active.takeIf { it > 0 }?.let { "$it da fare" },
     jottings.takeIf { it > 0 }?.let { if (it == 1) "1 appunto" else "$it appunti" },
-    archived.takeIf { it > 0 }?.let { if (it == 1) "1 fatta o archiviata" else "$it fatte o archiviate" },
 ).joinToString(" · ").ifEmpty { "Niente da fare" }
 
 private fun savedItem(l: com.platinum20.dashboard.capture.SavedLinks.Later): LooseItem = LooseItem(

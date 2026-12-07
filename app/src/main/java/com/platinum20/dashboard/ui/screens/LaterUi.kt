@@ -621,7 +621,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     androidx.compose.material3.Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.sharedItem(SharedKeys.LATER, rounded = true).nestedScroll(bar.nestedScrollConnection).pageFloor(),
-        topBar = { TopLevelBar(title = LooseCardKind.TODO.title, subtitle = only?.pill ?: laterPageLine(activeCount, jottings.size, archived.size), scrollBehavior = bar, onBack = onBack) },
+        topBar = { TopLevelBar(title = LooseCardKind.TODO.title, subtitle = only?.pill ?: laterPageLine(activeCount, jottings.size), scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().padding(inner).nestedScroll(barrier), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = listBottom(160.dp))) {
             groups.forEach { g ->
