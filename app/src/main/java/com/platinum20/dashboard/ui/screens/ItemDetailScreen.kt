@@ -300,14 +300,14 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
                 }
             }
         }
-        // Le note che citano questa cosa con "@" (2026-11-23).
-        CitedIn(listOf(com.platinum20.dashboard.notes.NoteFormat.APP_LINK + com.platinum20.dashboard.Routes.noteItem(kind, id)), Modifier.padding(top = 12.dp))
+        // Ordine di ogni scheda (revisione congrua 34): Quando › Dettagli › Appunti › Citato in.
         // Gli appunti fissi dell'abitudine (idea 24, 2026-11-23): la scheda della palestra sotto mano quando la spunti.
-        // Sempre l'ultima card della pagina, anche dopo "Citato in" (Antonio, 2026-11-23).
         if (kind == ItemKind.HABIT) AttachedNotesBlock(com.platinum20.dashboard.notes.AttachedNotes.habit(id), detail.title)
         if (kind == ItemKind.TASK) data.tasks.firstOrNull { it.id == id }?.let { t ->
             AppuntiCard("task-$id-notes", t.notes, "Appunti", detail.title, onCommit = { NotesStore.setTaskNotes(id, it) })
         }
+        // Le note che citano questa cosa con "@" (2026-11-23).
+        CitedIn(listOf(com.platinum20.dashboard.notes.NoteFormat.APP_LINK + com.platinum20.dashboard.Routes.noteItem(kind, id)), Modifier.padding(top = 12.dp))
     }
 
     when (val p = picker) {

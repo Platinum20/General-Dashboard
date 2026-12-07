@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.704.0
+**Pagine che si comportano uguale**
+- Tocca la riga in alto di una lista (Home, News, Media, Appunti, Impostazioni) e torni in cima; l'Agenda tiene la sua pillola «Oggi»
+- Le righe delle liste entrano tutte nello stesso modo, una volta sola quando apri la pagina
+- Nelle schede di eventi, turni, treni, abitudini e cose da fare l'ordine è sempre Quando › Dettagli › Appunti › Citato in
+- L'accesso a Spotify ha la testata delle altre pagine: «← Account» e a destra cosa fare
+- La Guida dice anche il gesto nuovo
+
 ## 1.703.0
 **Un pezzo per ogni cosa**
 - Il colore dell'attenzione si adatta al tema: sui temi rossi diventa ambra, così non si confonde con il colore dell'app

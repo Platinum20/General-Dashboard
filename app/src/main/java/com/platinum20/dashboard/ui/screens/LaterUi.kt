@@ -555,6 +555,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     // Si apre sulla linea ADESSO: sopra c'è il passato, come nel Calendario.
     val marker = groups.sumOf { it.items.size + 1 }
     val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = if (groups.isEmpty()) 0 else marker)
+    ScrollsToTop(list)
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     val activeCount = active.size + habits.count { !it.isDone(today) } + lists.count { it.open > 0 }
     val rowFor: @Composable (LooseItem) -> Unit = { item ->

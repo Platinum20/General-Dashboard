@@ -167,7 +167,7 @@ fun HomeScreen(
     }
 
     val news = rememberNewsCardState()
-    val listState = rememberLazyListState()
+    val listState = rememberTopListState()
     LaunchedEffect(Unit) {
         TabReselect.events.collect { if (it == Routes.HOME) listState.animateScrollToItem(0) }
     }
