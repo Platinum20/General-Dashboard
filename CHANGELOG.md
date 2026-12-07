@@ -1,6 +1,9 @@
 # Changelog
 
 ## 1.740.0
+**Un compleanno non dice più «Da fare»**
+- La pagina di una data che non si spunta (compleanno, anniversario) dice «Evento» in alto, non «Da fare», anche se il calendario del telefono non è ancora permesso
+## 1.740.0
 **Meteo: tessere più chiare**
 - Qualità dell'aria e Alba · Tramonto ora stanno affiancate, due per riga come Umidità e Vento: la pagina è più corta
 - Ogni tessera ha la sua piccola icona accanto al titolo
