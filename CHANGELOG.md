@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.705.0
+**Un nome per ogni cosa**
+- «Promemoria» non c'è più: una cosa da fare si chiama «Da fare» con o senza data (fumetti, schede, Cerca, Annulla, scorciatoie, notifiche)
+- Il blocco attaccato a eventi, turni, treni, abitudini e cose da fare ora si chiama «Note»; «Appunti» resta solo la card della Home
+- La Guida usa i nomi nuovi
+
 ## 1.704.0
 **Pagine che si comportano uguale**
 - Tocca la riga in alto di una lista (Home, News, Media, Appunti, Impostazioni) e torni in cima; l'Agenda tiene la sua pillola «Oggi»

@@ -50,7 +50,7 @@ Documenti, Dalla posta. Logic in `today/` (`Briefing`, `Upcoming`, `Invites`, `G
 `notes`, `allDay` dates; only undated tasks are tickable). `ItemDetailScreen.kt` (tasks, dates, parcels, habits),
 event pages in `CalendarScreen.kt` (`EventDetailScreen` edits in place, no edit page: who can change what + alarms/repeat in pure `calendar/EventEdits.kt`, time in `EventWhenDialog` in Pickers.kt). `calendar/` = CalendarContract (`CalendarRepository` reads status, rrule, guests, alarms in batched queries; pure `EventFacts` = con chi/avviso/↻/anniversario/online), `Trips` (`sigla`) (travel mails → one trip event; `TripMode` train/flight/bus/ferry = labels, notification lead, live delay only for trains).
 Reminders: `TaskReminderWorker`, `HabitReminderWorker`, `notes/ReminderText.kt`.
-Attached notes: `Note.about` key (`notes/AttachedNotes.kt`: "ev:<id>[@day]", "habit:<id>") = "Appunti" block on
+Attached notes: `Note.about` key (`notes/AttachedNotes.kt`: "ev:<id>[@day]", "habit:<id>") = "Note" block (UI name) on
 event/shift/train/habit pages (`AttachedNotesBlock`; the event's calendar description is its `seed`; same look for task notes via `AppuntiCard`), `📝` line in timeline rows, live + morning notifications;
 `NoteNotify.kt` (leftovers after an event, notification buttons), `NotePlaces.kt` (note → place proximity alert),
 `LineReminder` + `NoteExtrasUi.kt` (editor "Altro": Ricordamelo on the cursor line, place).

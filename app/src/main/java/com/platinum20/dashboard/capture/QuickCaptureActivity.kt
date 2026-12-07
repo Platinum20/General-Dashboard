@@ -406,7 +406,7 @@ class QuickNoteTile : TileService() {
     }
 }
 
-/** Riquadro "Promemoria al volo" nelle impostazioni rapide (la tendina in alto). */
+/** Riquadro "Da fare al volo" nelle impostazioni rapide (la tendina in alto). */
 class QuickCaptureTile : TileService() {
     override fun onClick() {
         super.onClick()

@@ -71,11 +71,11 @@ object Backup {
         )
     }.getOrNull()
 
-    /** "42 promemoria, 3 abitudini, 18 note": cosa c'è nel backup, prima di sostituire. */
+    /** "42 cose da fare, 3 abitudini, 18 note": cosa c'è nel backup, prima di sostituire. */
     fun summary(d: NotesData): String {
         fun count(n: Int, one: String, many: String) = if (n == 0) null else "$n ${if (n == 1) one else many}"
         return listOfNotNull(
-            count(d.tasks.count { !it.allDay }, "promemoria", "promemoria"),
+            count(d.tasks.count { !it.allDay }, "cosa da fare", "cose da fare"),
             count(d.habits.size, "abitudine", "abitudini"),
             count(d.notes.size, "nota", "note"),
             count(d.parcels.size, "pacco", "pacchi"),

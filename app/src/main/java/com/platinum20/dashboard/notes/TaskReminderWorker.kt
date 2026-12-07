@@ -38,7 +38,7 @@ class TaskReminderWorker(context: Context, params: WorkerParameters) : Coroutine
 
         val manager = context.getSystemService(NotificationManager::class.java)
         manager?.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Promemoria", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CHANNEL, "Da fare", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Avvisi alla scadenza delle cose da fare"
             }
         )
