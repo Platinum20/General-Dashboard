@@ -113,6 +113,23 @@ internal fun agendaDayTitle(day: LocalDate, today: LocalDate): String {
     }
 }
 
+/**
+ * Il fumetto dei colori di un evento: pallini su righe da sei, quello di adesso acceso. Ritoccarlo lo spegne e
+ * l'evento torna del colore del suo calendario (come i colori delle note: niente tasto "Nessuno").
+ */
+internal fun eventColorActions(
+    palette: List<com.platinum20.dashboard.calendar.EventColors.Choice>,
+    now: com.platinum20.dashboard.calendar.EventColors.Choice?,
+    apply: (com.platinum20.dashboard.calendar.EventColors.Choice?) -> Unit,
+): List<BubbleAction> = chipRows(palette, max = 6).mapIndexed { i, row ->
+    dots(
+        if (i == 0) "Colore dell'evento" else "",
+        *row.map { c ->
+            BubbleChip(c.name, selected = c == now, color = Color(c.argb)) { apply(com.platinum20.dashboard.calendar.EventColors.pick(now, c)) }
+        }.toTypedArray(),
+    )
+}
+
 @Composable
 private fun ColorDot(color: Int, alpha: Float = 1f) {
     Box(
@@ -254,6 +271,20 @@ fun EventDetailScreen(
     if (showTicket && codes.isNotEmpty()) TicketSheet(codes) { showTicket = false }
     // I turni di Creators Pro: scheda tutta loro (con chi, guadagno, mese), niente righe da calendario (Antonio).
     val shift = if (eventId < -1) rememberShift(eventId) else null
+    // Il pallino davanti al titolo cambia il colore del solo evento (Antonio 2026-12-06); i turni non sono nel calendario.
+    val pickColor: (() -> Unit)? = current?.takeIf { writable && pageId > 0 && shift == null }?.let { ev ->
+        {
+            haptic(Haptic.TICK)
+            scope.launch {
+                val palette = CalendarRepository.eventColors(context, ev.accountName, ev.accountType)
+                val now = com.platinum20.dashboard.calendar.EventColors.current(palette, ev.colorKey, ev.eventColor)
+                ActionBubble.show(
+                    BubbleHead("Colore", ev.title, ev.color),
+                    *eventColorActions(palette, now) { choice -> change(null) { CalendarRepository.setColor(context, ev.id, choice) } }.toTypedArray(),
+                )
+            }
+        }
+    }
     DetailPage(
         onBack = onBack,
         // Il tipo e da dove viene (idea R1-5): "Treno · Google", "Evento · Sul telefono"; il turno da Creators Pro.
@@ -313,11 +344,11 @@ fun EventDetailScreen(
             val tint = if (current.color != 0) Color(current.color) else MaterialTheme.colorScheme.primary
             if (ownEvent) {
                 // Il titolo si scrive qui, come nei Da fare; si salva da solo quando smetti di scrivere.
-                EditableDetailTitle("ev-${current.id}", current.title, tint) { t ->
+                EditableDetailTitle("ev-${current.id}", current.title, tint, onDot = pickColor) { t ->
                     change(null) { CalendarRepository.update(context, current.id, mapOf(android.provider.CalendarContract.Events.TITLE to t)) }
                 }
             } else {
-                DetailTitle(if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title, current.description + "\n" + current.location), tint)
+                DetailTitle(if (shift != null) RowText.shift(shift.title) ?: "Turno" else com.platinum20.dashboard.calendar.Trips.title(current.title, current.description + "\n" + current.location), tint, onDot = pickColor)
             }
             // Il quando nel blocco colorato (1.528, Antonio scelta B): "Tra 2 ore", l'ora grande, il giorno e la durata.
             val nowMs by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
