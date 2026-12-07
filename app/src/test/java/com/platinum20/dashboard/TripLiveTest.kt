@@ -229,18 +229,18 @@ class TripLiveTest {
         val before = WhenHero.train(ev.begin, ev.end, late, at(15, 5), zone)
         assertEquals("Parte tra 33 min", before.countdown)
         assertEquals("15:38 – 20:04", before.big)
-        assertEquals("Oggi · 4 h 26 · +97 min", before.sub)
+        assertEquals("Oggi · 4 h 26 min · +97 min", before.sub)
         assertTrue(before.late)
         // In viaggio: l'arrivo spostato.
         val onBoard = WhenHero.train(ev.begin, ev.end, late, at(18, 4), zone)
         assertEquals("Arriva tra 2 h", onBoard.countdown)
         // Senza ritardo (o dato scaduto, quindi null): orari del biglietto, niente arancio.
         val plain = WhenHero.train(ev.begin, ev.end, null, at(13, 0), zone)
-        assertEquals("Parte tra 1 h 1", plain.countdown)
+        assertEquals("Parte tra 1 h 1 min", plain.countdown)
         assertEquals("14:01 – 18:27", plain.big)
-        assertEquals("Oggi · 4 h 26", plain.sub)
+        assertEquals("Oggi · 4 h 26 min", plain.sub)
         assertFalse(plain.late)
-        assertEquals("Arriva tra 1 h 27", WhenHero.train(ev.begin, ev.end, null, at(17, 0), zone).countdown)
+        assertEquals("Arriva tra 1 h 27 min", WhenHero.train(ev.begin, ev.end, null, at(17, 0), zone).countdown)
         assertEquals("Soppresso", WhenHero.train(ev.begin, ev.end, TrainStatus(0, cancelled = true), at(13, 0), zone).countdown)
     }
 

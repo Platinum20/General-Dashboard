@@ -114,7 +114,7 @@ object WhenHero {
         return when {
             min < 60 -> "$min min"
             min % 60 == 0L -> "${min / 60} h"
-            else -> "${min / 60} h ${min % 60}"
+            else -> "${min / 60} h ${min % 60} min"
         }
     }
 
@@ -135,7 +135,7 @@ object WhenHero {
         }
     }
 
-    /** La durata di un evento: "45 min", "1 ora", "5 h 30". */
+    /** La durata di un evento: "45 min", "1 ora", "5 h 30 min" (revisione congrua 54: nel testo sempre «h» e «min»). */
     fun duration(ms: Long): String {
         val d = Duration.ofMillis(ms)
         val h = d.toHours()
@@ -149,7 +149,7 @@ object WhenHero {
         return when {
             h == 0L -> "$m min"
             m == 0 -> if (h == 1L) "1 ora" else "$h ore"
-            else -> "$h h $m"
+            else -> "$h h $m min"
         }
     }
 
