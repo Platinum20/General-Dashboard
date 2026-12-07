@@ -98,7 +98,7 @@ class HabitReminderWorker(context: Context, params: WorkerParameters) : Coroutin
             .setContentText(HabitReminder.text(habit, today))
             .setContentIntent(PendingIntent.getActivity(context, code, open, flags))
             .addAction(0, "Fatto", PendingIntent.getBroadcast(context, code, done, flags))
-            .addAction(0, "Più tardi", PendingIntent.getBroadcast(context, code, later, flags))
+            .addAction(0, "Rimanda", PendingIntent.getBroadcast(context, code, later, flags))
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(code, notification)

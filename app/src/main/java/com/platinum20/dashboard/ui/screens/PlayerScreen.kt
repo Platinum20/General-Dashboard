@@ -65,6 +65,8 @@ import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.RepeatOne
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Sensors
@@ -413,6 +415,23 @@ private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.da
                     if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                     contentDescription = if (liked) "Togli Mi piace" else "Mi piace",
                     tint = if (liked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                )
+            }
+        }
+        // Sempre la coppia Mi piace › Salva, in quest'ordine, a destra del titolo (revisione congrua 50).
+        if (item != null) {
+            com.platinum20.dashboard.notes.NotesStore.init(context)
+            val notes by com.platinum20.dashboard.notes.NotesStore.data.collectAsState()
+            val link = remember(item) { SavedLink.Media(item) }
+            val saved = remember(notes.notes, link) { SavedLinks.notesWith(notes.notes, link).isNotEmpty() }
+            IconButton(onClick = {
+                view.haptic(if (saved) Haptic.TICK else Haptic.CONFIRM)
+                if (saved) SavedLinks.remove(context, link) else SavedLinks.save(context, link)
+            }) {
+                Icon(
+                    if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    contentDescription = if (saved) "Togli dai salvati" else "Salva",
+                    tint = if (saved) MaterialTheme.colorScheme.primary else LocalContentColor.current,
                 )
             }
         }
