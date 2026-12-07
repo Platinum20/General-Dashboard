@@ -44,7 +44,7 @@ note checklists (`NoteListRow`), thin line, then notes/photos/saved media (`with
 full page `LaterArchiveScreen` (also `Routes.JOTTINGS_ARCHIVE`). News card, SIM (`ContiCard`),
 Documenti, Dalla posta. Logic in `today/` (`Briefing`, `Upcoming`, `Invites`, `Greeting`, `HomeResume`).
 
-**Agenda** (UI name; one calendar for everything): page `NotesScreen.kt` (pills `AgendaPill.kt`: «Oggi ↑», «↑ 2 nuove»), pure `AgendaMarks.kt` (week marker, ore libere, accavallo, libero, andata/ritorno, `AgendaPills`), pure `NotesTimeline.kt` (`tripStops` middle line order stato › durata › luogo › con chi › ↻ › 🔔, `parcelStatus`, `dueDays`,
+**Agenda** (UI name; one calendar for everything): page `NotesScreen.kt` (pills `AgendaPill.kt`: «Oggi ↑», «↑ 2 nuove»), pure `AgendaScale.kt` (every day shown, empty = «libero»; gaps + event heights in log scale, page only), pure `AgendaMarks.kt` (week marker, ore libere, accavallo, libero, andata/ritorno, `AgendaPills`), pure `NotesTimeline.kt` (`tripStops` middle line order stato › durata › luogo › con chi › ↻ › 🔔, `parcelStatus`, `dueDays`,
 `pastDays`, `timelineEntries`, `looseItems`/`withoutLoose` = undated things go to Da fare/Appunti), data
 `notes/NotesStore.kt` (one JSON: tasks, notes, habits, parcels). Dated tasks = events-like (`alert`, `place`,
 `notes`, `allDay` dates; only undated tasks are tickable). `ItemDetailScreen.kt` (tasks, dates, parcels, habits),

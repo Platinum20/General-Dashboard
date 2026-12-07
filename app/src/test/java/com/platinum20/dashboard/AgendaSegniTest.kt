@@ -14,6 +14,7 @@ import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.ui.screens.AgendaMarks
 import com.platinum20.dashboard.ui.screens.AgendaPills
+import com.platinum20.dashboard.ui.screens.AgendaScale
 import com.platinum20.dashboard.ui.screens.allDayLine
 import com.platinum20.dashboard.ui.screens.changesLine
 import com.platinum20.dashboard.ui.screens.dueDays
@@ -217,8 +218,8 @@ class AgendaSegniTest {
         assertTrue(byText.getValue("Dentista").trip!!.clash)
         // Ore libere solo davanti, e non fra due cose che si accavallano.
         assertNull(byText.getValue("Dentista").freeBefore)
-        // La settimana nuova sopra martedì 8.
-        assertEquals("SETTIMANA 50", byText.getValue("Cena").week)
+        // La settimana nuova sopra lunedì 7: c'è anche se è vuoto (proposta C, 2026-12-07).
+        assertEquals("SETTIMANA 50", entries.first { it.key == AgendaScale.emptyKey(LocalDate.of(2026, 12, 7)) }.week)
         // Nella card in Home niente segni.
         val home = timelineEntries(groups, today, zone, nowMs = nowMs).map { it.first }
         assertNull(home.first { it.text == "Cena" }.week)

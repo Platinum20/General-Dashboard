@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v30"
+    private const val GUIDE_V2_KEY = "guide_v31"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -268,6 +268,8 @@ object ExampleNotes {
             - Gli eventi con l'ora si leggono come un treno: partenza, durata, arrivo
             - La riga in mezzo dice, in quest'ordine: stato, durata, luogo, con chi, se si ripete, l'avviso
             - Un evento di più giorni ha due righe, Inizio e Fine, legate da una linea
+            - Ci sono tutti i giorni, anche quelli vuoti: «Mer 9 · libero», sopra una linea tratteggiata
+            - Lo spazio fra due cose e l'altezza di un evento crescono col tempo, ma piano: un'ora è un filo, un giorno un po' di più, una settimana non riempie lo schermo
             - Il mese mostra solo il mese in corso
             ## Lista o mese
             Il tasto tondo in alto a destra passa dalla lista al mese e ritorno: la lista riparte dal mese che stavi guardando, e il mese si apre su quello che guardavi nella lista. L'Agenda si riapre come l'hai lasciata.

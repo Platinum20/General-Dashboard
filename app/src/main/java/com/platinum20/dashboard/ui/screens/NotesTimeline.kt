@@ -50,6 +50,8 @@ internal data class DueRow(
     val overdueFrom: LocalDate? = null,
     /** La riga «Fine» di un evento lungo ([isLong]), nel giorno in cui finisce (Antonio, 2026-12-01). */
     val endOf: Boolean = false,
+    /** Un giorno senza niente: c'è lo stesso, col suo nome e «libero» ([AgendaScale.withEmptyDays]). */
+    val emptyDay: Boolean = false,
 )
 
 /** La chiave del colore scelto per la riga: Da fare, pacchi, note, turni e viaggi (gli eventi lo tengono nel calendario). */
@@ -520,6 +522,10 @@ internal fun timelineEntries(
     marks: Boolean = false,
     nowMs: Long = System.currentTimeMillis(),
 ): List<Pair<TimelineEntry, DueRow>> {
+    // Nella pagina Agenda ci sono tutti i giorni e il tempo si vede negli spazi ([AgendaScale], proposta C).
+    @Suppress("NAME_SHADOWING")
+    val groups = if (marks) AgendaScale.withEmptyDays(groups, today) else groups
+    val gaps = if (marks) AgendaScale.gaps(groups, today, zone) else emptyMap()
     val attached = notes.filter { it.about != null }
     val allEvents = groups.flatMap { g -> g.rows.mapNotNull { it.event } }
     val returns = AgendaMarks.returnTrips(allEvents, today, zone)
@@ -600,6 +606,8 @@ internal fun timelineEntries(
             val stops = r.event?.takeIf { long == null }?.let { e ->
                 tripStops(e, today, zone, now = nowMs, back = returns[e.eventId to e.begin]?.takeIf { e.end > nowMs })
                     ?.let { st -> if (r.key in clashes) st.copy(clash = true) else st }
+                    // Anche la durata in scala: fra inizio e fine lo spazio del tempo che dura.
+                    ?.let { st -> if (marks && !g.past) st.copy(scaledMid = AgendaScale.dp((e.end - e.begin) / 60_000L)) else st }
             }
             // Finito oggi: l'evento è passato, il promemoria con l'ora è fatto. Resta sotto OGGI, ma tenue (idea R2-2).
             val finished = !g.past && day == today && !r.today && when {
@@ -663,7 +671,11 @@ internal fun timelineEntries(
                 finished = finished,
                 struck = r.event?.cancelled == true,
                 week = if (i == 0) week else null,
-                dayNote = if (i == 0 && day != null && day in freeDays) "libero" else null,
+                dayNote = if (i == 0 && day != null && (r.emptyDay || day in freeDays)) "libero" else null,
+                emptyDay = r.emptyDay,
+                gapAboveDay = gaps[r.key]?.aboveDay ?: 0f,
+                gapBefore = gaps[r.key]?.before ?: 0f,
+                gapDashed = gaps[r.key]?.dashed == true,
                 freeBefore = freeBefore,
             ) to r
         }

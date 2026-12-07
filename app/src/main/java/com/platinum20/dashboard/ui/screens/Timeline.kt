@@ -127,6 +127,14 @@ data class TimelineEntry(
     val dayNote: String? = null,
     /** Sopra la riga, piccolo: il tempo libero dopo l'impegno prima, «2 h libere» (idea 7). */
     val freeBefore: String? = null,
+    /** Un giorno vuoto ([AgendaScale]): solo il nome del giorno, tenue, con «libero». */
+    val emptyDay: Boolean = false,
+    /** Lo spazio (dp) sopra il nome del giorno: la sera e la notte prima ([AgendaScale.gaps]). */
+    val gapAboveDay: Float = 0f,
+    /** Lo spazio (dp) subito sopra la riga: il tempo dalla cosa prima o dalla mezzanotte. */
+    val gapBefore: Float = 0f,
+    /** Lo spazio sopra il giorno viene da un giorno vuoto: linea tratteggiata. */
+    val gapDashed: Boolean = false,
 ) {
     /** Tenue: passato o finito oggi. */
     val dim: Boolean get() = past || finished
@@ -196,6 +204,8 @@ data class TripStops(
     val struck: Boolean = false,
     /** Si accavalla con un'altra cosa: il pallino rosso in alto a destra, sulla riga del nome (idea R2-10). */
     val clash: Boolean = false,
+    /** Nell'Agenda: lo spazio fra inizio e fine in scala col tempo che dura ([AgendaScale.dp]); null = fisso. */
+    val scaledMid: Float? = null,
 ) {
     /**
      * Lo spazio (dp) fra inizio e fine: uguale per tutti, non più in base alla durata, che è già scritta in mezzo
@@ -207,7 +217,7 @@ data class TripStops(
      * L'altezza minima fra inizio e fine: quella della durata, ma con le creator in mezzo decide il testo,
      * che dice già quanto dura ("5 h"): niente buchi sopra e sotto (Antonio).
      */
-    fun middleMinDp(): Float = if (names != null) 0f else midDp()
+    fun middleMinDp(): Float = scaledMid ?: if (names != null) 0f else midDp()
 
     /** Quanto del viaggio è fatto (0..1) adesso; null prima di partire e dopo l'arrivo. */
     fun progress(now: Long): Float? =
@@ -255,6 +265,8 @@ fun TimelineRow(
     // Dal 1.389 il giorno ha sempre la sua riga, col nome a sinistra e la linea fino al pallino (Antonio).
     val dayOnMarker = false
     val dayColor = dayLabelColor(entry.late, entry.past)
+    // Il tempo prima del giorno: la sera e la notte, o i giorni vuoti (tratteggio).
+    if (entry.dayLabel != null && entry.gapAboveDay > 0f) TimelineTimeGap(entry.gapAboveDay, start, line, dashed = entry.gapDashed)
     if (monthShown) entry.month?.let {
         TimelineMonthMarker(it, start = start, top = top, tick = monthTick,
             day = entry.dayLabel.takeIf { dayOnMarker }, dayColor = dayColor)
@@ -275,6 +287,10 @@ fun TimelineRow(
         onLongClick = onDayLongClick?.let { long -> { haptic(Haptic.LONG_PRESS); long() } },
         held = dayHeld,
     )
+    // Un giorno vuoto è solo il suo nome: «Mer 9 · libero».
+    if (entry.emptyDay) return
+    // Il tempo dalla cosa prima (o dalla mezzanotte): spazio vuoto con la linea che passa.
+    if (!entry.todayHeader && entry.gapBefore > 0f) TimelineTimeGap(entry.gapBefore, start, line, dashed = false)
     // Il tempo libero dopo l'impegno prima: piccolo, sulla linea, senza pallino (idea 7).
     if (!headed && !entry.todayHeader) entry.freeBefore?.let { TimelineFreeGap(it, start = start, line = line) }
     if (entry.todayHeader) {
@@ -726,6 +742,25 @@ private fun TimelineWeekMarker(label: String, start: Dp, line: Color, top: Boole
             }
         })
     }
+}
+
+/** Il tempo che passa (Antonio, 2026-12-07): spazio vuoto alto [height] dp, con la linea del tempo che ci passa. */
+@Composable
+private fun TimelineTimeGap(height: Float, start: Dp, line: Color, dashed: Boolean) {
+    if (height < 1f) return
+    Box(
+        Modifier.fillMaxWidth().height(height.dp).padding(start = start).clearAndSetSemantics { }.drawBehind {
+            val x = GUTTER.toPx() / 2
+            val stroke = 2.dp.toPx()
+            if (!dashed) { drawLine(line, Offset(x, 0f), Offset(x, size.height), stroke); return@drawBehind }
+            val dash = 3.dp.toPx()
+            var y = 0f
+            while (y < size.height) {
+                drawLine(line, Offset(x, y), Offset(x, minOf(y + dash, size.height)), stroke)
+                y += dash * 2
+            }
+        },
+    )
 }
 
 /** Il tempo libero fra due impegni (idea 7): «2 h libere» piccolo e corsivo, sotto le ore, con la linea che passa. */
