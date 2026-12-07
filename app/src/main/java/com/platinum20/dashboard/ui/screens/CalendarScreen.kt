@@ -548,6 +548,27 @@ fun EventDetailScreen(
                             )
                         }) else DetailRow(Icons.Outlined.Repeat, repeatText)
                     }
+                    // Compleanni e anniversari: l'anno vero si scrive qui, e la riga dice quanti anni (Antonio, 2026-12-07).
+                    if (ownEvent && com.platinum20.dashboard.calendar.EventFacts.isYearly(current.rrule, current.allDay)) {
+                        Sep()
+                        val facts = com.platinum20.dashboard.calendar.EventFacts
+                        val known = facts.knownYear(current.begin, from)
+                        val age = facts.anniversary(current.title, current.rrule, current.begin, from, true, zone)
+                        DetailFieldRow(
+                            "ev-${current.id}-year-${current.begin}", Icons.Outlined.Cake, known?.toString().orEmpty(),
+                            if (facts.isMine(current.title)) "In che anno sei nato" else if (facts.isBirthday(current.title)) "In che anno è nato" else "Da che anno", number = true,
+                            onCommit = { t ->
+                                val year = facts.parseYear(t, LocalDate.now()) ?: return@DetailFieldRow
+                                val before = current.begin
+                                change("Anno $year", undo = {
+                                    CalendarRepository.update(context, current.id, mapOf(android.provider.CalendarContract.Events.DTSTART to before))
+                                }) {
+                                    CalendarRepository.update(context, current.id, mapOf(android.provider.CalendarContract.Events.DTSTART to facts.startInYear(before, year)))
+                                }
+                            },
+                            trailing = age?.let { a -> { Text(a, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+                        )
+                    }
                     Sep()
                     val alarmText = com.platinum20.dashboard.calendar.EventEdits.alarmLine(current.reminders, current.allDay)
                     if (alarmOwn) DetailTapRow(Icons.Outlined.Notifications, alarmText, onClick = {

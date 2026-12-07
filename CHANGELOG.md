@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.744.0
+**Gli anni giusti nei compleanni**
+- Un compleanno o un anniversario salvato senza l'anno non dice più «compie 1 anni»: senza anno non dice niente
+- Nella pagina di un compleanno c'è la riga con la torta: scrivi l'anno vero (es. 1997) e dice «compie 31 anni». Per un anniversario è «Da che anno»
+- Il tuo compleanno («Buon compleanno!» di Google) dice «compi 29 anni», non «compie»
+
 ## 1.743.0
 **Il mese dell'Agenda come un calendario vero**
 - Quando un evento di più giorni finisce, il suo posto si riusa: Natale, Santo Stefano e Capodanno si vedono invece di «+1»
