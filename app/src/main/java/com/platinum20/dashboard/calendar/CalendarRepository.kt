@@ -170,6 +170,9 @@ object CalendarRepository {
             CalendarContract.Events.ACCOUNT_TYPE,
             CalendarContract.Events.ORGANIZER,
             CalendarContract.Events.OWNER_ACCOUNT,
+            CalendarContract.Events.EVENT_COLOR,
+            CalendarContract.Events.EVENT_COLOR_KEY,
+            CalendarContract.Events.ACCOUNT_NAME,
         )
         runCatching {
             context.contentResolver.query(
@@ -196,6 +199,9 @@ object CalendarRepository {
                     accountType = c.getString(12).orEmpty(),
                     organizer = c.getString(13).orEmpty(),
                     owner = c.getString(14).orEmpty(),
+                    eventColor = if (c.isNull(15)) 0 else c.getInt(15),
+                    colorKey = c.getString(16)?.takeIf { it.isNotBlank() },
+                    accountName = c.getString(17).orEmpty(),
                 )
             }
         }.getOrNull()
@@ -350,6 +356,30 @@ object CalendarRepository {
             context.contentResolver.update(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), values, null, null) > 0
         }.getOrDefault(false).also { if (it) CalendarChanges.bump() }
     }
+
+    /** I colori che il calendario dell'evento accetta (tabella Colors); vuota = nessuna chiave, si scrive il colore. */
+    suspend fun eventColors(context: Context, accountName: String, accountType: String): List<EventColors.Choice> = withContext(Dispatchers.IO) {
+        val offered = runCatching {
+            context.contentResolver.query(
+                CalendarContract.Colors.CONTENT_URI,
+                arrayOf(CalendarContract.Colors.COLOR_KEY, CalendarContract.Colors.COLOR),
+                "${CalendarContract.Colors.ACCOUNT_NAME} = ? AND ${CalendarContract.Colors.ACCOUNT_TYPE} = ? AND ${CalendarContract.Colors.COLOR_TYPE} = ?",
+                arrayOf(accountName, accountType, CalendarContract.Colors.TYPE_EVENT.toString()), null,
+            )?.use { c -> buildList { while (c.moveToNext()) c.getString(0)?.let { add(it to c.getInt(1)) } } }
+        }.getOrNull().orEmpty()
+        EventColors.palette(offered, accountType == "com.google")
+    }
+
+    /** Il colore del solo evento ([choice] null = torna quello del calendario). */
+    suspend fun setColor(context: Context, id: Long, choice: EventColors.Choice?): Boolean = update(
+        context, id,
+        when {
+            choice == null -> mapOf(CalendarContract.Events.EVENT_COLOR_KEY to null, CalendarContract.Events.EVENT_COLOR to null)
+            // Con la chiave il calendario scrive da solo il colore giusto (e Google lo sincronizza).
+            choice.key != null -> mapOf(CalendarContract.Events.EVENT_COLOR_KEY to choice.key)
+            else -> mapOf(CalendarContract.Events.EVENT_COLOR_KEY to null, CalendarContract.Events.EVENT_COLOR to choice.argb)
+        },
+    )
 
     /** L'avviso dell'evento: toglie quelli di prima e ne mette uno ([minutes] null = nessuno). */
     suspend fun setAlarm(context: Context, id: Long, minutes: Int?): Boolean = withContext(Dispatchers.IO) {

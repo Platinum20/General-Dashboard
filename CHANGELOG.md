@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.713.0
+## 1.715.0
 **Stesse parole, stessi numeri, stessi tasti ovunque**
 - Le liste vuote dicono «Niente …» e cosa fare (es. «Niente appunti · salvali col +»)
 - Le date dicono il giorno come altrove: «Arriva giovedì», «Consegnato 20 ott», «Scade 3 dic 2027», e in Cerca «venerdì»
@@ -17,6 +17,18 @@
 - Condividendo una nota i link diventano «Titolo (sito)», con gli indirizzi una volta sola in fondo
 - Home: Agenda e Appunti restano anche vuote con la loro frase; la SIM non collegata non occupa posto
 - A ogni versione la pagina dei Pezzi viene fotografata in ogni tema
+
+## 1.714.0
+**Il colore degli eventi si cambia dal pallino**
+
+- Nella pagina di un evento tocchi il pallino colorato davanti al titolo: si apre il fumetto con i colori
+- Scegli un colore e l'evento lo prende ovunque, anche in Google Calendar; ritocchi quello acceso e torna del colore del suo calendario
+- La Guida di Canvas lo spiega nella pagina dell'Agenda
+
+## 1.713.0
+**Le icone delle schede stanno in colonna**
+- Nella scheda di un Da fare e di un evento, le righe Luogo, Scrivi un appunto e Biglietto non trovato hanno l'icona e il testo allineati alle righe sopra
+- Ogni icona è centrata sulla prima riga del suo testo, anche quando il testo va a capo
 
 ## 1.712.0
 **Le card della Home si somigliano, e cambiano ordine con l'ora**
