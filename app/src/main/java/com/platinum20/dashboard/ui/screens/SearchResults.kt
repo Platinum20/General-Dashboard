@@ -89,11 +89,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** Cosa sta a sinistra di un risultato (la riga Canvas, 2026-11-26 punto 6): icona, foto/copertina o ora. */
+/** Cosa sta a sinistra di un risultato (la riga Canvas, 2026-11-26 punto 6): icona o foto/copertina, mai l'orario. */
 internal sealed interface Lead {
     data class Mark(val icon: ImageVector) : Lead
     data class Picture(val url: String, val round: Boolean = false) : Lead
-    data class Clock(val text: String) : Lead
 }
 
 /**
@@ -236,14 +235,16 @@ internal class Finder(
     fun event(day: LocalDate, e: CalendarEvent, query: String, tickets: Set<Long>, score: Int): Found {
         val zone = ZoneId.systemDefault()
         val time = Instant.ofEpochMilli(e.begin).atZone(zone).format(hourFormat)
+        val end = Instant.ofEpochMilli(e.end).atZone(zone).format(hourFormat)
         val line = listOfNotNull(
-            if (e.allDay) longDate(day) else longDate(day) + " · " + time,
+            if (e.allDay) longDate(day) else longDate(day) + " · " + if (e.end > e.begin && end != time) "$time–$end" else time,
             e.location.takeIf { it.isNotBlank() },
             "Biglietto".takeIf { e.eventId in tickets },
         ).joinToString(" · ")
         return Found(
             "e${e.eventId}@${e.begin}", e.title, line,
-            if (e.allDay) Lead.Mark(eventIcon(e)) else Lead.Clock(time),
+            // A sinistra sempre l'icona, mai l'orario (Antonio, 2026-12-07): l'orario sta nella riga sotto.
+            Lead.Mark(eventIcon(e)),
             score, score > 0 && SearchMatch.strong(e.title, query),
             recent = SearchRecents.Opened(e.title, longDate(day), Routes.calendarEvent(e.eventId, e.begin, e.end), if (e.eventId < -1) "shift" else "event"),
             whenMs = e.begin,
@@ -501,9 +502,6 @@ internal fun LeadBox(lead: Lead, sizeDp: Int) {
                 .clip(if (lead.round) CircleShape else shape)
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
         )
-        is Lead.Clock -> Box(Modifier.width(sizeDp.dp), contentAlignment = Alignment.Center) {
-            Text(lead.text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        }
     }
 }
 
