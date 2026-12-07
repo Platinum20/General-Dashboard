@@ -82,7 +82,7 @@ internal fun SpotifyAuthDialog(url: String, onDone: () -> Unit) {
             Column {
                 // Come ogni pagina d'accesso (revisione congrua 28-29): «← Account» e a destra cosa fare, su una riga.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Torna a Account") }
+                    IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Says.backTo("Account")) }
                     Text("Account", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text(
                         "Accedi a Spotify",

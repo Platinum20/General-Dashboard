@@ -238,22 +238,22 @@ class AgendaSegniTest {
     // --- Pacchi ---
 
     @Test fun pacchi() {
-        assertEquals("Amazon · in consegna oggi", parcelStatus(Parcel(1, "Cuffie", "TBA123456789012", expected = today), false, today).line)
-        assertEquals("Amazon · in consegna oggi fra le 14 e le 16",
+        assertEquals("In consegna oggi · Amazon", parcelStatus(Parcel(1, "Cuffie", "TBA123456789012", expected = today), false, today).line)
+        assertEquals("In consegna oggi · Amazon · fra le 14 e le 16",
             parcelStatus(Parcel(1, "Cuffie", "TBA123456789012", expected = today, window = "fra le 14 e le 16"), false, today).line)
-        assertEquals("Codice …4821", parcelStatus(Parcel(2, "Zalando", "BRT000004821", expected = today.plusDays(2)), false, today).line)
+        assertEquals("In viaggio · codice …4821", parcelStatus(Parcel(2, "Zalando", "BRT000004821", expected = today.plusDays(2)), false, today).line)
         // Il corriere già nel nome non si ripete.
-        assertEquals("In ritardo da ieri", parcelStatus(Parcel(3, "Pacco Amazon", "TBA123456789012", expected = today.minusDays(1)), false, today).line)
+        assertEquals("Problema · in ritardo da ieri", parcelStatus(Parcel(3, "Pacco Amazon", "TBA123456789012", expected = today.minusDays(1)), false, today).line)
         val pick = parcelStatus(Parcel(4, "Scarpe", pickup = "Locker Via Roma"), false, today)
         assertEquals("Da ritirare · Locker Via Roma", pick.line)
         assertTrue(pick.urgent)
         assertEquals("Da ritirare", parcelStatus(Parcel(4, "Scarpe", pickup = ""), false, today).line)
         val still = parcelStatus(Parcel(5, "Libro", news = today.minusDays(6)), false, today)
-        assertEquals("Fermo da 6 giorni", still.line)
+        assertEquals("Problema · fermo da 6 giorni", still.line)
         assertTrue(still.urgent)
         // Senza notizie mai (aggiunto a mano) non è fermo.
-        assertEquals("Senza data di arrivo", parcelStatus(Parcel(6, "Libro"), false, today).line)
-        assertEquals("Torna al venditore", parcelStatus(Parcel(7, "Giacca", returning = true, expected = today.plusDays(3)), false, today).line)
+        assertEquals("In viaggio · senza data di arrivo", parcelStatus(Parcel(6, "Libro"), false, today).line)
+        assertEquals("In viaggio · torna al venditore", parcelStatus(Parcel(7, "Giacca", returning = true, expected = today.plusDays(3)), false, today).line)
         assertEquals("Consegnato", parcelStatus(Parcel(8, "Libro", deliveredOn = today.minusDays(1)), true, today).line)
     }
 

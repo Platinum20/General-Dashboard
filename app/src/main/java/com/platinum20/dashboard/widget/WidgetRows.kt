@@ -15,7 +15,7 @@ data class WidgetBrief(val text: String, val urgent: Boolean = false, val action
 /** Le parti di testo dei widget, separate da RemoteViews per poterle provare. */
 object WidgetRows {
     private val LONG_DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)
-    private val HOUR = DateTimeFormatter.ofPattern("HH")
+    private val HOUR = DateTimeFormatter.ofPattern("H")
     private val SHORT_DATE = DateTimeFormatter.ofPattern("EEEE d", Locale.ITALIAN)
 
     /** Sotto la temperatura: "Sereno · 22°/10° · pioggia 40%" (la pioggia solo dal 30%). */

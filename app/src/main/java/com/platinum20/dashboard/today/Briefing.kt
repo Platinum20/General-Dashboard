@@ -54,7 +54,7 @@ data class BriefLine(
  * Niente rete qui dentro: è una funzione pura, facile da provare.
  */
 object Briefing {
-    private val hour = DateTimeFormatter.ofPattern("HH:mm")
+    private val hour = DateTimeFormatter.ofPattern("H:mm")
 
     /** Da quest'ora in poi widget e notifica guardano anche a domani. */
     const val EVENING_HOUR = 18

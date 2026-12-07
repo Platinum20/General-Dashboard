@@ -38,13 +38,13 @@ object LineReminder {
     /** La nota da aprire dalla notifica di un promemoria nato da una riga; null per gli altri. */
     fun noteOf(notes: String): Long? = linkRx.find(notes)?.groupValues?.get(1)?.toLongOrNull()
 
-    /** "stasera alle 19", "domani alle 9", "lun 1 dic alle 15:30": per il fumetto "Te lo ricordo …". */
+    /** "stasera alle 19", "domani alle 9", "lunedì alle 15:30", "1 dic alle 15": per il fumetto "Te lo ricordo …". */
     fun whenText(at: LocalDateTime, today: LocalDate): String {
         val hour = if (at.minute == 0) "${at.hour}" else "%d:%02d".format(at.hour, at.minute)
         val day = when (at.toLocalDate()) {
             today -> if (at.hour >= 18) "stasera" else "oggi"
             today.plusDays(1) -> "domani"
-            else -> at.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.ITALIAN))
+            else -> com.platinum20.dashboard.today.DayWords.day(at.toLocalDate(), today)
         }
         return "$day alle $hour"
     }

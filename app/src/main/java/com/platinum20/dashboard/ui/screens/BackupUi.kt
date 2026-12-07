@@ -58,8 +58,8 @@ internal fun BackupSettings() {
         icon = Icons.Outlined.SaveAlt,
         accent = TileAccent.GREEN,
         title = "Esporta backup",
-        subtitle = "Tutti i dati in un file",
-        value = last?.let { relativeTime(Instant.ofEpochMilli(it)) } ?: "Mai",
+        subtitle = "Tutti i dati in un file · " + (last?.let { "l'ultimo " + relativeTime(Instant.ofEpochMilli(it)) } ?: "mai fatto"),
+        verb = "Esporta",
         onClick = { exportLauncher.launch(Backup.fileName(LocalDate.now())) },
     )
     RowDivider()
@@ -68,7 +68,7 @@ internal fun BackupSettings() {
         accent = TileAccent.NEUTRAL,
         title = "Ripristina da backup",
         subtitle = "Sostituisce i dati di adesso",
-        showChevron = true,
+        verb = "Ripristina",
         onClick = { restoreLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
     )
 

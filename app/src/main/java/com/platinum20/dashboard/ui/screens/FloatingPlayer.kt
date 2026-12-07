@@ -722,7 +722,7 @@ private fun MiniPlayer(now: Playing, onExpand: () -> Unit) {
             ) {
                 if (skips) {
                     IconButton(onClick = { poke++; Playback.previous() }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Filled.SkipPrevious, contentDescription = "Indietro", tint = Color.White)
+                        Icon(Icons.Filled.SkipPrevious, contentDescription = Says.PREVIOUS, tint = Color.White)
                     }
                 }
                 IconButton(
@@ -738,7 +738,7 @@ private fun MiniPlayer(now: Playing, onExpand: () -> Unit) {
                 }
                 if (skips) {
                     IconButton(onClick = { poke++; Playback.next() }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Filled.SkipNext, contentDescription = "Avanti", tint = Color.White)
+                        Icon(Icons.Filled.SkipNext, contentDescription = Says.NEXT, tint = Color.White)
                     }
                 }
             }

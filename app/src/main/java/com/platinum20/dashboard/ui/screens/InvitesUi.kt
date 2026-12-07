@@ -34,8 +34,8 @@ import com.platinum20.dashboard.today.Invite
 import com.platinum20.dashboard.today.Invites
 
 /**
- * In cima a Oggi, sotto il titolo, solo quando c'è qualcosa da sistemare: "● 2 cose da sistemare: turni, agenda ›"
- * in arancione. Il tocco apre il fumetto con le scelte; sistemato tutto, sparisce.
+ * In cima a Oggi, sotto il titolo, solo quando c'è qualcosa da sistemare: la riga di stato «● WindTre è uscito · Rientra».
+ * Il tocco apre il fumetto con le scelte; sistemato tutto, sparisce.
  */
 @Composable
 fun InvitesRow(
@@ -44,58 +44,33 @@ fun InvitesRow(
     onOpenAutoFill: () -> Unit,
     onDismissAutoFill: () -> Unit,
 ) {
-    val line = Invites.line(invites) ?: return
+    val (what, verb) = Invites.status(invites) ?: return
     val context = LocalContext.current
     val inApp = LocalInAppNav.current
     val haptic = rememberHaptic()
-    // Una riga arancione sotto il titolo (1.528, Antonio scelta B): si vede subito, sparisce quando è sistemato.
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val orange = Color(if (dark) TileAccent.ORANGE.dark else TileAccent.ORANGE.light)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .bouncyPress(0.98f)
-            .clickable {
-                haptic(Haptic.TICK)
-                val choices = invites.map { invite ->
-                    when (invite) {
-                        Invite.SHIFTS -> act(BubbleGroup.CAMBIA, Icons.Outlined.Work, "Rientra nei turni", "l'accesso a Creators Pro è scaduto") {
-                            inApp?.openRoute?.invoke(Routes.SHIFTS)
-                        }
-                        Invite.SIM -> act(BubbleGroup.CAMBIA, Icons.Outlined.SimCard, "Rientra in WindTre", "non sono riuscito a rientrare da solo") {
-                            inApp?.openRoute?.invoke(Routes.SIM)
-                        }
-                        Invite.AGENDA -> act(BubbleGroup.CAMBIA, Icons.Outlined.CalendarMonth, "Consenti l'agenda", "gli impegni del telefono qui", onClick = onAllowCalendar)
-                        Invite.AUTOFILL -> act(BubbleGroup.CAMBIA, Icons.Outlined.AutoAwesome, "Attiva Compila da solo", "pacchi e scadenze dalle notifiche", onClick = onOpenAutoFill)
-                    }
+    // La stessa riga di stato delle pagine (revisione congrua 62): pallino arancio, cosa, verbo blu a destra.
+    val open: () -> Unit = {
+        haptic(Haptic.TICK)
+        val choices = invites.map { invite ->
+            when (invite) {
+                Invite.SHIFTS -> act(BubbleGroup.CAMBIA, Icons.Outlined.Work, "Rientra nei turni", "l'accesso a Creators Pro è scaduto") {
+                    inApp?.openRoute?.invoke(Routes.SHIFTS)
                 }
-                // "Non ora" toglie solo gli inviti: un accesso scaduto resta finché non rientri.
-                val later = if (Invite.AGENDA in invites || Invite.AUTOFILL in invites) {
-                    listOf(act(BubbleGroup.METTI, Icons.Outlined.Snooze, "Non ora", "le ritrovi nelle Impostazioni") {
-                        if (Invite.AGENDA in invites) hideAgenda(context)
-                        if (Invite.AUTOFILL in invites) onDismissAutoFill()
-                    })
-                } else emptyList()
-                ActionBubble.show(BubbleHead("Da sistemare", if (invites.size == 1) "1 cosa" else "${invites.size} cose"), *(choices + later).toTypedArray())
+                Invite.SIM -> act(BubbleGroup.CAMBIA, Icons.Outlined.SimCard, "Rientra in WindTre", "non sono riuscito a rientrare da solo") {
+                    inApp?.openRoute?.invoke(Routes.SIM)
+                }
+                Invite.AGENDA -> act(BubbleGroup.CAMBIA, Icons.Outlined.CalendarMonth, "Consenti l'agenda", "gli impegni del telefono qui", onClick = onAllowCalendar)
+                Invite.AUTOFILL -> act(BubbleGroup.CAMBIA, Icons.Outlined.AutoAwesome, "Attiva Compila da solo", "pacchi e scadenze dalle notifiche", onClick = onOpenAutoFill)
             }
-            .padding(horizontal = 4.dp, vertical = 2.dp),
-    ) {
-        Box(Modifier.size(8.dp).background(orange, CircleShape))
-        Spacer(Modifier.width(10.dp))
-        Text(
-            line,
-            style = MaterialTheme.typography.bodyMedium,
-            color = orange,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Icon(
-            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            contentDescription = null,
-            tint = orange,
-            modifier = Modifier.size(18.dp),
-        )
+        }
+        // "Non ora" toglie solo gli inviti: un accesso scaduto resta finché non rientri.
+        val later = if (Invite.AGENDA in invites || Invite.AUTOFILL in invites) {
+            listOf(act(BubbleGroup.METTI, Icons.Outlined.Snooze, "Non ora", "le ritrovi nelle Impostazioni") {
+                if (Invite.AGENDA in invites) hideAgenda(context)
+                if (Invite.AUTOFILL in invites) onDismissAutoFill()
+            })
+        } else emptyList()
+        ActionBubble.show(BubbleHead("Da sistemare", if (invites.size == 1) "1 cosa" else "${invites.size} cose"), *(choices + later).toTypedArray())
     }
+    StatusRow(what, warn = true, action = verb, onAction = open, start = 4.dp, onClick = open)
 }

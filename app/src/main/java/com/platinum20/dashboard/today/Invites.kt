@@ -42,4 +42,19 @@ object Invites {
         )
         return parts.joinToString(" · ").replaceFirstChar { it.uppercase() }
     }
+
+    /**
+     * La riga di stato della Home (revisione congrua 62): cosa succede + il verbo blu a destra. Una cosa sola dice il suo
+     * verbo («WindTre è uscito · Rientra»); più cose «2 cose da sistemare · Sistema». Null se non c'è niente.
+     */
+    fun status(invites: List<Invite>): Pair<String, String>? = when {
+        invites.isEmpty() -> null
+        invites.size > 1 -> "${invites.size} cose da sistemare" to "Sistema"
+        else -> when (invites.single()) {
+            Invite.SHIFTS -> "Creators Pro è uscito" to "Rientra"
+            Invite.SIM -> "WindTre è uscito" to "Rientra"
+            Invite.AGENDA -> "L'agenda del telefono non è qui" to "Consenti"
+            Invite.AUTOFILL -> "Compila da solo è spento" to "Attiva"
+        }
+    }
 }

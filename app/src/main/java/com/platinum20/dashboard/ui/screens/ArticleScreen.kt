@@ -146,28 +146,8 @@ fun ArticleScreen(
 
 @Composable
 private fun ArticleError(onRetry: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            Icons.Outlined.CloudOff,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(48.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            "Impossibile caricare l'articolo.",
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(16.dp))
-        CanvasButton("Riprova", onRetry, primary = true)
-    }
+    // La riga di stato di tutta l'app, in cima (revisione congrua 19).
+    Column(Modifier.fillMaxSize().padding(top = 8.dp)) { StatusRow("L'articolo non si è caricato", warn = true, action = "Riprova", onAction = onRetry) }
 }
 
 @SuppressLint("SetJavaScriptEnabled")

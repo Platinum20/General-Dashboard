@@ -165,7 +165,7 @@ object YtSync {
             setStatus(
                 p,
                 result.fold(
-                    onSuccess = { "Sincronizzato con YouTube alle " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")) },
+                    onSuccess = { "Sincronizzato con YouTube alle " + LocalTime.now().format(DateTimeFormatter.ofPattern("H:mm")) },
                     onFailure = { e -> if (e is YouTubeWeb.NotLoggedIn) "Collega YouTube per sincronizzare" else "Sincronizzazione non riuscita, riprovo" },
                 ),
             )

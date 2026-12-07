@@ -100,7 +100,7 @@ class DettagliV2Test {
         // Ogni cosa una volta: il punto di ritiro nella riga, "Da ritirare" nella data, lo stato senza ripeterli.
         assertEquals("Locker Via Roma", shoes.lines.first { it.kind == LineKind.PLACE }.text)
         assertEquals("Da ritirare", shoes.lines.first { it.kind == LineKind.WHEN }.text)
-        assertEquals("DHL · al punto di ritiro", shoes.lines.first { it.kind == LineKind.STATUS }.text)
+        assertEquals("Da ritirare · DHL", shoes.lines.first { it.kind == LineKind.STATUS }.text)
         val phones = itemDetail(data, ItemKind.PARCEL, 2, now)!!
         assertTrue(phones.lines.first { it.kind == LineKind.WHEN }.text.endsWith(", fra le 14 e le 16"))
         assertFalse(phones.lines.first { it.kind == LineKind.STATUS }.text.contains("14"))

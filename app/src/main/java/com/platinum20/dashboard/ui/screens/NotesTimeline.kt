@@ -368,7 +368,7 @@ internal fun tripStops(
 ): TripStops? {
     if (event.allDay || event.end <= event.begin) return null
     val trip = event.trip
-    val hour = DateTimeFormatter.ofPattern("HH:mm")
+    val hour = DateTimeFormatter.ofPattern("H:mm")
     val from = Instant.ofEpochMilli(event.begin).atZone(zone)
     val to = Instant.ofEpochMilli(event.end).atZone(zone)
     val endDay = to.toLocalDate().takeIf { it != from.toLocalDate() }
@@ -523,7 +523,7 @@ internal fun timelineEntries(
         today,
     )
     var weekPrevious: LocalDate? = null
-    val hour = DateTimeFormatter.ofPattern("HH:mm")
+    val hour = DateTimeFormatter.ofPattern("H:mm")
     fun Long.time() = Instant.ofEpochMilli(this).atZone(zone).format(hour)
     // Il mese si confronta con la riga prima; da adesso in poi con oggi, così sotto "OGGI" non si ripete il mese.
     var monthPrevious: LocalDate? = null
@@ -708,26 +708,20 @@ internal const val PARCEL_STILL_DAYS = 5L
 internal fun parcelStatus(p: com.platinum20.dashboard.notes.Parcel, past: Boolean, today: LocalDate): ParcelStatus {
     val carrier = p.carrier.takeIf { it != com.platinum20.dashboard.notes.Carrier.OTHER }?.label
         ?.takeIf { !p.title.contains(it, ignoreCase = true) }
-    fun line(text: String, urgent: Boolean = false) =
-        ParcelStatus((listOfNotNull(carrier, text).joinToString(" · ")).replaceFirstChar { it.uppercase() }, urgent)
     val late = p.expected?.takeIf { it.isBefore(today) }?.let { java.time.temporal.ChronoUnit.DAYS.between(it, today) }
     val still = p.news?.let { java.time.temporal.ChronoUnit.DAYS.between(it, today) }?.takeIf { it >= PARCEL_STILL_DAYS && p.expected == null }
+    val word = com.platinum20.dashboard.notes.ParcelWord.of(p, past, today)
+    // Prima una delle cinque parole fisse (revisione congrua 45), poi il dettaglio.
+    fun say(vararg rest: String?, urgent: Boolean = false) = ParcelStatus((listOf(word.label) + rest.filterNotNull().filter { it.isNotEmpty() }).joinToString(" · "), urgent)
     return when {
-        past -> line("consegnato")
-        p.pickup != null -> ParcelStatus(listOf("Da ritirare", p.pickup).filter { it.isNotEmpty() }.joinToString(" · "), urgent = true)
-        late != null -> line(if (late == 1L) "in ritardo da ieri" else "in ritardo da $late giorni", urgent = true)
-        still != null -> line("fermo da $still giorni", urgent = true)
-        p.returning -> line("torna al venditore")
-        p.expected == today -> when {
-            p.window != null -> line("in consegna oggi ${p.window}")
-            carrier != null -> line("in consegna oggi")
-            p.code.length >= 4 -> line("codice …" + p.code.takeLast(4))
-            else -> ParcelStatus(null)
-        }
-        p.expected == null -> line("senza data di arrivo")
-        p.window != null -> line(p.window)
-        p.code.length >= 4 -> line("codice …" + p.code.takeLast(4))
-        else -> ParcelStatus(carrier)
+        past -> say()
+        p.pickup != null -> say(p.pickup, urgent = true)
+        late != null -> say(if (late == 1L) "in ritardo da ieri" else "in ritardo da $late giorni", urgent = true)
+        still != null -> say("fermo da $still giorni", urgent = true)
+        p.returning -> say(carrier, "torna al venditore")
+        p.expected == today -> say(carrier, p.window)
+        p.expected == null -> say(carrier, "senza data di arrivo")
+        else -> say(carrier, p.window ?: if (carrier == null && p.code.length >= 4) "codice …" + p.code.takeLast(4) else null)
     }
 }
 
@@ -918,7 +912,7 @@ internal data class LooseItem(
  */
 internal fun todoWhen(dueAt: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
     val at = Instant.ofEpochMilli(dueAt).atZone(zone)
-    return com.platinum20.dashboard.today.Upcoming.dayLabel(at.toLocalDate(), today) + " alle " + at.format(DateTimeFormatter.ofPattern("HH:mm"))
+    return com.platinum20.dashboard.today.Upcoming.dayLabel(at.toLocalDate(), today) + " alle " + at.format(DateTimeFormatter.ofPattern("H:mm"))
 }
 
 /** La riga sotto una cosa da fare in Da fare: il testo e se va in arancio. */

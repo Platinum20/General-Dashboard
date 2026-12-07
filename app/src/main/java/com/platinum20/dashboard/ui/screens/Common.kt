@@ -1135,12 +1135,9 @@ fun ProvidePlusAction(action: (() -> Unit)?) {
     }
 }
 
-private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-private val dayFormatter = DateTimeFormatter.ofPattern("d MMM", java.util.Locale.ITALIAN)
-private val yearFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.ITALIAN)
-private val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", java.util.Locale.ITALIAN)
+private val timeFormatter = DateTimeFormatter.ofPattern("H:mm")
 
-/** Tempo trascorso a parole: "5 min fa", "3 h fa", poi "ieri 14:30", "lun 9:15", "12 ott". */
+/** Tempo trascorso a parole: "5 min fa", "3 h fa", poi "ieri 14:30", "lunedì 9:15", "12 ott" (regola di [DayWords]). */
 fun relativeTime(instant: Instant): String {
     val minutes = Duration.between(instant, Instant.now()).toMinutes()
     if (minutes < 1) return "adesso"
@@ -1151,9 +1148,8 @@ fun relativeTime(instant: Instant): String {
     return when {
         minutes < 24 * 60 && days == 0L -> "${minutes / 60} h fa"
         days == 1L -> "ieri " + timeFormatter.format(then)
-        days in 2..6 -> weekdayFormatter.format(then) + " " + timeFormatter.format(then)
-        then.year == java.time.LocalDate.now(zone).year -> dayFormatter.format(then)
-        else -> yearFormatter.format(then)
+        days in 2..6 -> com.platinum20.dashboard.today.DayWords.day(then.toLocalDate(), java.time.LocalDate.now(zone)) + " " + timeFormatter.format(then)
+        else -> com.platinum20.dashboard.today.DayWords.short(then.toLocalDate(), java.time.LocalDate.now(zone))
     }
 }
 

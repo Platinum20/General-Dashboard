@@ -59,7 +59,7 @@ object BriefActions {
             BriefAction.PARCEL_ARRIVED -> {
                 val parcel = data.parcels.firstOrNull { it.id == id && !it.delivered } ?: return null
                 NotesStore.toggleDelivered(id)
-                BriefUndo("Arrivato: ${parcel.title}") { NotesStore.toggleDelivered(id) }
+                BriefUndo("Consegnato: ${parcel.title}") { NotesStore.toggleDelivered(id) }
             }
             BriefAction.HABIT_DONE -> {
                 val habit = data.habits.firstOrNull { it.id == id && !it.isDone(today) } ?: return null
@@ -72,7 +72,7 @@ object BriefActions {
 
     fun label(action: BriefAction): String = when (action) {
         BriefAction.TASK_DONE -> "Segna fatto"
-        BriefAction.PARCEL_ARRIVED -> "Arrivato"
+        BriefAction.PARCEL_ARRIVED -> "Consegnato"
         BriefAction.HABIT_DONE -> "Abitudine fatta"
         BriefAction.HABITS -> "Spunta le abitudini"
     }
@@ -139,7 +139,7 @@ internal fun showHabits(habits: List<Habit>, today: java.time.LocalDate, open: (
                 title = h.title,
                 detail = when {
                     done -> "fatta oggi" + (flame?.let { " · $it di fila" } ?: "")
-                    flame != null -> "$flame giorni di fila"
+                    flame != null -> "$flame di fila"
                     else -> "manca oggi"
                 },
                 group = BubbleGroup.SEGNA,

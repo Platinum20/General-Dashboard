@@ -171,7 +171,7 @@ fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: android
         IconButton(onClick = onBack) {
             Icon(
                 icon ?: Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = back?.let { "Torna a $it" } ?: "Indietro",
+                contentDescription = Says.backTo(back),
                 // Fuori da una TopAppBar il colore del contenuto è nero anche col tema scuro: la freccia usa l'inchiostro del tema.
                 tint = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint,
             )

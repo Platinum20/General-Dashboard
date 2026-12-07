@@ -106,7 +106,7 @@ class NotesUiLogicTest {
         assertEquals(listOf("Scaduti", "Domani", null, "Sab 31"), entries.map { it.dayLabel })
         assertEquals(listOf("Bolletta", "Dentista", "Spesa", "Treno"), entries.map { it.text })
         // L'ora sulla riga sotto il nome; lo scaduto no.
-        assertEquals(listOf(null, "09:30", "18:00", "07:00"), entries.map { it.time })
+        assertEquals(listOf(null, "9:30", "18:00", "7:00"), entries.map { it.time })
         assertEquals(listOf(true, false, false, false), entries.map { it.late })
         // Tutto in ottobre: nessun segno del mese.
         assertEquals(true, entries.all { it.month == null })

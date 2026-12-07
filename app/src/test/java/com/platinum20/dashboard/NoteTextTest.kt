@@ -29,7 +29,7 @@ class NoteTextTest {
         val now = at(4, 12, 0)
         assertEquals("Scritta oggi, 10:05", NoteText.moment(at(4, 10, 5), at(4, 10, 5), now, zone))
         assertEquals("Modificata oggi, 11:20", NoteText.moment(at(4, 10, 5), at(4, 11, 20), now, zone))
-        assertEquals("Modificata oggi, 08:30", NoteText.moment(at(3, 9, 0), at(4, 8, 30), now, zone))
+        assertEquals("Modificata oggi, 8:30", NoteText.moment(at(3, 9, 0), at(4, 8, 30), now, zone))
         assertEquals("Scritta 1 nov, 18:45", NoteText.moment(at(1, 18, 45), at(1, 18, 45), now, zone))
     }
 }

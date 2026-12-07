@@ -512,7 +512,7 @@ fun MailScreen(id: String, onBack: () -> Unit) {
     }
 }
 
-/** "Oggi 10:40", "Ieri 18:02", "Martedì 10:40", "3 novembre": quando è arrivata, sopra il titolo. Pura. */
+/** "Oggi 10:40", "Ieri 18:02", "Martedì 10:40", "3 nov": quando è arrivata, sopra il titolo. Pura. */
 internal fun mailMoment(at: java.time.LocalDateTime, now: java.time.LocalDateTime): String {
     val days = java.time.temporal.ChronoUnit.DAYS.between(at.toLocalDate(), now.toLocalDate())
     val time = at.format(java.time.format.DateTimeFormatter.ofPattern("H:mm"))
@@ -520,6 +520,6 @@ internal fun mailMoment(at: java.time.LocalDateTime, now: java.time.LocalDateTim
         days == 0L -> "Oggi $time"
         days == 1L -> "Ieri $time"
         days in 2..6 -> at.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", java.util.Locale.ITALIAN)).replaceFirstChar { it.uppercase() } + " " + time
-        else -> at.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.ITALIAN))
+        else -> com.platinum20.dashboard.today.DayWords.short(at.toLocalDate(), now.toLocalDate())
     }
 }

@@ -889,6 +889,8 @@ internal fun SettingsItem(
     onLongClick: (() -> Unit)? = null,
     /** Il sottotitolo in arancione: qui c'è qualcosa da sistemare. */
     attention: Boolean = false,
+    /** La riga fa una cosa (esporta, dimentica): il verbo blu a destra, quarta regola delle righe (revisione congrua 59). */
+    verb: String? = null,
 ) {
     // La riga Canvas (revisione congrua 8 e 59): stesse misure di tutte le altre righe dell'app. Un valore che si
     // tocca per cambiarlo ha la freccia accanto, come una riga che apre una pagina: si vede che si tocca.
@@ -899,9 +901,10 @@ internal fun SettingsItem(
         subtitleColor = if (attention) Urgent.current else androidx.compose.ui.graphics.Color.Unspecified,
         modifier = if (onClick != null || onLongClick != null) Modifier.bouncyPress(0.98f) else Modifier,
         lead = { IconTile(icon, accent, size = 36.dp, iconSize = RowSpec.ICON - 2.dp) },
-        trailing = if (value == null && trailing == null && !showChevron) null else {
+        trailing = if (value == null && trailing == null && !showChevron && verb == null) null else {
             {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (verb != null) Text(verb, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1)
                     if (value != null) Text(
                         value,
                         style = MaterialTheme.typography.bodyMedium,
@@ -974,15 +977,11 @@ private fun MorningSettings() {
             icon = Icons.Outlined.NotificationsActive,
             accent = TileAccent.ORANGE,
             title = "Notifica del mattino",
-            subtitle = if (morning.enabled) "Meteo, impegni e notizie" else "Spenta",
+            subtitle = if (morning.enabled) "Alle ${morning.timeLabel} · meteo, impegni e notizie" else "Spenta",
             onClick = toggle,
             onLongClick = actions,
-            trailing = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (morning.enabled) TextButton(onClick = { pickTime = true }) { Text(morning.timeLabel) }
-                    CanvasSwitch(checked = morning.enabled, onCheckedChange = hapticToggle { toggle() })
-                }
-            },
+            // Accendi/spegni = interruttore e basta (revisione congrua 59): l'ora sta nella riga sotto, si cambia tenendo premuto.
+            trailing = { CanvasSwitch(checked = morning.enabled, onCheckedChange = hapticToggle { toggle() }) },
         )
     }
 

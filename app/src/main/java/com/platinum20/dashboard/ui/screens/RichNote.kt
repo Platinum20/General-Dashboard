@@ -1639,9 +1639,9 @@ internal fun smartActions(
     }
 }
 
-/** "ven 28 nov, 15:00" per il tasto Calendario della barra; a mezzanotte solo il giorno. */
+/** "venerdì, 15:00" o "28 nov, 15:00" per il tasto Calendario della barra; a mezzanotte solo il giorno. */
 internal fun dueLabel(due: java.time.LocalDateTime): String {
-    val day = due.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.ITALIAN))
+    val day = com.platinum20.dashboard.today.DayWords.day(due.toLocalDate(), java.time.LocalDate.now())
     return if (due.toLocalTime() == java.time.LocalTime.MIDNIGHT) day else "$day, %d:%02d".format(due.hour, due.minute)
 }
 

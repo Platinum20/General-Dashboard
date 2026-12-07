@@ -46,7 +46,7 @@ class UpcomingTest {
             listOf("Arriva: Cuffie", "Bolletta", "Treno", "Compleanno Marta", "Vacanza"),
             items.map { it.text },
         )
-        assertEquals("08:00", items[1].time)
+        assertEquals("8:00", items[1].time)
         assertEquals(null, items[0].time)
     }
 

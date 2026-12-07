@@ -698,7 +698,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                 ) {
                     // Col nome della pagina dove si torna; mentre si cerca nella nota la casella prende il posto.
                     if (finding != null) IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Says.BACK)
                     }
                     finding?.let { query ->
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)) {
@@ -1231,7 +1231,7 @@ private fun PhotoViewer(
                 .padding(start = 4.dp, end = 24.dp, top = 4.dp),
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Chiudi", tint = Color.White)
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Says.BACK, tint = Color.White)
             }
             Spacer(Modifier.weight(1f))
             Text("${page + 1} di ${photos.size}", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f))

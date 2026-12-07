@@ -733,10 +733,8 @@ private fun NewsCard(
                             )
                         }
                     }
-                    state.error != null -> Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text(state.error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        CanvasButton("Riprova", onClick = state.retry, modifier = Modifier.padding(top = 8.dp))
-                    }
+                    // Errore = la riga di stato di tutta l'app (revisione congrua 19).
+                    state.error != null -> StatusRow(state.error, warn = true, action = "Riprova", onAction = state.retry)
                     // Mentre raccoglie: tre righe grigie al posto delle storie, così la card non si allunga dopo.
                     else -> Column(
                         Modifier.semantics(mergeDescendants = true) { contentDescription = "Raccolgo le notizie" },

@@ -101,17 +101,11 @@ internal fun taskLines(t: TaskItem, now: LocalDateTime, zone: ZoneId = ZoneId.sy
 
 private val hourFormat = DateTimeFormatter.ofPattern("H:mm")
 
-/** La riga piccola sopra la data nella pagina di un pacco: «Amazon · in viaggio», «In ritardo da 2 giorni», «Reso». */
+/** La riga piccola sopra la data nella pagina di un pacco: «In viaggio · Amazon», «Problema · in ritardo da 2 giorni», «Consegnato». */
 internal fun parcelPageStatus(p: com.platinum20.dashboard.notes.Parcel, today: LocalDate): String {
-    if (p.delivered) return "Arrivato"
     val carrier = p.carrier.takeIf { it != com.platinum20.dashboard.notes.Carrier.OTHER }?.label
-    parcelStatus(p.copy(window = null, pickup = null), past = false, today = today).takeIf { it.urgent }?.line?.let { return it }
-    val state = when {
-        p.pickup != null -> "al punto di ritiro"
-        p.returning -> "reso in viaggio"
-        else -> "in viaggio"
-    }
-    return listOfNotNull(carrier, state).joinToString(" · ").replaceFirstChar { it.uppercase() }
+    parcelStatus(p.copy(window = null, pickup = null), past = p.delivered, today = today).takeIf { it.urgent }?.line?.let { return it }
+    return (listOf(com.platinum20.dashboard.notes.ParcelWord.of(p, p.delivered, today).label) + listOfNotNull(carrier.takeIf { !p.delivered }, "reso".takeIf { p.returning && !p.delivered })).joinToString(" · ")
 }
 
 /** Le righe della scheda per ogni tipo; null se la cosa non c'è più. Pura, per i test. */
@@ -126,7 +120,7 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                     DetailLine(
                         LineKind.WHEN,
                         when {
-                            p.deliveredOn != null -> "Arrivato il " + p.deliveredOn.format(shortDate)
+                            p.deliveredOn != null -> "Consegnato il " + p.deliveredOn.format(shortDate)
                             p.pickup != null -> "Da ritirare"
                             // Il reso "torna", il pacco "arriva"; con la fascia della notifica (idea 23).
                             p.expected != null -> (if (p.returning) "Torna " else "Arriva ") +
@@ -148,7 +142,7 @@ fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = L
                 h.title,
                 listOf(
                     DetailLine(LineKind.REPEAT, if (h.weekly) "${h.perWeek} volte a settimana" else "Ogni giorno"),
-                    DetailLine(LineKind.WHEN, h.remindAt?.let { "Avviso alle " + it.format(DateTimeFormatter.ofPattern("HH:mm")) } ?: "Nessun avviso"),
+                    DetailLine(LineKind.WHEN, h.remindAt?.let { "Avviso alle " + it.format(DateTimeFormatter.ofPattern("H:mm")) } ?: "Nessun avviso"),
                     DetailLine(LineKind.STATUS, h.statusLine(now).text + HabitReminder.suffix(h)),
                 ),
             )

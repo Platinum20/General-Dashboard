@@ -32,10 +32,10 @@ class AgendaRevisioneTest {
 
     @Test fun parcelStatusOnTheLineBelow() {
         assertEquals("Consegnato", parcelLine(Parcel(1, "Decathlon", deliveredOn = today.minusDays(3)), past = true, today = today))
-        assertEquals("In ritardo da ieri", parcelLine(Parcel(2, "Amazon", expected = today.minusDays(1)), past = false, today = today))
-        assertEquals("In ritardo da 3 giorni", parcelLine(Parcel(3, "Amazon", expected = today.minusDays(3)), past = false, today = today))
-        assertNull(parcelLine(Parcel(4, "Zalando", expected = today), past = false, today = today))
-        assertEquals("Senza data di arrivo", parcelLine(Parcel(5, "eBay"), past = false, today = today))
+        assertEquals("Problema · in ritardo da ieri", parcelLine(Parcel(2, "Amazon", expected = today.minusDays(1)), past = false, today = today))
+        assertEquals("Problema · in ritardo da 3 giorni", parcelLine(Parcel(3, "Amazon", expected = today.minusDays(3)), past = false, today = today))
+        assertEquals("In consegna oggi", parcelLine(Parcel(4, "Zalando", expected = today), past = false, today = today))
+        assertEquals("In viaggio · senza data di arrivo", parcelLine(Parcel(5, "eBay"), past = false, today = today))
     }
 
     @Test fun lateParcelIsOrange() {
@@ -68,7 +68,7 @@ class AgendaRevisioneTest {
             parcels = emptyList(), events = emptyList(), now = now, zone = zone,
         )
         val row = timelineEntries(past, today, zone).map { it.first }.single { it.text == "Bolletta" }
-        assertEquals("09:00", row.time)
+        assertEquals("9:00", row.time)
         assertTrue(row.done)
     }
 
@@ -90,11 +90,11 @@ class AgendaRevisioneTest {
         val bill = TaskItem(12, "Bolletta", dueAt = ms(today.minusDays(1).atTime(9, 0)))
         val days = dueDays(listOf(bill), emptyList(), emptyList(), now = now, zone = zone, withToday = true)
         val item = looseItems(days, emptyList(), today).single()
-        assertEquals("Ieri alle 09:00", item.line)
+        assertEquals("Ieri alle 9:00", item.line)
         assertTrue(item.urgent)
         // E nel passato dell'Agenda non c'è più.
         assertTrue(pastDays(listOf(bill), emptyList(), emptyList(), now = now, zone = zone, withToday = true).withoutLoose().isEmpty())
     }
 
-    @Test fun whenLine() = assertEquals("Domani alle 07:05", todoWhen(ms(today.plusDays(1).atTime(7, 5)), today, zone))
+    @Test fun whenLine() = assertEquals("Domani alle 7:05", todoWhen(ms(today.plusDays(1).atTime(7, 5)), today, zone))
 }

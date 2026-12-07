@@ -150,7 +150,7 @@ fun ShiftsLoginScreen(onClose: () -> Unit) {
             Column {
                 TopAppBar(
                     title = { Text("Accedi a Creators Pro") },
-                    navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = "Chiudi") } },
+                    navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = Says.CLOSE) } },
                     actions = {
                         // Con la timeline aperta: prende anche il testo della pagina e manda tutto, per sistemare la lettura.
                         IconButton(onClick = {

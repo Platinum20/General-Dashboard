@@ -139,7 +139,7 @@ internal fun recentIcon(kind: String): ImageVector = when (kind) {
     else -> Icons.Outlined.Event
 }
 
-private val hourFormat = DateTimeFormatter.ofPattern("HH:mm")
+private val hourFormat = DateTimeFormatter.ofPattern("H:mm")
 
 /**
  * Chi costruisce i risultati: le fonti sul telefono (note, calendario, posta, documenti, impostazioni, la tua
@@ -207,7 +207,7 @@ internal class Finder(
                 SearchKind.PARCEL -> {
                     val p = data.parcels.firstOrNull { it.id == hit.id } ?: return@mapNotNull null
                     Found(
-                        "p${p.id}", p.title, if (p.delivered) "Arrivato" else p.code.ifEmpty { "In arrivo" },
+                        "p${p.id}", p.title, com.platinum20.dashboard.notes.ParcelWord.of(p, p.delivered, java.time.LocalDate.now()).label + (p.code.takeIf { it.isNotEmpty() && !p.delivered }?.let { " · $it" } ?: ""),
                         Lead.Mark(Icons.Outlined.LocalShipping), hit.score, strong,
                         recent = SearchRecents.Opened(p.title, "Pacco", Routes.noteItem(ItemKind.PARCEL, p.id), "parcel"),
                         onLong = { rowActions(DueRow("p${p.id}", null, 0L, parcel = p)) },
