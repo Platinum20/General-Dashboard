@@ -19,7 +19,7 @@ internal object PickerDays {
     private val weekday = DateTimeFormatter.ofPattern("EEE d", Locale.ITALIAN)
     private val dayMonth = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN)
     private val dayMonthYear = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ITALIAN)
-    private val time = DateTimeFormatter.ofPattern("H:mm")
+    private val time = DateTimeFormatter.ofPattern("HH:mm")
 
     fun days(today: LocalDate): List<LocalDate> = (0 until CHIP_DAYS).map { today.plusDays(it.toLong()) }
 

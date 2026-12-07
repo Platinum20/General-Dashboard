@@ -271,7 +271,7 @@ fun HomeScreen(
     val jottings = remember(loose) { loose.jottings() }
     // Una card compare solo se ha qualcosa da dire.
     // Media, Musica e Video sono una card sola (revisione congrua 36 A): sta dove era la prima delle tre.
-    val cards = mediaMerged(layout.visibleAt(minute.hour)).filter { card ->
+    val cards = mediaMerged(layout.visible).filter { card ->
         when (card) {
             // Senza permesso l'agenda non occupa la cima: l'invito sta in fondo (InvitesRow).
             HomeCard.RESUME -> true

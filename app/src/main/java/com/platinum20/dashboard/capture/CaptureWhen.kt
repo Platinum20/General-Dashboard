@@ -40,7 +40,7 @@ internal object CaptureWhen {
     fun hours(day: LocalDate, now: LocalDateTime): List<LocalTime> =
         HOURS.map { LocalTime.of(it, 0) }.filter { day != now.toLocalDate() || it.isAfter(now.toLocalTime()) }
 
-    fun hourLabel(time: LocalTime): String = "%d:%02d".format(time.hour, time.minute)
+    fun hourLabel(time: LocalTime): String = "%02d:%02d".format(time.hour, time.minute)
 
     /** L'evento: [time] null = tutto il giorno; se no dura un'ora come quelli scritti a parole. */
     fun draft(text: String, day: LocalDate, time: LocalTime?): QuickEventDraft {

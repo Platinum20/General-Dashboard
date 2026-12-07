@@ -247,7 +247,7 @@ private fun HeroRainLine(alert: String) {
 internal fun weatherDetails(forecast: Forecast): List<WeatherDetail> {
     val c = forecast.current
     val today = forecast.today
-    val time = DateTimeFormatter.ofPattern("H:mm")
+    val time = DateTimeFormatter.ofPattern("HH:mm")
     return listOfNotNull(
         WeatherDetail("Umidità", "${c.humidity}%", WeatherText.humidity(c.humidity)),
         WeatherDetail("Vento", "${c.windSpeed.roundToInt()} km/h", WeatherText.wind(c.windSpeed, c.windDirection)),

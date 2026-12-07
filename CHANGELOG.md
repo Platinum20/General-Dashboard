@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.727.0
+**Le ore con lo zero e le card nel tuo ordine**
+- Le ore tornano con lo zero davanti in tutta l'app e nei widget: «09:30», «07:00»
+- Le card della Home restano sempre nell'ordine che hai scelto, a ogni ora del giorno (niente più riordino la mattina e la sera)
+- Guida aggiornata
+
 ## 1.726.0
 **Un colore anche alle note in Agenda**
 - Tenendo premuta una nota, nel fumetto c'è la fila dei colori: il colore scelto si vede sulla sua riga in Agenda

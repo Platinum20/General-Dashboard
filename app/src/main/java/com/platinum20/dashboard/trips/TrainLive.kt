@@ -268,7 +268,7 @@ object TrainLive {
 
     fun shiftMs(s: TrainStatus?): Long = shiftMinutes(s) * 60_000L
 
-    private val clock = java.time.format.DateTimeFormatter.ofPattern("H:mm")
+    private val clock = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
 
     /**
      * La riga dell'ultima lettura sulla pagina del viaggio (regola 4): "Ultimo rilevamento 14:44" se fresca,

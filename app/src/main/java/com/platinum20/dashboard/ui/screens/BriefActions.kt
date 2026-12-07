@@ -139,7 +139,7 @@ internal fun showHabits(habits: List<Habit>, today: java.time.LocalDate, open: (
                 title = h.title,
                 // L'ora del promemoria nella riga sotto: a sinistra sempre l'icona (Antonio, 2026-12-07).
                 detail = listOfNotNull(
-                    h.remindAt?.let { "%d:%02d".format(it.hour, it.minute) },
+                    h.remindAt?.let { "%02d:%02d".format(it.hour, it.minute) },
                     when {
                         done -> "fatta oggi" + (flame?.let { " · $it di fila" } ?: "")
                         flame != null -> "$flame di fila"

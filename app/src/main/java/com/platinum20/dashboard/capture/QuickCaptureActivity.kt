@@ -364,7 +364,7 @@ internal fun CaptureKindTag(mode: CaptureMode) {
 internal const val AUTO_HINT = "Scrivi, Canvas capisce cos'è"
 
 private val eventDay = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN)
-private val eventHour = DateTimeFormatter.ofPattern("H:mm")
+private val eventHour = DateTimeFormatter.ofPattern("HH:mm")
 
 /** "Ven 24 ott 20:00–21:00", oppure "Sab 25 ott · tutto il giorno". */
 internal fun eventLine(e: QuickEventDraft): String {

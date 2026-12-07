@@ -282,7 +282,7 @@ internal fun DueBadge(big: String, small: String?, error: Boolean = false, muted
     }
 }
 
-private val clock = DateTimeFormatter.ofPattern("H:mm")
+private val clock = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Un evento del calendario fra le cose con scadenza: si tocca per la sua scheda. */
 @Composable
@@ -377,7 +377,7 @@ internal fun tripStops(
 ): TripStops? {
     if (event.allDay || event.end <= event.begin) return null
     val trip = event.trip
-    val hour = DateTimeFormatter.ofPattern("H:mm")
+    val hour = DateTimeFormatter.ofPattern("HH:mm")
     val from = Instant.ofEpochMilli(event.begin).atZone(zone)
     val to = Instant.ofEpochMilli(event.end).atZone(zone)
     val endDay = to.toLocalDate().takeIf { it != from.toLocalDate() }
@@ -534,7 +534,7 @@ internal fun timelineEntries(
         today,
     )
     var weekPrevious: LocalDate? = null
-    val hour = DateTimeFormatter.ofPattern("H:mm")
+    val hour = DateTimeFormatter.ofPattern("HH:mm")
     fun Long.time() = Instant.ofEpochMilli(this).atZone(zone).format(hour)
     // Il mese si confronta con la riga prima; da adesso in poi con oggi, così sotto "OGGI" non si ripete il mese.
     var monthPrevious: LocalDate? = null
@@ -924,7 +924,7 @@ internal data class LooseItem(
  */
 internal fun todoWhen(dueAt: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
     val at = Instant.ofEpochMilli(dueAt).atZone(zone)
-    return com.platinum20.dashboard.today.Upcoming.dayLabel(at.toLocalDate(), today) + " alle " + at.format(DateTimeFormatter.ofPattern("H:mm"))
+    return com.platinum20.dashboard.today.Upcoming.dayLabel(at.toLocalDate(), today) + " alle " + at.format(DateTimeFormatter.ofPattern("HH:mm"))
 }
 
 /** La riga sotto una cosa da fare in Da fare: il testo e se va in arancio. */

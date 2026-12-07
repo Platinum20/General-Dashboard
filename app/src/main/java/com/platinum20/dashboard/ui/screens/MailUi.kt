@@ -511,7 +511,7 @@ fun MailScreen(id: String, onBack: () -> Unit) {
 /** "Oggi 10:40", "Ieri 18:02", "Martedì 10:40", "3 nov": quando è arrivata, sopra il titolo. Pura. */
 internal fun mailMoment(at: java.time.LocalDateTime, now: java.time.LocalDateTime): String {
     val days = java.time.temporal.ChronoUnit.DAYS.between(at.toLocalDate(), now.toLocalDate())
-    val time = at.format(java.time.format.DateTimeFormatter.ofPattern("H:mm"))
+    val time = at.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
     return when {
         days == 0L -> "Oggi $time"
         days == 1L -> "Ieri $time"

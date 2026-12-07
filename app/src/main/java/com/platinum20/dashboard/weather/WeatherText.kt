@@ -43,7 +43,7 @@ object WeatherText {
     /** Quante ore avanti si guarda per un temporale (idea 92). */
     const val STORM_HOURS = 6
 
-    private val clock = java.time.format.DateTimeFormatter.ofPattern("H:mm")
+    private val clock = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
 
     /**
      * La cosa del meteo che cambia i piani adesso, una sola, in quest'ordine: un temporale in arrivo «⚡ temporale

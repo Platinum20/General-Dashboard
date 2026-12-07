@@ -104,12 +104,12 @@ internal fun TimeChooser(time: LocalTime, onChange: (LocalTime) -> Unit) {
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Wheel(24, time.hour, label = { it.toString() }) { onChange(time.withHour(it)) }
+            Wheel(24, time.hour, label = { "%02d".format(it) }) { onChange(time.withHour(it)) }
             Text(":", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(horizontal = 8.dp))
             Wheel(60, time.minute, label = { "%02d".format(it) }) { onChange(time.withMinute(it)) }
         }
         val chips = PickerDays.quickTimes.map { t ->
-            BubbleChip("%d:%02d".format(t.hour, t.minute), selected = t == time) { haptic(Haptic.TICK); onChange(t) }
+            BubbleChip("%02d:%02d".format(t.hour, t.minute), selected = t == time) { haptic(Haptic.TICK); onChange(t) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             chips.forEach { c -> BubbleChipCell(c, named = true, modifier = Modifier.weight(1f), icons = false) { c.onClick() } }

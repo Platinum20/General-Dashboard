@@ -32,12 +32,12 @@ class LongEventsTest {
         val entries = timelineEntries(days, LocalDate.of(2026, 7, 19), zone).map { it.first }.filter { it.text == "Reunion" }
         assertEquals(2, entries.size)
         val (start, end) = entries
-        assertEquals("8:00", start.time)
+        assertEquals("08:00", start.time)
         assertNull(start.trip)
         assertEquals("Inizio · 7 d 1 h", start.detail)
         // Niente in mezzo: la linea le unisce.
         assertEquals(LongSpan.START_JOINED, start.span)
-        assertEquals("9:00", end.time)
+        assertEquals("09:00", end.time)
         assertEquals("Fine", end.detail)
         assertEquals(LongSpan.END_JOINED, end.span)
         // Tagliata dopo l'inizio (card in Home): torna lineetta e tratteggio.

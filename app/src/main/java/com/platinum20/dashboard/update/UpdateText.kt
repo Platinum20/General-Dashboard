@@ -14,7 +14,7 @@ import java.util.Locale
 object UpdateText {
     private const val PREFS = "update_check"
     private const val KEY_CHECKED = "checked_at"
-    private val hour = DateTimeFormatter.ofPattern("H:mm")
+    private val hour = DateTimeFormatter.ofPattern("HH:mm")
     private val day = DateTimeFormatter.ofPattern("d MMM", Locale.ITALIAN)
 
     /** Un controllo riuscito (in background o aprendo la pagina): la pagina dice quando. */

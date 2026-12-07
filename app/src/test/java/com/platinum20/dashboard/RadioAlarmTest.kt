@@ -53,7 +53,7 @@ class RadioAlarmTest {
         val station = RadioStation("abc", "Radio Deejay", "https://example.org/deejay", "", "pop", "Italy", 128)
         val settings = AlarmSettings(enabled = true, hour = 6, minute = 45, weekdaysOnly = false, station = station)
         assertEquals(settings, RadioAlarm.fromJson(RadioAlarm.toJson(settings)))
-        assertEquals("6:45", settings.timeLabel)
+        assertEquals("06:45", settings.timeLabel)
         assertEquals("tutti i giorni", settings.daysLabel)
         // Impostazioni vecchie o rovinate: valori di partenza sensati.
         val empty = RadioAlarm.fromJson(org.json.JSONObject("{\"hour\": 99}"))
