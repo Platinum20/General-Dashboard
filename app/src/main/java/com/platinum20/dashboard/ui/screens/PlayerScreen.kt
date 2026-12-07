@@ -376,9 +376,9 @@ private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.da
     val scope = rememberCoroutineScope()
     val view = LocalView.current
     val toCreator = item?.takeIf { inApp != null && goToCreatorLabel(it) != null }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxWidth()) {
         Column(
-            Modifier.weight(1f).pointerInput(item?.key) {
+            Modifier.fillMaxWidth().pointerInput(item?.key) {
                 // Tenendo premuto il titolo: il solito fumetto, come tenendo premuta la copertina.
                 detectTapGestures(onLongPress = { item?.let { SavedLinks.offer(SavedLink.Media(it)) } })
             },
@@ -401,37 +401,54 @@ private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.da
                 maxLines = 1,
             )
         }
-        if (seed != null) {
-            LaunchedEffect(seed.id) { com.platinum20.dashboard.media.spotify.SpotifyStore.checkLiked(seed.id) }
-            val likes by com.platinum20.dashboard.media.spotify.SpotifyStore.likes.collectAsState()
-            val liked = likes[seed.id] == true
-            IconButton(onClick = {
-                view.haptic(Haptic.CONFIRM)
-                scope.launch {
-                    com.platinum20.dashboard.media.spotify.SpotifyStore.toggleLiked(seed.id)?.let { CaptureFeedback.tell(context, it) }
+        Spacer(Modifier.height(10.dp))
+        // La stessa fila dei video, sotto il titolo (giro 2, 11): Mi piace · Salva · Condividi.
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (seed != null) {
+                LaunchedEffect(seed.id) { com.platinum20.dashboard.media.spotify.SpotifyStore.checkLiked(seed.id) }
+                val likes by com.platinum20.dashboard.media.spotify.SpotifyStore.likes.collectAsState()
+                val liked = likes[seed.id] == true
+                PillButton(
+                    icon = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    label = "Mi piace",
+                    selected = liked,
+                    description = if (liked) "Togli Mi piace" else "Mi piace",
+                ) {
+                    view.haptic(Haptic.CONFIRM)
+                    scope.launch {
+                        com.platinum20.dashboard.media.spotify.SpotifyStore.toggleLiked(seed.id)?.let { CaptureFeedback.tell(context, it) }
+                    }
                 }
-            }) {
-                Icon(
-                    if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = if (liked) "Togli Mi piace" else "Mi piace",
-                    tint = if (liked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
-                )
             }
-        }
-        // Sempre la coppia Mi piace › Salva, in quest'ordine, a destra del titolo (revisione congrua 50).
-        if (item != null) {
-            com.platinum20.dashboard.notes.NotesStore.init(context)
-            val notes by com.platinum20.dashboard.notes.NotesStore.data.collectAsState()
-            val link = remember(item) { SavedLink.Media(item) }
-            val saved = remember(notes.notes, link) { SavedLinks.notesWith(notes.notes, link).isNotEmpty() }
-            IconButton(onClick = {
-                view.haptic(if (saved) Haptic.TICK else Haptic.CONFIRM)
-                if (saved) SavedLinks.remove(context, link) else SavedLinks.save(context, link)
-            }) {
-                Icon(
-                    if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                    contentDescription = if (saved) "Togli dai salvati" else "Salva",
-                    tint = if (saved) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+            if (item != null) {
+                com.platinum20.dashboard.notes.NotesStore.init(context)
+                val notes by com.platinum20.dashboard.notes.NotesStore.data.collectAsState()
+                val link = remember(item) { SavedLink.Media(item) }
+                val saved = remember(notes.notes, link) { SavedLinks.notesWith(notes.notes, link).isNotEmpty() }
+                PillButton(
+                    icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    label = if (saved) "Salvato" else "Salva",
+                    selected = saved,
+                    description = if (saved) "Togli dai salvati" else "Salva",
+                ) {
+                    view.haptic(if (saved) Haptic.TICK else Haptic.CONFIRM)
+                    if (saved) SavedLinks.remove(context, link) else SavedLinks.save(context, link)
+                }
+            }
+            // Condividi come in ogni fumetto (Antonio 2026-11-26): titolo, chi e il link che si apre fuori, radio compresa.
+            PillButton(icon = Icons.Outlined.Share, label = "Condividi", selected = false, description = Says.SHARE) {
+                val playing = com.platinum20.dashboard.media.Playback.currentAsItem()
+                val url = playing?.let(::mediaUrl) ?: seed?.webUrl
+                val text = com.platinum20.dashboard.share.ShareTexts.media(now.title, now.subtitle, url)
+                ActionBubble.show(
+                    BubbleHead("Condividi", now.title),
+                    *shareRows(
+                        copy = { Clip.copy(context, "Testo", text, "Copiato") },
+                        copyTitle = "Copia",
+                        copyDetail = com.platinum20.dashboard.share.ShareTexts.preview(text),
+                        pdf = null,
+                        send = { runCatching { shareText(context, text) } },
+                    ).toTypedArray(),
                 )
             }
         }
@@ -476,22 +493,6 @@ private fun PlayerTools(
         }
         // La musica di YouTube suona in solo audio: da qui si passa al video, dallo stesso punto.
         ytLink?.let { link -> PlayerTool(Icons.Outlined.OndemandVideo, "Video") { YtPlayer.play(context, link) } }
-        // Condividi come in ogni fumetto (Antonio 2026-11-26): titolo, chi e il link che si apre fuori, radio compresa.
-        PlayerTool(Icons.Outlined.Share, "Condividi") {
-            val item = com.platinum20.dashboard.media.Playback.currentAsItem()
-            val url = item?.let(::mediaUrl) ?: seed?.webUrl
-            val text = com.platinum20.dashboard.share.ShareTexts.media(now.title, now.subtitle, url)
-            ActionBubble.show(
-                BubbleHead("Condividi", now.title),
-                *shareRows(
-                    copy = { Clip.copy(context, "Testo", text, "Copiato") },
-                    copyTitle = "Copia",
-                    copyDetail = com.platinum20.dashboard.share.ShareTexts.preview(text),
-                    pdf = null,
-                    send = { runCatching { shareText(context, text) } },
-                ).toTypedArray(),
-            )
-        }
     }
 }
 

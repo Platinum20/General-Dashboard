@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.716.0
+**Musica e video con gli stessi tasti, e più cose si tengono premute**
+- Nel player della musica Mi piace · Salva · Condividi sono una fila sotto il titolo, come nei video
+- Tenendo premuti Shorts, puntate dei podcast e stazioni radio si apre Salva, come per tutto il resto
+- I titoli delle card si toccano su tutta l'altezza giusta
+
 ## 1.715.0
 **Stesse parole, stessi numeri, stessi tasti ovunque**
 - Le liste vuote dicono «Niente …» e cosa fare (es. «Niente appunti · salvali col +»)

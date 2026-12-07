@@ -419,7 +419,7 @@ internal fun EpisodeTile(episode: com.platinum20.dashboard.media.podcast.Episode
         size, wide = false, image = episode.image, title = episode.title, author = episode.podcastTitle,
         date = com.platinum20.dashboard.media.MediaStories.episodeAgo(episode, System.currentTimeMillis()),
         mark = MediaMarks.episode(episode),
-        click = Modifier.clickable { PodcastStore.play(episode) },
+        click = Modifier.tapOrSave({ episodeLink(episode) }) { PodcastStore.play(episode) },
     )
 }
 

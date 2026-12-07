@@ -193,7 +193,7 @@ private fun ShortsShelf(shorts: List<YtVideo>, onPlay: (String) -> Unit) {
                     Modifier
                         .width(120.dp)
                         .bouncyPress(0.96f)
-                        .clickable { onPlay(short.watchUrl) }
+                        .tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(short) }) { onPlay(short.watchUrl) }
                 ) {
                     CaptionedCover(short.title, null) {
                         AsyncImage(
@@ -346,7 +346,7 @@ fun YouTubeChannelScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(shorts, key = { "s-" + it.id }) { short ->
-                            Column(Modifier.width(108.dp).bouncyPress(0.96f).clickable { onPlay(short.watchUrl) }) {
+                            Column(Modifier.width(108.dp).bouncyPress(0.96f).tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(short) }) { onPlay(short.watchUrl) }) {
                                 AsyncImage(
                                     model = "https://i.ytimg.com/vi/${short.id}/hqdefault.jpg",
                                     contentDescription = short.title,
