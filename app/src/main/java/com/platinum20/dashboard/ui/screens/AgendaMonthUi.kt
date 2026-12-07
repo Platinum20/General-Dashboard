@@ -232,8 +232,8 @@ private fun SpanBar(ws: WeekSpan, cellW: Dp) {
     }
 }
 
-/** L'icona di una riga nella bolla del giorno: il mezzo per i viaggi, il pacco, la SIM, il resto evento o promemoria. */
-internal fun monthRowIcon(row: DueRow): ImageVector = row.event?.trip?.let { tripIcon(it.mode) } ?: when {
+/** L'icona di una riga nella bolla del giorno: il mezzo per i viaggi, la valigetta per i turni, il pacco, la SIM, il resto evento o promemoria. */
+internal fun monthRowIcon(row: DueRow): ImageVector = row.event?.let { eventIcon(it) } ?: when {
     row.parcel != null -> Icons.Outlined.LocalShipping
     row.simRenewal -> Icons.Outlined.SimCard
     row.task != null && !row.task.allDay -> Icons.Outlined.TaskAlt

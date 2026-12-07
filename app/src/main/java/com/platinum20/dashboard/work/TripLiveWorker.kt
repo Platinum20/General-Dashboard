@@ -185,7 +185,7 @@ class TripLiveWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 setViewVisibility(R.id.trip_sub, if (card.sub == null) android.view.View.GONE else android.view.View.VISIBLE)
                 card.track?.let { track ->
                     val arrived = card.phase == LivePhase.ON_BOARD && now >= track.end
-                    runCatching { setImageViewBitmap(R.id.trip_track, TrackArt.draw(context, track.steps(now), accent, arrived, train = event.trip != null, icon = TrackArt.icon(event.trip?.mode))) }
+                    runCatching { setImageViewBitmap(R.id.trip_track, TrackArt.draw(context, track.steps(now), accent, arrived, icon = event.trip?.let { TrackArt.icon(it.mode) } ?: R.drawable.ic_shift_tracker)) }
                 }
                 setTextViewText(R.id.trip_depart, card.depart?.let { marked(it, LiveCard.DEPART, card) } ?: "")
                 setTextViewText(R.id.trip_arrive, card.arrive?.let { marked(it, LiveCard.ARRIVE, card) } ?: "")
