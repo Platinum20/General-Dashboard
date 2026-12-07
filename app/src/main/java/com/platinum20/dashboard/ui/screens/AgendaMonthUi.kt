@@ -336,6 +336,16 @@ internal fun showMonthDay(
     page: MonthPage,
     openRow: (DueRow) -> Unit,
     onOpenInList: (LocalDate) -> Unit,
+) = showDayBubble(context, day, today, page.dayRows(day), openRow, onOpenInList)
+
+/** La bolla di un giorno, dal mese o dalla settimana: le sue cose, «Aggiungi in questo giorno», Apri e Condividi. */
+internal fun showDayBubble(
+    context: android.content.Context,
+    day: LocalDate,
+    today: LocalDate,
+    rows: List<Pair<String, MonthItem>>,
+    openRow: (DueRow) -> Unit,
+    onOpenInList: (LocalDate) -> Unit,
 ) {
     val nice = day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.ITALIAN))
     val name = when (day) {
@@ -344,7 +354,6 @@ internal fun showMonthDay(
         today.minusDays(1) -> "Ieri · $nice"
         else -> nice.replaceFirstChar { it.uppercase() }
     }
-    val rows = page.dayRows(day)
     val add = dayAddPrefix(day, today)
     ActionBubble.source = "day:${day.toEpochDay()}"
     ActionBubble.show(
