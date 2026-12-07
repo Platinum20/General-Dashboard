@@ -376,22 +376,6 @@ private fun rememberVisitBarrier(listState: LazyListState, markerIndex: Int?): N
 
 @Composable
 private fun ErrorState(message: String, onRetry: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            Icons.Outlined.CloudOff,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(48.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(message, style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(16.dp))
-        GlassButton(onClick = onRetry) { Text("Riprova") }
-    }
+    // La riga di stato di tutta l'app, in cima (revisione congrua 19).
+    Column(Modifier.fillMaxSize().padding(top = 8.dp)) { StatusRow(message, warn = true, action = "Riprova", onAction = onRetry) }
 }

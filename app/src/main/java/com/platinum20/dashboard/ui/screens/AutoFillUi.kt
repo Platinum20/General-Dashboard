@@ -316,6 +316,7 @@ fun AutoFillScreen(onBack: () -> Unit) {
                             icon = Icons.Outlined.DeleteSweep,
                             title = "Dimentica la cronologia",
                             subtitle = "Quello già salvato resta",
+                            verb = "Dimentica",
                             onClick = { AutoFill.forgetAll() },
                         )
                     }

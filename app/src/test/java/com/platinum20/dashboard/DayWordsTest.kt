@@ -35,3 +35,13 @@ class NoteMarksOutTest {
         assertEquals(true, text.contains("Weekend a Napoli"))
     }
 }
+
+class InvitesStatusTest {
+    @Test fun unaCosaIlSuoVerbo() {
+        val one = com.platinum20.dashboard.today.Invites.status(listOf(com.platinum20.dashboard.today.Invite.SIM))
+        assertEquals("WindTre è uscito" to "Rientra", one)
+        val two = com.platinum20.dashboard.today.Invites.status(listOf(com.platinum20.dashboard.today.Invite.SIM, com.platinum20.dashboard.today.Invite.AGENDA))
+        assertEquals("2 cose da sistemare" to "Sistema", two)
+        assertEquals(null, com.platinum20.dashboard.today.Invites.status(emptyList()))
+    }
+}
