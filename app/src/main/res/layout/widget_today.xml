@@ -44,13 +44,13 @@
                 android:textSize="34sp"
                 android:text="–" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/today_icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:layout_marginStart="6dp"
-                android:textSize="22sp"
-                android:text="☀️" />
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_wx_sun" />
 
             <TextView
                 android:id="@+id/today_desc"

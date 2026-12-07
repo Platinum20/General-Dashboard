@@ -6,6 +6,19 @@
 - Lo stesso per gli eventi cambiati o eliminati, e per quelli che arrivano dal calendario del telefono
 - Anche i widget Oggi e Calendario si aggiornano da soli
 
+## 1.702.0
+**Dieci correzioni dalla revisione**
+- L'Agenda non si ferma più un attimo la prima volta che la apri: il calendario si legge in sottofondo dalla Home
+- Meteo e SIM: tirare giù apre Cerca come in ogni pagina; per aggiornare c'è la riga in cima con «Aggiorna» (niente più cerchio che gira)
+- Widget Oggi e Meteo: il meteo è disegnato come nell'app, niente più emoji (anche nella notifica del mattino)
+- Dopo mezzanotte il fumetto del giorno, i suggerimenti del +, Musica, Video e Cerca passano da soli al giorno nuovo
+- Eliminando una cosa da fare senza data l'Annulla dice «Eliminata», non «Promemoria eliminato»
+- La Guida dice le voci giuste del fumetto dei promemoria
+- Importa contatti: la spunta quadrata di Canvas come ovunque
+- Il PDF di una nota scrive «Foto» e «Audio 0:42» invece delle emoji
+- TalkBack: «Esci da schermo intero» ovunque nel player
+- Tolti pezzi di codice che non si usavano più
+
 ## 1.701.0
 **Eventi che si ripetono: l'ora si cambia anche lì**
 - Tocchi il blocco colorato di un evento che si ripete e in fondo scegli «Solo questa volta» o «Tutte le volte»

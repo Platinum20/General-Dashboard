@@ -92,7 +92,7 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
                 taskShare(context, t),
                 Slot.delete(also = "Elimina anche gli appunti".takeIf { t.notes.isNotBlank() }) {
                     NotesStore.deleteTask(t.id)
-                    offerUndo(listOf(t), "Promemoria eliminato")
+                    offerUndo(listOf(t), if (dated) "Promemoria eliminato" else "Eliminata")
                 },
             ).toTypedArray(),
         )

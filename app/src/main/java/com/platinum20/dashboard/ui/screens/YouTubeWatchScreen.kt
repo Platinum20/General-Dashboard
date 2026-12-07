@@ -91,7 +91,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import org.json.JSONObject
 import org.schabi.newpipe.extractor.Page
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -817,7 +816,7 @@ private fun VideoArea(
                 Row(Modifier.align(Alignment.TopStart).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     // A tutto schermo la freccia esce dal tutto schermo; altrimenti dice dove si torna.
                     if (fullscreen) IconButton(onClick = onToggleFullscreen) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Esci dal tutto schermo", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Esci da schermo intero", tint = Color.White)
                     } else BackArrow(onBack, tint = Color.White)
                     if (fullscreen) {
                         Text(

@@ -77,7 +77,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -120,7 +119,6 @@ import com.platinum20.dashboard.media.spotify.SpotifyApi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
 import com.platinum20.dashboard.media.spotify.SpotifyAuth
 import com.platinum20.dashboard.media.spotify.SpotifyStore
 import com.platinum20.dashboard.media.spotify.SpMix
@@ -301,7 +299,7 @@ internal fun rememberPerTe(): Pair<List<PerTe>, List<Podcast>> {
     val heard = rememberHeardAt()
     val home = homeState.data
     val library = libraryState.data
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     val podcasts = remember(followedHere, spotifyShows) { PodcastStore.merge(followedHere, spotifyShows) }
     val entries = remember(home, library, playlists.data, podcasts, heard, history, listened.data, made) {
         // Anche gli ultimi artisti ascoltati (1.488, Antonio: "non tutti, tipo 3"), al loro posto nel tempo.
