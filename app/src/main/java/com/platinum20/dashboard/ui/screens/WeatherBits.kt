@@ -1,6 +1,19 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.Eco
+import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -165,45 +178,84 @@ fun TempCurve(forecast: Forecast, modifier: Modifier = Modifier) {
     }
 }
 
-/** Le tessere che stanno sempre da sole su una riga, larghe come due (Antonio, 2026-11-22). */
-internal val WIDE_DETAILS = setOf("Alba · Tramonto")
+/** Le tessere due per riga; una rimasta sola prende tutta la larghezza (2026-12-07: niente più tessere sempre larghe). */
+internal fun detailRows(details: List<WeatherDetail>): List<List<WeatherDetail>> = details.chunked(2)
+
+/** Che cosa dice una tessera: sceglie l'icona accanto al titolo. */
+enum class DetailKind { HUMIDITY, WIND, AIR, UV, SUN }
 
 /**
- * Le righe delle tessere: due per riga, ma quelle in [WIDE_DETAILS] stanno da sole e una tessera rimasta sola
- * prende tutta la larghezza, così non resta mai mezza riga vuota.
+ * Una tessera: etichetta, valore e una parola che dice se è tanto o poco (revisione 2026-11-22), più il disegnino
+ * che la fa leggere a colpo d'occhio (2026-12-07): [windFrom] gradi da cui soffia, [airAt] e [sunAt] da 0 a 1.
  */
-internal fun detailRows(details: List<WeatherDetail>): List<List<WeatherDetail>> {
-    val wide = details.filter { it.label in WIDE_DETAILS }
-    return details.filterNot { it.label in WIDE_DETAILS }.chunked(2) + wide.map { listOf(it) }
+data class WeatherDetail(
+    val label: String,
+    val value: String,
+    val note: String? = null,
+    val kind: DetailKind? = null,
+    val windFrom: Int? = null,
+    val airAt: Float? = null,
+    val sunAt: Float? = null,
+)
+
+private fun DetailKind.icon(): ImageVector = when (this) {
+    DetailKind.HUMIDITY -> Icons.Outlined.WaterDrop
+    DetailKind.WIND -> Icons.Outlined.Air
+    DetailKind.AIR -> Icons.Outlined.Eco
+    DetailKind.UV -> Icons.Outlined.WbSunny
+    DetailKind.SUN -> Icons.Outlined.WbTwilight
 }
 
-/** Una tessera: etichetta, valore e una parola che dice se è tanto o poco (revisione 2026-11-22). */
-data class WeatherDetail(val label: String, val value: String, val note: String? = null)
-
-/** I dettagli del meteo come tessere piccole, due per riga (1.528, scelta B): etichetta, valore, spiegazione. */
+/** I dettagli del meteo come tessere piccole, due per riga (1.528, scelta B): icona e etichetta, valore, spiegazione. */
 @Composable
 internal fun DetailTiles(details: List<WeatherDetail>, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         detailRows(details).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                pair.forEach { (label, value, note) ->
+            // Le due tessere di una riga sono alte uguali anche se una ha l'arco del sole.
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { d ->
                     CanvasCard(
                         shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     ) {
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                            Text(
-                                label,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (note != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                d.kind?.let {
+                                    Icon(
+                                        it.icon(),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(15.dp),
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                }
                                 Text(
-                                    note,
+                                    d.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    d.value,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                d.windFrom?.let {
+                                    Spacer(Modifier.width(6.dp))
+                                    WindArrow(it, Modifier.size(18.dp))
+                                }
+                            }
+                            d.sunAt?.let { SunArc(it, Modifier.padding(top = 6.dp).fillMaxWidth().height(30.dp)) }
+                            d.airAt?.let { AirBar(it, Modifier.padding(top = 8.dp, bottom = 4.dp).fillMaxWidth().height(8.dp)) }
+                            if (d.note != null) {
+                                Text(
+                                    d.note,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -215,5 +267,75 @@ internal fun DetailTiles(details: List<WeatherDetail>, modifier: Modifier = Modi
                 }
             }
         }
+    }
+}
+
+/** La freccetta del vento: punta dove va l'aria, cioè dal lato opposto a quello da cui soffia (da nord = giù). */
+@Composable
+private fun WindArrow(from: Int, modifier: Modifier) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier.graphicsLayer { rotationZ = (from + 180f) % 360f }) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val shaft = Path().apply { moveTo(w / 2, h * 0.85f); lineTo(w / 2, h * 0.15f) }
+        val head = Path().apply {
+            moveTo(w * 0.25f, h * 0.4f); lineTo(w / 2, h * 0.15f); lineTo(w * 0.75f, h * 0.4f)
+        }
+        drawPath(shaft, ink, style = stroke)
+        drawPath(head, ink, style = stroke)
+    }
+}
+
+/**
+ * L'arco del sole: l'orizzonte, il cammino da alba a tramonto e il sole dove sta adesso. La parte già fatta è
+ * piena, quella che resta tenue: si vede quanta luce rimane. Prima dell'alba e dopo il tramonto il sole è spento.
+ */
+@Composable
+private fun SunArc(at: Float, modifier: Modifier) {
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    val sun = MaterialTheme.colorScheme.primary
+    val up = at > 0f && at < 1f
+    Canvas(modifier) {
+        val r = 4.dp.toPx()
+        val stroke = 1.6.dp.toPx()
+        val base = size.height - stroke
+        val left = r
+        val right = size.width - r
+        val arcW = right - left
+        val arcH = (size.height - r - stroke) * 2
+        val box = Size(arcW, arcH)
+        val topLeft = Offset(left, base - arcH / 2)
+        drawLine(ink.copy(alpha = 0.35f), Offset(0f, base), Offset(size.width, base), strokeWidth = stroke, cap = StrokeCap.Round)
+        val done = 180f * at
+        drawArc(ink.copy(alpha = 0.25f), 180f + done, 180f - done, false, topLeft, box, style = Stroke(stroke, cap = StrokeCap.Round))
+        if (done > 0f) drawArc(sun.copy(alpha = if (up) 0.9f else 0.4f), 180f, done, false, topLeft, box, style = Stroke(stroke, cap = StrokeCap.Round))
+        val angle = Math.toRadians((180.0 + done))
+        val c = Offset(
+            left + arcW / 2 + (arcW / 2) * kotlin.math.cos(angle).toFloat(),
+            base + (arcH / 2) * kotlin.math.sin(angle).toFloat(),
+        )
+        if (up) drawCircle(sun, r, c) else drawCircle(ink.copy(alpha = 0.5f), r * 0.8f, c, style = Stroke(stroke))
+    }
+}
+
+/** La barretta dell'aria: da buona (verde) a pessima (viola), con un pallino sul valore di adesso. */
+@Composable
+private fun AirBar(at: Float, modifier: Modifier) {
+    val ring = MaterialTheme.colorScheme.surface
+    val dotInk = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier) {
+        val h = 4.dp.toPx()
+        val y = size.height / 2
+        val r = size.height / 2
+        drawRoundRect(
+            Brush.horizontalGradient(listOf(Color(0xFF5BBF7A), Color(0xFFE2C34A), Color(0xFFE8893E), Color(0xFFD9534F), Color(0xFF9B5DB5))),
+            topLeft = Offset(r, y - h / 2),
+            size = Size(size.width - 2 * r, h),
+            cornerRadius = CornerRadius(h / 2),
+        )
+        val x = r + (size.width - 2 * r) * at
+        drawCircle(ring, r, Offset(x, y))
+        drawCircle(dotInk, r - 1.5.dp.toPx(), Offset(x, y))
     }
 }

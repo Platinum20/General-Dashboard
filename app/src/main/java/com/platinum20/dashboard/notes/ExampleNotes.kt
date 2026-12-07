@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v37"
+    private const val GUIDE_V2_KEY = "guide_v38"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -514,6 +514,8 @@ object ExampleNotes {
             ${GuidePage.WEATHER.title}
             ## Il meteo
             Tocca Adesso in Home: si apre la pagina del meteo con le prossime ore, i prossimi giorni, vento, umidità, indice UV, qualità dell'aria, alba e tramonto.
+            - In fondo le tessere, due per riga: la freccetta del vento punta dove va l'aria, la barretta dell'aria va da buona (verde) a pessima (viola), l'arco mostra dove sta il sole e quanta luce resta
+            - La fonte dei dati (Open-Meteo) sta in Impostazioni › Informazioni › Licenze
             - Tieni premuto: Aggiorna adesso, Cambia località (la tua posizione o una città)
             - In cima la riga dice quando è stato aggiornato, con Aggiorna accanto (anche nella pagina della SIM); tirare giù apre Cerca come ovunque
             - La località si sceglie anche in Impostazioni › Home

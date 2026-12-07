@@ -69,4 +69,24 @@ class WeatherTextTest {
         assertEquals("Sereno", WeatherText.dayPhrase(daily(0, 0)))
         assertEquals("Pioggia · 4 mm · vento fino a 30 km/h", WeatherText.dayPhrase(daily(63, 80, sum = 4.2, wind = 30.0)))
     }
+
+    @Test fun arcoDelSole() {
+        val up = day.atTime(7, 0); val down = day.atTime(17, 0)
+        assertEquals(0f, WeatherText.sunProgress(up, down, day.atTime(5, 0))!!, 0.001f)
+        assertEquals(0.5f, WeatherText.sunProgress(up, down, day.atTime(12, 0))!!, 0.001f)
+        assertEquals(1f, WeatherText.sunProgress(up, down, day.atTime(20, 0))!!, 0.001f)
+        assertNull(WeatherText.sunProgress(null, down, day.atTime(12, 0)))
+    }
+
+    @Test fun luceCheResta() {
+        val up = day.atTime(6, 59); val down = day.atTime(16, 23)
+        assertEquals("Ancora 2 h 13 min di luce", WeatherText.daylightShort(up, down, day.atTime(14, 10)))
+        assertEquals("Ancora 23 min di luce", WeatherText.daylightShort(up, down, day.atTime(16, 0)))
+        assertEquals("9 h 24 min di luce", WeatherText.daylightShort(up, down, day.atTime(21, 0)))
+    }
+
+    @Test fun pallinoDellAria() {
+        assertEquals(0.31f, WeatherText.airPosition(31), 0.001f)
+        assertEquals(1f, WeatherText.airPosition(140), 0.001f)
+    }
 }
