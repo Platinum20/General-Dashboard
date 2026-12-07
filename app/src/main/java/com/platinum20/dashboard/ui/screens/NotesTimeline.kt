@@ -539,7 +539,6 @@ internal fun timelineEntries(
             .associate { g -> g.day!! to g.rows.any { r -> r.event?.let { it.eventId < -1 && !it.cancelled } == true } },
         today,
     )
-    var weekPrevious: LocalDate? = null
     val hour = DateTimeFormatter.ofPattern("HH:mm")
     fun Long.time() = Instant.ofEpochMilli(this).atZone(zone).format(hour)
     // Il mese si confronta con la riga prima; da adesso in poi con oggi, così sotto "OGGI" non si ripete il mese.
@@ -575,8 +574,6 @@ internal fun timelineEntries(
             else -> com.platinum20.dashboard.today.Upcoming.dayLabel(day, today, shown)
         }
         // La settimana nuova: non su OGGI né dove c'è il mese, che dicono già dove sei.
-        val week = if (marks && day != null && !g.late && month == null && day != today) AgendaMarks.weekLabel(day, weekPrevious) else null
-        if (day != null && !g.late) weekPrevious = day
         g.rows.mapIndexed { i, r ->
             val (kind, text) = when {
                 r.today -> com.platinum20.dashboard.today.BriefKind.FREE to "Oggi"
@@ -597,10 +594,15 @@ internal fun timelineEntries(
                 r.simRenewal -> com.platinum20.dashboard.today.BriefKind.EVENT to com.platinum20.dashboard.today.Upcoming.SIM_RENEWAL
                 else -> com.platinum20.dashboard.today.BriefKind.FREE to ""
             }
-            val memo = r.event?.takeIf { attached.isNotEmpty() }?.let { e ->
+            val memoNote = r.event?.takeIf { attached.isNotEmpty() }?.let { e ->
                 com.platinum20.dashboard.notes.AttachedNotes.forEvent(attached, e.eventId, e.begin, zone)
                     ?.let { com.platinum20.dashboard.notes.AttachedNotes.line(com.platinum20.dashboard.notes.AttachedNotes.body(it)) }
             }
+            // Una festività (calendario delle feste): la sua riga con l'icona della festa, non la matita delle note
+            // (Antonio, 2026-12-07). Le note scritte da lui restano le sue.
+            val holidayLine = r.event?.let { com.platinum20.dashboard.calendar.EventFacts.holiday(it.description) }
+                ?.takeIf { memoNote == null || memoNote == "✎ $it" }
+            val memo = memoNote.takeIf { holidayLine == null }
             // Un evento lungo è due righe semplici, inizio e «Fine»: la barra fino al giorno dopo confondeva (Antonio).
             val long = r.event?.takeIf { it.isLong() }
             val stops = r.event?.takeIf { long == null }?.let { e ->
@@ -615,14 +617,6 @@ internal fun timelineEntries(
                 r.task != null -> r.task.done
                 r.parcel != null -> r.parcel.delivered
                 else -> false
-            }
-            // Le ore libere dall'impegno prima, se la riga prima è un impegno con l'orario dello stesso giorno (idea 7).
-            val previous = g.rows.getOrNull(i - 1)?.event?.takeIf { i > 0 && AgendaMarks.counts(it) && !g.rows[i - 1].endOf }
-            val freeBefore = if (!marks || g.past || previous == null || r.endOf) null else r.event?.takeIf(AgendaMarks::counts)?.let { e ->
-                val ended = g.rows.take(i).mapNotNull { it.event?.takeIf(AgendaMarks::counts) }.maxOf { it.end }
-                // Da adesso, se il primo è già finito: il tempo che resta davvero.
-                val minutes = (e.begin - maxOf(ended, nowMs)) / 60_000L
-                AgendaMarks.freeLabel(minutes).takeIf { minutes >= AgendaMarks.FREE_MIN && e.begin > nowMs }
             }
             val parcel = r.parcel?.let { parcelStatus(it, g.past, today) }
             val longLine = long?.let { if (r.endOf) "Fine" else longEventLine(it) }
@@ -661,6 +655,7 @@ internal fun timelineEntries(
                 detail = r.task?.takeIf { it.allDay && !g.past && day != null }
                     ?.let { com.platinum20.dashboard.notes.WhenText.dateLine(it.yearsAtNext(today, zone), day!!, today) }
                     ?: longLine
+                    ?: holidayLine
                     ?: r.event?.takeIf { it.allDay }?.let { allDayLine(it, zone) }
                     ?: parcel?.line
                     ?: r.note?.let(::photoLine)
@@ -670,13 +665,12 @@ internal fun timelineEntries(
                 detailUrgent = parcel?.urgent == true || (r.event?.allDay == true && r.event.cancelled),
                 finished = finished,
                 struck = r.event?.cancelled == true,
-                week = if (i == 0) week else null,
+                holiday = holidayLine != null,
                 dayNote = if (i == 0 && day != null && (r.emptyDay || day in freeDays)) "libero" else null,
                 emptyDay = r.emptyDay,
                 gapAboveDay = gaps[r.key]?.aboveDay ?: 0f,
                 gapBefore = gaps[r.key]?.before ?: 0f,
                 gapDashed = gaps[r.key]?.dashed == true,
-                freeBefore = freeBefore,
             ) to r
         }
     })

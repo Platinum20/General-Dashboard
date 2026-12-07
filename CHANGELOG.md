@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.733.0
+**L'Agenda fa vedere il tempo**
+- Ci sono tutti i giorni, anche quelli vuoti: «Mer 9 · libero», con la linea tratteggiata sotto
+- Lo spazio fra due cose cresce col tempo che passa, in scala logaritmica: un'ora è un filo, un giorno un po' di più, una settimana non riempie lo schermo
+- Anche l'altezza di ogni evento segue la sua durata: un turno di 5 ore è più alto di un appuntamento di un'ora
+- La card in Home resta com'era
+- Guida aggiornata
+
+## 1.732.0
+**«Oggi» nella vista mese, Agenda più pulita**
+- Nella vista mese dell'Agenda, quando guardi un altro mese compare la pillola «← Oggi» (sei avanti) o «Oggi →» (sei indietro): un tocco e torni al mese di adesso
+- In Agenda niente più «SETTIMANA 50», «2 h libere» e «1 scaduta» in alto: la lista è più pulita
+- Le festività hanno l'icona della festa al posto della matita, e la riga «Festività pubblica» si vede sempre, anche quando nel calendario comincia con una riga vuota
+- Guida aggiornata
+
+## 1.731.0
+**Appunti si apre come l'Agenda**
+- La pagina intera di Da fare si apre con ADESSO in cima, come l'Agenda: sopra c'è l'archivio
+- Trascina giù per vedere le cose fatte e archiviate: sul confine la stessa resistenza, la stessa vibrazione e ADESSO che pulsa
+- Toccando la riga in alto torni su ADESSO
+- Guida aggiornata
+
 ## 1.730.0
 **La tabella della Guida tutta intera**
 - Nella Guida, pagina delle note, «Condividi» e «Togli le fatte» sono due righe della tabella «Altro, in basso», non più una riga a parte sotto

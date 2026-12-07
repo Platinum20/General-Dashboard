@@ -121,5 +121,15 @@ internal object AgendaPills {
     /** Le righe nuove ancora sopra lo schermo: «↑ 2 nuove» finché non si vedono. */
     fun newAbove(newItems: List<Int>, firstVisible: Int): List<Int> = newItems.filter { it < firstVisible }.sorted()
 
+    /**
+     * Nella vista mese: «← Oggi» guardando un mese dopo quello di adesso (oggi sta a sinistra), «Oggi →» guardando
+     * un mese prima; null sul mese di adesso (Antonio, 2026-12-07).
+     */
+    fun todayMonth(shown: java.time.YearMonth, now: java.time.YearMonth): String? = when {
+        shown.isAfter(now) -> "← Oggi"
+        shown.isBefore(now) -> "Oggi →"
+        else -> null
+    }
+
     fun newLabel(count: Int): String = if (count == 1) "↑ 1 nuova" else "↑ $count nuove"
 }

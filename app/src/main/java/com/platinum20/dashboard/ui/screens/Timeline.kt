@@ -50,6 +50,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.animation.core.calculateTargetValue
 import com.platinum20.dashboard.capture.captureTarget
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -127,6 +128,8 @@ data class TimelineEntry(
     val dayNote: String? = null,
     /** Sopra la riga, piccolo: il tempo libero dopo l'impegno prima, «2 h libere» (idea 7). */
     val freeBefore: String? = null,
+    /** La riga sotto è quella di una festività: davanti l'icona della festa. */
+    val holiday: Boolean = false,
     /** Un giorno vuoto ([AgendaScale]): solo il nome del giorno, tenue, con «libero». */
     val emptyDay: Boolean = false,
     /** Lo spazio (dp) sopra il nome del giorno: la sera e la notte prima ([AgendaScale.gaps]). */
@@ -452,9 +455,14 @@ fun TimelineRow(
             }
             // La riga sotto come quella di mezzo degli eventi ("6 h 30 min"): stessa misura ovunque.
             entry.detail?.let {
-                Text(it, style = MaterialTheme.typography.labelMedium,
-                    color = if (entry.detailUrgent && !entry.dim) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val tint = if (entry.detailUrgent && !entry.dim) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (entry.holiday) androidx.compose.material3.Icon(
+                        Icons.Outlined.Celebration, contentDescription = null, tint = tint,
+                        modifier = Modifier.padding(end = 5.dp).size(15.dp),
+                    )
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         entry.trailing?.let {
@@ -872,9 +880,13 @@ fun TimelineNowMarker(
     onClick: (() -> Unit)? = null,
     /** Se la linea del tempo continua sopra OGGI (c'è il passato). */
     top: Boolean = true,
+    /** La parola del confine: "OGGI" in Agenda, "ADESSO" negli Appunti. */
+    label: String = "OGGI",
+    /** Senza la linea grigia verticale: per le pagine con righe senza linea del tempo (Appunti). */
+    rail: Boolean = true,
 ) {
     val primary = MaterialTheme.colorScheme.primary
-    val rail = MaterialTheme.colorScheme.outlineVariant
+    val railColor = MaterialTheme.colorScheme.outlineVariant
     // Arrivando su OGGI, oltre alla vibrazione, "OGGI" pulsa e una freccetta in su dice che il passato sta sopra.
     val pulse = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
     val tick = NowPulse.ticks.intValue
@@ -893,15 +905,15 @@ fun TimelineNowMarker(
                 val x = size.width / 2
                 val mid = size.height / 2
                 // La linea grigia continua sopra e sotto OGGI: niente buchi intorno al pallino.
-                if (top) drawLine(rail, Offset(x, 0f), Offset(x, mid), 2.dp.toPx())
-                drawLine(rail, Offset(x, mid), Offset(x, size.height), 2.dp.toPx())
+                if (rail && top) drawLine(railColor, Offset(x, 0f), Offset(x, mid), 2.dp.toPx())
+                if (rail) drawLine(railColor, Offset(x, mid), Offset(x, size.height), 2.dp.toPx())
                 // Grande quanto il pallino dei giorni ([DAY_DOT], Antonio 2026-11-11).
                 drawCircle(primary, DAY_DOT.toPx() / 2 * (1f + 0.4f * pulse.value), Offset(size.width / 2, size.height / 2))
             },
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            "OGGI",
+            label,
             style = MaterialTheme.typography.labelMedium,
             color = primary,
             modifier = Modifier.graphicsLayer {
