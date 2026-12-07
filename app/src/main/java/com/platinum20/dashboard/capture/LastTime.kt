@@ -74,8 +74,10 @@ internal object LastTime {
     /** Toccata la proposta: nel riquadro il nome intero, più giorno e ora se erano già scritti. */
     fun written(text: String, t: Template, now: LocalDateTime = LocalDateTime.now()): String {
         val typed = text.trim()
-        val rest = typed.removePrefix(core(typed, now)).trim()
-        return (t.title + " " + rest).trimEnd() + " "
+        // Le parole che non sono il nome (giorno e ora già scritti) restano, nel loro ordine.
+        val name = NotesSearch.normalize(core(typed, now)).split(' ').filter { it.isNotEmpty() }.toMutableList()
+        val rest = typed.split(' ').filter { it.isNotEmpty() }.filter { w -> !name.remove(NotesSearch.normalize(w)) }
+        return (t.title + " " + rest.joinToString(" ")).trimEnd() + " "
     }
 
     /** La proposta vale ancora finché il riquadro comincia con il suo nome. */
