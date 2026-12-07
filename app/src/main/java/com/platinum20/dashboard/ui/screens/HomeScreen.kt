@@ -118,6 +118,7 @@ import com.platinum20.dashboard.net.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
@@ -206,6 +207,11 @@ fun HomeScreen(
     val shifts by com.platinum20.dashboard.shifts.ShiftStore.shifts.collectAsStateWithLifecycle()
     val workPay by com.platinum20.dashboard.shifts.ShiftStore.pay.collectAsStateWithLifecycle()
     LaunchedEffect(shifts, workPay) { calendarRefresh++ }
+    // Un evento messo col "+" o arrivato dal telefono: Agenda e "Prossimi giorni" si rileggono subito.
+    LaunchedEffect(Unit) {
+        com.platinum20.dashboard.calendar.CalendarChanges.watch(context)
+        com.platinum20.dashboard.calendar.CalendarChanges.version.drop(1).collect { calendarRefresh++ }
+    }
     AutoRefresh(everyMs = com.platinum20.dashboard.shifts.ShiftStore.STALE_MS) {
         val work = com.platinum20.dashboard.shifts.ShiftStore
         if (work.linked.value && !work.expired.value && work.isStale()) com.platinum20.dashboard.shifts.CreatorsLink.refresh(context)
