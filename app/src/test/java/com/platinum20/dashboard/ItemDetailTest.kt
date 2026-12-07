@@ -67,9 +67,9 @@ class ItemDetailTest {
     fun parcelShowsCodeAndState() {
         val data = NotesData(parcels = listOf(Parcel(3, "Cuffie", code = "ABC123", deliveredOn = LocalDate.of(2026, 10, 20))))
         val d = itemDetail(data, ItemKind.PARCEL, 3, now)!!
-        assertEquals("Arrivato il 20 ottobre", d.lines.first().text)
+        assertEquals("Consegnato il 20 ottobre", d.lines.first().text)
         assertTrue(d.lines.any { it.kind == LineKind.CODE && it.text.startsWith("ABC123") })
-        assertEquals("Arrivato", d.lines.last().text)
+        assertEquals("Consegnato", d.lines.last().text)
     }
 
     @Test

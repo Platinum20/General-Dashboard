@@ -136,6 +136,6 @@ class NoteEditorPhotosTest {
     fun metaLineSaysOnlyTheLatestMoment() {
         val zone = java.time.ZoneId.of("Europe/Rome")
         fun at(d: Int, h: Int, m: Int) = java.time.ZonedDateTime.of(2026, 11, d, h, m, 0, 0, zone).toInstant().toEpochMilli()
-        assertEquals("Modificata 14 nov, 09:44", NoteText.moment(at(13, 20, 32), at(14, 9, 44), at(21, 12, 0), zone))
+        assertEquals("Modificata 14 nov, 9:44", NoteText.moment(at(13, 20, 32), at(14, 9, 44), at(21, 12, 0), zone))
     }
 }

@@ -77,7 +77,7 @@ data class Forecast(
     /** Avviso breve sulla pioggia delle prossime ore, se c'è qualcosa da dire. */
     val rainAlert: String?
         get() {
-            val fmt = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+            val fmt = java.time.format.DateTimeFormatter.ofPattern("H:mm")
             val upcoming = nowcast.filter { !it.first.isBefore(current.time.minusMinutes(15)) }
             val rainingNow = current.precipitation >= 0.1 || (upcoming.firstOrNull()?.second ?: 0.0) >= 0.1
             if (upcoming.isNotEmpty()) {

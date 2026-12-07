@@ -143,7 +143,7 @@ internal fun monthRange(days: List<LocalDate>, today: LocalDate, loadedFrom: Loc
 
 /** La riga sotto nella bolla: l'ora (o da-a) e quello che la lista scrive sotto il nome; «Tutto il giorno» se non c'è altro. */
 internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): String {
-    val hour = DateTimeFormatter.ofPattern("HH:mm")
+    val hour = DateTimeFormatter.ofPattern("H:mm")
     val time = row.event?.takeIf { !it.allDay }?.let { e ->
         val a = Instant.ofEpochMilli(e.begin).atZone(zone)
         val b = Instant.ofEpochMilli(e.end).atZone(zone)

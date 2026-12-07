@@ -187,12 +187,7 @@ fun ParcelCard(parcel: Parcel, onClick: () -> Unit) {
     }
 }
 
-private fun dueDay(date: LocalDate, today: LocalDate): String = when (ChronoUnit.DAYS.between(today, date)) {
-    0L -> "oggi"
-    1L -> "domani"
-    -1L -> "ieri"
-    else -> date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN))
-}
+private fun dueDay(date: LocalDate, today: LocalDate): String = com.platinum20.dashboard.today.DayWords.day(date, today)
 
 /** Nuovo pacco (parcel null) o modifica. [initialCode] arriva da un testo condiviso. */
 @Composable

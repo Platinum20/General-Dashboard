@@ -188,7 +188,7 @@ object CalendarDays {
         }
     }
 
-    private fun LocalTime.hhmm(): String = "%02d:%02d".format(hour, minute)
+    private fun LocalTime.hhmm(): String = "%d:%02d".format(hour, minute)
 
     private val DURATION = Regex("""[+-]?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?""")
     private const val HOUR_MS = 60 * 60_000L

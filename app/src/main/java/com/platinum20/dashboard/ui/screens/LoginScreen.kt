@@ -118,7 +118,7 @@ fun LoginScreen(
                     title = { Text("Accedi a ${service.label}") },
                     navigationIcon = {
                         IconButton(onClick = onDone) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Chiudi")
+                            Icon(Icons.Outlined.Close, contentDescription = Says.CLOSE)
                         }
                     },
                     actions = {

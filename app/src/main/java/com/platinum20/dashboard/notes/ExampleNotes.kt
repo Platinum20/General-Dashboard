@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v19"
+    private const val GUIDE_V2_KEY = "guide_v20"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -290,6 +290,7 @@ object ExampleNotes {
             - Da fare con la data: Fatto, Importante, Rimanda a domani, Apri, Condividi, Elimina
             - Pacco: Traccia la spedizione (dentro Canvas), Segna consegnato
             - Evento: Apri, Biglietto, Condividi, Elimina
+            Un pacco dice sempre una di cinque parole: In viaggio, In consegna oggi, Da ritirare, Consegnato, Problema.
             ## La pagina di un evento
             In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Note**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
             > Per esempio "portare il caricabatterie" sul treno di domani mattina.

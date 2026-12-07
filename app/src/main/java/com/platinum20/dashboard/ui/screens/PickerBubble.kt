@@ -104,7 +104,7 @@ internal fun TimeChooser(time: LocalTime, onChange: (LocalTime) -> Unit) {
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Wheel(24, time.hour, label = { "%02d".format(it) }) { onChange(time.withHour(it)) }
+            Wheel(24, time.hour, label = { it.toString() }) { onChange(time.withHour(it)) }
             Text(":", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(horizontal = 8.dp))
             Wheel(60, time.minute, label = { "%02d".format(it) }) { onChange(time.withMinute(it)) }
         }

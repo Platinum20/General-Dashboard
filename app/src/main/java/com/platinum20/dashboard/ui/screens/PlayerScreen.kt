@@ -678,7 +678,7 @@ private fun Controls(now: Playing) {
             }
         }
         IconButton(onClick = { Playback.previous() }, modifier = Modifier.size(56.dp)) {
-            Icon(Icons.Filled.SkipPrevious, contentDescription = "Indietro", modifier = Modifier.size(32.dp))
+            Icon(Icons.Filled.SkipPrevious, contentDescription = Says.PREVIOUS, modifier = Modifier.size(32.dp))
         }
         FilledIconButton(
             onClick = { Playback.toggle() },
@@ -692,7 +692,7 @@ private fun Controls(now: Playing) {
             )
         }
         IconButton(onClick = { Playback.next() }, modifier = Modifier.size(56.dp)) {
-            Icon(Icons.Filled.SkipNext, contentDescription = "Avanti", modifier = Modifier.size(32.dp))
+            Icon(Icons.Filled.SkipNext, contentDescription = Says.NEXT, modifier = Modifier.size(32.dp))
         }
         if (modes) {
             val repeat by com.platinum20.dashboard.media.CanvasPlayer.repeat.collectAsState()

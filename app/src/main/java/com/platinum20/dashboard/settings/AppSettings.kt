@@ -86,7 +86,7 @@ data class HomeLayout(val order: List<HomeCard>, val hidden: Set<HomeCard>) {
 }
 
 data class MorningBrief(val enabled: Boolean = false, val hour: Int = 7, val minute: Int = 30) {
-    val timeLabel: String get() = "%02d:%02d".format(hour, minute)
+    val timeLabel: String get() = "%d:%02d".format(hour, minute)
 }
 
 /** Preferenze dell'app, salvate sul telefono e osservabili dalla UI. */

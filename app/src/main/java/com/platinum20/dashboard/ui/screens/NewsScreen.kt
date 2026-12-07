@@ -76,7 +76,7 @@ import java.time.format.DateTimeFormatter
 
 const val READ_ALPHA = 0.55f
 
-private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
+private val clockFormat = DateTimeFormatter.ofPattern("H:mm")
 
 /** L'ora di una visita come la legge Antonio ("09:12"), nel fuso del telefono. */
 internal fun newsClock(at: Instant): String = clockFormat.format(at.atZone(ZoneId.systemDefault()))

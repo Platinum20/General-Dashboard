@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.711.0
+**Date, ore e pacchi detti in un modo solo**
+- Le ore senza zero davanti in tutta l'app: «9:30», mai «09:30»
+- I giorni con una regola sola: oggi, ieri, domani a parole; entro la settimana il nome del giorno («giovedì»); più in là «3 dic», l'anno solo se è un altro
+- I pacchi dicono sempre una di cinque parole: In viaggio, In consegna oggi, Da ritirare, Consegnato, Problema (riga dell'Agenda, pagina, Cerca)
+- La serie delle abitudini scritta sempre «5 di fila»
+- Nel PDF e quando condividi una nota niente più emoji per pagine, link, foto e audio
+- TalkBack dice la stessa parola per lo stesso tasto (Precedente, Successivo, Coda, Indietro)
+
 ## 1.710.0
 **Durate scritte in un modo solo**
 - Nel testo le durate dicono sempre ore e minuti per intero: «5 h 30 min», «Parte tra 1 h 12 min»; il formato «1:12:00» resta solo sulla barra del player

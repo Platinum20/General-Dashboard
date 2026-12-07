@@ -792,6 +792,11 @@ object NoteLines {
     }
 
     /** Una foto nel testo (1.591): la riga che la mostra, e il suo file. */
+    private val markRx = Regex("""(?:🖼|🎙|📄|🔗|📰|📝)\uFE0F?\s?""")
+
+    /** Il testo senza i segni a emoji dei pezzi (foto, audio, pagina, link, articolo): per PDF e condivisione (revisione congrua 57). */
+    fun withoutMarks(text: String): String = text.replace(markRx, "")
+
     fun imageLine(path: String): String = "[🖼 Foto](img:$path)"
 
     fun imagePath(line: String): String? = Regex("""\(img:([^)\n]+)\)""").find(line)?.groupValues?.get(1)

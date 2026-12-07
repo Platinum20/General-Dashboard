@@ -84,7 +84,7 @@ class WidgetGiro2Test {
         // Oggi: la prima con un orario non ancora passata.
         assertEquals("15:00 · Dentista", AgendaRows.next(days(past, later, tomorrow), now, zone))
         // Finito oggi: la prima di domani, col giorno davanti.
-        assertEquals("Domani 07:00 · Turno", AgendaRows.next(days(past, tomorrow), now, zone))
+        assertEquals("Domani 7:00 · Turno", AgendaRows.next(days(past, tomorrow), now, zone))
         assertNull(AgendaRows.next(days(past), now, zone))
     }
 

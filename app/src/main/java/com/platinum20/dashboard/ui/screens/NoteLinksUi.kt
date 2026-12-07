@@ -51,7 +51,6 @@ import java.util.Locale
  * e il blocco "Citato in" in fondo alle pagine di eventi, turni, treni, promemoria, pacchi e documenti.
  */
 
-private val dayFmt = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN)
 private fun dayOf(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
 private fun hm(ms: Long) = dayOf(ms).let { "%d:%02d".format(it.hour, it.minute) }
 
@@ -121,7 +120,7 @@ fun TagScreen(name: String, onBack: () -> Unit) {
                             if (t.dueAt != null) Icons.Outlined.Event else Icons.Outlined.TaskAlt,
                             com.platinum20.dashboard.notes.NoteFormat.plain(t.text),
                             if (t.done) "Fatta" else t.notes.lines().firstOrNull().orEmpty(),
-                            t.dueAt?.let { dayOf(it).format(dayFmt) }.orEmpty(),
+                            t.dueAt?.let { com.platinum20.dashboard.today.DayWords.day(dayOf(it), java.time.LocalDate.now()) }.orEmpty(),
                         ) { inApp?.openRoute?.invoke(Routes.noteItem(ItemKind.TASK, t.id)) }
                     }
                 }
@@ -185,7 +184,7 @@ fun PersonScreen(name: String, onBack: () -> Unit) {
             fun shiftRows(title: String, list: List<com.platinum20.dashboard.shifts.Shift>) = item(title) {
                 CardSection(title, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                     list.forEach { s ->
-                        LinkRow(Icons.Outlined.Work, s.title, "${hm(s.start)}–${hm(s.end)} · " + s.mates.joinToString(", ") { NoteSmart.firstName(it) }, dayOf(s.start).format(dayFmt)) {
+                        LinkRow(Icons.Outlined.Work, s.title, "${hm(s.start)}–${hm(s.end)} · " + s.mates.joinToString(", ") { NoteSmart.firstName(it) }, com.platinum20.dashboard.today.DayWords.day(dayOf(s.start), java.time.LocalDate.now())) {
                             inApp?.openRoute?.invoke(Routes.calendarEvent(s.eventId, s.start, s.end))
                         }
                     }

@@ -142,7 +142,7 @@ object ShareTexts {
                 else -> plain.substring(l.start, l.end)
             }
         }
-        return out.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim()
+        return NoteLines.withoutMarks(out.joinToString("\n")).replace(Regex("\n{3,}"), "\n\n").trim()
     }
 
     /** L'indirizzo di Spotify che si apre anche fuori ("spotify:album:ID" → open.spotify.com/album/ID). */

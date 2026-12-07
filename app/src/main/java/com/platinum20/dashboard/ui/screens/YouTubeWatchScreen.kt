@@ -815,7 +815,7 @@ private fun VideoArea(
                 Row(Modifier.align(Alignment.TopStart).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     // A tutto schermo la freccia esce dal tutto schermo; altrimenti dice dove si torna.
                     if (fullscreen) IconButton(onClick = onToggleFullscreen) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Esci da schermo intero", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Says.FULLSCREEN_EXIT, tint = Color.White)
                     } else BackArrow(onBack, tint = Color.White)
                     if (fullscreen) {
                         Text(
@@ -837,7 +837,7 @@ private fun VideoArea(
                         }
                     }
                     IconButton(onClick = onOpenQueue) {
-                        Icon(Icons.Outlined.QueueMusic, contentDescription = "Coda", tint = Color.White)
+                        Icon(Icons.Outlined.QueueMusic, contentDescription = Says.QUEUE, tint = Color.White)
                     }
                 }
                 // Solo play/pausa, senza cerchio: avanti e indietro sono i gesti (doppio tocco sui lati).
@@ -1014,7 +1014,7 @@ private fun TimeBar(
         IconButton(onClick = onFullscreen) {
             Icon(
                 if (fullscreen) Icons.Outlined.FullscreenExit else Icons.Outlined.Fullscreen,
-                contentDescription = if (fullscreen) "Esci da schermo intero" else "Schermo intero",
+                contentDescription = if (fullscreen) Says.FULLSCREEN_EXIT else Says.FULLSCREEN,
                 tint = Color.White,
             )
         }
@@ -1136,7 +1136,7 @@ private fun TitleBlock(
                 if (saved) SavedLinks.remove(context, link) else SavedLinks.save(context, link)
             }
             // Come in ogni fumetto (Antonio 2026-11-26): Copia › Manda a…, con titolo, canale e link.
-            PillButton(icon = Icons.Outlined.Share, label = "Condividi", selected = false, description = "Condividi il video") {
+            PillButton(icon = Icons.Outlined.Share, label = "Condividi", selected = false, description = Says.SHARE) {
                 val text = com.platinum20.dashboard.share.ShareTexts.media(stream.title, stream.channel, "https://youtu.be/${stream.id}")
                 ActionBubble.show(
                     BubbleHead("Condividi", stream.title),

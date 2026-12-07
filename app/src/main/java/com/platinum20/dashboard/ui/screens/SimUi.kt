@@ -408,7 +408,7 @@ private fun WindTreLogin(onClose: () -> Unit) {
             Column {
                 TopAppBar(
                     title = { Text("Accedi a WindTre") },
-                    navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = "Chiudi") } },
+                    navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = Says.CLOSE) } },
                     actions = {
                         TextButton(onClick = {
                             WindTreLink.readText(webView)

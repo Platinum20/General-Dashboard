@@ -24,7 +24,7 @@ object NotePdf {
 
     /** Pura: le righe della nota come si leggono sul foglio, con il loro tipo. */
     fun rows(body: String): List<Pair<NoteLines.Kind, String>> = NoteLines.parse(body).map { l ->
-        val text = NoteLines.plainLine(body.substring(l.start, l.end))
+        val text = NoteLines.withoutMarks(NoteLines.plainLine(body.substring(l.start, l.end)))
         val pad = "    ".repeat(l.level)
         l.kind to when (l.kind) {
             NoteLines.Kind.BULLET -> "$pad•  $text"
