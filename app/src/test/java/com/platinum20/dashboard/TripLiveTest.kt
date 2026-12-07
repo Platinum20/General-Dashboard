@@ -229,7 +229,7 @@ class TripLiveTest {
         val before = WhenHero.train(ev.begin, ev.end, late, at(15, 5), zone)
         assertEquals("Parte tra 33 min", before.countdown)
         assertEquals("15:38 – 20:04", before.big)
-        assertEquals("Oggi · 4 h 26 · +97 min", before.sub)
+        assertEquals("Oggi · 4 h 26 min · +97 min", before.sub)
         assertTrue(before.late)
         // In viaggio: l'arrivo spostato.
         val onBoard = WhenHero.train(ev.begin, ev.end, late, at(18, 4), zone)
