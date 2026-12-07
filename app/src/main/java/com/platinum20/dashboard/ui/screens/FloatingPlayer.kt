@@ -747,13 +747,11 @@ private fun MiniPlayer(now: Playing, onExpand: () -> Unit) {
         // mentre il brano dopo si carica, così dopo uno skip non sparisce.
         if (!now.live) {
             val position = livePosition(now)
-            androidx.compose.material3.LinearProgressIndicator(
+            ProgressLine(
                 progress = { if (now.durationMs > 0) (position.toFloat() / now.durationMs).coerceIn(0f, 1f) else 0f },
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = Color.White.copy(alpha = 0.3f),
-                gapSize = 0.dp,
-                drawStopIndicator = {},
+                modifier = Modifier.align(Alignment.BottomCenter),
+                track = Color.White.copy(alpha = 0.3f),
+                height = 3.dp,
             )
         }
     }

@@ -507,7 +507,7 @@ private fun LastFmSetting() {
                     com.platinum20.dashboard.media.lastfm.LastFm.setKey(value)
                     editing = false
                     com.platinum20.dashboard.media.spotify.MadeStore.refresh(context, force = true)
-                }) { Text("Salva") }
+                }) { Text("Fatto") }
             },
             dismissButton = { DismissButton(onClick = { editing = false }) { Text("Annulla") } },
         )
@@ -554,7 +554,7 @@ private fun SongIdSetting() {
                 }
             },
             confirmButton = {
-                ConfirmButton(onClick = { SongId.setToken(value); editing = false }) { Text("Salva") }
+                ConfirmButton(onClick = { SongId.setToken(value); editing = false }) { Text("Fatto") }
             },
             dismissButton = { DismissButton(onClick = { editing = false }) { Text("Annulla") } },
         )
@@ -636,7 +636,7 @@ private fun InfoBlock() {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
-            confirmButton = { DismissButton(onClick = { showLicenses = false }) { Text("OK") } },
+            confirmButton = { DismissButton(onClick = { showLicenses = false }) { Text("Fatto") } },
         )
     }
 }

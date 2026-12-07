@@ -273,7 +273,7 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
                 CapturePreview(mode, text)
             }
         },
-        confirmButton = { ConfirmButton(onClick = save, enabled = text.isNotBlank()) { Text("Salva") } },
+        confirmButton = { ConfirmButton(onClick = save, enabled = text.isNotBlank()) { Text("Aggiungi") } },
         dismissButton = { DismissButton(onClick = onClose) { Text("Annulla") } },
     )
 }

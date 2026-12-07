@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.707.0
+**Le stesse parole, le stesse regole**
+- Nella bacheca delle note le colonne sono «Da iniziare · In corso · Fatto»: «Da fare» resta il nome delle cose da spuntare
+- Niente più «OK» e «Salva» sui tasti: «Fatto» quando chiudi quello che cambi, il verbo vero quando crei («Aggiungi pacco»)
+- La barra del mini player è la stessa di tutta l'app
+- Un controllo automatico blocca la versione se torna un pezzo fuori regola (barre, interruttori e caselle di Material, OK)
+
 ## 1.706.0
 **Un evento nuovo si vede subito**
 - Metti un evento col «+» e compare subito in Agenda e in Home, senza uscire e rientrare

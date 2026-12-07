@@ -251,7 +251,7 @@ fun ParcelDialog(
             ConfirmButton(onClick = {
                 NotesStore.saveParcel(parcel?.id, title, code, expected)
                 onDismiss()
-            }, enabled = title.isNotBlank() || code.isNotBlank()) { Text("Salva") }
+            }, enabled = title.isNotBlank() || code.isNotBlank()) { Text(if (parcel == null) "Aggiungi pacco" else "Fatto") }
         },
         dismissButton = {
             DismissButton(danger = parcel != null, onClick = {

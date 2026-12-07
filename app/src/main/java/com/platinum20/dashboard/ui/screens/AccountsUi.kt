@@ -239,7 +239,7 @@ private fun SpotifyKeyDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            ConfirmButton(enabled = valid != null, onClick = { valid?.let(SpotifyAuth::setClientId); onDismiss() }) { Text("Salva") }
+            ConfirmButton(enabled = valid != null, onClick = { valid?.let(SpotifyAuth::setClientId); onDismiss() }) { Text("Fatto") }
         },
         dismissButton = {
             DismissButton(onClick = { SpotifyAuth.setClientId(SpotifyAuth.DEFAULT_CLIENT_ID); onDismiss() }) { Text("Ripristina") }

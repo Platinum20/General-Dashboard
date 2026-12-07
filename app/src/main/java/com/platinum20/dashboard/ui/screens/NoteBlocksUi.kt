@@ -219,7 +219,7 @@ internal fun NoteBookmarkCard(url: String, card: LinkPreview.Card?, fallback: St
 /** Una scheda della bacheca: il testo e in che colonna sta. */
 internal class BoardCard(val line: Int, val title: String, val state: Int)
 
-private val BOARD_COLUMNS = listOf("Da fare", "In corso", "Fatto")
+private val BOARD_COLUMNS = listOf("Da iniziare", "In corso", "Fatto")
 
 /**
  * La bacheca (1.590): le voci da spuntare sotto "[bacheca]" in tre colonne, Da fare, In corso, Fatto.
