@@ -32,16 +32,18 @@ object EventColors {
     )
 
     /**
-     * I colori da mostrare: quelli che il calendario dichiara ([offered] = chiave → colore), con il nome giusto e
-     * nell'ordine di sempre; se non ne dichiara, i nostri scritti a mano.
+     * I colori da mostrare, sempre tutti gli 11: quelli che il calendario dichiara ([offered] = chiave → colore) con la
+     * loro chiave e il nome giusto, e i nostri per i nomi che mancano, scritti a mano (Antonio 2026-12-07: il suo
+     * calendario ne dichiarava solo 5 e il fumetto mostrava solo quelli).
      */
     fun palette(offered: List<Pair<String, Int>>, google: Boolean): List<Choice> {
-        if (offered.isEmpty()) return DEFAULT
         val order = DEFAULT.map { it.name }
-        return offered.map { (key, argb) ->
+        val own = offered.map { (key, argb) ->
             val name = (if (google) GOOGLE_KEYS[key] else null) ?: nearest(argb).name
             Choice(name, argb or 0xFF000000.toInt(), key)
-        }.distinctBy { it.key }.sortedBy { c -> order.indexOf(c.name).let { if (it < 0) order.size else it } }
+        }.distinctBy { it.key }.distinctBy { it.name }
+        val missing = DEFAULT.filter { d -> own.none { it.name == d.name } }
+        return (own + missing).sortedBy { c -> order.indexOf(c.name).let { if (it < 0) order.size else it } }
     }
 
     /** Il colore di adesso fra quelli offerti: per chiave se c'è, se no per colore scritto; null = quello del calendario. */

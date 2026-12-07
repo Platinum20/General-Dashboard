@@ -5,6 +5,9 @@
 - Nel fumetto del giorno (vista mese dell'Agenda) a sinistra c'è l'icona della cosa (evento, treno, turno, pacco…), non più l'ora d'inizio
 - L'ora sta nella riga sotto il nome, «10:00–11:00»
 - Lo stesso nel fumetto delle abitudini di oggi: l'ora del promemoria va sotto il nome
+## 1.719.0
+**Tutti gli 11 colori per gli eventi**
+- Toccando il pallino di un evento ci sono sempre tutti gli 11 colori, anche quando il calendario del telefono ne propone meno
 
 ## 1.718.0
 **Un blocco colorato uguale in ogni pagina**
