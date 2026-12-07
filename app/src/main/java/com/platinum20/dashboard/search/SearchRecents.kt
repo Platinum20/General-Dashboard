@@ -11,11 +11,13 @@ import kotlinx.coroutines.flow.asStateFlow
  * campo vuoto ci sono quelle. Restano solo sul telefono.
  */
 object SearchRecents {
-    const val MAX = 5
+    /** Quante se ne tengono: per filtro se ne mostrano al massimo [SHOWN]. */
+    const val MAX = 20
+    const val SHOWN = 5
     private const val PREFS = "search_recents"
     private const val KEY = "list"
     private const val KEY_OPENED = "opened"
-    const val MAX_OPENED = 5
+    const val MAX_OPENED = 20
     private lateinit var prefs: SharedPreferences
     private val _list = MutableStateFlow<List<String>>(emptyList())
     val list: StateFlow<List<String>> = _list.asStateFlow()
@@ -48,27 +50,42 @@ object SearchRecents {
         prefs.edit().putString(KEY_OPENED, encode(_opened.value)).apply()
     }
 
-    /** Si ricorda la ricerca uscendo da Cerca: le lettere a metà non contano. */
-    fun keep(query: String) {
+    /** Si ricorda la ricerca uscendo da Cerca, col filtro che era aperto: le lettere a metà non contano. */
+    fun keep(query: String, filter: String = ALL) {
         if (!::prefs.isInitialized) return
-        val next = add(_list.value, query)
+        val next = add(_list.value, query, filter)
         if (next == _list.value) return
         _list.value = next
         prefs.edit().putString(KEY, next.joinToString("\n")).apply()
     }
 
-    fun forget(query: String) {
+    /** [entry] = una voce di [list], filtro compreso. */
+    fun forget(entry: String) {
         if (!::prefs.isInitialized) return
-        _list.value = _list.value.filterNot { it.equals(query, ignoreCase = true) }
+        _list.value = _list.value.filterNot { queryOf(it).equals(queryOf(entry), ignoreCase = true) }
         prefs.edit().putString(KEY, _list.value.joinToString("\n")).apply()
     }
 
-    /** Pura: la più nuova in cima, senza doppioni (anche con maiuscole diverse), al massimo [MAX]. */
-    fun add(list: List<String>, query: String): List<String> {
-        val q = query.trim().replace('\n', ' ')
+    /** Il filtro di Cerca che vale per tutto (SearchFilter.ALL). */
+    const val ALL = "ALL"
+
+    /**
+     * Pura: la più nuova in cima, senza doppioni (anche con maiuscole diverse), al massimo [MAX]. Ogni voce ricorda il
+     * filtro aperto (Antonio, 2026-12-07: a campo vuoto Cerca mostra solo quello del filtro): "FILTRO\tparole",
+     * senza prefisso = Tutto (anche le voci di prima).
+     */
+    fun add(list: List<String>, query: String, filter: String = ALL): List<String> {
+        val q = query.trim().replace('\n', ' ').replace('\t', ' ')
         if (q.length < 2) return list
-        return (listOf(q) + list.filterNot { it.equals(q, ignoreCase = true) }).take(MAX)
+        val entry = if (filter == ALL) q else "$filter\t$q"
+        return (listOf(entry) + list.filterNot { queryOf(it).equals(q, ignoreCase = true) }).take(MAX)
     }
+
+    /** Pura: le parole di una voce, senza filtro. */
+    fun queryOf(entry: String): String = entry.substringAfter('\t')
+
+    /** Pura: il filtro di una voce ([ALL] per le vecchie). */
+    fun filterOf(entry: String): String = if ('\t' in entry) entry.substringBefore('\t') else ALL
 
     /** Pura: la più nuova in cima, una volta sola per pagina, al massimo [MAX_OPENED]. */
     fun addOpened(list: List<Opened>, item: Opened): List<Opened> =

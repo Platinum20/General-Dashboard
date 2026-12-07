@@ -4,15 +4,15 @@ import com.platinum20.dashboard.ui.screens.SearchFilter
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 1.437: i podcast stanno in Musica, la radio da sola; tirando giù si cerca nel posto giusto. */
+/** 1.437: i podcast stanno in Musica, e dal 2026-12-07 anche la radio; tirando giù si cerca nel posto giusto. */
 class MediaPodcastPlaceTest {
     @Test fun daiPodcastSiCercaInMusica() {
         assertEquals(SearchFilter.MUSIC, SearchFilter.forRoute("media/podcast"))
         assertEquals(SearchFilter.MUSIC, SearchFilter.forRoute("media/spotify"))
     }
 
-    @Test fun dallaRadioSiCercaSoloRadio() {
-        assertEquals(SearchFilter.RADIO, SearchFilter.forRoute("media/radio"))
+    @Test fun dallaRadioSiCercaInMusica() {
+        assertEquals(SearchFilter.MUSIC, SearchFilter.forRoute("media/radio"))
     }
 }
 
