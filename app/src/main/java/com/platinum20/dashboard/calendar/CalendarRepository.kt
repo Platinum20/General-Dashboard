@@ -339,6 +339,40 @@ object CalendarRepository {
         }.getOrNull()?.also { CalendarChanges.bump() }
     }
 
+    /**
+     * Ripara le serie che ogni anno finiscono al primo anno senza una fine scritta nella regola (l'anno vero messo
+     * dalla 1.744 senza regola e durata): le riscrive intere, così il calendario le fa ripetere di nuovo.
+     * Restituisce quante.
+     */
+    private data class CutSeries(val id: Long, val start: Long, val rule: String, val duration: String, val allDay: Boolean)
+
+    suspend fun repairYearly(context: Context): Int = withContext(Dispatchers.IO) {
+        if (!canWrite(context)) return@withContext 0
+        val broken = runCatching {
+            context.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI,
+                arrayOf(CalendarContract.Events._ID, CalendarContract.Events.DTSTART, CalendarContract.Events.RRULE, CalendarContract.Events.DURATION, CalendarContract.Events.ALL_DAY, CalendarContract.Events.LAST_DATE),
+                "${CalendarContract.Events.RRULE} LIKE '%FREQ=YEARLY%' AND ${CalendarContract.Events.DELETED} = 0 AND " +
+                    "${CalendarContract.Events.LAST_DATE} IS NOT NULL AND ${CalendarContract.Events.ORIGINAL_ID} IS NULL",
+                null, null,
+            )?.use { c ->
+                buildList {
+                    while (c.moveToNext()) {
+                        val rule = c.getString(2).orEmpty()
+                        if (!EventEdits.yearlyCut(rule, c.getLong(1), c.getLong(5))) continue
+                        add(CutSeries(c.getLong(0), c.getLong(1), rule, c.getString(3).orEmpty(), c.getInt(4) == 1))
+                    }
+                }
+            }.orEmpty()
+        }.getOrDefault(emptyList())
+        var fixed = 0
+        for (b in broken) {
+            val length = EventEdits.durationMs(b.duration) ?: if (b.allDay) DAY_MS else 3_600_000L
+            if (update(context, b.id, EventEdits.seriesStartValues(b.start, b.rule, length, b.allDay, java.time.ZoneId.systemDefault()))) fixed++
+        }
+        fixed
+    }
+
     /** "Solo questa volta" su una serie: aggiunge l'eccezione e restituisce il suo id, null se il calendario rifiuta. */
     suspend fun addException(context: Context, seriesId: Long, fields: Map<String, Any?>): Long? = withContext(Dispatchers.IO) {
         if (!canWrite(context) || seriesId < 0) return@withContext null

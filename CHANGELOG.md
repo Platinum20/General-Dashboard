@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.748.0
+**Il compleanno con l'anno non sparisce più**
+- Scrivere l'anno vero in un compleanno lo faceva sparire dall'Agenda: ora la serie resta e si ripete ogni anno
+- Quelli già spariti tornano da soli appena apri Canvas, con l'anno che avevi scritto
+
 ## 1.747.0
 **WindTre non resta più fermo per giorni**
 - Se l'area clienti di WindTre chiude la sessione senza mostrare il modulo d'accesso, Canvas ora se ne accorge: quando WindTre rifiuta le chiamate, o dopo tre riletture di fila a vuoto con dati più vecchi di 12 ore

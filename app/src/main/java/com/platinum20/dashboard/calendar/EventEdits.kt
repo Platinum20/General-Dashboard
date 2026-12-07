@@ -170,8 +170,36 @@ object EventEdits {
     }
 
     /** La durata scritta come la vuole il provider per una serie: giorni interi o secondi. */
+    /**
+     * I campi per spostare l'inizio di una serie (l'anno vero di un compleanno). Il provider ricalcola fin quando
+     * si ripete solo dai campi scritti: senza regola e durata la serie finiva al primo anno e spariva
+     * (Antonio, 1.744: "ho messo 1999 e l'evento è sparito").
+     */
+    fun seriesStartValues(start: Long, rrule: String, length: Long, allDay: Boolean, zone: ZoneId): Map<String, Any?> = linkedMapOf(
+        CalendarContract.Events.DTSTART to start,
+        CalendarContract.Events.RRULE to rrule,
+        CalendarContract.Events.DURATION to durationOf(length, allDay),
+        CalendarContract.Events.DTEND to null,
+        CalendarContract.Events.ALL_DAY to if (allDay) 1 else 0,
+        CalendarContract.Events.EVENT_TIMEZONE to if (allDay) "UTC" else zone.id,
+    )
+
     fun durationOf(length: Long, allDay: Boolean): String =
         if (allDay) "P${(length / DAY_MS).coerceAtLeast(1)}D" else "P${length.coerceAtLeast(0) / 1000}S"
+
+    /** Una serie ogni anno senza fine nella regola ma con un ultimo giorno: tagliata per sbaglio, da riscrivere. */
+    fun yearlyCut(rrule: String, start: Long, lastDate: Long): Boolean {
+        val r = rrule.uppercase()
+        return r.contains("FREQ=YEARLY") && !r.contains("UNTIL=") && !r.contains("COUNT=") && lastDate in 1 until start + 400L * DAY_MS
+    }
+
+    /** La durata scritta nel calendario ("P1D", "P3600S", "PT1H", "P1W") in millisecondi; null se non si legge. */
+    fun durationMs(text: String): Long? {
+        val t = text.trim().uppercase()
+        Regex("P(\\d+)S").matchEntire(t)?.let { return it.groupValues[1].toLong() * 1000 }
+        Regex("P(\\d+)W").matchEntire(t)?.let { return it.groupValues[1].toLong() * 7 * DAY_MS }
+        return runCatching { Duration.parse(t).toMillis() }.getOrNull()?.takeIf { it > 0 }
+    }
 
     private const val DAY_MS = 24 * 60 * 60_000L
 }
