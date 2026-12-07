@@ -25,7 +25,7 @@ class SearchFilterSplitTest {
     @Test fun apertiDiRecenteSecondoIlFiltro() {
         fun o(icon: String) = SearchRecents.Opened(icon, "", "r/$icon", icon)
         val list = listOf(o("event"), o("note"), o("music"), o("mail"), o("video"), o("shift"))
-        assertEquals(list, SearchFilter.openedFor(SearchFilter.ALL, list))
+        assertEquals(list.take(SearchRecents.SHOWN), SearchFilter.openedFor(SearchFilter.ALL, list))
         assertEquals(listOf("event", "shift"), SearchFilter.openedFor(SearchFilter.AGENDA, list).map { it.icon })
         assertEquals(listOf("note"), SearchFilter.openedFor(SearchFilter.NOTES, list).map { it.icon })
         assertEquals(listOf("music"), SearchFilter.openedFor(SearchFilter.MUSIC, list).map { it.icon })
