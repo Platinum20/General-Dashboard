@@ -320,5 +320,9 @@ class AgendaSegniTest {
         assertEquals(listOf(3, 5), AgendaPills.newAbove(listOf(5, 3, 12), 10))
         assertEquals("↑ 2 nuove", AgendaPills.newLabel(2))
         assertEquals("↑ 1 nuova", AgendaPills.newLabel(1))
+        val dic = java.time.YearMonth.of(2026, 12)
+        assertNull(AgendaPills.todayMonth(dic, dic))
+        assertEquals("← Oggi", AgendaPills.todayMonth(dic.plusMonths(2), dic))
+        assertEquals("Oggi →", AgendaPills.todayMonth(dic.minusMonths(1), dic))
     }
 }

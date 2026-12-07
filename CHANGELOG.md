@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.731.0
+**«Oggi» anche nella vista mese**
+- Nella vista mese dell'Agenda, quando guardi un altro mese compare la pillola «← Oggi» (sei avanti) o «Oggi →» (sei indietro): un tocco e torni al mese di adesso
+- Guida aggiornata
+
 ## 1.730.0
 **La tabella della Guida tutta intera**
 - Nella Guida, pagina delle note, «Condividi» e «Togli le fatte» sono due righe della tabella «Altro, in basso», non più una riga a parte sotto

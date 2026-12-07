@@ -35,6 +35,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -107,6 +110,7 @@ internal fun AgendaMonthView(
             if (i >= months.size - 2) onNearEnd()
         }
     }
+    Box(Modifier.fillMaxSize()) {
     HorizontalPager(
         state = pager,
         beyondViewportPageCount = 1,
@@ -115,6 +119,35 @@ internal fun AgendaMonthView(
         val month = months[index]
         val page = remember(month, entries) { monthPage(month, entries, zone) }
         MonthGrid(page, today) { day -> onDay(day, page) }
+    }
+    // «← Oggi» / «Oggi →» come la pillola della lista: la freccia dice da che parte sta il mese di adesso.
+    val nowMonth = YearMonth.from(today)
+    val shownMonth by remember(months) { androidx.compose.runtime.derivedStateOf { months.getOrNull(pager.currentPage) } }
+    val pill = shownMonth?.let { AgendaPills.todayMonth(it, nowMonth) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val goToday by androidx.compose.runtime.rememberUpdatedState<() -> Unit>({
+        val i = months.indexOf(nowMonth)
+        if (i >= 0) scope.launch { pager.animateScrollToPage(i) }
+    })
+    val withBar = LocalBarSpace.current > 0.dp
+    if (withBar) {
+        val mine = remember { arrayOf<BarPill.Pill?>(null) }
+        androidx.compose.runtime.LaunchedEffect(pill) {
+            mine[0] = pill?.let { BarPill.Pill(it) { goToday() } }
+            BarPill.now = mine[0]
+        }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (BarPill.now === mine[0]) BarPill.now = null } }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = pill != null && !withBar,
+        enter = androidx.compose.animation.fadeIn(Motion.settle()) + androidx.compose.animation.scaleIn(Motion.lively(), initialScale = 0.9f),
+        exit = androidx.compose.animation.fadeOut(Motion.settle()),
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = padding.calculateBottomPadding() + 12.dp),
+    ) {
+        var shown by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("← Oggi") }
+        if (pill != null) shown = pill
+        AgendaPill(shown) { goToday() }
+    }
     }
 }
 
