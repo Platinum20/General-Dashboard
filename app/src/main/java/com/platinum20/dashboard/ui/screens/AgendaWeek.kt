@@ -14,7 +14,7 @@ import java.util.Locale
  */
 
 /** Che vista ha l'Agenda: le quattro icone in alto a destra. */
-internal enum class AgendaView { LIST, MONTH, WEEK, YEAR }
+enum class AgendaView { LIST, MONTH, WEEK, YEAR }
 
 /** Un blocco nelle colonne: giorno [col] (0 = lunedì), da [from] a [to] minuti, nella colonnina [lane] di [lanes]. */
 internal data class WeekBlock(

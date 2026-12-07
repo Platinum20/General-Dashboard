@@ -43,17 +43,25 @@ internal object LastTime {
         text: String,
         now: LocalDateTime = LocalDateTime.now(),
         zone: ZoneId = ZoneId.systemDefault(),
-    ): List<Template> {
+    ): List<Template> = lastEvents(events, text, now, zone).map { it.second }
+
+    /** Come [matches], con l'evento di quella volta: nel + è la sua riga in «Già in Canvas» (una sola lista). */
+    fun lastEvents(
+        events: Map<LocalDate, List<CalendarEvent>>,
+        text: String,
+        now: LocalDateTime = LocalDateTime.now(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): List<Pair<CalendarEvent, Template>> {
         val q = NotesSearch.normalize(core(text, now))
         if (q.length < 3) return emptyList()
         val nowMs = now.atZone(zone).toInstant().toEpochMilli()
         return events.values.asSequence().flatten()
             .filter { it.begin < nowMs && it.people == null && it.trip == null && it.rrule.isEmpty() && !it.cancelled }
-            .filter { e -> NotesSearch.normalize(e.title).let { it.startsWith(q) && it != q } }
+            .filter { e -> NotesSearch.normalize(e.title).startsWith(q) }
             .sortedByDescending { it.begin }
             .distinctBy { NotesSearch.normalize(it.title) }
             .take(MAX)
-            .map { template(it, zone) }
+            .map { it to template(it, zone) }
             .toList()
     }
 

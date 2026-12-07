@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.747.0
+**Agenda: lista, mese, settimana, anno**
+- In alto a destra quattro icone in fila (lista, mese, settimana, anno): quella accesa è la vista scelta, il cerchio scivola sulla nuova
+- Settimana: sette colonne con le ore, gli eventi come blocchi alti quanto durano; quelli di tutto il giorno in una riga sopra. Scorri a destra e sinistra per le settimane
+- Anno: dodici mesi piccoli, ogni giorno un cerchio più pieno quanto più hai da fare. Tocca un mese e si apre lì
+- Cambiando vista resti sul giorno che stavi guardando; il tasto Oggi c'è in tutte le viste
+**Rifai, dentro Già in Canvas**
+- «Come l'ultima volta» non è più una lista a parte: l'evento di quella volta sta in «Già in Canvas», in cima, con «Rifai» a destra
+- Compare anche se scrivi il nome intero
+
 ## 1.746.0
 **Come l'ultima volta**
 - Scrivi nel + l'inizio di un evento che hai già fatto (es. «Barb»): sopra compare «Come l'ultima volta» con luogo, durata e avviso di quella volta

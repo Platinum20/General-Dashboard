@@ -431,7 +431,15 @@ internal fun marked(text: String, query: String, accent: Color): AnnotatedString
 /** La riga di un risultato: a sinistra icona/copertina/ora, in mezzo il nome e una riga, la parola in blu. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun FoundRow(f: Found, query: String, modifier: Modifier = Modifier, big: Boolean = false, onOpened: () -> Unit = {}) {
+internal fun FoundRow(
+    f: Found,
+    query: String,
+    modifier: Modifier = Modifier,
+    big: Boolean = false,
+    onOpened: () -> Unit = {},
+    /** Un'azione a destra al posto del giorno (nel +: «Rifai» = come l'ultima volta). */
+    trailing: (@Composable () -> Unit)? = null,
+) {
     val haptic = rememberHaptic()
     val accent = MaterialTheme.colorScheme.primary
     Row(
@@ -471,14 +479,19 @@ internal fun FoundRow(f: Found, query: String, modifier: Modifier = Modifier, bi
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        // A destra: «aperto ieri» se l'hai aperto da poco (idea 82), se no il giorno della cosa (idea 44).
-        val opened by SearchRecents.opened.collectAsState()
-        val today = java.time.LocalDate.now()
-        val right = f.recent?.route?.let { r -> opened.firstOrNull { it.route == r }?.let { SearchRecents.openedLabel(it.at, today) } }
-            ?: f.whenMs?.takeIf { it > 0 }?.let { SearchRecents.dayLabel(it, today) }
-        right?.let {
+        if (trailing != null) {
             Spacer(Modifier.width(8.dp))
-            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            trailing()
+        } else {
+            // A destra: «aperto ieri» se l'hai aperto da poco (idea 82), se no il giorno della cosa (idea 44).
+            val opened by SearchRecents.opened.collectAsState()
+            val today = java.time.LocalDate.now()
+            val right = f.recent?.route?.let { r -> opened.firstOrNull { it.route == r }?.let { SearchRecents.openedLabel(it.at, today) } }
+                ?: f.whenMs?.takeIf { it > 0 }?.let { SearchRecents.dayLabel(it, today) }
+            right?.let {
+                Spacer(Modifier.width(8.dp))
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
         }
     }
 }

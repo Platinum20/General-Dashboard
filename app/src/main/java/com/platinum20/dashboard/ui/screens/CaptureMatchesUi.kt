@@ -6,14 +6,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.History
@@ -43,7 +40,6 @@ import com.platinum20.dashboard.search.CaptureMatch
 import com.platinum20.dashboard.search.EverywhereSearch
 import com.platinum20.dashboard.tickets.TicketQrStore
 import kotlinx.coroutines.delay
-import java.time.LocalDate
 
 /**
  * Scrivi nel + e trovi già (idea 11, mockup ricerca/Scrivi-nel-piu): mentre scrivi, sopra il riquadro, al più tre cose
@@ -78,23 +74,32 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
         finder.myMusic(q).forEach { add(it to null) }
         finder.myVideos(q).forEach { add(it to null) }
     }.let { list -> CaptureMatch.top(list) { p -> p.first.score } }
-    // «Come l'ultima volta» (idea 11): scelta, resta solo lei finché il nome è nel riquadro; se no le proposte.
-    val chosenTemplate = com.platinum20.dashboard.capture.LastTime.active(CaptureComposer.template, text)
-    val templates = chosenTemplate?.let { listOf(it) }
-        ?: if (CaptureMatch.asks(q)) com.platinum20.dashboard.capture.LastTime.matches(events, q) else emptyList()
-    val names = templates.map { com.platinum20.dashboard.notes.NotesSearch.normalize(it.title) }.toSet()
-    val shown = found.filterNot { (_, t) -> t is CalendarEvent && com.platinum20.dashboard.notes.NotesSearch.normalize(t.title) in names }
+    // «Come l'ultima volta» (idea 11) dentro la stessa lista (Antonio 2026-12-08: «abbiamo già Già in Canvas»): l'evento
+    // di quella volta è una riga di «Già in Canvas», in cima, con «Rifai» a destra al posto del giorno. Scelto, resta lui.
+    val lt = com.platinum20.dashboard.capture.LastTime
+    val norm = { s: String -> com.platinum20.dashboard.notes.NotesSearch.normalize(s) }
+    val chosenTemplate = lt.active(CaptureComposer.template, text)
+    val pairs = chosenTemplate?.let { t ->
+        events[t.lastDay].orEmpty().firstOrNull { norm(it.title) == norm(t.title) }?.let { listOf(it to t) }.orEmpty()
+    } ?: if (CaptureMatch.asks(q)) lt.lastEvents(events, q) else emptyList()
+    val again = pairs.map { (e, t) ->
+        Triple(finder.event(t.lastDay, e, q, tickets, 0).copy(line = lt.line(t, today), lineMarks = false), e as Any?, t)
+    }
+    val againKeys = again.map { it.first.key }.toSet()
+    val againNames = pairs.map { norm(it.second.title) }.toSet()
+    val shown: List<Triple<Found, Any?, com.platinum20.dashboard.capture.LastTime.Template?>> = again + found
+        .filterNot { (f, t) -> f.key in againKeys || (t is CalendarEvent && norm(t.title) in againNames) }
+        .map { (f, t) -> Triple(f, t, null) }
 
     AnimatedVisibility(
-        shown.isNotEmpty() || templates.isNotEmpty(),
+        shown.isNotEmpty(),
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
         modifier = modifier,
     ) {
         // L'ultima lista resta mentre sparisce, così non si svuota a metà animazione.
         val last = remember { mutableStateOf(shown) }
-        val lastTemplates = remember { mutableStateOf(templates) }
-        if (shown.isNotEmpty() || templates.isNotEmpty()) { last.value = shown; lastTemplates.value = templates }
+        if (shown.isNotEmpty()) last.value = shown
         val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)
         // Alta quanto lo spazio che il riquadro le lascia sotto la barra di stato (MainActivity): se non basta si scorre
         // dentro, invece di schiacciare il riquadro (2026-12-02, foto di Antonio).
@@ -103,30 +108,32 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
                 .verticalScroll(androidx.compose.foundation.rememberScrollState())
                 .padding(vertical = 6.dp),
         ) {
-            if (lastTemplates.value.isNotEmpty()) {
-                Text(
-                    "COME L'ULTIMA VOLTA",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 18.dp, top = 12.dp, bottom = 2.dp),
-                )
-                lastTemplates.value.forEach { t -> TemplateRow(t, selected = t == chosenTemplate, today) }
-            }
-            if (last.value.isNotEmpty()) Text(
+            Text(
                 "GIÀ IN CANVAS",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 18.dp, top = 12.dp, bottom = 6.dp),
             )
-            last.value.forEach { (f, target) ->
+            last.value.forEach { (f, target, t) ->
+                val selected = t != null && t == chosenTemplate
+                val pick = { if (t != null) { if (selected) CaptureComposer.dropTemplate() else CaptureComposer.useTemplate(t) } }
+                val redo = t?.let {
+                    BubbleAction(
+                        if (selected) Icons.Outlined.Close else Icons.Outlined.History,
+                        if (selected) "Non rifare così" else "Rifai così",
+                        lt.line(it, today), group = BubbleGroup.CREA,
+                    ) { pick() }
+                }
                 val long = when (target) {
                     is Long -> { { addBubble(f, context) { AddFromPlus.toNote(target, text) } } }
-                    is CalendarEvent -> { { addBubble(f, context) { AddFromPlus.toEvent(target, text); true } } }
+                    is CalendarEvent -> { { addBubble(f, context, redo) { AddFromPlus.toEvent(target, text); true } } }
                     else -> f.onLong
                 }
-                FoundRow(f.copy(onLong = long), q, onOpened = { CaptureComposer.close() })
+                FoundRow(
+                    f.copy(onLong = long), q, onOpened = { CaptureComposer.close() },
+                    trailing = if (t == null) null else { { CanvasChip(selected, { pick() }, "Rifai") } },
+                )
             }
             Text(
                 "Tutti i risultati per «$q» ›",
@@ -147,46 +154,12 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Una proposta «Come l'ultima volta»: tocco = il nuovo evento prende nome, luogo, durata e avviso di quella volta
- * (la spunta lo dice); toccata di nuovo si toglie. Tenuta premuta, lo stesso fumetto che spiega cosa copia.
- */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun TemplateRow(t: com.platinum20.dashboard.capture.LastTime.Template, selected: Boolean, today: LocalDate) {
-    val pick = { if (selected) CaptureComposer.dropTemplate() else CaptureComposer.useTemplate(t) }
-    val line = com.platinum20.dashboard.capture.LastTime.line(t, today)
-    androidx.compose.foundation.layout.Row(
-        Modifier
-            .fillMaxWidth()
-            .combinedClickable(onLongClick = {
-                ActionBubble.show(
-                    BubbleHead("Come l'ultima volta", t.title),
-                    BubbleAction(
-                        if (selected) Icons.Outlined.Close else Icons.Outlined.History,
-                        if (selected) "Non copiare" else "Copia quella volta",
-                        line, group = BubbleGroup.CREA,
-                    ) { pick() },
-                )
-            }) { pick() }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-    ) {
-        IconTile(if (selected) Icons.Outlined.Check else Icons.Outlined.History, TileAccent.NEUTRAL, size = 38.dp, iconSize = 20.dp)
-        androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-            Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
 /** Il fumetto di un risultato nel +: "Aggiungi qui" (quello scritto va in fondo) e Apri. */
-private fun addBubble(f: Found, context: android.content.Context, add: () -> Boolean) {
+private fun addBubble(f: Found, context: android.content.Context, again: BubbleAction? = null, add: () -> Boolean) {
     val written = CaptureComposer.text.text.trim()
     ActionBubble.show(
         BubbleHead(if (f.key.startsWith("e")) "Evento" else "Nota", f.title),
+        *listOfNotNull(again).toTypedArray(),
         BubbleAction(
             Icons.Outlined.EditNote, "Aggiungi qui",
             "in fondo: «" + written.take(22) + (if (written.length > 22) "…" else "") + "»",

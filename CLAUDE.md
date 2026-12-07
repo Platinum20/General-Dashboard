@@ -68,7 +68,7 @@ a paragraph = blank line). Page scroll while typing = `keepLineDelta` in NoteEdi
 
 **Capture "+"** (`capture/`): `CaptureComposer` (bar morphs into input), `CaptureDestination` chips
 Da fare/Appunti/Calendario/Abitudine (never ask the type), `CaptureGuess`, `CaptureSave` (+ undo), `CaptureWhen`,
-`CaptureAsk` (questions answered locally), `LastTime` («Come l'ultima volta»: past event as template), `PhotoAttach` (OCR), `VoiceCapture`/`Dictation`. UI `CaptureComposerLayer.kt`.
+`CaptureAsk` (questions answered locally), `LastTime` («Rifai» on the past event's row in Già in Canvas: past event as template), `PhotoAttach` (OCR), `VoiceCapture`/`Dictation`. UI `CaptureComposerLayer.kt`.
 
 **News** (`news/`): free sources, `NewsStories` (pure grouping, unread), `NewsHistory` (last visit), reader
 `news/reader/` on `ReaderScreen` (DetailPage), voice `news/voice/` (Piper via sherpa-onnx, AAR downloaded by gradle).

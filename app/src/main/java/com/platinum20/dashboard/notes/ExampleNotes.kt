@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v42"
+    private const val GUIDE_V2_KEY = "guide_v43"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -209,7 +209,7 @@ object ExampleNotes {
             | un codice di spedizione | un pacco da seguire in Agenda |
             | un link di YouTube o Spotify | un video o un brano salvato per dopo |
             !!✦ Mentre scrivi, sopra il riquadro compaiono le cose che hai già: toccane una per aprirla invece di rifarla.
-            !!✦ Se hai già fatto un evento con quel nome, compare anche «Come l'ultima volta»: toccalo e il nuovo prende luogo, durata e avviso di quella volta. Dici solo il giorno.
+            !!✦ Se hai già fatto un evento con quel nome, in «Già in Canvas» la sua riga ha «Rifai»: toccalo e il nuovo prende luogo, durata e avviso di quella volta. Dici solo il giorno.
             ## Fagli una domanda
             Se scrivi una domanda, il + risponde da solo con quello che c'è sul telefono, e un tasto Apri:
             - quando ho il prossimo turno? quante ore ho lavorato questo mese?
