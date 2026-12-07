@@ -337,7 +337,7 @@ internal fun MediaRow(
     // Misure della riga Canvas (revisione congrua 8): stessi margini, stessa colonna a sinistra, stesse altezze.
     val size = if (wide) RowSize.LARGE else if (number != null) RowSize.COMPACT else RowSize.NORMAL
     Row(
-        Modifier.fillMaxWidth().heightIn(min = size.min).bouncyPress(0.98f).clip(MaterialTheme.shapes.medium).then(click)
+        Modifier.entrance().fillMaxWidth().heightIn(min = size.min).bouncyPress(0.98f).clip(MaterialTheme.shapes.medium).then(click)
             .padding(horizontal = RowSpec.H_PAD, vertical = size.vertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {

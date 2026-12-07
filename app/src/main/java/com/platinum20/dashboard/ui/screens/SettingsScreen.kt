@@ -248,6 +248,7 @@ fun SettingsScreen(
         topBar = { TopLevelBar(title = "Impostazioni", subtitle = "Versione ${BuildConfig.VERSION_NAME}", scrollBehavior = scrollBehavior, onBack = onBack) },
     ) { inner ->
         LazyColumn(
+            state = rememberTopListState(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -381,6 +382,7 @@ fun SettingsPageScreen(
         topBar = { TopLevelBar(title = page.title, scrollBehavior = scrollBehavior, onBack = onBack) },
     ) { inner ->
         LazyColumn(
+            state = rememberTopListState(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,

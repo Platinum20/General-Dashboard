@@ -84,7 +84,7 @@ fun CanvasRow(
         Modifier.clip(MaterialTheme.shapes.medium).combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
     } else Modifier
     Row(
-        modifier.fillMaxWidth().heightIn(min = size.min).then(click).padding(horizontal = horizontal, vertical = size.vertical),
+        modifier.entrance().fillMaxWidth().heightIn(min = size.min).then(click).padding(horizontal = horizontal, vertical = size.vertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (lead != null) {

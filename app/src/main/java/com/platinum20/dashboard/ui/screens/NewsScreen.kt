@@ -116,7 +116,7 @@ fun NewsScreen(
     val stories = rememberStories(state.items, state.verification.readable, hidden)
     val feed = remember(stories, since, settled) { NewsStories.split(stories, since, settled) }
 
-    val listState = rememberLazyListState()
+    val listState = rememberTopListState()
     val scope = rememberCoroutineScope()
     // Gli indici fissi della lista: 0 = Ascolta, 1 = Salvati, poi le nuove, poi (se non ce ne sono) la riga "niente di nuovo", poi il segno.
     val markerIndex = if (since != null && !feed.isEmpty) 2 + feed.fresh.size + (if (feed.fresh.isEmpty()) 1 else 0) else null

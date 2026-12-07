@@ -315,13 +315,34 @@ object TabReselect {
 
 /** Lista di una sezione principale: toccando di nuovo la sua scheda torna in cima. */
 @Composable
-fun rememberReselectListState(route: String, initialIndex: Int = 0): LazyListState {
+fun rememberReselectListState(route: String, initialIndex: Int = 0, topTap: Boolean = true): LazyListState {
     val state = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
     LaunchedEffect(state, route) {
         TabReselect.events.collect { if (it == route) state.animateScrollToItem(0) }
     }
+    if (topTap) ScrollsToTop(state)
     return state
 }
+
+/**
+ * Il tocco sulla riga in alto di una pagina (revisione congrua 31): la lista della pagina ([ScrollsToTop]) torna in cima.
+ */
+object ScrollTop {
+    internal val taps = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    fun tap() { taps.tryEmit(Unit) }
+}
+
+/** Questa lista torna in cima quando si tocca la riga in alto della pagina. */
+@Composable
+fun ScrollsToTop(state: LazyListState) {
+    LaunchedEffect(state) {
+        ScrollTop.taps.collect { if (state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0) state.animateScrollToItem(0) }
+    }
+}
+
+/** Come [rememberLazyListState], e la lista torna in cima toccando la riga in alto. */
+@Composable
+fun rememberTopListState(): LazyListState = rememberLazyListState().also { ScrollsToTop(it) }
 
 /**
  * Fila orizzontale che si apre sempre dall'inizio (1.551, Antonio: la riga Musica partiva tutta a destra).
@@ -415,6 +436,15 @@ fun TopLevelBar(
         state != null -> TopBarCollapse.fraction(state.heightOffset, rangePx)
         else -> 0f
     }
+    // Toccare la riga in alto (fuori da freccia e tasti) riporta la lista in cima (revisione congrua 31).
+    val topTap = Modifier.clickable(
+        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+        indication = null,
+        onClickLabel = "Torna in cima",
+    ) {
+        state?.heightOffset = 0f
+        ScrollTop.tap()
+    }
     // Le pagine con la freccia: niente titolo grande né riga sopra, solo «← Home» con le azioni a destra (Antonio,
     // 2026-12-02: "lascia solo il tasto indietro e il nome della sezione dove stai tornando, in tutte"). Il Meteo
     // tiene il titolo perché toccandolo si cambia città.
@@ -424,7 +454,7 @@ fun TopLevelBar(
         // Una riga sola (Antonio 2 dic): a sinistra la freccia col nome di dove torni, a destra i numeri e lo stato
         // («2 oggi · 1 scaduta») o, nel Meteo, la città da toccare per cambiarla.
         TopAppBar(
-            modifier = if (transparent) Modifier else Modifier.pageFloor(),
+            modifier = (if (transparent) Modifier else Modifier.pageFloor()).then(topTap),
             navigationIcon = { BackArrow(onBack) },
             title = {},
             actions = {
@@ -477,7 +507,7 @@ fun TopLevelBar(
     TopAppBar(
         // Il fondo è quello della pagina, alone compreso, disegnato in coordinate dello schermo: scorrendo sotto il
         // titolo il contenuto sparisce come prima, ma senza una fascia piatta sopra l'alone (1.646).
-        modifier = if (transparent) Modifier else Modifier.pageFloor(),
+        modifier = (if (transparent) Modifier else Modifier.pageFloor()).then(topTap),
         title = {
             // Niente pulsanti, ma chi usa TalkBack trova ricerca e impostazioni tra le azioni del titolo.
             val openSearch = LocalOpenSearch.current
