@@ -127,7 +127,7 @@ internal fun DocumentsCard(onOpen: (Long) -> Unit) {
     val docs by DocumentsStore.docs.collectAsStateWithLifecycle()
     // Le tessere in fila come nel portafoglio (1.528, Antonio scelta B): foto, nome, anno di scadenza.
     CardSection(title = "Documenti", trailing = {
-        Text("${docs.size}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        CardCount(docs.size)
     }) {
         Row(
             // Padding prima dello scroll: le tessere si tagliano al margine della card, non al bordo (1.532).

@@ -23,6 +23,8 @@ internal data class MonthItem(
     val row: DueRow,
     /** Il nome nella casella ([monthShort]): corto, la parte che dice qualcosa. Nella bolla resta [text]. */
     val short: String = text,
+    /** L'ora a sinistra nella bolla, come nella lista (revisione congrua 44); null = l'icona. */
+    val lead: String? = null,
 )
 
 /**
@@ -141,15 +143,19 @@ internal fun monthRange(days: List<LocalDate>, today: LocalDate, loadedFrom: Loc
     return generateSequence(first) { it.plusMonths(1) }.takeWhile { !it.isAfter(last) }.toList()
 }
 
-/** La riga sotto nella bolla: l'ora (o da-a) e quello che la lista scrive sotto il nome; «Tutto il giorno» se non c'è altro. */
+/**
+ * La riga sotto nella bolla, come nella lista (revisione congrua 44): l'ora d'inizio sta a sinistra ([monthLead]),
+ * qui «fino alle 23:00» e quello che la lista scrive sotto il nome; «Tutto il giorno» se non c'è altro.
+ */
 internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): String {
     val hour = DateTimeFormatter.ofPattern("H:mm")
-    val time = row.event?.takeIf { !it.allDay }?.let { e ->
-        val a = Instant.ofEpochMilli(e.begin).atZone(zone)
-        val b = Instant.ofEpochMilli(e.end).atZone(zone)
-        if (e.end > e.begin) "${a.format(hour)}–${b.format(hour)}" else a.format(hour)
-    } ?: entry.time
-    return listOfNotNull(time, entry.detail).joinToString(" · ").ifEmpty { "Tutto il giorno" }
+    val until = row.event?.takeIf { !it.allDay && it.end > it.begin }?.let { "fino alle " + Instant.ofEpochMilli(it.end).atZone(zone).format(hour) }
+    return listOfNotNull(until, entry.detail).joinToString(" · ").ifEmpty { if (monthLead(entry, row, zone) != null) "" else "Tutto il giorno" }
+}
+
+/** L'ora d'inizio, a sinistra della riga nella bolla del giorno; null per le cose senza ora. */
+internal fun monthLead(entry: TimelineEntry, row: DueRow, zone: ZoneId): String? =
+    row.event?.takeIf { !it.allDay }?.let { Instant.ofEpochMilli(it.begin).atZone(zone).format(DateTimeFormatter.ofPattern("H:mm")) } ?: entry.time
 }
 
 /**
@@ -172,7 +178,7 @@ internal fun monthPage(month: YearMonth, entries: List<Pair<TimelineEntry, DueRo
             return@forEach
         }
         if (day.isBefore(first) || day.isAfter(last)) return@forEach
-        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r, zone))
+        items.getOrPut(day) { mutableListOf() } += MonthItem(r.key, e.text, e.dotColor(), monthDetail(e, r, zone), r, monthShort(e.text, r, zone), monthLead(e, r, zone))
     }
     return MonthPage(month, monthWeeks(month, spans), items, spans.sortedBy { it.start })
 }

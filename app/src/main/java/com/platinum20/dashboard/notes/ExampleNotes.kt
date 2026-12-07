@@ -253,7 +253,7 @@ object ExampleNotes {
             ## La riga arancione
             Compare in cima solo quando c'è qualcosa da fare per te, con le parole giuste: «Rientra in Creators Pro», «Consenti l'agenda», «Attiva Compila da solo». Toccala e ti porta lì.
             ## Sceglile tu
-            Impostazioni › Home › **Card della Home**: accendi o spegni ogni card e trascinale nell'ordine che vuoi. Ripristina rimette l'ordine iniziale.
+            Impostazioni › Home › **Card della Home**: accendi o spegni ogni card e trascinale nell'ordine che vuoi. Ripristina rimette l'ordine iniziale. La mattina Adesso, Agenda e Appunti salgono in cima, la sera la musica, i video e le News; di giorno resta il tuo ordine.
             > Dietro le pagine c'è l'alone: cambia con l'ora del giorno e con il cielo, ma tiene sempre i colori del tema.
             ${back(ids)}
             #guida

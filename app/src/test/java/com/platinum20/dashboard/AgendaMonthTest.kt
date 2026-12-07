@@ -45,7 +45,8 @@ class AgendaMonthTest {
         )
         val page = monthPage(YearMonth.of(2026, 12), e, zone)
         assertEquals(listOf("Cena da Luca"), page.items[today]?.map { it.text })
-        assertEquals("21:00–23:00", page.items[today]?.single()?.detail)
+        assertEquals("fino alle 23:00", page.items[today]?.single()?.detail)
+        assertEquals("21:00", page.items[today]?.single()?.lead)
         // La Reunion è una barra sola (niente «Fine» nella casella del 10), contata una volta.
         assertEquals(1, page.spans.size)
         assertEquals(today.plusDays(7), page.spans.single().end)

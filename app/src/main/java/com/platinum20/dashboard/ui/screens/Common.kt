@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -950,6 +951,24 @@ fun CardTitle(
         }
         trailing()
     }
+}
+
+/** Il numero a destra del titolo di una card: uguale in ogni card della Home (revisione congrua 37). */
+@Composable
+fun CardCount(count: Int, modifier: Modifier = Modifier) {
+    if (count > 0) Text("$count", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.padding(end = 4.dp))
+}
+
+/** Il piede uguale di ogni card che ne mostra solo una parte: «+ altre 4 ›» (revisione congrua 37). */
+@Composable
+fun CardMore(more: Int, onOpen: () -> Unit, start: Dp = 16.dp) {
+    if (more <= 0) return
+    Text(
+        "+ " + (if (more == 1) "un'altra" else "altre $more") + " ›",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).heightIn(min = 36.dp).wrapContentHeight(Alignment.CenterVertically).padding(start = start, end = 16.dp),
+    )
 }
 
 /** Una card della Home col titolo dentro ([CardTitle]) invece dell'etichetta fuori (1.404). */
