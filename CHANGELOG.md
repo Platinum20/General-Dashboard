@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.723.0
+**Canvas non si chiude quando si riapre da sola**
+- Se Android ricrea la schermata (cambio di tema del telefono, ritorno dopo tanto tempo) Canvas non rischia più di chiudersi all'avvio
+- Le foto automatiche di ogni versione col testo grande funzionano di nuovo
+
 ## 1.722.0
 **Le stesse parole e gli stessi blocchi ovunque (revisione, giro 3)**
 - Gli errori dicono cosa non va in parole semplici («Niente connessione a Internet», «Spotify non risponde»), senza punto finale; «Niente…» al posto di «Nessun…»
