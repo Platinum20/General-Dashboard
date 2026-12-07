@@ -244,7 +244,7 @@ object ExampleNotes {
             !!✦ Agenda e Appunti restano anche vuote, con una frase; le altre card vuote si nascondono da sole.
             ## Come si usano
             - **Tocca** il titolo o la card: diventa la sua pagina; Indietro la rimette al suo posto
-            - In alto nella pagina, a sinistra, c'è la freccia col nome di dove torni («← Home»); a destra, sulla stessa riga, cosa è o i numeri che contano («2 oggi · 1 scaduta»), nel Meteo la città da toccare
+            - In alto nella pagina, a sinistra, c'è la freccia col nome di dove torni («← Home»); a destra, sulla stessa riga, cosa è o i numeri che contano («2 oggi»), nel Meteo la città da toccare
             - **Tieni premuta** una card per le sue scorciatoie, per esempio:
               - Meteo: Aggiorna adesso, Cambia località
               - News: Ascolta, Segna come lette
