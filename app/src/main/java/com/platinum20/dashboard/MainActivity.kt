@@ -757,7 +757,7 @@ private fun CanvasNavBar(
     ) {
         // La pillola della pagina (Agenda: «Oggi ↑») al centro della riga del +, solo col + chiuso. Sta dentro la barra
         // perché la barra è larga tutto lo schermo: disegnata dalla pagina il tocco finiva alla barra (Antonio, 2 dic).
-        val pill = com.platinum20.dashboard.ui.screens.BarPill.now
+        val pill = com.platinum20.dashboard.ui.screens.BarPill.shown
         androidx.compose.animation.AnimatedVisibility(
             visible = pill != null && barMode == BAR_PLUS && !listening,
             enter = fadeIn(Motion.settle()) + androidx.compose.animation.scaleIn(Motion.lively(), initialScale = 0.9f),

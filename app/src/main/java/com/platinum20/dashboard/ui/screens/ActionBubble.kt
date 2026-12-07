@@ -290,7 +290,16 @@ internal object ActionBubble {
         previous = null
         canGoBack = false
         this.head = head
-        actions = choices.toList()
+        actions = choices.toList() + extra
+    }
+
+    /** Una riga in più che la pagina mette nel fumetto della cosa tenuta premuta (il filtro «Solo …», 2026-12-07). */
+    private var extra: List<BubbleAction> = emptyList()
+
+    /** Apre il fumetto con [open] aggiungendo [rows]: valgono solo per quel fumetto, poi si dimenticano. */
+    fun withExtra(rows: List<BubbleAction>, open: () -> Unit) {
+        extra = rows
+        try { open() } finally { extra = emptyList() }
     }
 
     /** Lo stesso fumetto cambia contenuto (non se ne apre un secondo). */

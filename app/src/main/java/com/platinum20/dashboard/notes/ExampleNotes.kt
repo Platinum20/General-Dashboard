@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v34"
+    private const val GUIDE_V2_KEY = "guide_v35"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -285,11 +285,13 @@ object ExampleNotes {
             - «Oggi ↑» o «Oggi ↓» compare quando ti allontani: un tocco e torni a oggi
             - Nella vista mese è «← Oggi» o «Oggi →»: la freccia dice da che parte sta il mese di adesso
             - «↑ 2 nuove» quando arriva qualcosa sopra lo schermo
+            - «Solo turni ✕» quando c'è un filtro acceso: un tocco e torna tutto
             ## Tieni premuto una riga
             Il fumetto cambia con quello che è:
             - Da fare con la data: Fatto, Importante, Rimanda a domani, Apri, Condividi, Elimina
             - Pacco: Traccia la spedizione (dentro Canvas), Segna consegnato
             - Evento: Apri, Biglietto, Condividi, Elimina
+            In ogni fumetto c'è anche **Solo i turni** (o Solo i viaggi, Solo gli eventi, Solo i pacchi, Solo le cose da fare): l'Agenda, anche a mese, tiene solo quel tipo finché non tocchi la pillola in basso o esci.
             Un pacco dice sempre una di cinque parole: In viaggio, In consegna oggi, Da ritirare, Consegnato, Problema.
             ## La pagina di un evento
             In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Note**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
@@ -323,6 +325,8 @@ object ExampleNotes {
             | grigia | fatta oggi, torna domani |
             | arancione | non ancora fatta, dopo le 20 |
             Tieni premuta un'abitudine: Fatta oggi, Apri, Elimina. Nella sua pagina ci sono gli ultimi giorni e l'ora del promemoria.
+            ## Solo una cosa
+            Nella pagina intera tieni premuta una riga: nel fumetto c'è **Solo le note** (o le liste, le abitudini, le foto, i salvati) e, se la cosa ha un #tag, **Solo #viaggi**, che mette insieme note, liste e cose da fare con quel tag. La pillola in basso «Solo note ✕» spegne il filtro.
             ## L'archivio
             Tocca il titolo DA FARE: la pagina intera si apre con ADESSO in cima, come l'Agenda. Trascina giù per vedere sopra quello fatto e archiviato: sul confine senti una piccola resistenza e una vibrazione.
             ## Prova la bacheca

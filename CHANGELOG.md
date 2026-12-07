@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.737.0
+**«Solo i turni», «Solo le note»: filtri dal fumetto**
+- Agenda: tieni premuta una riga e nel fumetto c'è «Solo i turni» (o i viaggi, gli eventi, i pacchi, le cose da fare). La lista e la vista mese tengono solo quel tipo
+- Appunti: nel fumetto c'è «Solo le note» (o le liste, le abitudini, le foto, i salvati) e, se la cosa ha un #tag, «Solo #viaggi», che mette insieme tutto quello col tag
+- Col filtro acceso in alto c'è «Solo turni» e in basso la pillola «Solo turni ✕»: un tocco e torna tutto. Uscendo dalla pagina il filtro si spegne
+- Guida aggiornata
+
 ## 1.736.0
 **Cerca: Agenda e Appunti separati, la radio in Musica**
 - In Cerca i filtri sono Tutto, Agenda, Appunti, News, Musica e Video: l'Agenda trova eventi, turni, date, pacchi e i promemoria con un giorno; gli Appunti trovano note, da fare, abitudini ed etichette
