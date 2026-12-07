@@ -1352,7 +1352,7 @@ internal fun RichNoteField(
                                         BubbleHead("Scheda", c.title),
                                         choice(
                                             "Sposta in",
-                                            *listOf("Da fare", "In corso", "Fatto").mapIndexed { i, n ->
+                                            *listOf("Da iniziare", "In corso", "Fatto").mapIndexed { i, n ->
                                                 BubbleChip(n, selected = c.state == i) { change(TextFieldValue(NoteLines.setState(current.text, c.line, i), current.selection), typed = false) }
                                             }.toTypedArray(),
                                         ),
