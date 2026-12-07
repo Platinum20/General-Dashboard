@@ -174,42 +174,6 @@ private fun VideoShelf(open: (String) -> Unit) {
     }
 }
 
-/**
- * Una card sola per la musica e i video (revisione congrua 36 A): in cima quello che suona o da dove riprendere,
- * sotto la fila Musica e la fila Video, ognuna col suo nome che apre la pagina intera.
- */
-@Composable
-internal fun HomeMediaCard(now: com.platinum20.dashboard.media.Playing?, resume: com.platinum20.dashboard.media.ResumeItem?, onNow: () -> Unit, onResume: (com.platinum20.dashboard.media.ResumeItem) -> Unit, open: (String) -> Unit) {
-    val spotifyOn = rememberSpotifyOn()
-    CardSection(
-        title = "Media",
-        onClick = { open(Routes.MEDIA) },
-        onLongClick = { ActionBubble.show(BubbleHead("Media"), *(musicCardActions(open).filter { it.slot == null } + videoCardActions(open)).toTypedArray()) },
-    ) {
-        Column(Modifier.padding(bottom = 4.dp)) {
-            when {
-                now != null -> MediaNowCard(now, hero = false, bare = true, onOpen = onNow)
-                resume != null -> MediaResumeCard(resume, hero = false, bare = true, onClick = { onResume(resume) })
-            }
-            ShelfLabel("Musica") { open(if (spotifyOn) Routes.MUSIC_DISCOVER else Routes.login(MediaService.SPOTIFY)) }
-            MusicShelf(open)
-            ShelfLabel("Video") { open(Routes.MEDIA_NEWS) }
-            VideoShelf(open)
-        }
-    }
-}
-
-/** Il nome di una fila dentro la card Media: tocca e apre la pagina intera. */
-@Composable
-private fun ShelfLabel(text: String, onClick: () -> Unit) {
-    androidx.compose.material3.Text(
-        sectionCase(text) + " ›",
-        style = SectionTitleStyle,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.clickable(onClick = onClick).padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
-    )
-}
-
 /** Pura: il fumetto della card Musica tenuta premuta. */
 internal fun musicCardActions(open: (String) -> Unit): Array<BubbleAction> = arrayOf(
     act(BubbleGroup.VAI, Icons.Outlined.FavoriteBorder, "Brani che ti piacciono", "quelli col cuore su Spotify") { open(Routes.LIKED_TRACKS) },

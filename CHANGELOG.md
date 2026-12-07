@@ -1,9 +1,10 @@
 # Changelog
 
 ## 1.727.0
-**Le ore con lo zero e le card nel tuo ordine**
+**Le ore con lo zero, le card nel tuo ordine e di nuovo separate**
 - Le ore tornano con lo zero davanti in tutta l'app e nei widget: «09:30», «07:00»
 - Le card della Home restano sempre nell'ordine che hai scelto, a ogni ora del giorno (niente più riordino la mattina e la sera)
+- Media, Musica e Video tornano tre card separate in Home, ognuna spostabile in Personalizza
 - Guida aggiornata
 
 ## 1.726.0

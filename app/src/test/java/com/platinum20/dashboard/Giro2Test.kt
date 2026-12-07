@@ -23,15 +23,6 @@ class Giro2Test {
     }
 }
 
-/** Revisione congrua 36 A: Media, Musica e Video sono una card sola, dove era la prima delle tre. */
-class MediaUnaCardTest {
-    @Test fun unaSolaAlPostoDellaPrima() {
-        val c = com.platinum20.dashboard.settings.HomeCard.entries
-        val list = listOf(c[0], c.first { it.name == "MUSIC" }, c.first { it.name == "DAY" }, c.first { it.name == "RESUME" }, c.first { it.name == "VIDEO" })
-        assertEquals(listOf("WEATHER", "RESUME", "DAY"), com.platinum20.dashboard.ui.screens.mediaMerged(list).map { it.name })
-    }
-}
-
 /** Revisione congrua 40: la riga del widget porta la stessa riga sotto dell'Agenda. */
 class WidgetRigaSottoTest {
     @Test fun ilCampoCe() {

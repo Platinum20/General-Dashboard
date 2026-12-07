@@ -232,7 +232,9 @@ object ExampleNotes {
             ## Le card, dall'alto
             | Card | Cosa mostra |
             | Adesso | il meteo e le cose che contano ora: il prossimo impegno, la pioggia, quello scaduto |
-            | Media | in cima quello che suona o da riprendere, sotto la fila Musica (mix, playlist, radio, podcast) e la fila Video (i canali che segui) |
+            | Media | quello che suona, o da dove riprendere |
+            | Musica | mix, playlist, radio e podcast |
+            | Video | i nuovi video dei canali che segui |
             | Agenda | oggi e domani, e quante cose restano fino a fine mese |
             | Appunti | le cose da spuntare, le abitudini, le liste, le note e quello che salvi |
             | SIM | giga, minuti, credito e quando si rinnova |
