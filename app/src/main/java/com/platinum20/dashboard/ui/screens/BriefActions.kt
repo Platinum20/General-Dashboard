@@ -137,14 +137,16 @@ internal fun showHabits(habits: List<Habit>, today: java.time.LocalDate, open: (
             BubbleAction(
                 icon = if (done) Icons.Filled.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
                 title = h.title,
-                detail = when {
-                    done -> "fatta oggi" + (flame?.let { " · $it di fila" } ?: "")
-                    flame != null -> "$flame di fila"
-                    else -> "manca oggi"
-                },
+                // L'ora del promemoria nella riga sotto: a sinistra sempre l'icona (Antonio, 2026-12-07).
+                detail = listOfNotNull(
+                    h.remindAt?.let { "%d:%02d".format(it.hour, it.minute) },
+                    when {
+                        done -> "fatta oggi" + (flame?.let { " · $it di fila" } ?: "")
+                        flame != null -> "$flame di fila"
+                        else -> "manca oggi"
+                    },
+                ).joinToString(" · "),
                 group = BubbleGroup.SEGNA,
-                // L'ora del promemoria a sinistra, come le righe del mese (giro 2, 9).
-                lead = h.remindAt?.let { "%d:%02d".format(it.hour, it.minute) },
                 onClick = { NotesStore.toggleHabit(h.id, today) },
                 onLongClick = { showHabit(h, today, open) },
             )
