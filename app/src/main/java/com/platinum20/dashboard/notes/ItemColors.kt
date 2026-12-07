@@ -22,6 +22,7 @@ object ItemColors {
     fun task(id: Long) = "task:$id"
     fun parcel(id: Long) = "parcel:$id"
     fun habit(id: Long) = "habit:$id"
+    fun note(id: Long) = "note:$id"
     /** Turni e viaggi: l'id dell'evento in Canvas (i turni hanno id negativi stabili). */
     fun event(id: Long) = "ev:$id"
 

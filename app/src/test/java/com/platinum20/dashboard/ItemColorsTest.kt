@@ -26,5 +26,6 @@ class ItemColorsTest {
         val row = DueRow("k", null, 0L, task = TaskItem(7, "Pane"))
         assertEquals("task:7", itemColorKey(row))
         assertNull(itemColorKey(DueRow("k", null, 0L)))
+        assertEquals("note:3", itemColorKey(DueRow("k", null, 0L, note = com.platinum20.dashboard.notes.Note(3, "Foto"))))
     }
 }

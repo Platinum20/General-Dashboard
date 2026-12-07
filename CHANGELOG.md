@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.725.0
+**Un colore anche alle note in Agenda**
+- Tenendo premuta una nota, nel fumetto c'è la fila dei colori: il colore scelto si vede sulla sua riga in Agenda
+- La Guida lo dice
+
 ## 1.724.0
 **Un colore per qualunque cosa in Agenda**
 - Il pallino colorato davanti al titolo si tocca anche nelle pagine di Da fare, date, pacchi, abitudini, turni e treni
