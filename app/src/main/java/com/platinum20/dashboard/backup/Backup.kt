@@ -80,7 +80,7 @@ object Backup {
             count(d.notes.size, "nota", "note"),
             count(d.parcels.size, "pacco", "pacchi"),
             count(d.dates.size, "data", "date"),
-        ).joinToString(", ").ifEmpty { "Nessun dato" }
+        ).joinToString(", ").ifEmpty { "Niente dati" }
     }
 
     // Le preferenze hanno tipi diversi (Int, Long, Float…): li scriviamo esplicitamente,

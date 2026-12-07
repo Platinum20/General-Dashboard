@@ -644,13 +644,14 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
             image = parent.image,
             onBack = onBack,
             mark = MediaMarks.of(parent),
+            over = kindLabel,
             line = if (isPlaylist && info != null) {
                 SpotifyPlaylists.ownerLine(PlaylistManage.infos[parent.id]?.second == true, info.public, info.collaborative, owner)
             } else owner,
             onLine = if (toArtist) ({
                 SavedLinks.spotify(parent)?.let { goToCreator(context, (it as com.platinum20.dashboard.capture.SavedLink.Media).item, inApp!!.openRoute) }
             }) else null,
-            detail = listOf(kindLabel, SpotifyPlaylists.headerLine("", playable, tracks.sumOf { it.durationMs })).filter { it.isNotBlank() }.joinToString(" · "),
+            detail = listOf(SpotifyPlaylists.headerLine("", playable, tracks.sumOf { it.durationMs })).filter { it.isNotBlank() }.joinToString(" · "),
             description = info?.description.orEmpty(),
             onPlay = if (!arranging) ({ onPlay(parent) }) else null,
             onShuffle = if (!arranging) ({ playTracks(context, tracks.shuffled(), null, link = parent.uri) }) else null,
@@ -665,7 +666,7 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
     FeedList(if (note != null) state.copy(error = null) else state, empty = if (note != null) "" else "Qui compaiono i brani quando li aggiungi alla playlist", listState = listState, spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
         if (arranging) item(key = "arrange-hint") {
             Text(
-                "Trascina un brano dalla maniglia per spostarlo; toccalo per toglierlo o portarlo in cima.",
+                "Trascina un brano dalla maniglia per spostarlo; toccalo per toglierlo o portarlo in cima",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = MediaPage.GAP),
             )

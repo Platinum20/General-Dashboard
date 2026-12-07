@@ -163,7 +163,7 @@ object SpotifyApi {
                         code == 401 -> "Accesso a Spotify scaduto"
                         code == 403 && reason == "PREMIUM_REQUIRED" -> "Per comandare la riproduzione serve Spotify Premium"
                         code == 403 -> "Spotify non permette questa richiesta alle app personali"
-                        code == 404 && reason == "NO_ACTIVE_DEVICE" -> "Nessun dispositivo Spotify attivo"
+                        code == 404 && reason == "NO_ACTIVE_DEVICE" -> "Niente dispositivo Spotify attivo"
                         code == 429 -> SpotifyLimit.message(limit.left())
                         else -> "Spotify non risponde ($code), riprova più tardi"
                     },

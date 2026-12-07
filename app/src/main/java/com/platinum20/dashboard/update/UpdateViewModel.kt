@@ -70,7 +70,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                     _state.update { it.copy(releases = list, loadingReleases = false, checkedAt = System.currentTimeMillis()) }
                 }
                 .onFailure { e ->
-                    _state.update { it.copy(loadingReleases = false, releasesError = e.userMessage("Errore di rete.")) }
+                    _state.update { it.copy(loadingReleases = false, releasesError = e.userMessage("Le versioni non sono arrivate")) }
                 }
         }
     }
@@ -81,7 +81,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _state.update { it.copy(status = UpdateStatus.Checking) }
             val releases = runCatching { repository.fetchReleases() }.getOrElse { e ->
-                _state.update { it.copy(status = UpdateStatus.Error(e.userMessage("Errore di rete."))) }
+                _state.update { it.copy(status = UpdateStatus.Error(e.userMessage("La versione nuova non è arrivata"))) }
                 return@launch
             }
             UpdateText.markChecked(getApplication())
@@ -99,7 +99,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                     _state.update { it.copy(status = UpdateStatus.Downloading(target, p)) }
                 }
             }.getOrElse { e ->
-                _state.update { it.copy(status = UpdateStatus.Error(e.userMessage("Download non riuscito."))) }
+                _state.update { it.copy(status = UpdateStatus.Error(e.userMessage("Il download non è riuscito"))) }
                 return@launch
             }
             install(target, apk)
@@ -126,7 +126,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(status = UpdateStatus.Installing(release)) }
             runCatching { withContext(Dispatchers.IO) { ApkInstaller.install(ctx, apk, release.version, fromUi = true) } }
                 .onFailure {
-                    _state.update { it.copy(status = UpdateStatus.Error("Impossibile avviare l'installazione. Riprova tra poco.")) }
+                    _state.update { it.copy(status = UpdateStatus.Error("Impossibile avviare l'installazione · riprova tra poco")) }
                 }
         }
     }

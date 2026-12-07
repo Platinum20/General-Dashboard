@@ -47,9 +47,11 @@ internal fun SimRingHero(s: SimStatus, verdict: GigaVerdict?) {
     val content = LocalContentColor.current
     val soft = content.copy(alpha = 0.7f)
     val data = s.data
+    // Le righe del blocco colorato: piccola sopra (chi e quando si rinnova), il numero grande, la risposta sotto.
     Text(
-        (s.offer ?: "WindTre").uppercase(Locale.ITALIAN),
+        simHeroOver(s),
         style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
         color = soft,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -58,41 +60,51 @@ internal fun SimRingHero(s: SimStatus, verdict: GigaVerdict?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (data != null && !data.unlimited) {
             val fraction = data.fraction ?: 0f
-            Box(
-                Modifier.size(112.dp).semantics(mergeDescendants = true) {
+            Canvas(
+                Modifier.size(72.dp).semantics(mergeDescendants = true) {
                     contentDescription = gbLabel(data.left) + " rimasti" + (data.total?.let { " di " + gbLabel(it) } ?: "")
                 },
-                contentAlignment = Alignment.Center,
             ) {
-                Canvas(Modifier.size(112.dp)) {
-                    val stroke = 10.dp.toPx()
-                    val inset = stroke / 2
-                    val arc = Size(size.width - stroke, size.height - stroke)
-                    drawArc(content.copy(alpha = 0.18f), 0f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
-                    drawArc(content, -90f, 360f * fraction.coerceIn(0f, 1f), false, Offset(inset, inset), arc, style = Stroke(stroke, cap = StrokeCap.Round))
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    RollingText(gbLabel(data.left), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("rimasti", style = MaterialTheme.typography.labelSmall, color = soft)
-                }
+                val stroke = 8.dp.toPx()
+                val inset = stroke / 2
+                val arc = Size(size.width - stroke, size.height - stroke)
+                drawArc(content.copy(alpha = 0.18f), 0f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
+                drawArc(content, -90f, 360f * fraction.coerceIn(0f, 1f), false, Offset(inset, inset), arc, style = Stroke(stroke, cap = StrokeCap.Round))
             }
-            Spacer(Modifier.width(18.dp))
+            Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
             if (data == null || data.unlimited) {
                 Text(if (data?.unlimited == true) "Giga illimitati" else "–", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(4.dp))
-            }
-            val text = verdict?.let { gigaVerdictText(it) }
-            if (text != null) {
-                Text(text.first, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(4.dp))
-                Text(text.second, style = MaterialTheme.typography.bodyMedium, color = soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            } else if (data?.total != null && !data.unlimited) {
-                Text("di " + gbLabel(data.total), style = MaterialTheme.typography.bodyMedium, color = soft)
+            } else {
+                RollingText(gbLabel(data.left), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    "rimasti" + (data.total?.let { " di " + gbLabel(it) } ?: ""),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = soft,
+                    maxLines = 1,
+                )
             }
         }
     }
+    val text = verdict?.let { gigaVerdictText(it) }
+    if (text != null) {
+        Spacer(Modifier.height(12.dp))
+        Text(text.first, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(2.dp))
+        Text(text.second, style = MaterialTheme.typography.bodyMedium, color = soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** La riga piccola sopra l'anello: "WINDTRE · SI RINNOVA IL 12" (il mese solo se non è questo). */
+internal fun simHeroOver(s: SimStatus, today: java.time.LocalDate = java.time.LocalDate.now()): String {
+    val who = s.offer ?: "WindTre"
+    val renew = s.renewal?.let { day ->
+        val month = if (day.month == today.month && day.year == today.year) "" else " " +
+            day.month.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ITALIAN).trimEnd('.')
+        "si rinnova " + when (renewalLabel(day, today)) { "oggi" -> "oggi"; "domani" -> "domani"; else -> "il ${day.dayOfMonth}$month" }
+    }
+    return listOfNotNull(who, renew).joinToString(" · ").uppercase(Locale.ITALIAN)
 }
 
 /** L'icona di ogni riga della pagina SIM, dal suo nome. */

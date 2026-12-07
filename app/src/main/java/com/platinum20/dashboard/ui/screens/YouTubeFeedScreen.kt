@@ -299,6 +299,7 @@ fun YouTubeChannelScreen(
                     image = avatar,
                     onBack = onBack,
                     style = HeroStyle.ROUND,
+                    over = "Canale",
                     detail = listOf(
                         channelLine(info?.subscribers ?: -1, info?.verified == true),
                         videos.data?.size?.takeIf { it > 0 }?.let { if (channel.id in more) "più di $it video" else "$it video" }.orEmpty(),
@@ -726,7 +727,7 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
         CanvasDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text("Svuotare la cronologia?") },
-            text = { Text("${watched.size} video guardati qui e i punti in cui eri. Spariscono anche da Riprendi in Media.") },
+            text = { Text("${watched.size} video guardati qui e i punti in cui eri · spariscono anche da Riprendi in Media") },
             confirmButton = {
                 ConfirmButton(danger = true, onClick = {
                     confirmClear = false
@@ -740,7 +741,7 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
                     }
                 }) { Text("Svuota") }
             },
-            dismissButton = { DismissButton(onClick = { confirmClear = false }) { Text("Annulla") } },
+            // Niente «Annulla» dove non si cambia niente: si chiude col gesto (giro 3, 10).
         )
     }
     Column(Modifier.fillMaxSize()) {
@@ -775,7 +776,7 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
             // Svuotare non è più un tasto rosso in vista (giro 2): si tiene premuto il nome di un giorno.
             if (watched.isNotEmpty()) item(key = "clear") {
                 Text(
-                    "Tieni premuto il nome di un giorno per svuotare la cronologia.",
+                    "Tieni premuto il nome di un giorno per svuotare la cronologia",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

@@ -157,7 +157,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
             post(
                 context,
                 title = "Nuova versione $version disponibile",
-                text = "Installata: ${BuildConfig.VERSION_NAME}. Tocca per aggiornare.",
+                text = "Installata: ${BuildConfig.VERSION_NAME} · tocca per aggiornare",
                 lines = lines,
             )
             prefs.edit().putString(KEY_NOTIFIED, version).apply()
@@ -170,7 +170,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
             post(
                 context,
                 title = "Canvas aggiornata alla ${BuildConfig.VERSION_NAME}",
-                text = "Tocca per vedere le novità.",
+                text = "Tocca per vedere le novità",
                 lines = emptyList(),
                 // Le novità le mostra il fumetto all'apertura: la pagina Aggiornamenti sotto le ripeteva (Antonio, 2026-11-24).
                 target = OpenRequest.HOME,

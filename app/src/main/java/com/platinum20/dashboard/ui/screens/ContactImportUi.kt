@@ -81,7 +81,7 @@ fun ContactImportDialog(existing: List<TaskItem>, onDismiss: () -> Unit, onImpor
                 )
                 list == null -> Text("Cerco nella rubrica…", style = MaterialTheme.typography.bodyMedium)
                 list.isEmpty() -> Text(
-                    "Nessun compleanno nella rubrica. Si aggiungono nella scheda del contatto, alla voce \"Evento\" o \"Compleanno\".",
+                    "Niente compleanni nella rubrica · si aggiungono nella scheda del contatto, alla voce «Evento» o «Compleanno»",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 else -> LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -129,9 +129,7 @@ fun ContactImportDialog(existing: List<TaskItem>, onDismiss: () -> Unit, onImpor
                 else -> TextButton(onClick = onDismiss) { Text("Chiudi") }
             }
         },
-        dismissButton = {
-            if (!list.isNullOrEmpty() || denied) DismissButton(onClick = onDismiss) { Text("Annulla") }
-        },
+        // Niente «Annulla» dove non si cambia niente: si chiude col gesto (giro 3, 10).
     )
 }
 

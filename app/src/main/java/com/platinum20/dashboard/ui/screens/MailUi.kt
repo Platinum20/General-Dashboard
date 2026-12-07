@@ -296,7 +296,7 @@ internal fun GmailPasswordDialog(onDismiss: () -> Unit, onLinked: () -> Unit) {
                 },
                 onFailure = {
                     problem = if (it is GmailPasswordException) "Gmail non accetta indirizzo e password: controllali"
-                    else it.userMessage("Gmail non risponde, riprova")
+                    else it.userMessage("Gmail non risponde")
                 },
             )
             busy = false
@@ -384,7 +384,7 @@ internal fun GmailAccountRow(tile: AccountTile) {
                         else -> "Trovate $n cose: le vedi in agenda"
                     }
                 },
-                onFailure = { it.userMessage("Gmail non risponde, riprova") },
+                onFailure = { it.userMessage("Gmail non risponde") },
             )
             syncing = false
         }
@@ -479,7 +479,7 @@ fun MailScreen(id: String, onBack: () -> Unit) {
         ),
     ) {
         if (mail == null) {
-            DetailMissing(Icons.Outlined.MailOutline, "Questa mail non è più tra le importanti da leggere.")
+            DetailMissing(Icons.Outlined.MailOutline, "Questa mail non è più tra le importanti da leggere")
             return@DetailPage
         }
         Text(

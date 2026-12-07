@@ -195,7 +195,7 @@ private fun queueCollection(context: Context, item: ResumeItem, next: Boolean) {
     bubbleScope.launch {
         val found = com.platinum20.dashboard.media.spotify.SpotifyStore.tracksOf(parent)
         val tracks = found.data.orEmpty()
-        if (tracks.isEmpty()) { CaptureFeedback.tell(context, found.error ?: "Nessun brano da mettere in coda"); return@launch }
+        if (tracks.isEmpty()) { CaptureFeedback.tell(context, found.error ?: "Niente brani da mettere in coda"); return@launch }
         val now = System.currentTimeMillis()
         val items = tracks.map { t -> ResumeItem(ResumeKind.SPOTIFY, t.uri, t.title, t.subtitle, t.image, durationMs = t.durationMs, at = now) }
         if (next) items.asReversed().forEach { CanvasPlayer.addNext(it) } else items.forEach { CanvasPlayer.add(it) }

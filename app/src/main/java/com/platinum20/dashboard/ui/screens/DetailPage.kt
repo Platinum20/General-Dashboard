@@ -388,7 +388,7 @@ fun openDirections(context: android.content.Context, place: String) {
         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(maps) }
         .recoverCatching { context.startActivity(geo) }
-        .onFailure { com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Nessuna app di mappe sul telefono") }
+        .onFailure { com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Niente app di mappe sul telefono") }
 }
 
 /** Una riga in cui si scrive (importo, codice del pacco): si salva da sola quando smetti di scrivere. */

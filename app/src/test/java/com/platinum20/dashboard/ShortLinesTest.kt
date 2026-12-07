@@ -12,7 +12,7 @@ import org.junit.Test
 class ShortLinesTest {
     @Test
     fun miniPlayerSenzaFonteDavanti() {
-        assertEquals("Collegamento…", MiniTuck.line("Radio", "Collegamento…"))
+        assertEquals("Collegamento… · Radio", MiniTuck.line("Radio", "Collegamento…"))
         assertEquals("Radio", MiniTuck.line("Radio", ""))
     }
 

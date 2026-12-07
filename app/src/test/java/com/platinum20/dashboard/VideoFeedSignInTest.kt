@@ -12,6 +12,6 @@ class VideoFeedSignInTest {
     }
 
     @Test fun reteLentaChiedeDiRiprovare() {
-        assertFalse(videoFeedNeedsSignIn("YouTube non è raggiungibile, riprova tra poco."))
+        assertFalse(videoFeedNeedsSignIn("YouTube non risponde"))
     }
 }

@@ -65,7 +65,7 @@ class NewsViewModel : ViewModel() {
                 .onSuccess { _state.update { it.copy(loading = false, refreshing = false) } }
                 .onFailure { e ->
                     _state.update {
-                        it.copy(loading = false, refreshing = false, error = e.userMessage("Errore di rete."))
+                        it.copy(loading = false, refreshing = false, error = e.userMessage("Le notizie non sono arrivate"))
                     }
                 }
         }

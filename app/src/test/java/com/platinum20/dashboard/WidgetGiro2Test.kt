@@ -89,8 +89,8 @@ class WidgetGiro2Test {
     }
 
     @Test fun titoliEMisure() {
-        assertEquals("ADESSO › SABATO 21 · ROMA", WidgetRows.todayLabel(today, "Roma"))
-        assertEquals("ADESSO › SABATO 21", WidgetRows.todayLabel(today, null))
+        assertEquals("sab 21 · Roma", WidgetRows.todayLabel(today, "Roma"))
+        assertEquals("sab 21", WidgetRows.todayLabel(today, null))
         // Basso: niente ore, solo la prossima cosa; alto: le ore secondo la larghezza.
         assertEquals(WidgetRows.TodayParts(0, true), WidgetRows.todayParts(WidgetSize(250, 130)))
         assertEquals(WidgetRows.TodayParts(6, true), WidgetRows.todayParts(WidgetSize(320, 200)))

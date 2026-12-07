@@ -501,7 +501,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
         val nid = id ?: return
         val list = NoteVersions.of(nid)
         haptic(Haptic.LONG_PRESS)
-        if (list.isEmpty()) { CaptureFeedback.tell(context, "Nessuna versione precedente: si tengono quando cambi la nota"); return }
+        if (list.isEmpty()) { CaptureFeedback.tell(context, "Niente versioni vecchie · si tengono quando cambi la nota"); return }
         ActionBubble.show(
             BubbleHead("Versioni precedenti", title.text),
             *list.take(8).map { v ->
@@ -523,7 +523,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
             val tracks = found.data.orEmpty()
             when {
                 found.error != null && tracks.isEmpty() -> CaptureFeedback.tell(context, found.error)
-                tracks.isEmpty() -> CaptureFeedback.tell(context, "Nessun brano trovato su Spotify")
+                tracks.isEmpty() -> CaptureFeedback.tell(context, "Niente brani trovati su Spotify")
                 else -> com.platinum20.dashboard.media.spotify.SpotifyStore.createPlaylistWith(name, tracks).fold(
                     onSuccess = { made ->
                         haptic(Haptic.CONFIRM)

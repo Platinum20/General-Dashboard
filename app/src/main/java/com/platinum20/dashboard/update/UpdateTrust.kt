@@ -24,9 +24,9 @@ object UpdateTrust {
      * dell'APK non si blocca nulla: decide comunque lui all'installazione.
      */
     fun problem(myPackage: String, myCerts: Set<String>, apkPackage: String?, apkCerts: Set<String>): String? = when {
-        apkPackage != null && apkPackage != myPackage -> "L'aggiornamento non è di Canvas: non installato."
+        apkPackage != null && apkPackage != myPackage -> "L'aggiornamento non è di Canvas: non installato"
         apkCerts.isNotEmpty() && myCerts.isNotEmpty() && apkCerts.intersect(myCerts).isEmpty() ->
-            "L'aggiornamento non è firmato con la chiave di Canvas: non installato."
+            "L'aggiornamento non è firmato con la chiave di Canvas: non installato"
         else -> null
     }
 

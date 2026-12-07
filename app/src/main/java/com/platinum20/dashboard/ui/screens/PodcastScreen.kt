@@ -69,6 +69,7 @@ internal fun PodcastPage(podcast: Podcast, now: PodcastNow?, onBack: () -> Unit)
             image = podcast.artwork,
             onBack = onBack,
             mark = MediaMark(MediaType.PODCAST),
+            over = "Podcast",
             line = podcast.author.ifBlank { if (onSpotify) "Da Spotify" else "Podcast" },
             detail = hero?.let { PodcastHero.line(it, positions[it.id] ?: 0, today) }
                 ?: if (episodes.isNotEmpty()) "${episodes.size} puntate" else "",
