@@ -306,7 +306,6 @@ fun NotesScreen(
                 scrollBehavior = barScroll,
                 subtitle = listOfNotNull(
                     dueToday.takeIf { it > 0 }?.let { "$it oggi" },
-                    overdue.takeIf { it > 0 }?.let { if (it == 1) "1 scaduta" else "$it scadute" },
                 ).joinToString(" · ").ifEmpty { null }.takeIf { !monthView },
                 onBack = onBack,
                 actions = {

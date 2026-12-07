@@ -50,6 +50,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.animation.core.calculateTargetValue
 import com.platinum20.dashboard.capture.captureTarget
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -441,7 +442,7 @@ fun TimelineRow(
                 val tint = if (entry.detailUrgent && !entry.dim) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (entry.holiday) androidx.compose.material3.Icon(
-                        androidx.compose.material.icons.Icons.Outlined.Celebration, contentDescription = null, tint = tint,
+                        Icons.Outlined.Celebration, contentDescription = null, tint = tint,
                         modifier = Modifier.padding(end = 5.dp).size(15.dp),
                     )
                     Text(it, style = MaterialTheme.typography.labelMedium, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
