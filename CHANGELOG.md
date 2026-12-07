@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.719.0
+**Tutti gli 11 colori per gli eventi**
+- Toccando il pallino di un evento ci sono sempre tutti gli 11 colori, anche quando il calendario del telefono ne propone meno
+
 ## 1.718.0
 **Un blocco colorato uguale in ogni pagina**
 - Adesso, Meteo, il Quando di eventi e promemoria, Aggiornamenti e la card dell'app nelle Impostazioni hanno la stessa forma: stessi angoli, stessa sfumatura, stessi margini
