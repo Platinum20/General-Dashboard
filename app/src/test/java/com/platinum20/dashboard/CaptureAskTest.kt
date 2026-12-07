@@ -88,7 +88,7 @@ class CaptureAskTest {
         assertEquals(OpenRequest.EVENT, a.open!!.target)
         val any = Ask.answer(Ask.parse("quando lavoro?", today)!!, data(shifts = shifts))!!
         assertTrue(any.text.startsWith("Turno domani alle 7:00–13:00"))
-        assertEquals("Nessun turno in arrivo con Paolo", Ask.answer(Ask.parse("turno con paolo?", today)!!, data(shifts = shifts))!!.text)
+        assertEquals("Niente turni in arrivo con Paolo", Ask.answer(Ask.parse("turno con paolo?", today)!!, data(shifts = shifts))!!.text)
     }
 
     @Test
@@ -124,7 +124,7 @@ class CaptureAskTest {
     fun pacchi() {
         val parcels = listOf(Parcel(1, "Scarpe", "XYZ", expected = today.plusDays(1)))
         assertEquals("Scarpe · arriva domani", Ask.answer(Ask.parse("dov'è il pacco?", today)!!, data(parcels = parcels))!!.text)
-        assertEquals("Nessun pacco in arrivo", Ask.answer(Ask.parse("quando arriva il pacco?", today)!!, data())!!.text)
+        assertEquals("Niente pacchi in arrivo", Ask.answer(Ask.parse("quando arriva il pacco?", today)!!, data())!!.text)
     }
 
     @Test

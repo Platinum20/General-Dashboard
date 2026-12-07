@@ -87,21 +87,12 @@ object SearchRecents {
     }.getOrDefault(emptyList())
 
     /**
-     * Il giorno a destra di un risultato (versione 5, idea 44): «oggi», «ieri», «domani», «gio 3» nella settimana
+     * Il giorno a destra di un risultato (versione 5, idea 44): la regola unica di DayWords (giro 2, 2): «oggi», «venerdì» nella settimana
      * intorno, se no «3 dic» (con l'anno se non è questo).
      */
     fun dayLabel(ms: Long, today: java.time.LocalDate, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
         val d = java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
-        val diff = java.time.temporal.ChronoUnit.DAYS.between(today, d)
-        val loc = java.util.Locale.ITALIAN
-        return when {
-            diff == 0L -> "oggi"
-            diff == -1L -> "ieri"
-            diff == 1L -> "domani"
-            diff in -6..6 -> d.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, loc).trimEnd('.') + " " + d.dayOfMonth
-            d.year == today.year -> "${d.dayOfMonth} " + d.month.getDisplayName(java.time.format.TextStyle.SHORT, loc).trimEnd('.')
-            else -> "${d.dayOfMonth} " + d.month.getDisplayName(java.time.format.TextStyle.SHORT, loc).trimEnd('.') + " ${d.year}"
-        }
+        return com.platinum20.dashboard.today.DayWords.day(d, today)
     }
 
     /** «aperto oggi», «aperto ieri», «aperto lun 1» (idea 82); null se è passato più di una settimana. */

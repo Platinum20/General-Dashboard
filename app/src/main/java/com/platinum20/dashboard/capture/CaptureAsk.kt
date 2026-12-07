@@ -118,9 +118,9 @@ object Ask {
                     .firstOrNull { s -> q.day == null || date(s.start, d.zone) == q.day }
                 if (next == null) return Answer(
                     when {
-                        q.name != null -> "Nessun turno in arrivo con ${q.name.cap()}"
+                        q.name != null -> "Niente turni in arrivo con ${q.name.cap()}"
                         q.day != null -> "${dayWord(q.day, today).cap()} niente turni"
-                        else -> "Nessun turno in arrivo"
+                        else -> "Niente turni in arrivo"
                     },
                 )
                 val title = ShiftParse.creators(next.title).takeIf { it.isNotEmpty() }
@@ -197,7 +197,7 @@ object Ask {
             AskKind.PARCEL -> {
                 val open = d.parcels.filter { !it.delivered }.sortedBy { it.expected ?: LocalDate.MAX }
                 when {
-                    open.isEmpty() -> Answer("Nessun pacco in arrivo")
+                    open.isEmpty() -> Answer("Niente pacchi in arrivo")
                     open.size == 1 -> open[0].let { p ->
                         Answer(p.title + (p.expected?.let { " · arriva ${dayWord(it, today)}" } ?: " · in viaggio"), OpenRequest(OpenRequest.ITEM, url = p.id.toString(), source = "PARCEL"))
                     }

@@ -27,7 +27,7 @@ class MediaMarksTest {
     @Test fun tipoDaSpotifyEDallaCronologia() {
         assertEquals(MediaMark(MediaType.MUSIC, "4:12"), MediaMarks.of(sp(SpKind.TRACK, 252_000)))
         assertEquals(MediaMark(MediaType.MUSIC), MediaMarks.of(sp(SpKind.ALBUM)))
-        assertEquals(MediaMark(MediaType.PODCAST, "38 min"), MediaMarks.of(sp(SpKind.EPISODE, 38 * 60_000L)))
+        assertEquals(MediaMark(MediaType.PODCAST, "38:00"), MediaMarks.of(sp(SpKind.EPISODE, 38 * 60_000L)))
         assertNull(MediaMarks.of(sp(SpKind.ARTIST)))
         assertEquals(MediaMark(MediaType.VIDEO, "14:21"), MediaMarks.of(ResumeKind.YOUTUBE, 861_000))
         assertEquals(MediaMark(MediaType.RADIO, "LIVE"), MediaMarks.of(ResumeKind.RADIO, 0))

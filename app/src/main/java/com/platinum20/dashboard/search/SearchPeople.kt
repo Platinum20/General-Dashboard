@@ -30,12 +30,9 @@ object SearchPeople {
         return (artists + chans).distinctBy { it.key }
     }
 
-    /** "1,2 Mln di iscritti", "15.300 iscritti"; solo "Canale" se non si sa. */
-    fun channelLine(subscribers: Long): String = when {
-        subscribers <= 0 -> "Canale"
-        subscribers >= 1_000_000 -> "Canale · " + "%.1f Mln di iscritti".format(java.util.Locale.ITALY, subscribers / 1_000_000.0).replace(",0 ", " ")
-        else -> "Canale · " + "%,d iscritti".format(java.util.Locale.ITALY, subscribers)
-    }
+    /** "Canale · 1,2 mln iscritti", "Canale · 15,3 mila iscritti" (i numeri di [compactCount]); solo "Canale" se non si sa. */
+    fun channelLine(subscribers: Long): String =
+        if (subscribers <= 0) "Canale" else "Canale · ${com.platinum20.dashboard.ui.screens.compactCount(subscribers)} iscritti"
 
     /** Apre o richiude una fonte dei risultati. */
     fun toggled(open: Set<String>, key: String): Set<String> = if (key in open) open - key else open + key

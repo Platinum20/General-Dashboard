@@ -455,7 +455,7 @@ private fun ChannelVideos(channel: YtChannel, hideShorts: Boolean, hideLive: Boo
     val hideMembers by AppSettings.hideMembers.collectAsState()
     val pick = pickFeed(state.data.orEmpty(), hideShorts, hideLive, hideMembers)
     val count = state.data.orEmpty().size
-    FeedList(state, empty = "Nessun video in questo canale") {
+    FeedList(state, empty = "Niente video in questo canale") {
         if (pick.shorts.isNotEmpty()) {
             item(key = "shorts") { ShortsShelf(pick.shorts, onPlay) }
         }
@@ -786,11 +786,16 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
 }
 
 /** 1234 → "1234", 15300 → "15,3K", 2100000 → "2,1 Mln", 1700000000 → "1,7 Mld". */
-internal fun compactCount(n: Long): String = when {
-    n >= 1_000_000_000 -> "%.1f Mld".format(java.util.Locale.ITALY, n / 1_000_000_000.0).replace(",0 ", " ")
-    n >= 1_000_000 -> "%.1f Mln".format(java.util.Locale.ITALY, n / 1_000_000.0).replace(",0 ", " ")
-    n >= 10_000 -> "%.1fK".format(java.util.Locale.ITALY, n / 1000.0).replace(",0K", "K")
-    else -> n.toString()
+internal fun compactCount(n: Long): String {
+    // Come si dicono in italiano (giro 2, 12): «1.234», «12,3 mila», «1,2 mln», «3 mld»; un decimale solo sotto 100.
+    fun short(v: Double, unit: String): String =
+        (if (v >= 100) "%.0f" else "%.1f").format(java.util.Locale.ITALY, v).removeSuffix(",0") + " " + unit
+    return when {
+        n >= 1_000_000_000 -> short(n / 1_000_000_000.0, "mld")
+        n >= 1_000_000 -> short(n / 1_000_000.0, "mln")
+        n >= 10_000 -> short(n / 1000.0, "mila")
+        else -> java.text.NumberFormat.getIntegerInstance(java.util.Locale.ITALY).format(n)
+    }
 }
 
 /** Durata, IN DIRETTA o ANTEPRIMA (con l'orario d'inizio) sulla copertina. */

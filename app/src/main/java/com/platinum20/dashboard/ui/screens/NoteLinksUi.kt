@@ -144,7 +144,7 @@ fun TagScreen(name: String, onBack: () -> Unit) {
                 }
             }
             if (count == 0) item("e") {
-                Text("Nessuna nota con #$name. Scrivilo in una nota e la trovi qui.", style = MaterialTheme.typography.bodyMedium,
+                Text("Niente note con #$name · scrivilo in una nota", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
             }
         }
@@ -175,7 +175,7 @@ fun PersonScreen(name: String, onBack: () -> Unit) {
         topBar = {
             TopLevelBar(
                 title = name,
-                subtitle = if (next.isEmpty()) "Nessun turno insieme in vista" else if (next.size == 1) "1 turno insieme in arrivo" else "${next.size} turni insieme in arrivo",
+                subtitle = if (next.isEmpty()) "Niente turni insieme in vista" else if (next.size == 1) "1 turno insieme in arrivo" else "${next.size} turni insieme in arrivo",
                 scrollBehavior = bar, onBack = onBack,
             )
         },

@@ -143,6 +143,8 @@ internal fun showHabits(habits: List<Habit>, today: java.time.LocalDate, open: (
                     else -> "manca oggi"
                 },
                 group = BubbleGroup.SEGNA,
+                // L'ora del promemoria a sinistra, come le righe del mese (giro 2, 9).
+                lead = h.remindAt?.let { "%d:%02d".format(it.hour, it.minute) },
                 onClick = { NotesStore.toggleHabit(h.id, today) },
                 onLongClick = { showHabit(h, today, open) },
             )

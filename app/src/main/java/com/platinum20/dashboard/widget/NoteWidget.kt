@@ -77,7 +77,7 @@ object NoteWidgetRows {
 
     fun moreText(n: Int): String = if (n == 1) "+ un'altra riga" else "+ altre $n righe"
 
-    const val EMPTY = "Nessuna nota. Tieni premuta una lista in Da fare: Mostra nel widget"
+    const val EMPTY = "Niente note · tieni premuta una lista in Appunti: Mostra nel widget"
 }
 
 /**

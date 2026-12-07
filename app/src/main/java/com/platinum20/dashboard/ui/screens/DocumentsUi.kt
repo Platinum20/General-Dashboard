@@ -87,7 +87,7 @@ internal fun docLine(doc: Document, today: LocalDate = LocalDate.now()): String 
             days < 0 -> "scaduto"
             days == 0L -> "scade oggi"
             days <= 60 -> "scade tra $days giorni"
-            else -> "scade il " + date.format(docDate)
+            else -> "scade " + com.platinum20.dashboard.today.DayWords.short(date, today)
         }
     }
     return listOfNotNull(doc.number, expiry).joinToString(" · ").ifEmpty { if (doc.back == null) "Solo fronte" else "Fronte e retro" }
@@ -291,7 +291,7 @@ internal fun DocumentScreen(id: Long, onBack: () -> Unit) {
         )
         DetailTapRow(
             Icons.Outlined.EventBusy,
-            doc.expiry?.let { "Scade il " + it.format(docDate) + " · in agenda" } ?: "Aggiungi la scadenza",
+            doc.expiry?.let { "Scade " + com.platinum20.dashboard.today.DayWords.day(it, LocalDate.now()) + " · in agenda" } ?: "Aggiungi la scadenza",
             onClick = { pickDate = true },
             onClear = doc.expiry?.let { { DocumentsStore.setExpiry(id, null) } },
         )

@@ -128,6 +128,8 @@ object ShareTexts {
      */
     fun note(text: String): String {
         val plain = NoteFormat.plain(text)
+        // I segnalibri: «Titolo (sito)» al loro posto, gli indirizzi una volta sola in fondo (giro 2, 16).
+        val links = mutableListOf<String>()
         val out = NoteLines.parse(plain).mapNotNull { l ->
             val content = plain.substring(l.contentStart.coerceAtMost(l.end), l.end)
             val indent = "  ".repeat(l.level)
@@ -138,11 +140,19 @@ object ShareTexts {
                 NoteLines.Kind.DIVIDER -> "———"
                 NoteLines.Kind.CALLOUT -> com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(plain.substring(l.start, l.end))) + " " + content
                 NoteLines.Kind.PAGE -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(1) ?: it }
-                NoteLines.Kind.BOOKMARK -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(2) ?: it }
+                NoteLines.Kind.BOOKMARK -> plain.substring(l.start, l.end).let { line ->
+                    val m = linkText.find(line) ?: return@let line
+                    val url = m.groupValues[2]
+                    if (url !in links) links += url
+                    val host = NoteLines.host(url)
+                    val label = m.groupValues[1].removePrefix("🔗").trim()
+                    indent + if (label.isBlank() || label == host) host else "$label ($host)"
+                }
                 else -> plain.substring(l.start, l.end)
             }
         }
-        return NoteLines.withoutMarks(out.joinToString("\n")).replace(Regex("\n{3,}"), "\n\n").trim()
+        val body = NoteLines.withoutMarks(out.joinToString("\n")).replace(Regex("\n{3,}"), "\n\n").trim()
+        return if (links.isEmpty()) body else body + "\n\n" + links.joinToString("\n")
     }
 
     /** L'indirizzo di Spotify che si apre anche fuori ("spotify:album:ID" → open.spotify.com/album/ID). */

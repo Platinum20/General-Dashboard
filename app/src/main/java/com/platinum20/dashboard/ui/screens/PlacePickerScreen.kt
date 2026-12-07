@@ -141,7 +141,7 @@ fun PlacePickerScreen(onBack: () -> Unit) {
             if (query.trim().length >= 2 && !searching && results.isEmpty() && error == null) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text("Nessuna città trovata.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Niente città con questo nome", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

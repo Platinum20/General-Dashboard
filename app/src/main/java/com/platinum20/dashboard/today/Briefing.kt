@@ -203,7 +203,7 @@ object Briefing {
                 when {
                     aboutTomorrow -> "Niente in programma fino a domani"
                     evening -> "Niente altro in programma oggi"
-                    else -> "Nessun impegno né scadenza oggi"
+                    else -> "Niente impegni né scadenze oggi"
                 },
             )
         }

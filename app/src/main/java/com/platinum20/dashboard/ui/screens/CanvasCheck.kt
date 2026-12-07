@@ -92,3 +92,30 @@ fun CanvasCheck(
         }
     }
 }
+
+/**
+ * La spunta con la sua zona da toccare (giro 2, 6): il disegno resta da 22, tutta la zona [zone] (la colonna di
+ * sinistra della riga) segna e toglie. Una sola misura in Appunti, nelle abitudini e nella pagina dell'abitudine.
+ */
+@Composable
+fun CheckZone(
+    done: Boolean,
+    description: String,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    zone: Dp = 48.dp,
+    /** L'altezza della zona, se la riga è più bassa di [zone] (Appunti): il tocco si allarga comunque a 48. */
+    height: Dp = zone,
+    border: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
+) {
+    Box(
+        modifier.size(zone, height).clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Checkbox, onClick = onToggle)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        CanvasCheck(done, border = border)
+        content()
+    }
+}

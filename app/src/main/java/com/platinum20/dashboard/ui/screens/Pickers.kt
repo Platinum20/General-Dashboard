@@ -96,7 +96,13 @@ fun DatePickDialog(initial: LocalDate, onDismiss: () -> Unit, onConfirm: (LocalD
 
 /** Giorno e ora nello stesso fumetto (Antonio, dicembre 2026): prima erano due finestre, il mese e poi l'orologio. */
 @Composable
-fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) -> Unit) {
+fun DateTimePickDialog(
+    initial: Long?,
+    onDismiss: () -> Unit,
+    /** Se c'è, sotto le rotelle il chip «Tutto il giorno» (giro 2, 10): acceso, toglie l'ora e dà solo il giorno. */
+    onAllDay: ((LocalDate) -> Unit)? = null,
+    onConfirm: (Long) -> Unit,
+) {
     val zone = ZoneId.systemDefault()
     val start = remember {
         initial?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDateTime() }
@@ -105,18 +111,31 @@ fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) 
     val today = rememberToday()
     var date by remember { mutableStateOf(start.toLocalDate()) }
     var time by remember { mutableStateOf(start.toLocalTime().withSecond(0).withNano(0)) }
+    var whole by remember { mutableStateOf(false) }
     CanvasDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Quando · " + PickerDays.confirmLabel(date, time, today), maxLines = 1) },
+        title = {
+            Text("Quando · " + if (whole) PickerDays.chipLabel(date, today) else PickerDays.confirmLabel(date, time, today), maxLines = 1)
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 DayChooser(date, today) { date = it }
-                Spacer(Modifier.height(8.dp))
-                TimeChooser(time) { time = it }
+                if (!whole) {
+                    Spacer(Modifier.height(8.dp))
+                    TimeChooser(time) { time = it }
+                }
+                if (onAllDay != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                        CanvasChip(whole, { whole = !whole }, "Tutto il giorno")
+                    }
+                }
             }
         },
         confirmButton = {
-            ConfirmButton(onClick = { onConfirm(date.atTime(time).atZone(zone).toInstant().toEpochMilli()) }) { Text("Fatto") }
+            ConfirmButton(onClick = {
+                if (whole && onAllDay != null) onAllDay(date) else onConfirm(date.atTime(time).atZone(zone).toInstant().toEpochMilli())
+            }) { Text("Fatto") }
         },
         dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
     )

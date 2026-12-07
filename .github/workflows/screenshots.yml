@@ -3,6 +3,10 @@ name: Screenshot
 # Giro automatico dell'app (Robolectric): fotografa ogni schermata e le pubblica
 # nel ramo "screenshots", cartella <ramo>/<run>. Si lancia a mano su qualsiasi ramo.
 on:
+  # A ogni versione nuova su main: solo la pagina dei Pezzi (giro 2, 14), foto in pezzi/<versione>.
+  push:
+    branches: [main]
+    paths: [version.properties]
   workflow_dispatch:
     inputs:
       tests:
@@ -33,7 +37,7 @@ jobs:
         run: python3 scripts/update_filter_lists.py
 
       - name: Test e giro fotografico
-        run: gradle :app:testDebugUnitTest -Ptour=true ${{ inputs.tests != '' && format('--tests "{0}"', inputs.tests) || '' }} --no-daemon --stacktrace
+        run: gradle :app:testDebugUnitTest -Ptour=true ${{ github.event_name == 'push' && '--tests "*PiecesTour"' || (inputs.tests != '' && format('--tests "{0}"', inputs.tests) || '') }} --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -49,6 +53,7 @@ jobs:
         run: |
           [ -d app/build/tour ] || exit 0
           DEST="${GITHUB_REF_NAME//\//_}/${{ github.run_number }}"
+          if [ "${{ github.event_name }}" = "push" ]; then DEST="pezzi/$(grep VERSION_NAME version.properties | cut -d= -f2)"; fi
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           mkdir -p "$RUNNER_TEMP/shots"

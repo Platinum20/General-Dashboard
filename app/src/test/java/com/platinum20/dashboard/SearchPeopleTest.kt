@@ -25,8 +25,8 @@ class SearchPeopleTest {
     }
 
     @Test fun iscrittiInItaliano() {
-        assertEquals("Canale · 1,2 Mln di iscritti", SearchPeople.channelLine(1_200_000))
-        assertEquals("Canale · 15.300 iscritti", SearchPeople.channelLine(15_300))
+        assertEquals("Canale · 1,2 mln iscritti", SearchPeople.channelLine(1_200_000))
+        assertEquals("Canale · 15,3 mila iscritti", SearchPeople.channelLine(15_300))
         assertEquals("Canale", SearchPeople.channelLine(0))
     }
 

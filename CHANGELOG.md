@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.713.0
+**Stesse parole, stessi numeri, stessi tasti ovunque**
+- Le liste vuote dicono «Niente …» e cosa fare (es. «Niente appunti · salvali col +»)
+- Le date dicono il giorno come altrove: «Arriva giovedì», «Consegnato 20 ott», «Scade 3 dic 2027», e in Cerca «venerdì»
+- Pacco da ritirare: al posto della data c'è dove ritirarlo
+- Errori di Meteo, video e commenti: la stessa riga di stato con «Riprova»
+- Una spunta sola: stessa zona da toccare in Appunti e nelle abitudini
+- Le card mostrano solo il numero (Agenda, Appunti)
+- Le righe di Adesso hanno le misure delle altre righe
+- Abitudini nel fumetto: l'ora del promemoria a sinistra
+- Scegliendo giorno e ora di una cosa da fare c'è «Tutto il giorno»
+- Video: Mi piace · Salva · Condividi come nella musica; numeri in italiano («12,3 mila», «1,2 mln»)
+- Puntate dei podcast: durata come orologio («38:00»)
+- Widget: «ADESSO ›» e «APPUNTI ›»
+- Condividendo una nota i link diventano «Titolo (sito)», con gli indirizzi una volta sola in fondo
+- Home: Agenda e Appunti restano anche vuote con la loro frase; la SIM non collegata non occupa posto
+- A ogni versione la pagina dei Pezzi viene fotografata in ogni tema
+
 ## 1.712.0
 **Le card della Home si somigliano, e cambiano ordine con l'ora**
 - La mattina Adesso, Agenda e Appunti salgono in cima, la sera la musica, i video e le News; di giorno resta il tuo ordine (le card sono sempre le stesse)

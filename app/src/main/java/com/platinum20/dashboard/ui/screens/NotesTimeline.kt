@@ -1104,18 +1104,17 @@ internal fun archiveGroups(items: List<LooseItem>, byMonth: Boolean, today: Loca
 internal fun loosePageLine(todo: Boolean, active: Int, archived: Int): String = listOfNotNull(
     active.takeIf { it > 0 }?.let { if (todo) "$it da fare" else if (it == 1) "1 appunto" else "$it appunti" },
     archived.takeIf { it > 0 }?.let { if (todo) (if (it == 1) "1 fatta" else "$it fatte") else (if (it == 1) "1 archiviato" else "$it archiviati") },
-).joinToString(" · ").ifEmpty { if (todo) "Niente da fare" else "Nessun appunto" }
+).joinToString(" · ").ifEmpty { if (todo) "Niente da fare" else "Niente appunti" }
 
 /** La card mostra solo le cose ancora da fare: le spuntate stanno nell'archivio. */
 internal fun List<LooseItem>.pending(): List<LooseItem> = filterNot { it.done }
 
-/** Il numero a destra del titolo della card Da fare, con la sua parola (idea R2-6): "15 da fare". */
-internal fun looseCount(count: Int): String = "$count da fare"
+/** Il numero a destra del titolo della card Appunti: solo la cifra (giro 2, 7). */
+internal fun looseCount(count: Int): String = "$count"
 
-/** Il numero a destra del titolo della card Agenda (idea R2-6): "9 a dicembre", le cose fino a fine mese. */
-internal fun calendarCountLabel(count: Int, today: LocalDate): String =
-    "$count " + (if (today.monthValue in listOf(4, 8, 10)) "ad " else "a ") +
-        today.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.ITALIAN)
+/** Il numero a destra del titolo della card Agenda: le cose fino a fine mese, solo la cifra come ogni card (giro 2, 7). */
+@Suppress("UNUSED_PARAMETER")
+internal fun calendarCountLabel(count: Int, today: LocalDate): String = "$count"
 
 /**
  * Tenendo premuto un giorno dell'Agenda, «Aggiungi in questo giorno» apre il + con la data già scritta, come la

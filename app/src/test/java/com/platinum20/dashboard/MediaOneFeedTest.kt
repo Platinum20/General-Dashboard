@@ -135,8 +135,8 @@ class MediaOneFeedTest {
     }
 
     @Test fun followerEArtistiSeguiti() {
-        assertEquals("1,2 Mln di follower", SpotifyArtist.followersLine(1_234_000))
-        assertEquals("15.300 follower", SpotifyArtist.followersLine(15_300))
+        assertEquals("1,2 mln follower", SpotifyArtist.followersLine(1_234_000))
+        assertEquals("15,3 mila follower", SpotifyArtist.followersLine(15_300))
         assertEquals("", SpotifyArtist.followersLine(0))
         val json = JSONObject().put(
             "artists",

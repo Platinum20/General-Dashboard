@@ -65,7 +65,7 @@ object MediaMarks {
         val pos = com.platinum20.dashboard.media.podcast.PodcastStore.positions.value[e.id] ?: 0L
         val dur = e.durationSec * 1000
         return MediaMark(
-            MediaType.PODCAST, minutes(dur),
+            MediaType.PODCAST, clock(dur),
             progress = if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f,
             seen = seen(pos, dur),
         )
@@ -81,7 +81,7 @@ object MediaMarks {
     fun of(item: SpItem): MediaMark? = when (item.kind) {
         SpKind.ARTIST -> null
         SpKind.SHOW -> MediaMark(MediaType.PODCAST)
-        SpKind.EPISODE -> MediaMark(MediaType.PODCAST, minutes(item.durationMs))
+        SpKind.EPISODE -> MediaMark(MediaType.PODCAST, clock(item.durationMs))
         SpKind.TRACK -> MediaMark(MediaType.MUSIC, clock(item.durationMs))
         SpKind.ALBUM, SpKind.PLAYLIST -> MediaMark(MediaType.MUSIC)
     }
@@ -95,7 +95,7 @@ object MediaMarks {
 
     fun of(kind: ResumeKind, durationMs: Long): MediaMark = when (val t = type(kind)) {
         MediaType.RADIO -> MediaMark(t, LIVE)
-        MediaType.PODCAST -> MediaMark(t, minutes(durationMs))
+        MediaType.PODCAST -> MediaMark(t, clock(durationMs))
         else -> MediaMark(t, clock(durationMs))
     }
 
@@ -107,7 +107,7 @@ object MediaMarks {
         return if (h > 0) "%d:%02d:%02d".format(h, (s % 3600) / 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
     }
 
-    /** Gli episodi in minuti, come li dice chi fa podcast: "38 min", "1 h 12 min"; null se non si sa. */
+    /** Durate lunghe in parole (totale di coda o playlist): "38 min", "1 h 12 min"; le copertine usano [clock] (giro 2, 13). */
     fun minutes(ms: Long): String? {
         if (ms < 60_000) return null
         val m = ms / 60_000

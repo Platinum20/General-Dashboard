@@ -97,12 +97,13 @@ class DettagliV2Test {
             ),
         )
         val shoes = itemDetail(data, ItemKind.PARCEL, 1, now)!!
-        // Ogni cosa una volta: il punto di ritiro nella riga, "Da ritirare" nella data, lo stato senza ripeterli.
-        assertEquals("Locker Via Roma", shoes.lines.first { it.kind == LineKind.PLACE }.text)
-        assertEquals("Da ritirare", shoes.lines.first { it.kind == LineKind.WHEN }.text)
+        // Ogni cosa una volta (giro 2, 4): il punto di ritiro al posto della data, "Da ritirare" solo nello stato.
+        assertEquals("Locker Via Roma", shoes.lines.first { it.kind == LineKind.WHEN }.text)
+        assertFalse(shoes.lines.any { it.kind == LineKind.PLACE })
         assertEquals("Da ritirare · DHL", shoes.lines.first { it.kind == LineKind.STATUS }.text)
         val phones = itemDetail(data, ItemKind.PARCEL, 2, now)!!
         assertTrue(phones.lines.first { it.kind == LineKind.WHEN }.text.endsWith(", fra le 14 e le 16"))
+        assertEquals("Arriva giovedì, fra le 14 e le 16", phones.lines.first { it.kind == LineKind.WHEN }.text)
         assertFalse(phones.lines.first { it.kind == LineKind.STATUS }.text.contains("14"))
         val coat = itemDetail(data, ItemKind.PARCEL, 3, now)!!
         assertTrue(coat.lines.first { it.kind == LineKind.WHEN }.text.startsWith("Torna "))

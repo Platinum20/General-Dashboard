@@ -28,7 +28,7 @@
             android:id="@+id/today_date"
             style="@style/WidgetLabel"
             android:textColor="@color/widget_on_hero_secondary"
-            android:text="LUNEDÌ 9 · ROMA" />
+            android:text="ADESSO › LUNEDÌ 9 · ROMA" />
 
         <LinearLayout
             android:layout_width="match_parent"

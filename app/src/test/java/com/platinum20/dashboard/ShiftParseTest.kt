@@ -124,7 +124,7 @@ class ShiftParseTest {
         val list = listOf(Shift("a", 1_000, 2_000, "Turno · Chat"))
         assertEquals(list, ShiftParse.fromJson(ShiftParse.toJson(list)))
         assertEquals("1 turno in arrivo", shiftsLine(list, now = 0))
-        assertEquals("Nessun turno in arrivo", shiftsLine(list, now = 5_000))
+        assertEquals("Niente turni in arrivo", shiftsLine(list, now = 5_000))
         assertTrue(list[0].eventId < -1)
     }
 

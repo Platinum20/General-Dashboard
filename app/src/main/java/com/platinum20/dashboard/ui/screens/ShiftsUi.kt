@@ -42,7 +42,7 @@ import java.time.Instant
 internal fun shiftsLine(shifts: List<Shift>, now: Long = System.currentTimeMillis()): String {
     val next = shifts.count { it.end > now }
     return when (next) {
-        0 -> "Nessun turno in arrivo"
+        0 -> "Niente turni in arrivo"
         1 -> "1 turno in arrivo"
         else -> "$next turni in arrivo"
     }

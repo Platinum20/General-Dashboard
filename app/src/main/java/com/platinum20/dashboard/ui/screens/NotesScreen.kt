@@ -755,14 +755,7 @@ private fun habitItems(habits: List<Habit>, onDeleted: (Habit) -> Unit): LazyLis
                         haptic(if (!doneToday) Haptic.CONFIRM else Haptic.TICK)
                         NotesStore.toggleHabit(habit.id)
                     }
-                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = toggleHabit), contentAlignment = Alignment.Center) {
-                        CanvasCheck(
-                            doneToday,
-                            border = MaterialTheme.colorScheme.outline,
-                            description = if (doneToday) "Fatta oggi" else "Segna fatta oggi",
-                            onToggle = toggleHabit,
-                        )
-                    }
+                    CheckZone(doneToday, if (doneToday) "Fatta oggi" else "Segna fatta oggi", toggleHabit, border = MaterialTheme.colorScheme.outline)
                 }
             }
         }

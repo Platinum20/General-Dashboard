@@ -29,7 +29,7 @@ class ItemDetailTest {
             listOf(LineKind.WHEN, LineKind.ALL_DAY, LineKind.REPEAT, LineKind.ALERT, LineKind.PLACE, LineKind.NOTES, LineKind.STATUS),
             d.lines.map { it.kind },
         )
-        assertEquals("Mercoledì 28 ottobre 2026, 10:00", d.lines.first().text)
+        assertEquals("Mercoledì, 10:00", d.lines.first().text)
         assertEquals("A un'ora precisa", d.lines[1].text)
         assertEquals("Si ripete ogni anno", d.lines[2].text)
         assertEquals("Avviso all'inizio", d.lines[3].text)
@@ -49,7 +49,7 @@ class ItemDetailTest {
     fun dateIsATaskForTheWholeDay() {
         val data = NotesData(tasks = listOf(TaskItem.date(2, "Vacanze", LocalDate.of(2026, 10, 29))))
         val d = itemDetail(data, ItemKind.TASK, 2, now)!!
-        assertEquals("Giovedì 29 ottobre 2026", d.lines.first().text)
+        assertEquals("Giovedì", d.lines.first().text)
         assertTrue(d.lines.any { it.text == "Tutto il giorno" })
         assertTrue(d.lines.any { it.text == "Avviso il giorno stesso alle 9" })
         assertTrue(d.lines.any { it.text == "Tra 3 giorni" })
@@ -59,7 +59,7 @@ class ItemDetailTest {
     fun birthdaySaysTheAge() {
         val data = NotesData(tasks = listOf(TaskItem.date(3, "Compleanno di Marta", LocalDate.of(1996, 10, 28), yearly = true)))
         val d = itemDetail(data, ItemKind.TASK, 3, now)!!
-        assertEquals("Mercoledì 28 ottobre 2026", d.lines.first().text)
+        assertEquals("Mercoledì", d.lines.first().text)
         assertEquals("Tra 2 giorni · compie 30 anni", d.lines.last().text)
     }
 
@@ -67,7 +67,7 @@ class ItemDetailTest {
     fun parcelShowsCodeAndState() {
         val data = NotesData(parcels = listOf(Parcel(3, "Cuffie", code = "ABC123", deliveredOn = LocalDate.of(2026, 10, 20))))
         val d = itemDetail(data, ItemKind.PARCEL, 3, now)!!
-        assertEquals("Consegnato il 20 ottobre", d.lines.first().text)
+        assertEquals("Consegnato 20 ott", d.lines.first().text)
         assertTrue(d.lines.any { it.kind == LineKind.CODE && it.text.startsWith("ABC123") })
         assertEquals("Consegnato", d.lines.last().text)
     }

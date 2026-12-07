@@ -59,7 +59,7 @@ object AccountTiles {
         return when {
             fix.size == 1 -> "${fix[0].name} da sistemare"
             fix.size > 1 -> "${fix.size} account da sistemare"
-            on == 0 -> "Nessun account collegato"
+            on == 0 -> "Niente account · collegane uno"
             on == 1 -> "1 collegato su ${tiles.size}"
             else -> "$on collegati su ${tiles.size}"
         }
