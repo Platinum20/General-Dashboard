@@ -313,7 +313,7 @@ object CalendarRepository {
                 )
                 id.takeIf { rows > 0 }
             }
-        }.getOrNull()
+        }.getOrNull()?.also { CalendarChanges.bump() }
     }
 
     /** "Solo questa volta" su una serie: aggiunge l'eccezione e restituisce il suo id, null se il calendario rifiuta. */
@@ -331,7 +331,7 @@ object CalendarRepository {
         runCatching {
             context.contentResolver.insert(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_EXCEPTION_URI, seriesId), values)
                 ?.let { ContentUris.parseId(it) }?.takeIf { it > 0 }
-        }.getOrNull()
+        }.getOrNull()?.also { CalendarChanges.bump() }
     }
 
     /** Cambia alcuni campi di un evento (titolo, luogo, ripetizione) dentro la sua pagina; false se non riesce. */
@@ -348,7 +348,7 @@ object CalendarRepository {
         }
         runCatching {
             context.contentResolver.update(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), values, null, null) > 0
-        }.getOrDefault(false)
+        }.getOrDefault(false).also { if (it) CalendarChanges.bump() }
     }
 
     /** L'avviso dell'evento: toglie quelli di prima e ne mette uno ([minutes] null = nessuno). */
@@ -365,7 +365,7 @@ object CalendarRepository {
                 })
             }
             true
-        }.getOrDefault(false)
+        }.getOrDefault(false).also { if (it) CalendarChanges.bump() }
     }
 
     /** Elimina l'evento (per quelli che si ripetono, tutta la serie). */
@@ -373,7 +373,7 @@ object CalendarRepository {
         if (!canWrite(context)) return@withContext false
         runCatching {
             context.contentResolver.delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), null, null) > 0
-        }.getOrDefault(false)
+        }.getOrDefault(false).also { if (it) CalendarChanges.bump() }
     }
 
     private const val DAY_MS = 24 * 60 * 60_000L
