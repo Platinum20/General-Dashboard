@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.712.0
+**Le card della Home si somigliano, e cambiano ordine con l'ora**
+- La mattina Adesso, Agenda e Appunti salgono in cima, la sera la musica, i video e le News; di giorno resta il tuo ordine (le card sono sempre le stesse)
+- Ogni card ha il numero a destra del nome e lo stesso piede «+ altre 4 ›»
+- Nel mese, toccando un giorno, le righe sono come nella lista: l'ora a sinistra, il nome, sotto «fino alle 23:00» e il resto
+- La Guida lo dice
+
 ## 1.711.0
 **Date, ore e pacchi detti in un modo solo**
 - Le ore senza zero davanti in tutta l'app: «9:30», mai «09:30»
