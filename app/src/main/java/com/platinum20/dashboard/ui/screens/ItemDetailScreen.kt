@@ -167,8 +167,9 @@ private fun ItemKind.dot(): Color = when (this) {
 }
 
 /** La riga piccola in alto nella scheda: che cosa è. */
-private fun ItemKind.metaLabel(): String = when (this) {
-    ItemKind.TASK -> "Da fare"
+private fun ItemKind.metaLabel(task: TaskItem? = null): String = when (this) {
+    // Una data che non si spunta è un evento (promemoria ed eventi sono una cosa sola, 1.739): mai «Da fare».
+    ItemKind.TASK -> if (task != null && !task.tickable) "Evento" else "Da fare"
     ItemKind.PARCEL -> "Pacco"
     ItemKind.HABIT -> "Abitudine"
 }
@@ -240,12 +241,12 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         onBack = onBack,
         onEdit = null,
         onDelete = delete,
-        meta = if (detail == null) null else kind.metaLabel(),
+        meta = if (detail == null) null else kind.metaLabel(task),
         primary = action?.let { (icon, text, onClick) -> DetailAction(icon, text, onClick) },
         // La pagina del corriere si apre dentro Canvas, non nel browser.
         // Le azioni che prima stavano tenendo premuta la riga (Antonio, 2026-11-11): qui, con un tocco.
         // "Altro" = il fumetto del tieni premuto, senza Apri (ci sei già).
-        head = detail?.let { BubbleHead(kind.metaLabel(), it.title, dotColor.toArgb()) },
+        head = detail?.let { BubbleHead(kind.metaLabel(task), it.title, dotColor.toArgb()) },
         more = listOfNotNull(
             tracking?.let { open -> act(BubbleGroup.VAI, Icons.Outlined.LocalShipping, "Traccia la spedizione", "dove si trova adesso, in Canvas", onClick = open) },
             task?.let { snoozeAction(it) },
@@ -261,7 +262,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
             "$kind-$id", detail.title, dotColor, sharedKey = SharedKeys.item(kind, id),
             onDot = {
                 haptic(Haptic.TICK)
-                showItemColorBubble(context, kind.colorKey(id), kind.metaLabel(), detail.title, dotColor.toArgb())
+                showItemColorBubble(context, kind.colorKey(id), kind.metaLabel(task), detail.title, dotColor.toArgb())
             },
         ) { title -> rename(kind, id, data, title) }
         // Il quando nel blocco colorato (1.528, Antonio scelta B): quanto manca sopra, la data grande; toccandolo si cambia.
