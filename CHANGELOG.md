@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.745.0
+**Il compleanno con l'anno non sparisce più**
+- Scrivere l'anno vero in un compleanno lo faceva sparire dall'Agenda: ora la serie resta e si ripete ogni anno
+- Quelli già spariti tornano da soli appena apri Canvas, con l'anno che avevi scritto
+
 ## 1.744.0
 **Gli anni giusti nei compleanni**
 - Un compleanno o un anniversario salvato senza l'anno non dice più «compie 1 anni»: senza anno non dice niente

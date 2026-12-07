@@ -43,4 +43,27 @@ class AnnoDelCompleannoTest {
         assertTrue(EventFacts.isYearly("FREQ=YEARLY", true))
         assertFalse(EventFacts.isYearly("FREQ=YEARLY", false))
     }
+
+    @Test
+    fun spostareLAnnoRiscriveTuttaLaSerie() {
+        val v = com.platinum20.dashboard.calendar.EventEdits.seriesStartValues(day(1999, 3, 9), "FREQ=YEARLY", 24 * 3600_000L, true, zone)
+        assertEquals(day(1999, 3, 9), v[android.provider.CalendarContract.Events.DTSTART])
+        assertEquals("FREQ=YEARLY", v[android.provider.CalendarContract.Events.RRULE])
+        assertEquals("P1D", v[android.provider.CalendarContract.Events.DURATION])
+        assertTrue(v.containsKey(android.provider.CalendarContract.Events.DTEND))
+        assertNull(v[android.provider.CalendarContract.Events.DTEND])
+    }
+
+    @Test
+    fun laSerieTagliataSiRiconosce() {
+        val e = com.platinum20.dashboard.calendar.EventEdits
+        assertTrue(e.yearlyCut("FREQ=YEARLY", day(1999, 3, 9), day(1999, 3, 10)))
+        assertFalse(e.yearlyCut("FREQ=YEARLY;COUNT=3", day(1999, 3, 9), day(2001, 3, 10)))
+        assertFalse(e.yearlyCut("FREQ=WEEKLY", day(1999, 3, 9), day(1999, 3, 10)))
+        assertFalse(e.yearlyCut("FREQ=YEARLY", day(1999, 3, 9), 0L))
+        assertEquals(24 * 3600_000L, e.durationMs("P1D"))
+        assertEquals(3600_000L, e.durationMs("P3600S"))
+        assertEquals(3600_000L, e.durationMs("PT1H"))
+        assertNull(e.durationMs(""))
+    }
 }

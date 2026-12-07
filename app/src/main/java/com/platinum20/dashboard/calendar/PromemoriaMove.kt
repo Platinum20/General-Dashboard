@@ -108,7 +108,13 @@ object PromemoriaMove {
     /** Sposta quello che c'è da spostare, senza aspettare (all'apertura e all'uscita dall'app). */
     fun runLater(context: Context) {
         val app = context.applicationContext
-        scope.launch { runCatching { run(app) } }
+        scope.launch {
+            runCatching { run(app) }
+            // Le serie di compleanni tagliate dalla 1.744 (anno vero scritto) tornano a ripetersi.
+            runCatching { CalendarRepository.repairYearly(app) }.getOrNull()?.takeIf { it > 0 }?.let {
+                com.platinum20.dashboard.diag.DiagLog.event("compleanni", "$it serie riparate")
+            }
+        }
     }
 
     /** Quanti promemoria sono diventati eventi. Uno alla volta: si cancella solo dopo che l'evento c'è. */
