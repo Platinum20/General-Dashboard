@@ -255,34 +255,31 @@ private fun PhoneVideosInvite(denied: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Miniatura di un video del telefono con durata e giorno. */
+/**
+ * Miniatura di un video del telefono: la stessa forma 16:9 dei video di YouTube, senza card, titolo su due righe e
+ * durata · giorno sotto (revisione congrua 22: due forme sole per le copertine).
+ */
 @Composable
 private fun PhoneVideoTile(video: PhoneVideo, thumbnails: ImageLoader, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    CanvasCard(modifier.bouncyPress(), onClick = onClick) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Outlined.Movie, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            AsyncImage(
-                model = video.uri,
-                imageLoader = thumbnails,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text(video.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                PhoneVideos.caption(video),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
+    Column(modifier.bouncyPress(0.96f).clickable(onClick = onClick)) {
+        CaptionedCover(video.title, PhoneVideos.caption(video)) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.Movie, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                AsyncImage(
+                    model = video.uri,
+                    imageLoader = thumbnails,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 }

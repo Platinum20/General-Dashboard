@@ -180,14 +180,7 @@ internal fun LaterCard(
             }
             // 1. Le cose da fare.
             shown.forEach { rowFor(it) }
-            if (more > 0) {
-                Text(
-                    "altre $more ›",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 60.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
-                )
-            }
+            CardMore(more, onOpen, start = 60.dp)
             // 2. Le abitudini: tornano ogni giorno, spuntate si spengono fino a domani e non vanno in "Fatte".
             if (shown.isNotEmpty() && habits.isNotEmpty()) Spacer(Modifier.size(6.dp))
             habits.forEach { h ->

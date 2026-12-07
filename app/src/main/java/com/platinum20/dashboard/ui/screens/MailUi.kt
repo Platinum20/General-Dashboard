@@ -147,11 +147,7 @@ fun FromMailCard(onOpenMail: (String) -> Unit) {
 
     // Al massimo due in Home (1.528, Antonio scelta B); il numero di tutte a destra del titolo.
     CardSection(title = "Dalla posta", trailing = {
-        if (mail.isNotEmpty()) Text(
-            if (mail.size == 1) "1 importante" else "${mail.size} importanti",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        CardCount(mail.size)
     }) {
         Column {
             // La stessa riga di stato di WindTre (1.402), con "Rientra" lì.

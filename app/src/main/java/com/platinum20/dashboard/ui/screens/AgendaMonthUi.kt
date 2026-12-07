@@ -265,7 +265,7 @@ internal fun showMonthDay(
     ActionBubble.source = "day:${day.toEpochDay()}"
     ActionBubble.show(
         BubbleHead("Giorno", name),
-        *(rows.map { (_, item) -> act(BubbleGroup.VAI, monthRowIcon(item.row), item.text, item.detail) { openRow(item.row) } } +
+        *(rows.map { (_, item) -> act(BubbleGroup.VAI, monthRowIcon(item.row), item.text, item.detail) { openRow(item.row) }.copy(lead = item.lead) } +
             listOfNotNull(
                 add?.let {
                     act(BubbleGroup.CREA, Icons.Outlined.Add, "Aggiungi in questo giorno", "Il + con la data già scritta") {
@@ -274,7 +274,7 @@ internal fun showMonthDay(
                 },
                 BubbleAction(Icons.AutoMirrored.Outlined.ViewList, "Apri", slot = BubbleSlot.MAIN) { onOpenInList(day) },
                 rows.takeIf { it.isNotEmpty() }?.let {
-                    Slot.shareText(context, dayShareText(name, it.map { (_, i) -> i.detail.takeIf { d -> d.first().isDigit() }?.substringBefore("–")?.substringBefore(" ") to i.text }))
+                    Slot.shareText(context, dayShareText(name, it.map { (_, i) -> i.lead to i.text }))
                 },
             )).toTypedArray(),
     )

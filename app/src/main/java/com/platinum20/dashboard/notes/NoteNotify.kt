@@ -105,7 +105,7 @@ class LeftoverWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .setStyle(NotificationCompat.BigTextStyle().bigText(left.joinToString("\n") { "☐ ${it.text}" }))
             .setContentIntent(NoteNotify.open(context, id, request))
             .addAction(0, "Sposta in Da fare", NoteNotify.action(context, NoteNotify.ACTION_TO_TODO, note.id, id))
-            .addAction(0, "Fatte", NoteNotify.action(context, NoteNotify.ACTION_ALL_DONE, note.id, id))
+            .addAction(0, "Fatto", NoteNotify.action(context, NoteNotify.ACTION_ALL_DONE, note.id, id))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()

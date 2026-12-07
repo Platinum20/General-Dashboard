@@ -271,7 +271,7 @@ fun HomeScreen(
     val doneCount = remember(notes) { notes.tasks.count { it.tickable && it.done } }
     val archivedCount = remember(notes) { archivedNotes(notes.notes).size }
     // Una card compare solo se ha qualcosa da dire.
-    val cards = layout.visible.filter { card ->
+    val cards = layout.visibleAt(minute.hour).filter { card ->
         when (card) {
             // Senza permesso l'agenda non occupa la cima: l'invito sta in fondo (InvitesRow).
             // La card media resta anche quando c'è il mini player: allora mostra quello che suona.

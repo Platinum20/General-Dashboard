@@ -32,7 +32,7 @@
                 style="@style/WidgetCardTitle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:text="CALENDARIO ›" />
+                android:text="AGENDA ›" />
 
             <TextView
                 android:id="@+id/cal_count"

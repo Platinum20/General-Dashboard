@@ -42,6 +42,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -105,28 +111,44 @@ fun ArticleScreen(
 
     Scaffold(
         modifier = Modifier.pageFloor(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        // Come ogni scheda (revisione congrua 51): ← e la fonte a destra in alto, Condividi e Altro in basso.
         topBar = {
-            Column {
-                TopAppBar(
-                    // La fonte a destra sulla riga della freccia, su una riga (Antonio 2 dic).
-                    title = {},
-                    navigationIcon = { BackArrow(onBack) },
-                    actions = {
-                        Text(
-                            sourceName.ifBlank { pageTitle?.takeIf { it.isNotBlank() } ?: Uri.parse(currentUrl).host.orEmpty() },
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 200.dp).padding(start = 8.dp),
-                        )
-                        IconButton(onClick = { shareLink(context, currentUrl, pageTitle) }) {
-                            Icon(Icons.Outlined.Share, contentDescription = "Condividi")
-                        }
-                    },
+            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 24.dp, top = 4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    BackArrow(onBack)
+                    Text(
+                        sourceName.ifBlank { pageTitle?.takeIf { it.isNotBlank() } ?: Uri.parse(currentUrl).host.orEmpty() }.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f).padding(start = 12.dp),
+                    )
+                }
+                if (loading) ProgressLine(progress = { progress })
+            }
+        },
+        bottomBar = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().miniPlayerFloor().padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                RoundIconButton(Icons.Outlined.Share, Says.SHARE) { shareLink(context, currentUrl, pageTitle) }
+                Text(
+                    Says.SHARE,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
                 )
-                if (loading) {
-                    ProgressLine(progress = { progress })
+                RoundIconButton(Icons.Outlined.MoreHoriz, Says.MORE) {
+                    ActionBubble.show(
+                        BubbleHead("Articolo", pageTitle ?: sourceName),
+                        act(BubbleGroup.CAMBIA, Icons.Outlined.Refresh, "Ricarica", "la pagina da capo") { webView.reload() },
+                        act(BubbleGroup.CAMBIA, Icons.Outlined.ContentCopy, "Copia il link", Uri.parse(currentUrl).host.orEmpty()) { Clip.copy(context, "Link", currentUrl, "Link copiato") },
+                    )
                 }
             }
         },

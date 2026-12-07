@@ -156,7 +156,7 @@ class NotePlaceReceiver : BroadcastReceiver() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(NoteNotify.open(context, id, OpenRequest(OpenRequest.NOTE, url = noteId.toString())))
             .addAction(0, "Apri", NoteNotify.open(context, id + 1, OpenRequest(OpenRequest.NOTE, url = noteId.toString())))
-            .addAction(0, "Fatto tutto", NoteNotify.action(context, NoteNotify.ACTION_ALL_DONE, noteId, id))
+            .addAction(0, "Fatto", NoteNotify.action(context, NoteNotify.ACTION_ALL_DONE, noteId, id))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()

@@ -86,9 +86,10 @@ fun DatePickDialog(initial: LocalDate, onDismiss: () -> Unit, onConfirm: (LocalD
     val today = rememberToday()
     CanvasDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Quale giorno") },
+        // Un fumetto «Quando» solo (revisione congrua 25): in testa quello scelto, sotto il mese, poi Fatto.
+        title = { Text("Quando · " + PickerDays.confirmLabel(date, null, today), maxLines = 1) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) { DayChooser(date, today) { date = it } } },
-        confirmButton = { ConfirmButton(onClick = { onConfirm(date) }) { Text(PickerDays.confirmLabel(date, null, today)) } },
+        confirmButton = { ConfirmButton(onClick = { onConfirm(date) }) { Text("Fatto") } },
         dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
     )
 }
@@ -106,7 +107,7 @@ fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) 
     var time by remember { mutableStateOf(start.toLocalTime().withSecond(0).withNano(0)) }
     CanvasDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Quando") },
+        title = { Text("Quando · " + PickerDays.confirmLabel(date, time, today), maxLines = 1) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 DayChooser(date, today) { date = it }
@@ -115,9 +116,7 @@ fun DateTimePickDialog(initial: Long?, onDismiss: () -> Unit, onConfirm: (Long) 
             }
         },
         confirmButton = {
-            ConfirmButton(onClick = { onConfirm(date.atTime(time).atZone(zone).toInstant().toEpochMilli()) }) {
-                Text(PickerDays.confirmLabel(date, time, today), maxLines = 1)
-            }
+            ConfirmButton(onClick = { onConfirm(date.atTime(time).atZone(zone).toInstant().toEpochMilli()) }) { Text("Fatto") }
         },
         dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
     )
@@ -144,7 +143,7 @@ fun EventWhenDialog(
     val shown = if (editEnd) w.end else w.start
     CanvasDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Quando") },
+        title = { Text("Quando · " + PickerDays.chipLabel(w.start, w.allDay, today), maxLines = 1) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 DayChooser(shown.toLocalDate(), today) { d ->
@@ -184,9 +183,9 @@ fun TimePickDialog(initial: LocalTime, onDismiss: () -> Unit, title: String = "A
     var time by remember { mutableStateOf(initial.withSecond(0).withNano(0)) }
     CanvasDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { Text("$title ${time.format(timeFormat)}", maxLines = 1) },
         text = { TimeChooser(time) { time = it } },
-        confirmButton = { ConfirmButton(onClick = { onConfirm(time) }) { Text("Alle " + time.format(timeFormat)) } },
+        confirmButton = { ConfirmButton(onClick = { onConfirm(time) }) { Text("Fatto") } },
         dismissButton = { DismissButton(onClick = onDismiss) { Text("Annulla") } },
     )
 }

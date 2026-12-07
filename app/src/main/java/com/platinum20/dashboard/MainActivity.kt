@@ -435,6 +435,8 @@ object Routes {
     /** Le Impostazioni aperte alla parte di una sezione della barra ([HOME], [NEWS], [NOTES], [MEDIA]). */
     fun settingsPage(page: SettingsPage) = "settings/page/${page.name}"
     const val UPDATES = "settings/updates"
+    /** Il manuale vivo dei pezzi (revisione congrua 68). */
+    const val PIECES = "settings/pieces"
     const val AUTOFILL = "settings/autofill"
     const val MAIL = "home/mail/{id}"
     fun mail(id: String) = "home/mail/${Uri.encode(id)}"
@@ -1862,6 +1864,9 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
             }
             composable(Routes.UPDATES) {
                 UpdatesScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.PIECES) {
+                com.platinum20.dashboard.ui.screens.PiecesScreen(onBack = { navController.popBackStack() })
             }
         }
         }
