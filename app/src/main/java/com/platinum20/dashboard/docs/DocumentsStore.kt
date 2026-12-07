@@ -37,6 +37,8 @@ data class Document(
     val backFull: String? = null,
     /** Già raddrizzato e ritagliato (dalla 1.358): i documenti di prima lo fanno alla prima apertura. */
     val straight: Boolean = true,
+    /** "Avvisami prima" (2026-12-07): la data "Rinnovare: …" un mese prima della scadenza, in Agenda. */
+    val remindId: Long? = null,
 ) {
     /** Il nome del PDF condiviso: "Patente.pdf", "Carta d'identità.pdf". */
     val pdfName: String get() = title.replace(Regex("""[\\/:*?"<>|]"""), "").trim().ifEmpty { "Documento" } + ".pdf"
@@ -126,6 +128,7 @@ object DocumentsStore {
         val doc = doc(id) ?: return
         listOfNotNull(doc.front, doc.back, doc.frontFull, doc.backFull).forEach { File(it).delete() }
         doc.countdownId?.let(NotesStore::deleteTask)
+        doc.remindId?.let(NotesStore::deleteTask)
         update { list -> list.filter { it.id != id } }
     }
 
@@ -133,13 +136,35 @@ object DocumentsStore {
     private fun withExpiry(doc: Document, expiry: LocalDate?): Document {
         if (expiry == null) {
             doc.countdownId?.let(NotesStore::deleteTask)
-            return doc.copy(expiry = null, countdownId = null)
+            doc.remindId?.let(NotesStore::deleteTask)
+            return doc.copy(expiry = null, countdownId = null, remindId = null)
         }
         val id = NotesStore.saveDate(doc.countdownId, expiryTitle(doc.title), expiry, yearly = false)
-        return doc.copy(expiry = expiry, countdownId = id)
+        // L'avviso un mese prima segue la scadenza (e il nome) se è acceso.
+        val remind = doc.remindId?.let { NotesStore.saveDate(it, remindTitle(doc.title), remindDay(expiry), yearly = false) }
+        return doc.copy(expiry = expiry, countdownId = id, remindId = remind)
     }
 
     fun expiryTitle(title: String) = "Scade: $title"
+
+    fun remindTitle(title: String) = "Rinnovare: $title"
+
+    /** Pura: il giorno dell'avviso, un mese prima della scadenza ma mai nel passato. */
+    fun remindDay(expiry: LocalDate, today: LocalDate = LocalDate.now()): LocalDate =
+        expiry.minusMonths(1).coerceAtLeast(minOf(today, expiry))
+
+    /** "Avvisami prima" acceso o spento: una data "Rinnovare: …" in Agenda un mese prima della scadenza. */
+    fun setRemind(id: Long, on: Boolean) {
+        val doc = doc(id) ?: return
+        val next = when {
+            on && doc.expiry != null -> doc.copy(remindId = NotesStore.saveDate(doc.remindId, remindTitle(doc.title), remindDay(doc.expiry), yearly = false))
+            else -> {
+                doc.remindId?.let(NotesStore::deleteTask)
+                doc.copy(remindId = null)
+            }
+        }
+        update { list -> list.map { if (it.id == id) next else it } }
+    }
 
     /** "Patente", e se c'è già "Patente 2": due tessere sanitarie (di famiglia) non si confondono. */
     fun uniqueTitle(base: String, docs: List<Document>): String {
@@ -323,7 +348,7 @@ object DocumentsStore {
                 .put("id", d.id).put("kind", d.kind.name).put("title", d.title).put("front", d.front)
                 .put("back", d.back).put("number", d.number).put("expiry", d.expiry?.toString())
                 .put("createdAt", d.createdAt).put("countdownId", d.countdownId)
-                .put("frontFull", d.frontFull).put("backFull", d.backFull).put("straight", d.straight))
+                .put("frontFull", d.frontFull).put("backFull", d.backFull).put("straight", d.straight).put("remindId", d.remindId))
         }
     }.toString()
 
@@ -345,6 +370,7 @@ object DocumentsStore {
                 frontFull = str("frontFull"),
                 backFull = str("backFull"),
                 straight = o.optBoolean("straight", false),
+                remindId = if (o.isNull("remindId")) null else o.optLong("remindId"),
             )
         }
     }

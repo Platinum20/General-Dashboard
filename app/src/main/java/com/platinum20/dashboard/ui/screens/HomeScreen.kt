@@ -361,6 +361,9 @@ fun HomeScreen(
             HomeCard.DOCS -> DocumentsCard(onOpen = { id ->
                 haptic(Haptic.TICK)
                 inApp?.openRoute?.invoke(Routes.document(id))
+            }, onOpenAll = {
+                haptic(Haptic.TICK)
+                inApp?.openRoute?.invoke(Routes.DOCUMENTS)
             })
             HomeCard.MAIL -> FromMailCard(onOpenMail = { id -> inApp?.openRoute?.invoke(Routes.mail(id)) })
             HomeCard.RECAP -> NewsCard(

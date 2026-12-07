@@ -452,6 +452,8 @@ object Routes {
     const val JOTTINGS_ARCHIVE = "home/jottings/archive"
     /** Un documento fotografato con la graffetta (dalla card Documenti della Home). */
     const val DOCUMENT = "home/document/{id}"
+    /** Il portafoglio dei documenti (2026-12-07): dal titolo della card Documenti. */
+    const val DOCUMENTS = "home/documents"
     fun document(id: Long) = "home/document/$id"
     /** L'accesso a Creators Pro per i turni di lavoro (una volta, poi la lettura è nascosta). */
     const val SHIFTS = "settings/shifts"
@@ -473,7 +475,7 @@ object Routes {
 
     private val BAR_PAGES = setOf(
         HOME, NEWS, MEDIA, NOTES,
-        LATER_ARCHIVE, JOTTINGS_ARCHIVE, WEATHER, SIM, TAG, PERSON,
+        LATER_ARCHIVE, JOTTINGS_ARCHIVE, WEATHER, SIM, TAG, PERSON, DOCUMENTS,
         RADIO, PODCAST, SPOTIFY_ITEM, YOUTUBE_CHANNEL, YOUTUBE_PLAYLIST, YOUTUBE_FEED,
         MEDIA_MIX, MEDIA_NEWS, SAVED_MEDIA, MUSIC_ALL, MUSIC_DISCOVER, LIKED_TRACKS,
     )
@@ -1763,6 +1765,11 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
             composable(Routes.SIM) {
                 CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
                 SimScreen(onBack = { navController.popBackStack() }, bottomPadding = padding)
+                }
+            }
+            composable(Routes.DOCUMENTS) {
+                CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
+                com.platinum20.dashboard.ui.screens.DocumentsPage(onBack = { navController.popBackStack() }, onOpen = { navController.navigate(Routes.document(it)) })
                 }
             }
             composable(Routes.DOCUMENT, arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L })) { entry ->

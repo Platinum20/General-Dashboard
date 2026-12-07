@@ -119,14 +119,15 @@ internal fun docHead(doc: Document) = BubbleHead("Documento", doc.title)
 /** Card "Documenti" della Home: compare solo quando c'è almeno un documento fotografato con la graffetta. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun DocumentsCard(onOpen: (Long) -> Unit) {
+internal fun DocumentsCard(onOpen: (Long) -> Unit, onOpenAll: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptic = rememberHaptic()
     DocumentsStore.init(context)
     val docs by DocumentsStore.docs.collectAsStateWithLifecycle()
     // Le tessere in fila come nel portafoglio (1.528, Antonio scelta B): foto, nome, anno di scadenza.
-    CardSection(title = "Documenti", trailing = {
+    // Il titolo apre la pagina Documenti (2026-12-07), una tessera apre quel documento.
+    CardSection(title = "Documenti", modifier = Modifier.sharedItem(SharedKeys.DOCS, rounded = true), onClick = onOpenAll, trailing = {
         CardCount(docs.size)
     }) {
         Row(
@@ -304,18 +305,23 @@ internal fun DocumentScreen(id: Long, onBack: () -> Unit) {
             pickDate = false
         }
     }
-    zoom?.let { path ->
-        // A tutto schermo su nero, per mostrarlo o leggerlo: si chiude toccando.
-        // Luminosità al massimo mentre è aperta; tocca per passare all'altro lato, Indietro per chiudere.
-        Dialog(onDismissRequest = { zoom = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            FullBrightness()
-            val other = if (path == doc.front) doc.back else doc.front
-            Box(
-                Modifier.fillMaxSize().background(Color.Black).clickable { zoom = if (other != null && path == doc.front) other else null },
-                contentAlignment = Alignment.Center,
-            ) {
-                coil3.compose.AsyncImage(model = File(path), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().padding(12.dp))
-            }
+    zoom?.let { path -> DocZoom(doc, path, onChange = { zoom = it }) }
+}
+
+/**
+ * A tutto schermo su nero, per mostrarlo o leggerlo, con la luminosità al massimo mentre è aperta: tocca per
+ * passare all'altro lato, Indietro per chiudere. Uguale dalla scheda e dal portafoglio.
+ */
+@Composable
+internal fun DocZoom(doc: Document, path: String, onChange: (String?) -> Unit) {
+    Dialog(onDismissRequest = { onChange(null) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        FullBrightness()
+        val other = if (path == doc.front) doc.back else doc.front
+        Box(
+            Modifier.fillMaxSize().background(Color.Black).clickable { onChange(if (other != null && path == doc.front) other else null) },
+            contentAlignment = Alignment.Center,
+        ) {
+            coil3.compose.AsyncImage(model = File(path), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().padding(12.dp))
         }
     }
 }
