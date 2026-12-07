@@ -246,7 +246,9 @@ private fun WeekGrid(page: WeekPage, today: LocalDate, now: LocalTime, bottom: D
             }
         }
         // In alto: gli eventi lunghi come barre, poi le cose senza ora di ogni giorno.
-        val allRows = page.allDay.maxOf { it.size }.coerceAtMost(3)
+        // Le cose di un giorno solo riempiono prima le corsie che le barre lasciano libere quel giorno (come nel mese).
+        val freeLanes = (0..6).map { col -> (0 until page.spanLanes).filter { l -> page.spans.none { it.lane == l && col in it.from..it.to } } }
+        val allRows = (0..6).maxOf { col -> page.allDay[col].size - freeLanes[col].size }.coerceIn(0, 3)
         val topH = ALL_LANE * (page.spanLanes + allRows)
         if (topH > 0.dp) BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 4.dp).height(topH + 2.dp)) {
             val colW = (maxWidth - GUTTER) / 7
@@ -254,13 +256,14 @@ private fun WeekGrid(page: WeekPage, today: LocalDate, now: LocalTime, bottom: D
                 AllDayBar(ws.span.text, Color(ws.span.color), GUTTER + colW * ws.from, colW * (ws.to - ws.from + 1), ALL_LANE * ws.lane, true) { openRow(ws.span.row) }
             }
             page.allDay.forEachIndexed { col, items ->
-                val shown = if (items.size > allRows) items.take(allRows - 1) else items
+                val slots = freeLanes[col] + (page.spanLanes until page.spanLanes + allRows)
+                val shown = if (items.size > slots.size) items.take((slots.size - 1).coerceAtLeast(0)) else items
                 shown.forEachIndexed { i, it ->
-                    AllDayBar(it.short, Color(it.color), GUTTER + colW * col, colW, ALL_LANE * (page.spanLanes + i), it.holiday) { openRow(it.row) }
+                    AllDayBar(it.short, Color(it.color), GUTTER + colW * col, colW, ALL_LANE * slots[i], it.holiday) { openRow(it.row) }
                 }
-                if (items.size > allRows) Text(
+                if (items.size > slots.size && slots.isNotEmpty()) Text(
                     "+${items.size - shown.size}", fontSize = 10.sp, color = dim, textAlign = TextAlign.Center,
-                    modifier = Modifier.offset(x = GUTTER + colW * col, y = ALL_LANE * (page.spanLanes + allRows - 1)).width(colW)
+                    modifier = Modifier.offset(x = GUTTER + colW * col, y = ALL_LANE * slots.last()).width(colW)
                         .clickable { onDay(page.days[col]) },
                 )
             }
@@ -339,6 +342,9 @@ private fun AllDayBar(text: String, color: Color, x: Dp, w: Dp, y: Dp, filled: B
     }
 }
 
+private val NARROW_TEXT = 24.dp
+private val WIDE_TEXT = 36.dp
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WeekBlockBox(b: WeekBlock, x: Dp, y: Dp, w: Dp, h: Dp, past: Boolean, onOpen: () -> Unit, onLong: () -> Unit) {
@@ -356,9 +362,11 @@ private fun WeekBlockBox(b: WeekBlock, x: Dp, y: Dp, w: Dp, h: Dp, past: Boolean
             .clip(RoundedCornerShape(6.dp)).background(color)
             .combinedClickable(onLongClick = onLong, onClick = onOpen),
     ) {
-        Column(Modifier.padding(horizontal = 3.dp, vertical = 2.dp)) {
+        // Affiancati in tre o più la striscia è troppo stretta per le lettere: solo il colore (tocco = si apre),
+        // invece di «T u …» illeggibile. Stretta a metà: solo il nome.
+        if (w >= NARROW_TEXT) Column(Modifier.padding(horizontal = 3.dp, vertical = 2.dp)) {
             Text(name, fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = on, maxLines = if (h > 40.dp) 3 else 1, overflow = TextOverflow.Ellipsis)
-            if (h > 30.dp && hours.isNotEmpty() && !b.follows) Text(hours, fontSize = 9.sp, lineHeight = 10.sp, color = on.copy(alpha = 0.8f), maxLines = 1)
+            if (w >= WIDE_TEXT && h > 30.dp && hours.isNotEmpty() && !b.follows) Text(hours, fontSize = 9.sp, lineHeight = 10.sp, color = on.copy(alpha = 0.8f), maxLines = 1)
         }
     }
 }
