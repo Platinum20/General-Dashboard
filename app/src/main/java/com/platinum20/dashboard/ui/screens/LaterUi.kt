@@ -42,6 +42,9 @@ import androidx.compose.material.icons.outlined.FileCopy
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.FilterListOff
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -284,7 +287,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NoteListRow(row: NoteLists.Row) {
+private fun NoteListRow(row: NoteLists.Row, extra: () -> List<BubbleAction> = { emptyList() }) {
     val haptic = rememberHaptic()
     val context = LocalContext.current
     val inApp = LocalInAppNav.current
@@ -299,7 +302,7 @@ private fun NoteListRow(row: NoteLists.Row) {
                 .bouncyPress()
                 .combinedClickable(
                     onClick = { haptic(Haptic.TICK); expanded = !expanded; if (!expanded) ticked = emptySet() },
-                    onLongClick = { haptic(Haptic.LONG_PRESS); noteListActions(context, row) { inApp?.openRoute?.invoke(it) } },
+                    onLongClick = { haptic(Haptic.LONG_PRESS); ActionBubble.withExtra(extra()) { noteListActions(context, row) { inApp?.openRoute?.invoke(it) } } },
                 )
                 .padding(horizontal = 16.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -522,7 +525,21 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     val data by NotesStore.data.collectAsState()
     val now = java.time.LocalDateTime.now()
     val today = now.toLocalDate()
-    val archived = remember(data) { (archivedItems(data.tasks) + archivedNotes(data.notes)) }
+    // «Solo le note», «Solo #viaggi» dal fumetto di una riga (bozza B, Antonio 2026-12-07): vale finché resti qui.
+    var only by remember { androidx.compose.runtime.mutableStateOf<AppuntiOnly?>(null) }
+    androidx.compose.runtime.LaunchedEffect(only) { BarPill.filter = only?.let { o -> BarPill.Pill(filterPill(o.pill)) { only = null } } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { BarPill.filter = null } }
+    val onlyRows: (AppuntiKind, String) -> List<BubbleAction> = { kind, text ->
+        if (only != null) listOf(act(BubbleGroup.VAI, Icons.Outlined.FilterListOff, "Mostra tutto", "torna a tutti gli Appunti") { only = null })
+        else listOfNotNull(
+            act(BubbleGroup.VAI, Icons.Outlined.FilterList, "Solo ${kind.many}", "nasconde il resto degli Appunti") { only = AppuntiOnly.Kind(kind) },
+            tagsIn(text).firstOrNull()?.let { tag ->
+                act(BubbleGroup.VAI, Icons.Outlined.Tag, "Solo #$tag", "le cose con lo stesso tag, di ogni tipo") { only = AppuntiOnly.Tag(tag) }
+            },
+        )
+    }
+    val noteText: (String) -> String = { id -> data.notes.firstOrNull { it.id == id }?.text.orEmpty() }
+    val archived = remember(data, only) { (archivedItems(data.tasks) + archivedNotes(data.notes)).filter { only.keeps(it) } }
     val groups = remember(archived, today) { archiveGroups(archived, byMonth = false, today = today) }
     val loose = remember(data, today) {
         looseItems(dueDays(data.tasks, data.parcels, emptyList(), withToday = true, notes = data.notes), data.notes, today).pending()
@@ -561,13 +578,24 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     }
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     val activeCount = active.size + habits.count { !it.isDone(today) } + lists.count { it.open > 0 }
+    val shownActive = active.filter { only.keeps(it) }
+    val shownHabits = habits.filter { only.keeps(AppuntiKind.ABITUDINI, it.title) }
+    val shownLists = lists.filter { only.keeps(AppuntiKind.LISTE, noteText(it.noteId)) }
+    // Acceso o spento un filtro, la pagina torna su ADESSO (sopra c'è l'archivio filtrato allo stesso modo).
+    val filterTurns = remember { intArrayOf(0) }
+    androidx.compose.runtime.LaunchedEffect(only) { if (filterTurns[0]++ > 0) list.scrollToItem(nowItem ?: 0) }
     val swipeContext = androidx.compose.ui.platform.LocalContext.current
     val rowFor: @Composable (LooseItem) -> Unit = { item ->
         val row = @Composable {
             LooseRow(
                 item,
                 onClick = { haptic(Haptic.TICK); item.saved?.let(savedOpen) ?: item.article?.let(articleOpen) ?: item.row?.let(open) },
-                onLongClick = { haptic(Haptic.LONG_PRESS); item.saved?.let(savedLong) ?: item.article?.let(articleLong) ?: item.row?.let(rowActions) },
+                onLongClick = {
+                    haptic(Haptic.LONG_PRESS)
+                    ActionBubble.withExtra(onlyRows(appuntiKindOf(item), tagText(item))) {
+                        item.saved?.let(savedLong) ?: item.article?.let(articleLong) ?: item.row?.let(rowActions)
+                    }
+                },
                 onTick = item.row?.task?.let { task -> { haptic(Haptic.TICK); NotesStore.toggleTask(task.id) } },
             )
         }
@@ -593,7 +621,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     androidx.compose.material3.Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.sharedItem(SharedKeys.LATER, rounded = true).nestedScroll(bar.nestedScrollConnection).pageFloor(),
-        topBar = { TopLevelBar(title = LooseCardKind.TODO.title, subtitle = laterPageLine(activeCount, jottings.size, archived.size), scrollBehavior = bar, onBack = onBack) },
+        topBar = { TopLevelBar(title = LooseCardKind.TODO.title, subtitle = only?.pill ?: laterPageLine(activeCount, jottings.size, archived.size), scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().padding(inner).nestedScroll(barrier), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = listBottom(160.dp))) {
             groups.forEach { g ->
@@ -604,7 +632,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                             LooseRow(
                                 item,
                                 onClick = { haptic(Haptic.TICK); item.row?.let(open) },
-                                onLongClick = { item.row?.let { haptic(Haptic.LONG_PRESS); rowActions(it) } },
+                                onLongClick = { item.row?.let { haptic(Haptic.LONG_PRESS); ActionBubble.withExtra(onlyRows(appuntiKindOf(item), tagText(item))) { rowActions(it) } } },
                                 onTick = item.row?.task?.let { task -> { haptic(Haptic.TICK); NotesStore.toggleTask(task.id) } },
                             )
                         }
@@ -615,20 +643,20 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
             if (active.isEmpty() && habits.isEmpty() && lists.isEmpty() && jottings.isEmpty()) item(key = "empty") {
                 Text(LooseCardKind.TODO.empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
             }
-            active.forEach { item -> item(key = item.key) { rowFor(item) } }
-            habits.forEach { h ->
+            shownActive.forEach { item -> item(key = item.key) { rowFor(item) } }
+            shownHabits.forEach { h ->
                 item(key = "habit-${h.id}") {
                     HabitTodoRow(
                         h, now,
                         onClick = { haptic(Haptic.TICK); openItem(ItemKind.HABIT, h.id) },
-                        onLongClick = { haptic(Haptic.LONG_PRESS); showHabit(h, today) { openItem(ItemKind.HABIT, it.id) } },
+                        onLongClick = { haptic(Haptic.LONG_PRESS); ActionBubble.withExtra(onlyRows(AppuntiKind.ABITUDINI, h.title)) { showHabit(h, today) { openItem(ItemKind.HABIT, it.id) } } },
                         onTick = { haptic(if (h.isDone(today)) Haptic.TICK else Haptic.CONFIRM); NotesStore.toggleHabit(h.id, today) },
                     )
                 }
             }
-            lists.forEach { row -> item(key = "list-${row.noteId}") { NoteListRow(row) } }
-            val parts = jottings.appuntiParts()
-            if (parts.notes.isNotEmpty() && (active.isNotEmpty() || habits.isNotEmpty() || lists.isNotEmpty())) {
+            shownLists.forEach { row -> item(key = "list-${row.noteId}") { NoteListRow(row) { onlyRows(AppuntiKind.LISTE, noteText(row.noteId)) } } }
+            val parts = jottings.filter { only.keeps(it) }.appuntiParts()
+            if (parts.notes.isNotEmpty() && (shownActive.isNotEmpty() || shownHabits.isNotEmpty() || shownLists.isNotEmpty())) {
                 item(key = "jottings-line") { RowDivider(Modifier.padding(vertical = 6.dp)) }
             }
             parts.notes.forEach { item -> item(key = item.key) { rowFor(item) } }

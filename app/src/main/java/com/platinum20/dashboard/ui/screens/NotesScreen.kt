@@ -3,6 +3,8 @@ package com.platinum20.dashboard.ui.screens
 import com.platinum20.dashboard.notes.NoteText
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.FilterListOff
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.text.style.TextAlign
@@ -285,6 +287,16 @@ fun NotesScreen(
     val calendarOff by CalendarAsk.off.collectAsStateWithLifecycle()
     // Lista o mese (tasto tondo in alto a destra, bozza «A2»): si riapre nell'ultima scelta, anche dalla card in Home.
     val monthView by com.platinum20.dashboard.settings.AppSettings.agendaMonth.collectAsStateWithLifecycle()
+    // «Solo i turni» dal fumetto di una riga (bozza B, Antonio 2026-12-07): vale finché resti nella pagina.
+    var only by remember { mutableStateOf<AgendaOnly?>(null) }
+    LaunchedEffect(only) { BarPill.filter = only?.let { k -> BarPill.Pill(filterPill("Solo ${k.short}")) { only = null } } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { BarPill.filter = null } }
+    val onlyRow: (DueRow) -> BubbleAction? = { r ->
+        agendaOnlyOf(r)?.let { k ->
+            if (only == k) act(BubbleGroup.VAI, Icons.Outlined.FilterListOff, "Mostra tutto", "torna a tutta l'Agenda") { only = null }
+            else act(BubbleGroup.VAI, Icons.Outlined.FilterList, "Solo ${k.many}", "nasconde il resto dell'Agenda") { only = k }
+        }
+    }
     // «Apri» nella bolla di un giorno del mese: torna alla lista, su quel giorno.
     var jumpTo by remember { mutableStateOf<LocalDate?>(null) }
     // Il mese che si sta guardando nella vista a mese: col tasto si torna alla lista dal suo primo giorno.
@@ -304,7 +316,7 @@ fun NotesScreen(
             TopLevelBar(
                 title = "Agenda",
                 scrollBehavior = barScroll,
-                subtitle = listOfNotNull(
+                subtitle = only?.let { k -> "Solo ${k.short}" } ?: listOfNotNull(
                     dueToday.takeIf { it > 0 }?.let { "$it oggi" },
                 ).joinToString(" · ").ifEmpty { null }.takeIf { !monthView },
                 onBack = onBack,
@@ -332,9 +344,10 @@ fun NotesScreen(
         val today = LocalDate.now()
         // Le cose senza scadenza (da fare, note, foto, cose salvate) non stanno qui: sono in fondo alla card
         // Calendario della Home (Antonio, 2026-11-12). Qui solo le cose con un giorno.
-        val groups = remember(past, timeline) { (past + timeline).withoutLoose() }
+        val all = remember(past, timeline) { (past + timeline).withoutLoose() }
+        val groups = remember(all, only) { all.onlyOf(only) }
         // Oggi c'è sempre (almeno la sua riga): vuoto = solo quella riga e niente altro.
-        val empty = groups.sumOf { it.rows.size } <= 1 && data.habits.isEmpty()
+        val empty = all.sumOf { it.rows.size } <= 1 && data.habits.isEmpty()
         // Ogni riga è un item della lista, così si disegna solo quello che si vede: prima tutta la linea
         // (mesi di eventi) era un'unica colonna e togliere un filtro la ridisegnava intera, a scatti.
         // Un nuovo ritardo letto ridisegna le righe dei treni con gli orari spostati.
@@ -585,7 +598,7 @@ fun NotesScreen(
                             top = index > 0,
                             bottom = index < entries.lastIndex,
                             onClick = { openRow(row) },
-                            onLongClick = { rowActions(row) },
+                            onLongClick = { ActionBubble.withExtra(listOfNotNull(onlyRow(row))) { rowActions(row) } },
                             onDayLongClick = row.day?.takeIf { entry.dayLabel != null }?.let { day -> { showDay(day, entry.dayLabel!!) } },
                             dayHeld = dayKey != null && ActionBubble.heldBy(dayKey),
                             showMonth = !monthAbove,
