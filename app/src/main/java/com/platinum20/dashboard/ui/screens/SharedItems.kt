@@ -72,14 +72,12 @@ object SharedRows {
 fun Modifier.sharedItem(key: String?, rounded: Boolean = false): Modifier {
     val shared = LocalSharedScope.current
     val route = LocalRouteScope.current
-    if (key == null || shared == null || route == null) return this
+    // 2026-12-07 Antonio: niente più titoli che volano dalla riga alla scheda (Appunti, News, Agenda…):
+    // si muovono solo le card della Home che si allargano nella loro pagina.
+    if (!rounded || key == null || shared == null || route == null) return this
     return with(shared) {
         val state = rememberSharedContentState("shared:$key")
         val resize = SharedTransitionScope.ResizeMode.ScaleToBounds()
-        if (rounded) {
-            this@sharedItem.sharedBounds(state, route, resizeMode = resize, clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)))
-        } else {
-            this@sharedItem.sharedBounds(state, route, resizeMode = resize)
-        }
+        this@sharedItem.sharedBounds(state, route, resizeMode = resize, clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)))
     }
 }
