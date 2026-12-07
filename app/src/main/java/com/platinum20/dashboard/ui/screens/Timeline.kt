@@ -845,9 +845,13 @@ fun TimelineNowMarker(
     onClick: (() -> Unit)? = null,
     /** Se la linea del tempo continua sopra OGGI (c'è il passato). */
     top: Boolean = true,
+    /** La parola del confine: "OGGI" in Agenda, "ADESSO" negli Appunti. */
+    label: String = "OGGI",
+    /** Senza la linea grigia verticale: per le pagine con righe senza linea del tempo (Appunti). */
+    rail: Boolean = true,
 ) {
     val primary = MaterialTheme.colorScheme.primary
-    val rail = MaterialTheme.colorScheme.outlineVariant
+    val railColor = MaterialTheme.colorScheme.outlineVariant
     // Arrivando su OGGI, oltre alla vibrazione, "OGGI" pulsa e una freccetta in su dice che il passato sta sopra.
     val pulse = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
     val tick = NowPulse.ticks.intValue
@@ -866,15 +870,15 @@ fun TimelineNowMarker(
                 val x = size.width / 2
                 val mid = size.height / 2
                 // La linea grigia continua sopra e sotto OGGI: niente buchi intorno al pallino.
-                if (top) drawLine(rail, Offset(x, 0f), Offset(x, mid), 2.dp.toPx())
-                drawLine(rail, Offset(x, mid), Offset(x, size.height), 2.dp.toPx())
+                if (rail && top) drawLine(railColor, Offset(x, 0f), Offset(x, mid), 2.dp.toPx())
+                if (rail) drawLine(railColor, Offset(x, mid), Offset(x, size.height), 2.dp.toPx())
                 // Grande quanto il pallino dei giorni ([DAY_DOT], Antonio 2026-11-11).
                 drawCircle(primary, DAY_DOT.toPx() / 2 * (1f + 0.4f * pulse.value), Offset(size.width / 2, size.height / 2))
             },
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            "OGGI",
+            label,
             style = MaterialTheme.typography.labelMedium,
             color = primary,
             modifier = Modifier.graphicsLayer {
