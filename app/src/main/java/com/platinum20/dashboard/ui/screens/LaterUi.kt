@@ -558,13 +558,34 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     ScrollsToTop(list)
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     val activeCount = active.size + habits.count { !it.isDone(today) } + lists.count { it.open > 0 }
+    val swipeContext = androidx.compose.ui.platform.LocalContext.current
     val rowFor: @Composable (LooseItem) -> Unit = { item ->
-        LooseRow(
-            item,
-            onClick = { haptic(Haptic.TICK); item.saved?.let(savedOpen) ?: item.article?.let(articleOpen) ?: item.row?.let(open) },
-            onLongClick = { haptic(Haptic.LONG_PRESS); item.saved?.let(savedLong) ?: item.article?.let(articleLong) ?: item.row?.let(rowActions) },
-            onTick = item.row?.task?.let { task -> { haptic(Haptic.TICK); NotesStore.toggleTask(task.id) } },
-        )
+        val row = @Composable {
+            LooseRow(
+                item,
+                onClick = { haptic(Haptic.TICK); item.saved?.let(savedOpen) ?: item.article?.let(articleOpen) ?: item.row?.let(open) },
+                onLongClick = { haptic(Haptic.LONG_PRESS); item.saved?.let(savedLong) ?: item.article?.let(articleLong) ?: item.row?.let(rowActions) },
+                onTick = item.row?.task?.let { task -> { haptic(Haptic.TICK); NotesStore.toggleTask(task.id) } },
+            )
+        }
+        // Far scorrere di lato toglie la riga, con Annulla (revisione congrua 32 A): come la coda e le notizie.
+        val task = item.row?.task
+        val note = item.row?.note
+        if (task == null && note == null) row() else {
+            val swipe = rememberSwipeAwayState()
+            Box {
+                SwipeAwayMark(swipe)
+                Box(Modifier.swipeAway(swipe) {
+                    if (task != null) {
+                        NotesStore.deleteTask(task.id)
+                        com.platinum20.dashboard.capture.CaptureFeedback.tell(swipeContext, "Eliminata", actionLabel = "Annulla") { NotesStore.restoreTask(task) }
+                    } else if (note != null) {
+                        NotesStore.deleteNote(note.id)
+                        com.platinum20.dashboard.capture.CaptureFeedback.tell(swipeContext, "Nota eliminata", actionLabel = "Annulla") { NotesStore.restoreNote(note) }
+                    }
+                }) { row() }
+            }
+        }
     }
     androidx.compose.material3.Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
