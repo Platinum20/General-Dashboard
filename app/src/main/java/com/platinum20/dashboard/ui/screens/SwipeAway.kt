@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -151,7 +151,7 @@ internal fun BoxScope.SwipeAwayMark(state: SwipeAwayState) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            Icons.Filled.Close,
+            Icons.Outlined.Close,
             contentDescription = if (state.armed) "Lascia per annullare" else null,
             tint = if (state.armed) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.graphicsLayer { rotationZ = 90f * (1f - reveal) },

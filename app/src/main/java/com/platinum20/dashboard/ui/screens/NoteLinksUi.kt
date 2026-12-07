@@ -60,26 +60,18 @@ private fun hm(ms: Long) = dayOf(ms).let { "%d:%02d".format(it.hour, it.minute) 
 @Composable
 private fun LinkRow(icon: ImageVector, title: String, line: String, right: String = "", onOpen: () -> Unit) {
     val haptic = rememberHaptic()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onLongClick = {
-                    haptic(Haptic.LONG_PRESS)
-                    ActionBubble.show(BubbleHead("Citato in", title), Slot.open { onOpen() })
-                },
-            ) { haptic(Haptic.TICK); onOpen() }
-            .padding(horizontal = 16.dp, vertical = 11.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (right.isNotEmpty()) Text(right, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    // La riga Canvas (revisione congrua 8).
+    CanvasRow(
+        title,
+        subtitle = line.takeIf { it.isNotBlank() },
+        lead = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(RowSpec.ICON)) },
+        trailing = if (right.isNotEmpty()) ({ RowValue(right) }) else null,
+        onClick = { haptic(Haptic.TICK); onOpen() },
+        onLongClick = {
+            haptic(Haptic.LONG_PRESS)
+            ActionBubble.show(BubbleHead("Citato in", title), Slot.open { onOpen() })
+        },
+    )
 }
 
 /** La seconda riga di una nota: la prima riga di testo dopo il titolo, senza segni. */

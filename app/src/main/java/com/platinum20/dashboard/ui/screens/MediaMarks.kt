@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -115,10 +115,10 @@ object MediaMarks {
     }
 
     internal fun icon(type: MediaType): ImageVector = when (type) {
-        MediaType.MUSIC -> Icons.Filled.MusicNote
+        MediaType.MUSIC -> Icons.Outlined.MusicNote
         MediaType.VIDEO -> Icons.Filled.PlayArrow
-        MediaType.PODCAST -> Icons.Filled.Mic
-        MediaType.RADIO -> Icons.Filled.Radio
+        MediaType.PODCAST -> Icons.Outlined.Mic
+        MediaType.RADIO -> Icons.Outlined.Radio
     }
 
     internal fun label(type: MediaType): String = when (type) {

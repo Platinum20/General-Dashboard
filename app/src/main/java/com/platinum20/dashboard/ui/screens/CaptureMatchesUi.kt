@@ -83,7 +83,7 @@ internal fun CaptureMatches(modifier: Modifier = Modifier) {
         // L'ultima lista resta mentre sparisce, così non si svuota a metà animazione.
         val last = remember { mutableStateOf(found) }
         if (found.isNotEmpty()) last.value = found
-        val shape = RoundedCornerShape(24.dp)
+        val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)
         // Alta quanto lo spazio che il riquadro le lascia sotto la barra di stato (MainActivity): se non basta si scorre
         // dentro, invece di schiacciare il riquadro (2026-12-02, foto di Antonio).
         Column(

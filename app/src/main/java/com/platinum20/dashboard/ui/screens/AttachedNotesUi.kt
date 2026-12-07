@@ -176,7 +176,7 @@ internal fun AppuntiCard(
                     model = java.io.File(path),
                     contentDescription = "Foto degli appunti",
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)).background(MaterialTheme.colorScheme.surfaceVariant),
                 )
             }
         }

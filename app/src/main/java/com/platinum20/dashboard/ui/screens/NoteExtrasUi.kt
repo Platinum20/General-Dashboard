@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.MaterialTheme
 import com.platinum20.dashboard.capture.CaptureFeedback
@@ -205,13 +207,16 @@ internal fun rememberNoteExtras(): NoteExtras {
                         colors = canvasFieldColors(),
                         modifier = Modifier.fillMaxWidth().autoFocus(),
                     )
-                    androidx.compose.foundation.layout.Row {
-                        TextButton(onClick = { extras.searchFor = null; extras.here(id) }) { Text("Qui adesso") }
-                        if (place != null) TextButton(onClick = {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.padding(top = 10.dp),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    ) {
+                        CanvasButton("Qui adesso", { extras.searchFor = null; extras.here(id) })
+                        if (place != null) CanvasButton("Togli ${place.name}", {
                             extras.searchFor = null
                             NotePlaces.remove(context, place.noteId)
                             CaptureFeedback.tell(context, "Posto tolto", Icons.Outlined.Place, "Annulla") { NotePlaces.set(context, place) }
-                        }) { Text("Togli ${place.name}", color = MaterialTheme.colorScheme.error, maxLines = 1) }
+                        }, level = ButtonLevel.DANGER)
                     }
                 }
             },

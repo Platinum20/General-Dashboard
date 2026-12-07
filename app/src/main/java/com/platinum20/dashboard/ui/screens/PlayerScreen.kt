@@ -56,14 +56,14 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.text.withStyle
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.RepeatOne
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Share
@@ -202,7 +202,7 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
         topBar = {
             // In alto: ⌄ (torna al mini player), da dove arriva, ⋯ (le azioni della pressione lunga).
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Riduci") }
+                IconButton(onClick = onBack) { Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Riduci") }
                 Text(
                     now?.source?.label?.uppercase().orEmpty(),
                     style = MaterialTheme.typography.labelMedium,
@@ -211,7 +211,7 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = { Playback.currentAsItem()?.let { SavedLinks.offer(SavedLink.Media(it)) } }) {
-                    Icon(Icons.Rounded.MoreHoriz, contentDescription = "Altro")
+                    Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
                 }
             }
         },
@@ -563,17 +563,8 @@ private fun SpeechChapters() {
 /** Da dove arriva quello che suona, con l'icona e il colore della sezione. */
 @Composable
 private fun SourcePill(source: PlaySource) {
-    Row(
-        Modifier
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(sourceIcon(source), contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(6.dp))
-        Text(source.label, style = MaterialTheme.typography.labelMedium)
-    }
+    // Il segnetto di tutta l'app (revisione congrua 21).
+    CanvasMark(source.label, icon = sourceIcon(source))
 }
 
 @Composable
@@ -680,10 +671,10 @@ private fun Controls(now: Playing) {
         val modes = !podcast && !now.live && now.source != PlaySource.SPEECH
         if (modes) {
             val shuffle by com.platinum20.dashboard.media.CanvasPlayer.shuffle.collectAsState()
-            ModeButton(Icons.Filled.Shuffle, if (shuffle) "Casuale attivo" else "Casuale", on = shuffle) {
+            ModeButton(Icons.Outlined.Shuffle, if (shuffle) "Casuale attivo" else "Casuale", on = shuffle) {
                 com.platinum20.dashboard.media.CanvasPlayer.toggleShuffle()
                 // Mescolare si vede solo nella coda: lo dice una riga, se no sembra che il tasto non faccia nulla.
-                CaptureFeedback.tell(context, playerModeText(shuffle = !shuffle), Icons.Filled.Shuffle)
+                CaptureFeedback.tell(context, playerModeText(shuffle = !shuffle), Icons.Outlined.Shuffle)
             }
         }
         IconButton(onClick = { Playback.previous() }, modifier = Modifier.size(56.dp)) {
@@ -706,7 +697,7 @@ private fun Controls(now: Playing) {
         if (modes) {
             val repeat by com.platinum20.dashboard.media.CanvasPlayer.repeat.collectAsState()
             ModeButton(
-                if (repeat == com.platinum20.dashboard.media.Repeat.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                if (repeat == com.platinum20.dashboard.media.Repeat.ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat,
                 when (repeat) {
                     com.platinum20.dashboard.media.Repeat.OFF -> "Ripeti"
                     com.platinum20.dashboard.media.Repeat.ALL -> "Ripeti tutta la coda"
@@ -715,7 +706,7 @@ private fun Controls(now: Playing) {
                 on = repeat != com.platinum20.dashboard.media.Repeat.OFF,
             ) {
                 com.platinum20.dashboard.media.CanvasPlayer.cycleRepeat()
-                CaptureFeedback.tell(context, playerModeText(repeat = repeat.next()), Icons.Filled.Repeat)
+                CaptureFeedback.tell(context, playerModeText(repeat = repeat.next()), Icons.Outlined.Repeat)
             }
         }
         if (podcast) {

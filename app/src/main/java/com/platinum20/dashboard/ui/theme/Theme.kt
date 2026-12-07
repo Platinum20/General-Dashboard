@@ -188,36 +188,57 @@ private val InterDisplay = FontFamily(
 )
 
 /**
- * Caratteri compatti: titoli decisi e stretti, testo piccolo ma leggibile.
- * Con i caratteri grandi del telefono le schermate restano ordinate senza diventare enormi.
+ * Sei ruoli di testo e basta (revisione congrua 2, Antonio 2026-12-04): prima c'erano 14 stili con grandezze
+ * diverse e il nome di una riga aveva quattro misure a seconda della sezione.
+ * - Titolo pagina 34 (headlineLarge, displaySmall leggero)
+ * - Numero grande 24 (headlineMedium)
+ * - Titolo card 19 (titleLarge, headlineSmall)
+ * - Riga 15 (bodyLarge, bodyMedium; titleMedium e titleSmall sono la riga in grassetto)
+ * - Sotto-riga 13 (bodySmall, labelMedium; labelLarge è la sotto-riga in grassetto: tasti, etichette forti)
+ * - Etichetta 12 (labelSmall)
+ * Compatti: con i caratteri grandi del telefono le schermate restano ordinate senza diventare enormi.
  */
 private val AppTypography = Typography().let { base ->
     val text = { style: TextStyle -> style.copy(fontFamily = Inter) }
     val title = { style: TextStyle -> style.copy(fontFamily = InterDisplay) }
+    val riga = { style: TextStyle -> text(style).copy(fontSize = 15.sp, lineHeight = 21.sp, letterSpacing = 0.sp) }
+    val sotto = { style: TextStyle -> text(style).copy(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp) }
+    val card = { style: TextStyle -> title(style).copy(fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp) }
     base.copy(
         displayLarge = title(base.displayLarge).copy(fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp),
         displayMedium = title(base.displayMedium).copy(fontWeight = FontWeight.Light, letterSpacing = (-1).sp),
         displaySmall = title(base.displaySmall).copy(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Light, letterSpacing = (-0.8).sp),
         headlineLarge = title(base.headlineLarge).copy(fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.9).sp),
         headlineMedium = title(base.headlineMedium).copy(fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp),
-        headlineSmall = title(base.headlineSmall).copy(fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp),
-        titleLarge = title(base.titleLarge).copy(fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
-        titleMedium = text(base.titleMedium).copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
-        titleSmall = text(base.titleSmall).copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
-        bodyLarge = text(base.bodyLarge).copy(fontSize = 15.sp, lineHeight = 21.sp, letterSpacing = 0.sp),
-        bodyMedium = text(base.bodyMedium).copy(fontSize = 14.5.sp, lineHeight = 20.sp, letterSpacing = 0.sp),
-        bodySmall = text(base.bodySmall).copy(fontSize = 12.5.sp, lineHeight = 17.sp, letterSpacing = 0.sp),
-        labelLarge = text(base.labelLarge).copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
-        labelMedium = text(base.labelMedium).copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.sp),
+        headlineSmall = card(base.headlineSmall),
+        titleLarge = card(base.titleLarge),
+        titleMedium = riga(base.titleMedium).copy(fontWeight = FontWeight.SemiBold),
+        titleSmall = riga(base.titleSmall).copy(fontWeight = FontWeight.SemiBold),
+        bodyLarge = riga(base.bodyLarge),
+        bodyMedium = riga(base.bodyMedium),
+        bodySmall = sotto(base.bodySmall),
+        labelLarge = sotto(base.labelLarge).copy(fontWeight = FontWeight.SemiBold),
+        labelMedium = sotto(base.labelMedium),
         labelSmall = text(base.labelSmall).copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp),
     )
 }
 
-/** Angoli morbidi ma sobri: card e gruppi usano large, le card grandi extraLarge. */
+/**
+ * Quattro angoli (revisione congrua 3): 6 segni piccoli, 12 copertine/chip/campi, 20 card, 28 bolle e tasti grandi.
+ * small e medium sono lo stesso angolo, così chi usa l'uno o l'altro si vede uguale.
+ */
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(Corner.MARK),
+    small = RoundedCornerShape(Corner.TILE),
+    medium = RoundedCornerShape(Corner.TILE),
+    large = RoundedCornerShape(Corner.CARD),
+    extraLarge = RoundedCornerShape(Corner.BUBBLE),
 )
+
+/** Gli unici quattro angoli dell'app. */
+object Corner {
+    val MARK = 6.dp
+    val TILE = 12.dp
+    val CARD = 20.dp
+    val BUBBLE = 28.dp
+}

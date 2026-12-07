@@ -212,9 +212,9 @@ internal fun SeekPreview(
                 Modifier
                     .width(width)
                     .aspectRatio(ratio)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                     .background(Color.Black)
-                    .border(1.5.dp, Color.White, RoundedCornerShape(10.dp)),
+                    .border(1.5.dp, Color.White, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)),
             ) {
                 if (bitmap != null) drawImage(
                     bitmap,

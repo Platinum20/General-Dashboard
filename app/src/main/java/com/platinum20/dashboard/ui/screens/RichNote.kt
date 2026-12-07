@@ -581,7 +581,7 @@ internal fun RichNoteField(
     val foundStyle = SpanStyle(background = colors.primary.copy(alpha = 0.22f))
     val foundNow = SpanStyle(background = colors.primary.copy(alpha = 0.5f))
     val accent = colors.primary
-    val marker = androidx.compose.ui.graphics.Color(0x66FFD54F)
+    val marker = noteMarker()
     // Le caselle della tabella vanno a capo (2026-11-26): si misura il testo per fare la riga alta quanto serve.
     val cellMeasurer = rememberTextMeasurer()
     val tableFitOn = remember { HashMap<Int, Any>() }
@@ -779,7 +779,7 @@ internal fun RichNoteField(
                             .fillMaxWidth()
                             .height(with(density) { g.height.toDp() })
                             .graphicsLayer { alpha = (1f - p).coerceIn(0f, 1f) }
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                             .background(colors.primary.copy(alpha = 0.16f)),
                     )
                 }
@@ -1230,7 +1230,7 @@ internal fun RichNoteField(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .height(h)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                             .clickable(enabled = name.isNotEmpty()) {
                                 haptic(Haptic.TICK)
                                 folded = if (closed) folded - name else folded + name
@@ -2317,7 +2317,7 @@ private fun Modifier.popIn(): Modifier = composed {
 /** Una fila di tasti in vetro sopra la barra: come il menu "/". */
 @Composable
 private fun FloatPanel(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.BUBBLE)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -238,7 +238,7 @@ internal fun SlashMenu(target: RichBar.Target, query: String) {
             return IntOffset(x, y)
         }
     }
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)
     Popup(popupPositionProvider = provider, properties = PopupProperties(focusable = false)) {
         Column(
             Modifier

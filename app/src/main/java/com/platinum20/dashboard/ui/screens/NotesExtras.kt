@@ -227,6 +227,7 @@ fun ParcelDialog(
                     supportingText = { if (code.isNotBlank()) Text(Carrier.detect(code).label) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                    colors = canvasFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(

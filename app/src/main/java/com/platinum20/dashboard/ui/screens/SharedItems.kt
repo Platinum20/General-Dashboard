@@ -77,7 +77,7 @@ fun Modifier.sharedItem(key: String?, rounded: Boolean = false): Modifier {
         val state = rememberSharedContentState("shared:$key")
         val resize = SharedTransitionScope.ResizeMode.ScaleToBounds()
         if (rounded) {
-            this@sharedItem.sharedBounds(state, route, resizeMode = resize, clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(18.dp)))
+            this@sharedItem.sharedBounds(state, route, resizeMode = resize, clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)))
         } else {
             this@sharedItem.sharedBounds(state, route, resizeMode = resize)
         }

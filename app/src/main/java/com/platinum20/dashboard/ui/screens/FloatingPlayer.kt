@@ -26,8 +26,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -326,7 +326,7 @@ fun FloatingPlayer(
         // compare man mano che lo porti giù e cresce quando la calamita lo prende.
         val below = (y.value - 1f).coerceAtLeast(0f) * range
         val near = (below / magnetAt).coerceIn(0f, 1f)
-        val shape = RoundedCornerShape(16.dp)
+        val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)
 
         Surface(
             shape = shape,
@@ -493,7 +493,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PlusMark(show: Boolean, 
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            Icons.Filled.Add,
+            Icons.Outlined.Add,
             contentDescription = if (hot) "Lascia per chiudere" else "Portalo sul + per chiudere",
             tint = if (red > 0.5f) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(24.dp).graphicsLayer { rotationZ = 45f * heat },
@@ -661,7 +661,7 @@ private fun MiniPlayer(now: Playing, onExpand: () -> Unit) {
                 Modifier
                     .padding(start = 10.dp, top = 10.dp)
                     .size(50.dp)
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {

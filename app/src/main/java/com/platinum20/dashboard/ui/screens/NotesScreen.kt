@@ -754,7 +754,6 @@ private fun habitItems(habits: List<Habit>, onDeleted: (Habit) -> Unit): LazyLis
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = toggleHabit), contentAlignment = Alignment.Center) {
                         CanvasCheck(
                             doneToday,
-                            size = 28.dp,
                             border = MaterialTheme.colorScheme.outline,
                             description = if (doneToday) "Fatta oggi" else "Segna fatta oggi",
                             onToggle = toggleHabit,

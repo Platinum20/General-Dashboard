@@ -11,13 +11,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.OpenInFull
-import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.OpenInFull
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -83,7 +82,7 @@ internal fun PodcastPage(podcast: Podcast, now: PodcastNow?, onBack: () -> Unit)
                     PodcastStore.toggleFollow(podcast)
                 }) {
                     Icon(
-                        if (isFollowed) Icons.Rounded.CheckCircle else Icons.Rounded.AddCircleOutline,
+                        if (isFollowed) Icons.Rounded.CheckCircle else Icons.Outlined.AddCircleOutline,
                         contentDescription = if (isFollowed) "Non seguire più" else "Segui",
                         tint = if (isFollowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     )
@@ -151,10 +150,7 @@ private fun EpisodeLine(episode: Episode, now: PodcastNow?, savedMs: Long, today
         }
         if (started && !finished && durationMs > 0) {
             Spacer(Modifier.height(6.dp))
-            LinearProgressIndicator(
-                progress = { (savedMs.toFloat() / durationMs).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(3.dp).clip(MaterialTheme.shapes.small),
-            )
+            ProgressLine(progress = { (savedMs.toFloat() / durationMs).coerceIn(0f, 1f) })
         }
     }
 }

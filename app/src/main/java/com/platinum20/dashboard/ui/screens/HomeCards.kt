@@ -191,7 +191,7 @@ internal fun CalendarCard(
         "Agenda",
         withExtras(shown.map { it.first }, extras.map { it.first }).keepJoinsWhole(),
         onOpenAll,
-        empty = "Niente in programma.",
+        empty = "Niente in programma · aggiungilo col +",
         // La card si allarga fino a diventare la pagina Calendario (e ci torna chiudendola).
         modifier = Modifier.sharedItem(SharedKeys.CALENDAR, rounded = true).captureTarget(CaptureMode.TASK).captureTarget(CaptureMode.DATE).captureTarget(CaptureMode.PARCEL)
             .captureTarget(CaptureMode.EVENT).captureTarget(CaptureMode.NOTE),

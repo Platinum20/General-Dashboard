@@ -3,6 +3,7 @@ package com.platinum20.dashboard.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -19,7 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -169,7 +170,7 @@ fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: android
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(
-                icon ?: Icons.AutoMirrored.Filled.ArrowBack,
+                icon ?: Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = back?.let { "Torna a $it" } ?: "Indietro",
                 // Fuori da una TopAppBar il colore del contenuto è nero anche col tema scuro: la freccia usa l'inchiostro del tema.
                 tint = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint,
@@ -183,7 +184,7 @@ fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: android
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                     .clickable(onClick = onBack)
                     .padding(horizontal = 4.dp, vertical = 6.dp),
             )
@@ -222,12 +223,15 @@ fun DetailTitle(title: String, dot: Color) {
 /** Una riga della scheda: icona grigia e testo. */
 @Composable
 fun DetailRow(icon: ImageVector, text: String, maxLines: Int = 3) {
+    // Le misure della riga Canvas (revisione congrua 8): stessa icona, stesso rientro del testo.
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = RowSize.COMPACT.min).padding(horizontal = RowSpec.H_PAD, vertical = 12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(14.dp))
+        Box(Modifier.width(RowSpec.LEAD), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(RowSpec.ICON))
+        }
+        Spacer(Modifier.width(RowSpec.GAP))
         Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -333,7 +337,7 @@ fun DirectionsButton(onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.primary,
         maxLines = 1,
         modifier = Modifier
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )

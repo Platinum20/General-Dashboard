@@ -11,14 +11,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.SwapVert
-import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.PlaylistRemove
-import androidx.compose.material.icons.rounded.VerticalAlignBottom
-import androidx.compose.material.icons.rounded.VerticalAlignTop
+import androidx.compose.material.icons.outlined.PlaylistRemove
+import androidx.compose.material.icons.outlined.VerticalAlignBottom
+import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -101,7 +100,7 @@ internal object PlaylistManage {
             arranging.remove(playlist.id)
             onGone()
             // Spotify la tiene: "Annulla" la rimette nella libreria com'era, coi suoi brani.
-            CaptureFeedback.tell(context, "Eliminata $name", Icons.Rounded.PlaylistRemove, "Annulla") {
+            CaptureFeedback.tell(context, "Eliminata $name", Icons.Outlined.PlaylistRemove, "Annulla") {
                 SpotifyStore.restorePlaylist(playlist.copy(title = name))?.let { CaptureFeedback.tell(context, it) }
             }
         }
@@ -111,8 +110,8 @@ internal object PlaylistManage {
     fun trackMenu(context: Context, playlist: SpItem, track: SpItem, index: Int, count: Int) {
         val name = title(playlist)
         val chips = buildList {
-            if (index > 0) add(BubbleChip("In cima", icon = Icons.Rounded.VerticalAlignTop) { move(context, playlist, index, 0) })
-            if (index < count - 1) add(BubbleChip("In fondo", icon = Icons.Rounded.VerticalAlignBottom) { move(context, playlist, index, count - 1) })
+            if (index > 0) add(BubbleChip("In cima", icon = Icons.Outlined.VerticalAlignTop) { move(context, playlist, index, 0) })
+            if (index < count - 1) add(BubbleChip("In fondo", icon = Icons.Outlined.VerticalAlignBottom) { move(context, playlist, index, count - 1) })
         }
         ActionBubble.show(
             BubbleHead("Brano", track.title),
@@ -133,7 +132,7 @@ internal object PlaylistManage {
         scope.launch {
             val error = SpotifyStore.removeFromPlaylist(playlist, track)
             if (error != null) return@launch CaptureFeedback.tell(context, error)
-            CaptureFeedback.tell(context, "Tolto da $name", Icons.Rounded.PlaylistRemove, "Annulla") {
+            CaptureFeedback.tell(context, "Tolto da $name", Icons.Outlined.PlaylistRemove, "Annulla") {
                 SpotifyStore.putBack(playlist, track, index)?.let { CaptureFeedback.tell(context, it) }
             }
         }
@@ -172,7 +171,7 @@ internal fun PlaylistEditLayer() {
             }
             haptic(Haptic.CONFIRM)
             PlaylistManage.closeEditor()
-            CaptureFeedback.tell(context, "Salvata ${SpotifyPlaylists.cleanName(name)}", Icons.Rounded.LibraryMusic)
+            CaptureFeedback.tell(context, "Salvata ${SpotifyPlaylists.cleanName(name)}", Icons.Outlined.LibraryMusic)
         }
     }
 
@@ -211,7 +210,7 @@ internal fun PlaylistEditLayer() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(checked = hidden, onCheckedChange = hapticToggle { v: Boolean -> hidden = v }, enabled = !busy)
+                    CanvasSwitch(checked = hidden, onCheckedChange = hapticToggle { v: Boolean -> hidden = v }, enabled = !busy)
                 }
                 problem?.let {
                     Spacer(Modifier.height(8.dp))

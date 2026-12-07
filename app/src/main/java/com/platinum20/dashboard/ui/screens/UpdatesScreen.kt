@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -221,7 +220,7 @@ private fun StatusHero(state: UpdateUiState, onUpdate: () -> Unit, onGrantPermis
             }
             if (status is UpdateStatus.Downloading) {
                 Spacer(Modifier.height(12.dp))
-                LinearProgressIndicator(progress = { status.progress }, modifier = Modifier.fillMaxWidth())
+                ProgressLine(progress = { status.progress })
             }
             // Il tasto c'è solo quando serve: già aggiornato, il controllo si fa da solo aprendo la pagina.
             val button: Pair<String, () -> Unit>? = when {

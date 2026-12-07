@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -56,7 +55,7 @@ internal fun RadioAlarmSetting() {
         },
         onClick = { editing = true },
         trailing = {
-            Switch(
+            CanvasSwitch(
                 checked = alarm.enabled,
                 enabled = suggested != null,
                 onCheckedChange = { on ->

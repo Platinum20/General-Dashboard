@@ -164,7 +164,7 @@ fun VideoFeed(
         if (onNearEnd != null && count > 0) {
             item(key = "more") {
                 LaunchedEffect(count) { onNearEnd() }
-                Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { LoadingPulse() }
+                PlaceholderList(Modifier.padding(vertical = 8.dp), rows = 2)
             }
         }
     }
@@ -331,7 +331,7 @@ fun YouTubeChannelScreen(
                 trailing = { if (pick.videos.size > CHANNEL_CARD_ROWS || channel.id in more) MoreToggle(allVideos) { allVideos = !allVideos } },
                 footer = if (allVideos && channel.id in more) ({
                     LaunchedEffect(pick.videos.size) { YouTubeStore.loadMoreChannel(channel) }
-                    Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { LoadingPulse() }
+                    PlaceholderList(Modifier.padding(vertical = 8.dp), rows = 2)
                 }) else null,
             ) { _, v ->
                 Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { VideoCard(v, onClick = { onPlay(v.watchUrl) }) }
@@ -464,9 +464,7 @@ private fun ChannelVideos(channel: YtChannel, hideShorts: Boolean, hideLive: Boo
             // Composto solo quando si arriva vicino al fondo della lista: lì parte la pagina dopo.
             item(key = "more") {
                 LaunchedEffect(count) { YouTubeStore.loadMoreChannel(channel) }
-                Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
-                    LoadingPulse()
-                }
+                PlaceholderList(Modifier.padding(vertical = 8.dp), rows = 2)
             }
         }
     }
@@ -702,15 +700,8 @@ private fun WatchedBar(video: YtVideo, modifier: Modifier) {
     val history by YtHistory.items.collectAsState()
     val progress = history[video.id]?.progress ?: (video.watchedPercent / 100f)
     if (progress < 0.02f) return
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(4.dp)
-            .background(Color.White.copy(alpha = 0.35f))
-    ) {
-        // Blu Canvas (1.475): è "in corso", non il rosso di YouTube.
-        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
-    }
+    // Blu Canvas (1.475): è "in corso", non il rosso di YouTube. La barra è quella di tutta l'app.
+    ProgressLine(progress = { progress }, modifier = modifier, track = Color.White.copy(alpha = 0.35f))
 }
 
 /** I video guardati nell'app (con il punto in cui eri) e la cronologia del tuo account YouTube. */
@@ -731,13 +722,6 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
     val state = Loadable(data = recent.map { it.second } + fromYouTube.map { it.id }, loading = web.loading && recent.isEmpty())
     // Svuotare cancella anche i punti in cui eri: prima si chiede, poi per qualche secondo si può annullare.
     var confirmClear by remember { mutableStateOf(false) }
-    var undo by remember { mutableStateOf<Pair<Map<String, YtWatched>, List<ResumeItem>>?>(null) }
-    LaunchedEffect(undo) {
-        if (undo != null) {
-            delay(6_000)
-            undo = null
-        }
-    }
     if (confirmClear) {
         CanvasDialog(
             onDismissRequest = { confirmClear = false },
@@ -747,26 +731,19 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
                 ConfirmButton(danger = true, onClick = {
                     confirmClear = false
                     MediaHistory.init(context)
-                    undo = YtHistory.clear() to MediaHistory.removeKind(ResumeKind.YOUTUBE)
+                    val videos = YtHistory.clear()
+                    val resume = MediaHistory.removeKind(ResumeKind.YOUTUBE)
+                    // Annulla nella bolla di tutta l'app (revisione congrua 20), non una riga a parte.
+                    CaptureFeedback.tell(context, "Cronologia svuotata", actionLabel = "Annulla") {
+                        YtHistory.restore(videos)
+                        MediaHistory.restore(resume)
+                    }
                 }) { Text("Svuota") }
             },
             dismissButton = { DismissButton(onClick = { confirmClear = false }) { Text("Annulla") } },
         )
     }
     Column(Modifier.fillMaxSize()) {
-        undo?.let { (videos, resume) ->
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Cronologia svuotata", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                TextButton(onClick = {
-                    YtHistory.restore(videos)
-                    MediaHistory.restore(resume)
-                    undo = null
-                }) { Text("Annulla") }
-            }
-        }
         val playingKey = rememberPlayingKey()
         val today = rememberToday()
         FeedList(state, empty = "Qui compaiono i video che guardi, con il punto dove eri", spacing = 0.dp, edge = 0.dp) {

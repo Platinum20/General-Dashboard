@@ -233,6 +233,7 @@ private fun SpotifyKeyDialog(onDismiss: () -> Unit) {
                     singleLine = true,
                     isError = valid == null,
                     label = { Text("Client ID") },
+                    colors = canvasFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

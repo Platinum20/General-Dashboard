@@ -1,6 +1,6 @@
 package com.platinum20.dashboard.ui.screens
 
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.outlined.MoreHoriz
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.PlaylistAdd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -61,8 +61,8 @@ internal object PlaylistPicker {
             val shown = if (all) ordered else ordered.take(3)
             val chips = shown.map { p -> BubbleChip(p.title) { add(context, p, track) } }
             val more = listOfNotNull(
-                BubbleChip("Nuova", icon = Icons.Rounded.Add) { naming = Naming(track) },
-                if (ordered.size > shown.size) BubbleChip("Tutte", icon = Icons.Rounded.MoreHoriz) { open(context, track, all = true) } else null,
+                BubbleChip("Nuova", icon = Icons.Outlined.Add) { naming = Naming(track) },
+                if (ordered.size > shown.size) BubbleChip("Tutte", icon = Icons.Outlined.MoreHoriz) { open(context, track, all = true) } else null,
             )
             ActionBubble.show(
                 BubbleHead("Aggiungi a una playlist", track.title),
@@ -85,7 +85,7 @@ internal object PlaylistPicker {
 
     private fun add(context: Context, playlist: SpItem, track: SpItem) {
         scope.launch {
-            CaptureFeedback.tell(context, SpotifyStore.addToPlaylist(playlist, track), Icons.Rounded.PlaylistAdd)
+            CaptureFeedback.tell(context, SpotifyStore.addToPlaylist(playlist, track), Icons.Outlined.PlaylistAdd)
         }
     }
 }
@@ -114,7 +114,7 @@ internal fun PlaylistNameLayer() {
                     haptic(Haptic.CONFIRM)
                     PlaylistPicker.close()
                     val text = naming.track?.let { "Creata ${made.title}, con ${it.title}" } ?: "Creata ${made.title}"
-                    CaptureFeedback.tell(context, text, Icons.Rounded.PlaylistAdd)
+                    CaptureFeedback.tell(context, text, Icons.Outlined.PlaylistAdd)
                 },
                 onFailure = { problem = it.message },
             )

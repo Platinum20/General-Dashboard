@@ -81,9 +81,9 @@ internal fun NoteTableBlock(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                     .background(colors.glassCard)
-                    .border(glassRim(), RoundedCornerShape(10.dp)),
+                    .border(glassRim(), RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)),
             ) {
                 grid.forEachIndexed { r, row ->
                     Row(
@@ -172,7 +172,7 @@ private fun RowScope.TableCell(
             },
             readOnly = readOnly,
             singleLine = false,
-            visualTransformation = InlineMarks(colors.primary),
+            visualTransformation = InlineMarks(colors.primary, noteMarker()),
             textStyle = style,
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
@@ -214,9 +214,9 @@ private fun PlusStrip(modifier: Modifier, label: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .background(colors.glassCard)
-            .border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp))
+            .border(1.dp, colors.outlineVariant, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

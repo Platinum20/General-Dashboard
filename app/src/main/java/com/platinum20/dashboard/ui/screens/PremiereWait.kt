@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -98,7 +98,7 @@ fun PremiereWait(upcoming: YtUpcomingException, videoId: String, title: String, 
                     if (reminded) YtPremiere.cancel(context, videoId) else YtPremiere.remind(context, videoId, title, start)
                 }) {
                     Icon(
-                        if (reminded) Icons.Filled.NotificationsActive else Icons.Outlined.NotificationsNone,
+                        if (reminded) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsNone,
                         contentDescription = null,
                         tint = Color.White,
                     )
