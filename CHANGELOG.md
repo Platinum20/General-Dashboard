@@ -8,6 +8,9 @@
 - Nel player della musica accanto al cuore c'è sempre Salva, in quest'ordine
 - I video del telefono hanno la stessa copertina 16:9 dei video di YouTube, con titolo e durata sotto
 - Le notifiche usano i verbi dei fumetti: «Fatto» e «Rimanda»
+- L'articolo web è una scheda come il lettore: freccia e fonte in alto, Condividi e Altro in basso
+- I risultati di Cerca hanno le misure delle altre righe dell'app
+- I widget dicono tutti il nome della sezione con la freccia: «AGENDA ›», «METEO ›», «NEWS ›»
 - La Guida lo dice
 
 ## 1.711.0

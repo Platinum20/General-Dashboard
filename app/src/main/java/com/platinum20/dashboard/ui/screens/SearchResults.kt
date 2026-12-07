@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -439,10 +441,12 @@ internal fun FoundRow(f: Found, query: String, modifier: Modifier = Modifier, bi
                 onClick = { haptic(Haptic.TICK); f.open(); onOpened() },
                 onLongClick = f.onLong?.let { long -> { haptic(Haptic.LONG_PRESS); long() } },
             )
-            .padding(horizontal = 14.dp, vertical = if (big) 14.dp else 10.dp),
+            // Le misure della riga Canvas (revisione congrua 55 B): stesso margine, stessa colonna a sinistra, stesso stacco.
+            .heightIn(min = if (big) RowSize.LARGE.min else RowSize.NORMAL.min)
+            .padding(horizontal = RowSpec.H_PAD, vertical = if (big) RowSize.LARGE.vertical else RowSize.NORMAL.vertical),
     ) {
-        LeadBox(f.lead, if (big) 52 else 40)
-        Spacer(Modifier.width(12.dp))
+        Box(Modifier.widthIn(min = RowSpec.LEAD), contentAlignment = Alignment.Center) { LeadBox(f.lead, if (big) 52 else RowSpec.LEAD.value.toInt()) }
+        Spacer(Modifier.width(RowSpec.GAP))
         Column(Modifier.weight(1f)) {
             // Il simbolo della nota davanti al titolo è un'icona vera (2026-12-02): come carattere certi telefoni
             // non lo sanno disegnare e compare un quadratino vuoto.
@@ -460,7 +464,7 @@ internal fun FoundRow(f: Found, query: String, modifier: Modifier = Modifier, bi
             }
             if (f.line.isNotBlank()) Text(
                 if (f.lineMarks) marked(f.line, query, accent) else AnnotatedString(f.line),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
