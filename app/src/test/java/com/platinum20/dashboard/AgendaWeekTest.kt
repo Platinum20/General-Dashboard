@@ -28,14 +28,15 @@ class AgendaWeekTest {
     init { java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Rome")) }
     private val zone = ZoneId.of("Europe/Rome")
     private val today = LocalDate.of(2026, 12, 8)
-    private val now = today.atTime(9, 0)
     private val monday = LocalDate.of(2026, 12, 7)
+    // Lunedì mattina presto: le cose della settimana sono tutte ancora da venire (dueDays tiene solo quelle).
+    private val now = monday.atTime(8, 0)
     private fun ms(d: LocalDateTime) = d.atZone(zone).toInstant().toEpochMilli()
     private fun ev(id: Long, title: String, from: LocalDateTime, to: LocalDateTime, allDay: Boolean = false) =
         CalendarEvent(id, title, ms(from), ms(to), allDay, "", 0xFF336699.toInt())
 
     private fun entries(vararg events: CalendarEvent) =
-        timelineEntries(dueDays(emptyList(), emptyList(), events.toList(), now = now, zone = zone, withToday = true, endRows = true), today, zone = zone, months = true, nowMs = ms(now))
+        timelineEntries(dueDays(emptyList(), emptyList(), events.toList(), now = now, zone = zone, withToday = true, endRows = true), now.toLocalDate(), zone = zone, months = true, nowMs = ms(now))
 
     @Test
     fun blocchiNelleOreETurnoDopoMezzanotte() {
