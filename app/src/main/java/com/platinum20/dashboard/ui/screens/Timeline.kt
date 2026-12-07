@@ -127,6 +127,8 @@ data class TimelineEntry(
     val dayNote: String? = null,
     /** Sopra la riga, piccolo: il tempo libero dopo l'impegno prima, «2 h libere» (idea 7). */
     val freeBefore: String? = null,
+    /** La riga sotto è quella di una festività: davanti l'icona della festa. */
+    val holiday: Boolean = false,
 ) {
     /** Tenue: passato o finito oggi. */
     val dim: Boolean get() = past || finished
@@ -436,9 +438,14 @@ fun TimelineRow(
             }
             // La riga sotto come quella di mezzo degli eventi ("6 h 30 min"): stessa misura ovunque.
             entry.detail?.let {
-                Text(it, style = MaterialTheme.typography.labelMedium,
-                    color = if (entry.detailUrgent && !entry.dim) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val tint = if (entry.detailUrgent && !entry.dim) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (entry.holiday) androidx.compose.material3.Icon(
+                        androidx.compose.material.icons.Icons.Outlined.Celebration, contentDescription = null, tint = tint,
+                        modifier = Modifier.padding(end = 5.dp).size(15.dp),
+                    )
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         entry.trailing?.let {

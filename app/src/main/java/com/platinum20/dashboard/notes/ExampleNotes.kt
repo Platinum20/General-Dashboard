@@ -277,8 +277,6 @@ object ExampleNotes {
             - Tocca un giorno: il fumetto con le sue cose (un tocco le apre), Aggiungi in questo giorno, Apri (la lista su quel giorno)
             ## I segni piccoli
             | Segno | Vuol dire |
-            | SETTIMANA 49 | comincia una settimana nuova (il numero è quello dell'anno) |
-            | 2 h libere | il tempo libero fra due impegni, da un'ora in su |
             | pallino {r:rosso} | due cose nello stesso momento |
             | libero | nelle settimane di turni, il giorno senza turno |
             | ritorno | il treno di andata sa quando torni |

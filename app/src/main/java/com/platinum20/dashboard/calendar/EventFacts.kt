@@ -105,6 +105,15 @@ object EventFacts {
 
     private val birthday = Regex("compleanno|birthday|\\bcompie\\b", RegexOption.IGNORE_CASE)
 
+    /**
+     * La riga di una festività: le feste di Google scrivono «Festività pubblica» o «Ricorrenza» nella descrizione, a
+     * volte dopo una riga vuota (Antonio, 2026-12-07). Null per ogni altro evento.
+     */
+    fun holiday(description: String): String? =
+        description.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }?.takeIf { holidayWords.containsMatchIn(it) }
+
+    private val holidayWords = Regex("^(festività|ricorrenza|public holiday|observance)", RegexOption.IGNORE_CASE)
+
     /** Una videochiamata: il link di Meet, Zoom, Teams, Webex o Jitsi nel luogo o nelle note. */
     fun isOnline(location: String, description: String): Boolean =
         meeting.containsMatchIn(location) || meeting.containsMatchIn(description)
