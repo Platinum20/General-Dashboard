@@ -927,7 +927,7 @@ fun CardTitle(
 ) {
     val color = MaterialTheme.colorScheme.onSurface
     Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 42.dp).padding(start = 16.dp, end = 12.dp, top = 6.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 16.dp, end = 12.dp, top = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Titolo e freccia in una riga che prende tutto lo spazio: il numero resta attaccato al bordo destro

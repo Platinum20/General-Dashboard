@@ -384,7 +384,7 @@ internal fun RadioRow(onOpenAll: () -> Unit) {
                 val track = now?.takeIf { it.station.id == station.id }?.track.orEmpty()
                 val genre = com.platinum20.dashboard.media.radio.RadioGenre.of(station.tags) ?: "Radio"
                 Column(
-                    Modifier.width(tile).bouncyPress(0.96f).clickable { com.platinum20.dashboard.media.radio.RadioStore.play(station) },
+                    Modifier.width(tile).bouncyPress(0.96f).tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.radio(station) }) { com.platinum20.dashboard.media.radio.RadioStore.play(station) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     CaptionedCover(station.name, if (track.isNotBlank()) "In onda: $track" else genre, centered = true) {

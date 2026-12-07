@@ -115,6 +115,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import com.platinum20.dashboard.media.youtube.YtLive
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -1211,7 +1212,7 @@ private fun CommentsPeek(thread: CommentThread?, onOpen: () -> Unit) {
 
 /** Tastino tondo: sempre su una riga sola; senza [label] resta solo l'icona. */
 @Composable
-private fun PillButton(
+internal fun PillButton(
     icon: ImageVector,
     label: String?,
     selected: Boolean,
@@ -1222,14 +1223,16 @@ private fun PillButton(
     Row(
         modifier
             .clip(CircleShape)
-            .background(if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.glassTile)
+            // Sul colore del player audio prende il colore del testo intorno (giro 2, 11): stessa pillola in video e musica.
+            .background(if (selected) androidx.compose.material3.LocalContentColor.current else androidx.compose.material3.LocalContentColor.current.copy(alpha = 0.12f))
             .bouncyPress()
             .clickable(onClickLabel = description, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val color = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface
+        val ink = androidx.compose.material3.LocalContentColor.current
+        val color = if (selected) (if (ink.luminance() > 0.5f) Color.Black else Color.White) else ink
         Icon(icon, contentDescription = if (label == null) description else null, tint = color, modifier = Modifier.size(18.dp))
         if (label != null) {
             Spacer(Modifier.width(6.dp))
