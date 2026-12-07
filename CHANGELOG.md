@@ -1,12 +1,16 @@
 # Changelog
 
-## 1.713.0
-
+## 1.714.0
 **Il colore degli eventi si cambia dal pallino**
 
 - Nella pagina di un evento tocchi il pallino colorato davanti al titolo: si apre il fumetto con i colori
 - Scegli un colore e l'evento lo prende ovunque, anche in Google Calendar; ritocchi quello acceso e torna del colore del suo calendario
 - La Guida di Canvas lo spiega nella pagina dell'Agenda
+
+## 1.713.0
+**Le icone delle schede stanno in colonna**
+- Nella scheda di un Da fare e di un evento, le righe Luogo, Scrivi un appunto e Biglietto non trovato hanno l'icona e il testo allineati alle righe sopra
+- Ogni icona è centrata sulla prima riga del suo testo, anche quando il testo va a capo
 
 ## 1.712.0
 **Le card della Home si somigliano, e cambiano ordine con l'ora**

@@ -477,9 +477,8 @@ fun EventDetailScreen(
                 }
                 if (noTicket && nowMs < from) {
                     Sep()
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Outlined.QrCode2, contentDescription = null, tint = Urgent.current, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(14.dp))
+                    Row(DetailRowPad, verticalAlignment = Alignment.Top) {
+                        DetailLead(Icons.Outlined.QrCode2, tint = Urgent.current)
                         Text("Biglietto non trovato nella posta", style = MaterialTheme.typography.bodyMedium, color = Urgent.current)
                     }
                 }
