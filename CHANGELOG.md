@@ -5,6 +5,9 @@
 - La mattina Adesso, Agenda e Appunti salgono in cima, la sera la musica, i video e le News; di giorno resta il tuo ordine (le card sono sempre le stesse)
 - Ogni card ha il numero a destra del nome e lo stesso piede «+ altre 4 ›»
 - Nel mese, toccando un giorno, le righe sono come nella lista: l'ora a sinistra, il nome, sotto «fino alle 23:00» e il resto
+- Nel player della musica accanto al cuore c'è sempre Salva, in quest'ordine
+- I video del telefono hanno la stessa copertina 16:9 dei video di YouTube, con titolo e durata sotto
+- Le notifiche usano i verbi dei fumetti: «Fatto» e «Rimanda»
 - La Guida lo dice
 
 ## 1.711.0
