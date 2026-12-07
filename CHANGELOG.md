@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.727.0
+**I turni hanno la loro icona**
+- La valigetta segna i turni nella bolla del giorno del mese, nelle righe di Adesso e in Cerca, al posto del calendario
+- Nella notifica dal vivo del turno la valigetta avanza sulla linea, come il treno nei viaggi
+- La Guida lo dice
+
 ## 1.726.0
 **Un colore anche alle note in Agenda**
 - Tenendo premuta una nota, nel fumetto c'è la fila dei colori: il colore scelto si vede sulla sua riga in Agenda
