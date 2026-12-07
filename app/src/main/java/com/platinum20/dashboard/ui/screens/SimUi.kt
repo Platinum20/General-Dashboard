@@ -340,7 +340,7 @@ internal fun WindTreAccountRow(tile: AccountTile) {
     val actions = {
         ActionBubble.show(
             BubbleHead("Account", "WindTre"),
-            if (linked) Slot.open { open() } else BubbleAction(Icons.Outlined.SimCard, "Accedi", slot = BubbleSlot.MAIN) { open() },
+            if (linked) Slot.open { open() } else BubbleAction(Icons.Outlined.SimCard, "Collega", slot = BubbleSlot.MAIN) { open() },
             *(if (linked) captureActions(context, "windtre-dati-letti") { SimStore.capturesText() } else emptyArray()),
             *(if (linked) arrayOf(Slot.logout(confirm = "Tocca ancora: Canvas dimentica l'accesso a WindTre") { WindTreLink.forget(context) }) else emptyArray()),
         )

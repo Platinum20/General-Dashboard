@@ -31,7 +31,7 @@ object YouTubeWeb {
     private const val SITE = "https://www.youtube.com"
     private val lock = Mutex()
 
-    class NotLoggedIn : IOException("Accedi a YouTube dalle Impostazioni per vedere il tuo feed")
+    class NotLoggedIn : IOException("Collega YouTube in Impostazioni › Account per vedere il tuo feed")
 
     private class Page(
         val loggedIn: Boolean, val channels: List<YtChannel>, val videos: List<YtVideo>, val playlists: List<YtPlaylist>,

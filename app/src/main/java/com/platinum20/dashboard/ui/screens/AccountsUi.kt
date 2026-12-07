@@ -172,7 +172,7 @@ private fun MediaAccountRow(service: MediaService, tile: AccountTile, onLogin: (
         ActionBubble.show(
             BubbleHead("Account", service.label),
             *listOfNotNull(
-                if (!connected) BubbleAction(Icons.AutoMirrored.Outlined.Login, "Accedi", slot = BubbleSlot.MAIN) { onLogin(service) } else null,
+                if (!connected) BubbleAction(Icons.AutoMirrored.Outlined.Login, "Collega", slot = BubbleSlot.MAIN) { onLogin(service) } else null,
                 // Il collegamento ufficiale si rifà sempre da qui, anche dopo «Esci».
                 if (!official) act(BubbleGroup.CAMBIA, Icons.Outlined.Link, "Collegamento ufficiale", "feed e player") { connectOfficial() } else null,
                 if (service == MediaService.SPOTIFY) {

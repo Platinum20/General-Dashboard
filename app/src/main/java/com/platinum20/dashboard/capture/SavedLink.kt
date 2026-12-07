@@ -284,12 +284,9 @@ object SavedLinks {
         )
     }
 
-    /** Le parole del tasto: "Leggi dopo" per gli articoli, "Salva per più tardi" per il resto. */
-    fun saveLabel(link: SavedLink, saved: Boolean): String = when {
-        saved -> "Togli dai salvati"
-        link is SavedLink.Article -> "Leggi dopo"
-        else -> "Salva per più tardi"
-    }
+    /** Le parole del tasto (revisione congrua 65): sempre «Salva», la stessa parola per articoli, video e radio. */
+    @Suppress("UNUSED_PARAMETER")
+    fun saveLabel(link: SavedLink, saved: Boolean): String = if (saved) "Togli dai salvati" else "Salva"
 
     /** Toglie una cosa per dopo (la sua nota), con "Annulla" e senza pallino. */
     fun forget(note: Note, message: String) {
@@ -312,7 +309,7 @@ object SavedLinks {
         CaptureFeedback.show(
             CaptureNotice(
                 CaptureMode.NOTE,
-                "Salvato per dopo: ${link.title}",
+                "Salvato in Appunti",
                 undo = { NotesStore.deleteNote(id) },
                 icon = Icons.Rounded.BookmarkAdded,
                 // Il pallino vola dove la cosa sta (1.490): News per gli articoli, Media per il resto.

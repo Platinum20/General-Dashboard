@@ -330,7 +330,7 @@ fun SearchScreen(
                             val ok = YtRatings.toggleSubscribe(context, hit.channel.id, now) {
                                 CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
                             }
-                            if (!ok) CaptureFeedback.tell(context, "Accedi a YouTube in Impostazioni › Account")
+                            if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
                         },
                     )
                 })

@@ -77,7 +77,7 @@ class AccountTilesTest {
         assertEquals("Creators Pro", t.first().name)
         assertEquals("Rientra", t.first().line)
         assertEquals("YouTube", t.last().name)
-        assertEquals("Accedi", t.last().line)
+        assertEquals("Collega", t.last().line)
     }
 }
 

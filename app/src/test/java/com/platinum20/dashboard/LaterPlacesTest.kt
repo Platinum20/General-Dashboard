@@ -65,7 +65,7 @@ class LaterPlacesTest {
 
     @Test fun paroleDelTasto() {
         val a = SavedLink.Article("u", "s", "t")
-        assertEquals("Leggi dopo", SavedLinks.saveLabel(a, saved = false))
+        assertEquals("Salva", SavedLinks.saveLabel(a, saved = false))
         assertEquals("Togli dai salvati", SavedLinks.saveLabel(SavedLink.Media(ResumeItem(ResumeKind.RADIO, "r", "R", at = 1)), saved = true))
     }
 }

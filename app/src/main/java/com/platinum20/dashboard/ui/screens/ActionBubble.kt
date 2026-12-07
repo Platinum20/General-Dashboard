@@ -180,7 +180,7 @@ internal object Slot {
     fun remove(confirm: String? = null, onClick: () -> Unit) =
         BubbleAction(Icons.Outlined.RemoveCircleOutline, "Togli", danger = true, slot = BubbleSlot.AWAY, confirm = confirm, onClick = onClick)
     fun logout(confirm: String? = null, onClick: () -> Unit) =
-        BubbleAction(Icons.AutoMirrored.Outlined.Logout, "Esci", danger = true, slot = BubbleSlot.AWAY, confirm = confirm, onClick = onClick)
+        BubbleAction(Icons.AutoMirrored.Outlined.Logout, "Scollega", danger = true, slot = BubbleSlot.AWAY, confirm = confirm, onClick = onClick)
     fun clear(confirm: String? = null, onClick: () -> Unit) =
         BubbleAction(Icons.Outlined.ClearAll, "Svuota", danger = true, slot = BubbleSlot.AWAY, confirm = confirm, onClick = onClick)
 }

@@ -1130,7 +1130,7 @@ private fun TitleBlock(
                 icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                 label = if (saved) "Salvato" else "Salva",
                 selected = saved,
-                description = if (saved) "Togli dai salvati" else "Salva per dopo",
+                description = if (saved) "Togli dai salvati" else "Salva",
             ) {
                 haptic(if (saved) Haptic.TICK else Haptic.CONFIRM)
                 if (saved) SavedLinks.remove(context, link) else SavedLinks.save(context, link)
@@ -1189,7 +1189,7 @@ private fun ChannelRow(stream: YtStream, onOpenChannel: (YtChannel) -> Unit) {
                     val ok = YtRatings.toggleSubscribe(context, channelId, subscribed) {
                         CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
                     }
-                    if (!ok) CaptureFeedback.tell(context, "Accedi a YouTube in Impostazioni › Account")
+                    if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
                 },
                 primary = !subscribed,
             )

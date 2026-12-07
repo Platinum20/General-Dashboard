@@ -72,7 +72,7 @@ object YtCommentActions {
     }
 
     private fun friendly(e: Exception): Exception = when (e) {
-        is YouTubeWeb.NotLoggedIn -> IOException("Accedi a YouTube da Impostazioni › Account per commentare")
+        is YouTubeWeb.NotLoggedIn -> IOException("Collega YouTube in Impostazioni › Account per commentare")
         else -> IOException(e.message?.removePrefix("YouTube: ")?.let { "YouTube: $it" } ?: "YouTube non risponde, riprova")
     }
 
