@@ -55,8 +55,8 @@ internal fun ShiftPayCards(shift: Shift) {
     val months by ShiftStore.payMonths.collectAsStateWithLifecycle()
     val now = System.currentTimeMillis()
     val working = now in shift.start until shift.end
-    // Mentre lavori anche a zero, come la notifica: le due dicono la stessa cosa (2026-11-21).
-    val earning = ShiftPay.of(shift, pay)?.takeIf { ShiftPay.worked(it) || working }
+    // Mentre lavori anche a zero, come la notifica; un turno futuro niente venduto (Antonio, 7 dic).
+    val earning = ShiftPay.shown(ShiftPay.of(shift, pay), shift.start, shift.end, now)
     val month = ShiftPay.monthOf(shift.start, months)
     val readAt by ShiftStore.payReadAt.collectAsStateWithLifecycle()
     earning?.let { ShiftEarningCard(it, readAt.takeIf { working && now - it > com.platinum20.dashboard.trips.ShiftLive.STALE_MS }) }

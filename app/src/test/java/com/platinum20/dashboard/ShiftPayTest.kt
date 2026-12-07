@@ -99,4 +99,15 @@ class ShiftPayTest {
         assertFalse(clean.contains("fan1"))
         assertTrue(clean.contains("\"m1\""))
     }
+
+    @Test fun turnoFuturoSenzaVenduto() {
+        val e = com.platinum20.dashboard.shifts.ShiftEarning("x", 1_000L, 2_000L, sold = 50.0, earned = 5.0, percent = 0.1, hours = 0.0, current = true)
+        assertNull(ShiftPay.shown(e, 1_000L, 2_000L, now = 500L))
+        assertEquals(e, ShiftPay.shown(e, 1_000L, 2_000L, now = 1_500L))
+        assertEquals(e, ShiftPay.shown(e, 1_000L, 2_000L, now = 3_000L))
+        val zero = e.copy(sold = 0.0, earned = 0.0, current = false)
+        assertEquals(zero, ShiftPay.shown(zero, 1_000L, 2_000L, now = 1_500L))
+        assertNull(ShiftPay.shown(zero, 1_000L, 2_000L, now = 3_000L))
+        assertNull(ShiftPay.shown(null, 1_000L, 2_000L, now = 1_500L))
+    }
 }

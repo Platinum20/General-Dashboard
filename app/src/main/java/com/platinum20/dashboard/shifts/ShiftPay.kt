@@ -173,6 +173,13 @@ object ShiftPay {
     /** Il turno ha già dei numeri: uno ancora da fare dice "$0,00 · 10%", che non serve (Antonio). */
     fun worked(e: ShiftEarning): Boolean = e.current || e.earned > 0 || e.sold > 0
 
+    /**
+     * I numeri del turno da mostrare: solo da quando è cominciato. Un turno futuro non ha venduto, anche se Creators Pro
+     * ha già una riga per lui (Antonio, 7 dic). Mentre lavori anche a zero, come la notifica.
+     */
+    fun shown(e: ShiftEarning?, start: Long, end: Long, now: Long): ShiftEarning? =
+        e?.takeIf { now >= start && (worked(it) || now < end) }
+
     /** Il nome del mese della busta paga: "Novembre". */
     fun monthName(month: PayMonth, zone: ZoneId = ZoneId.systemDefault()): String =
         Instant.ofEpochMilli(month.start).atZone(zone).month
