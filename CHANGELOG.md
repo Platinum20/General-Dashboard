@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.730.0
+**La tabella della Guida tutta intera**
+- Nella Guida, pagina delle note, «Condividi» e «Togli le fatte» sono due righe della tabella «Altro, in basso», non più una riga a parte sotto
+- Guida aggiornata
+
 ## 1.729.0
 **Icone più strette e linee in mezzo**
 - Le linee fra le righe delle schede hanno lo stesso spazio a sinistra e a destra
