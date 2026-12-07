@@ -130,7 +130,7 @@ object SpotifyAuth {
                 )
                 // Il riproduttore nascosto aveva il token di prima: si riaccende col nuovo.
                 SpotifyPlayer.relinked()
-            }.onFailure { _error.value = "Collegamento non riuscito. " + it.userMessage("Riprova tra poco.") }
+            }.onFailure { _error.value = "Il collegamento non è riuscito · " + it.userMessage("riprova tra poco") }
         }
     }
 

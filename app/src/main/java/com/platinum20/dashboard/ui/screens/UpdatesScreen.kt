@@ -109,20 +109,19 @@ internal fun UpdatesContent(
                     onGrantPermission = onGrantPermission,
                 )
             }
+            // Quando qualcosa non va: la riga di stato sotto il blocco, come in ogni pagina, con Riprova accanto.
+            val trouble = (state.status as? UpdateStatus.Error)?.message
+                ?: state.releasesError?.takeIf { state.status !is UpdateStatus.Checking && !state.loadingReleases }
+            if (trouble != null) item(key = "trouble") {
+                StatusRow(trouble, warn = true, action = "Riprova", onAction = onUpdate, start = 4.dp)
+            }
             item { Spacer(Modifier.height(12.dp)) }
 
             when {
                 state.loadingReleases && state.releases.isEmpty() -> item {
                     PlaceholderList(rows = 3, thumb = false, label = "Leggo le versioni")
                 }
-                state.releasesError != null && state.releases.isEmpty() -> item {
-                    Text(
-                        state.releasesError!!,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(4.dp),
-                    )
-                }
+                state.releasesError != null && state.releases.isEmpty() -> Unit
                 state.releases.isEmpty() -> item {
                     Text(
                         "Niente versioni pubblicate",
@@ -163,19 +162,20 @@ private fun StatusHero(state: UpdateUiState, onUpdate: () -> Unit, onGrantPermis
     val line: String?
     when {
         status is UpdateStatus.Error -> {
+            // L'errore non prende il blocco: resta "Sei alla …", sotto la riga di stato (giro 3, 9).
             top = "Installata $installed · $autoLine"
-            title = "Qualcosa non va"
-            line = status.message
+            title = "Sei alla $installed"
+            line = null
         }
         status is UpdateStatus.NeedsPermission -> {
             top = "Installata $installed"
             title = "Serve un permesso"
-            line = "Consenti a Canvas di installare app, poi torna qui: l'installazione parte da sola."
+            line = "Consenti a Canvas di installare app, poi torna qui: l'installazione parte da sola"
         }
         status is UpdateStatus.Installing -> {
             top = "Installata $installed"
             title = "Passo alla ${UpdateText.short(status.release.version)}"
-            line = "Canvas si chiude e si riapre aggiornata."
+            line = "Canvas si chiude e si riapre aggiornata"
         }
         status is UpdateStatus.Downloading -> {
             top = "Installata $installed"
@@ -193,7 +193,7 @@ private fun StatusHero(state: UpdateUiState, onUpdate: () -> Unit, onGrantPermis
             title = "Sei alla $installed"
             line = when {
                 status is UpdateStatus.Checking || state.loadingReleases -> "Controllo se c'è una versione nuova"
-                state.releasesError != null -> state.releasesError
+                state.releasesError != null -> null
                 else -> "È l'ultima versione"
             }
         }
@@ -219,10 +219,8 @@ private fun StatusHero(state: UpdateUiState, onUpdate: () -> Unit, onGrantPermis
             // Il tasto c'è solo quando serve: già aggiornato, il controllo si fa da solo aprendo la pagina.
             val button: Pair<String, () -> Unit>? = when {
                 status is UpdateStatus.NeedsPermission -> "Concedi il permesso" to onGrantPermission
-                status is UpdateStatus.Error -> "Riprova" to onUpdate
                 status is UpdateStatus.Downloading || status is UpdateStatus.Installing || status is UpdateStatus.Checking -> null
                 available != null -> "Aggiorna ora" to onUpdate
-                state.releasesError != null -> "Riprova" to onUpdate
                 else -> null
             }
             button?.let { (text, action) ->

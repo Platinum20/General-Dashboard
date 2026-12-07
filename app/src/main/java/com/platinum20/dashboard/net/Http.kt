@@ -36,12 +36,12 @@ object Http {
 /** Messaggio leggibile per un errore, senza testi tecnici in inglese per i problemi di rete. */
 fun Throwable.userMessage(fallback: String): String = when (this) {
     is UnknownHostException, is ConnectException, is NoRouteToHostException ->
-        "Nessuna connessione a Internet. Controlla la rete e riprova."
-    is SocketTimeoutException -> "La connessione è troppo lenta, riprova tra poco."
-    is SSLException -> "Connessione sicura non riuscita, riprova più tardi."
+        "Niente connessione a Internet"
+    is SocketTimeoutException -> "La connessione è troppo lenta"
+    is SSLException -> "La connessione sicura non è riuscita"
     // Risposta illeggibile (JSON cambiato o pagina d'errore): il testo tecnico non aiuta.
     is JSONException -> fallback
     else -> message?.takeIf { it.isNotBlank() }?.let {
-        if (it.startsWith("HTTP ")) "Il servizio non risponde (${it.removePrefix("HTTP ")}), riprova più tardi." else it
+        if (it.startsWith("HTTP ")) "Il servizio non risponde" else it.trim().removeSuffix(".")
     } ?: fallback
 }

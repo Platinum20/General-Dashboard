@@ -223,7 +223,7 @@ private fun SpotifyKeyDialog(onDismiss: () -> Unit) {
             Column {
                 Text(
                     "Il Client ID dell'app creata su developer.spotify.com. Vuoto = quella predefinita di Canvas. " +
-                        "Se la cambi, ricollega Spotify.",
+                        "Se la cambi, ricollega Spotify",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(12.dp))

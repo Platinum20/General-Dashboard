@@ -81,7 +81,7 @@ object ArticleExtractor {
                 lastError = e
             }
         }
-        throw lastError ?: IOException("Impossibile scaricare l'articolo.")
+        throw lastError ?: IOException("Impossibile scaricare l'articolo")
     }
 
     private fun downloadWith(start: String, userAgent: String, cookies: (String) -> String?): FetchedPage {
@@ -115,7 +115,7 @@ object ArticleExtractor {
                 conn.disconnect()
             }
         }
-        throw IOException("Troppi redirect.")
+        throw IOException("Troppi redirect")
     }
 
     private fun isSupported(charset: String) = runCatching { Charset.isSupported(charset) }.getOrDefault(false)

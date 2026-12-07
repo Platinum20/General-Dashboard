@@ -70,9 +70,10 @@ internal object MediaPage {
 internal enum class HeroStyle { COVER, ROUND, PHOTO }
 
 /**
- * Il blocco in cima di ogni pagina di Spotify e YouTube: indietro, immagine grande, nome, una riga che si tocca
- * ([onLine]: "Madame ›" apre l'artista, con la sua foto [lineImage]), dettagli e descrizione, poi le icone a sinistra
- * ([onMore], [buttons]) e a destra Casuale e il ▶ grande. Sostituisce la barra del titolo: il nome c'è una volta sola.
+ * Il blocco in cima di ogni pagina di Media, con le stesse righe del blocco colorato ([HeroCard]): una riga piccola
+ * sopra ([over], il tipo: "RADIO · POP"), il nome grande, UNA riga sotto (la riga che si tocca [onLine] "Madame ›",
+ * con la sua foto [lineImage], e dopo il punto i [detail]), poi la descrizione. I tasti sempre negli stessi posti:
+ * a sinistra il ▶ (e Casuale), a destra Segui/Mi piace ([buttons]) e Altro. Il nome c'è una volta sola.
  */
 @Composable
 internal fun MediaHero(
@@ -82,6 +83,8 @@ internal fun MediaHero(
     modifier: Modifier = Modifier,
     style: HeroStyle = HeroStyle.COVER,
     mark: MediaMark? = null,
+    /** La riga piccola sopra il nome: il tipo (Radio, Podcast, Playlist…), maiuscolo come i titoli delle card. */
+    over: String = "",
     line: String = "",
     lineImage: String? = null,
     onLine: (() -> Unit)? = null,
@@ -130,6 +133,15 @@ internal fun MediaHero(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 14.dp),
                 horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
             ) {
+                if (over.isNotBlank()) Text(
+                    over.uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
                 Text(
                     title,
                     style = if (style == HeroStyle.PHOTO) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall,
@@ -138,31 +150,33 @@ internal fun MediaHero(
                     overflow = TextOverflow.Ellipsis,
                     textAlign = if (centered) TextAlign.Center else TextAlign.Start,
                 )
-                if (line.isNotBlank()) Row(
-                    Modifier.padding(top = 6.dp).clip(MaterialTheme.shapes.small)
-                        .then(if (onLine != null) Modifier.clickable { haptic(Haptic.TICK); onLine() } else Modifier),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (!lineImage.isNullOrBlank()) {
-                        AsyncImage(model = lineImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(22.dp).clip(CircleShape))
-                        Spacer(Modifier.width(8.dp))
+                // Una riga sola sotto il nome: chi (si tocca) · i dettagli.
+                if (line.isNotBlank() || detail.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (line.isNotBlank()) Row(
+                        Modifier.clip(MaterialTheme.shapes.small)
+                            .then(if (onLine != null) Modifier.clickable { haptic(Haptic.TICK); onLine() } else Modifier),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (!lineImage.isNullOrBlank()) {
+                            AsyncImage(model = lineImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(22.dp).clip(CircleShape))
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(
+                            if (onLine != null) "$line ›" else line,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
-                    Text(
-                        if (onLine != null) "$line ›" else line,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
+                    if (detail.isNotBlank()) Text(
+                        if (line.isNotBlank()) " · $detail" else detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (detail.isNotBlank()) Text(
-                    detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 3.dp),
-                )
                 if (description.isNotBlank()) Text(
                     description,
                     style = MaterialTheme.typography.bodySmall,
@@ -181,16 +195,9 @@ internal fun MediaHero(
                 if (centered && onPlay == null) {
                     buttons()
                 } else {
-                    buttons()
-                    if (onMore != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onMore() }) {
-                        Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (onShuffle != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onShuffle() }) {
-                        Icon(Icons.Outlined.Shuffle, contentDescription = "Casuale")
-                    }
+                    // Sempre negli stessi posti: ▶ e Casuale a sinistra, Segui/Mi piace e Altro a destra.
                     if (onPlay != null) {
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(12.dp))
                         FilledIconButton(onClick = { haptic(Haptic.CONFIRM); onPlay() }, modifier = Modifier.size(56.dp).bouncyPress()) {
                             Icon(
                                 if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -198,6 +205,15 @@ internal fun MediaHero(
                                 modifier = Modifier.size(30.dp),
                             )
                         }
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    if (onShuffle != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onShuffle() }) {
+                        Icon(Icons.Outlined.Shuffle, contentDescription = "Casuale")
+                    }
+                    Spacer(Modifier.weight(1f))
+                    buttons()
+                    if (onMore != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onMore() }) {
+                        Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
                     }
                 }
             }

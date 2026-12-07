@@ -129,7 +129,7 @@ internal fun PlaylistNameLayer() {
             Column {
                 naming.track?.let {
                     Text(
-                        "Con dentro ${it.title}. È privata: la vedi solo tu.",
+                        "Con dentro ${it.title} · è privata: la vedi solo tu",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -29,8 +29,11 @@ object WidgetRows {
 
     /** "SABATO 21 · ROMA": l'etichetta del blocco colorato del widget Oggi (giro 2). */
     fun todayLabel(day: LocalDate, place: String?): String =
-        // Il nome come la card della Home (giro 2, 15): «ADESSO › SABATO 21 · ROMA».
-        "ADESSO › " + listOfNotNull(day.format(SHORT_DATE), place?.takeIf { it.isNotBlank() }).joinToString(" · ").uppercase(Locale.ITALIAN)
+        // Accanto a «ADESSO ›», a destra come il numero delle card (giro 3, 5): «lun 9 · Roma».
+        listOfNotNull(
+            day.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ITALIAN).removeSuffix(".") + " " + day.dayOfMonth,
+            place?.takeIf { it.isNotBlank() },
+        ).joinToString(" · ")
 
     /** Cosa ci sta nel widget Oggi: quante ore sotto il meteo (0 = nessuna) e se c'è posto per la prossima cosa. */
     data class TodayParts(val hours: Int, val next: Boolean)

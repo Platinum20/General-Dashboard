@@ -64,7 +64,7 @@ fun PlacePickerScreen(onBack: () -> Unit) {
         searching = true
         runCatching { WeatherStore.search(query) }
             .onSuccess { results = it }
-            .onFailure { if (it !is CancellationException) error = "Ricerca non riuscita. Controlla la connessione." }
+            .onFailure { if (it !is CancellationException) error = "Ricerca non riuscita · controlla la connessione" }
         searching = false
     }
 

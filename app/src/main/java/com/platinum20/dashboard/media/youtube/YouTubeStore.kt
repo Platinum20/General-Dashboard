@@ -160,7 +160,7 @@ object YouTubeStore {
                     Loadable(data = YouTubeApi.channelVideos(channel), loadedAt = System.currentTimeMillis())
                 } catch (e2: Exception) {
                     if (e2 is kotlinx.coroutines.CancellationException) throw e2
-                    (state ?: Loadable()).copy(loading = false, error = e.userMessage("I video del canale non arrivano, riprova tra poco."))
+                    (state ?: Loadable()).copy(loading = false, error = e.userMessage("I video del canale non sono arrivati"))
                 }
             }
             _channelVideos.update { it + (channel.id to result) }
@@ -180,7 +180,7 @@ object YouTubeStore {
                 Loadable(data = originalChannel(YtResolver.channelInfo(channel.id)), loadedAt = System.currentTimeMillis())
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                Loadable(error = e.userMessage("Il canale non risponde, riprova tra poco."))
+                Loadable(error = e.userMessage("Il canale non risponde"))
             }
             _channelInfo.update { it + (channel.id to result) }
         }
@@ -217,7 +217,7 @@ object YouTubeStore {
                 Loadable(data = YtResolver.channelTab(channel.id, tab), loadedAt = System.currentTimeMillis())
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                Loadable(error = e.userMessage("Questa scheda del canale non arriva, riprova tra poco."))
+                Loadable(error = e.userMessage("Questa scheda del canale non è arrivata"))
             }
             _channelTabs.update { it + (key to result) }
         }
@@ -472,7 +472,7 @@ object YouTubeStore {
                 // Senza API ufficiale si legge il sito: mai oltre [timeoutMs], poi un errore chiaro.
                 api == null || token == null -> withTimeoutOrNull(timeoutMs) { web(app) }
                     ?: throw java.io.IOException(
-                        "YouTube non risponde. Tocca la chiave in alto e collega l'API ufficiale di Google: è più veloce e affidabile."
+                        "YouTube non risponde · tocca la chiave in alto e collega l'API ufficiale di Google: è più veloce e affidabile"
                     )
                 else -> try {
                     api(token)
@@ -482,7 +482,7 @@ object YouTubeStore {
             }
             Loadable(data = data, loadedAt = System.currentTimeMillis())
         } catch (e: Exception) {
-            Loadable(error = e.userMessage("YouTube non è raggiungibile, riprova tra poco."))
+            Loadable(error = e.userMessage("YouTube non risponde"))
         }
     }
 }
