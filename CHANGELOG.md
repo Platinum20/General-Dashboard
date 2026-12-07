@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.731.0
+**Appunti si apre come l'Agenda**
+- La pagina intera di Da fare si apre con ADESSO in cima, come l'Agenda: sopra c'è l'archivio
+- Trascina giù per vedere le cose fatte e archiviate: sul confine la stessa resistenza, la stessa vibrazione e ADESSO che pulsa
+- Toccando la riga in alto torni su ADESSO
+- Guida aggiornata
+
 ## 1.730.0
 **La tabella della Guida tutta intera**
 - Nella Guida, pagina delle note, «Condividi» e «Togli le fatte» sono due righe della tabella «Altro, in basso», non più una riga a parte sotto

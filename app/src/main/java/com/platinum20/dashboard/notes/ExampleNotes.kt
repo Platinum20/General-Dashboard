@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v30"
+    private const val GUIDE_V2_KEY = "guide_v31"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -325,7 +325,7 @@ object ExampleNotes {
             | arancione | non ancora fatta, dopo le 20 |
             Tieni premuta un'abitudine: Fatta oggi, Apri, Elimina. Nella sua pagina ci sono gli ultimi giorni e l'ora del promemoria.
             ## L'archivio
-            Tocca il titolo DA FARE: si apre la pagina intera con tutto, anche quello fatto e archiviato.
+            Tocca il titolo DA FARE: la pagina intera si apre con ADESSO in cima, come l'Agenda. Trascina giù per vedere sopra quello fatto e archiviato: sul confine senti una piccola resistenza e una vibrazione.
             ## Prova la bacheca
             Le spunte sotto la bacheca diventano schede: tocca una scheda per spostarla in un'altra colonna.
             [bacheca]
