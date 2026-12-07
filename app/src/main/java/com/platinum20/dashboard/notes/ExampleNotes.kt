@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v28"
+    private const val GUIDE_V2_KEY = "guide_v29"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -489,7 +489,7 @@ object ExampleNotes {
             - Dopo qualche giorno impara quanto usi e ti dice se **ti bastano** fino al rinnovo
             - Il widget SIM mostra lo stesso anello sulla schermata
             ## I turni
-            I turni di Creators Pro entrano in Agenda come «Turno su» e i nomi di chi lavora con te.
+            I turni di Creators Pro entrano in Agenda come «Turno su» e i nomi di chi lavora con te; il loro segno è la **valigetta** (nel mese, in Adesso, in Cerca, nella notifica).
             1. Nella pagina del turno: orari, colleghi, quanto hai venduto e guadagnato, il minimo garantito
             2. Prima di iniziare arriva la notifica dal vivo, con i tasti per una sveglia di 5, 10 o 15 minuti
             3. Durante il turno il guadagno cresce nella notifica

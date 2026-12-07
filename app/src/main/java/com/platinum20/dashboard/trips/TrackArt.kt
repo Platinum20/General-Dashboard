@@ -15,7 +15,7 @@ import com.platinum20.dashboard.R
 object TrackArt {
     private const val GREY = 0xFF6B6B6B.toInt()
 
-    /** L'icona nel cerchio per il mezzo: treno, aereo, bus o nave. */
+    /** L'icona nel cerchio per il mezzo: treno, aereo, bus o nave (il turno ha la valigetta, ic_shift_tracker). */
     fun icon(mode: com.platinum20.dashboard.calendar.TripMode?): Int = when (mode) {
         com.platinum20.dashboard.calendar.TripMode.FLIGHT -> R.drawable.ic_flight_tracker
         com.platinum20.dashboard.calendar.TripMode.BUS -> R.drawable.ic_bus_tracker
@@ -23,7 +23,7 @@ object TrackArt {
         else -> R.drawable.ic_train_tracker
     }
 
-    /** [train] = il treno nel cerchio; senza (il turno) un pallino bianco col bordo del colore della linea, come la proposta A. */
+    /** [train] = l'icona nel cerchio (treno, mezzo o valigetta del turno); senza, un pallino bianco col bordo del colore della linea. */
     fun draw(context: Context, steps: TrackSteps, accent: Int, arrived: Boolean, train: Boolean = true, icon: Int = R.drawable.ic_train_tracker): Bitmap {
         val dm = context.resources.displayMetrics
         fun dp(v: Float) = v * dm.density

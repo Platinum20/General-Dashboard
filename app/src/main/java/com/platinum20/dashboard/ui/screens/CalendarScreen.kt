@@ -46,6 +46,8 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Train
+import androidx.compose.material.icons.outlined.Work
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.DirectionsBoat
@@ -608,6 +610,13 @@ fun EventDetailScreen(
         }
     }
 }
+
+/** L'icona del turno di lavoro (Creators Pro): la valigetta, la stessa delle menzioni "@" nelle note. */
+internal val ShiftIcon: androidx.compose.ui.graphics.vector.ImageVector get() = Icons.Outlined.Work
+
+/** L'icona di un evento dove serve il tipo: il mezzo per i viaggi, la valigetta per i turni, il calendario per il resto. */
+internal fun eventIcon(e: com.platinum20.dashboard.calendar.CalendarEvent): androidx.compose.ui.graphics.vector.ImageVector =
+    e.trip?.let { tripIcon(it.mode) } ?: if (e.eventId < -1) ShiftIcon else Icons.Outlined.Event
 
 /** L'icona del mezzo: treno, aereo, bus o nave. */
 internal fun tripIcon(mode: com.platinum20.dashboard.calendar.TripMode?): androidx.compose.ui.graphics.vector.ImageVector = when (mode) {

@@ -129,6 +129,7 @@ internal fun recentIcon(kind: String): ImageVector = when (kind) {
     "parcel" -> Icons.Outlined.LocalShipping
     "habit" -> Icons.Outlined.LocalFireDepartment
     "event" -> Icons.Outlined.Event
+    "shift" -> ShiftIcon
     "mail" -> Icons.Outlined.Mail
     "doc" -> Icons.Outlined.Badge
     "tag" -> Icons.Outlined.Tag
@@ -242,9 +243,9 @@ internal class Finder(
         ).joinToString(" · ")
         return Found(
             "e${e.eventId}@${e.begin}", e.title, line,
-            if (e.allDay) Lead.Mark(Icons.Outlined.Event) else Lead.Clock(time),
+            if (e.allDay) Lead.Mark(eventIcon(e)) else Lead.Clock(time),
             score, score > 0 && SearchMatch.strong(e.title, query),
-            recent = SearchRecents.Opened(e.title, longDate(day), Routes.calendarEvent(e.eventId, e.begin, e.end), "event"),
+            recent = SearchRecents.Opened(e.title, longDate(day), Routes.calendarEvent(e.eventId, e.begin, e.end), if (e.eventId < -1) "shift" else "event"),
             whenMs = e.begin,
             onLong = { rowActions(DueRow("e${e.eventId}@${e.begin}", day, e.begin, event = e)) },
         ) { nav?.openEvent?.invoke(e) }

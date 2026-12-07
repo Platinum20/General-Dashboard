@@ -591,7 +591,7 @@ internal object Urgent {
 @Composable
 private fun BriefRow(line: BriefLine, onAction: () -> Unit, onClick: () -> Unit) {
     val icon = when (line.kind) {
-        BriefKind.EVENT -> Icons.Outlined.Event
+        BriefKind.EVENT -> line.event?.let { eventIcon(it) } ?: Icons.Outlined.Event
         BriefKind.RAIN -> Icons.Outlined.Umbrella
         BriefKind.TASK -> Icons.Outlined.TaskAlt
         BriefKind.DATE -> Icons.Outlined.Celebration
