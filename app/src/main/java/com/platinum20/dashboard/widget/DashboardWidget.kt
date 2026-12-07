@@ -63,7 +63,7 @@ class DashboardWidget : CanvasWidget(Renderer, WidgetSize(250, 180)) {
             if (forecast != null) {
                 val c = forecast.current
                 val today = forecast.today
-                views.setTextViewText(R.id.today_icon, WeatherCodes.emoji(c.code, c.isDay))
+                views.setImageViewResource(R.id.today_icon, WidgetWeather.icon(c.code, c.isDay))
                 views.setTextViewText(R.id.today_temp, c.temperature.asTemp())
                 views.setTextViewText(
                     R.id.today_desc,
@@ -76,13 +76,13 @@ class DashboardWidget : CanvasWidget(Renderer, WidgetSize(250, 180)) {
                     views.setViewVisibility(R.id.today_hours, View.VISIBLE)
                     views.addView(R.id.today_hours, RemoteViews(context.packageName, R.layout.widget_hour).apply {
                         setTextViewText(R.id.hour_time, "Ora")
-                        setTextViewText(R.id.hour_icon, WeatherCodes.emoji(c.code, c.isDay))
+                        setImageViewResource(R.id.hour_icon, WidgetWeather.icon(c.code, c.isDay))
                         setTextViewText(R.id.hour_temp, c.temperature.asTemp())
                     })
                     hours.forEach { h ->
                         views.addView(R.id.today_hours, RemoteViews(context.packageName, R.layout.widget_hour).apply {
                             setTextViewText(R.id.hour_time, WidgetRows.hourLabel(h.time))
-                            setTextViewText(R.id.hour_icon, WeatherCodes.emoji(h.code, h.isDay))
+                            setImageViewResource(R.id.hour_icon, WidgetWeather.icon(h.code, h.isDay))
                             setTextViewText(R.id.hour_temp, h.temperature.asTemp())
                         })
                     }

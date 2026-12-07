@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v15"
+    private const val GUIDE_V2_KEY = "guide_v16"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -285,7 +285,7 @@ object ExampleNotes {
             - «↑ 2 nuove» quando arriva qualcosa sopra lo schermo
             ## Tieni premuto una riga
             Il fumetto cambia con quello che è:
-            - Promemoria: Fatto, Rimanda a domani, Importante, Modifica, Elimina
+            - Promemoria: Fatto, Importante, Rimanda a domani, Apri, Condividi, Elimina
             - Pacco: Traccia la spedizione (dentro Canvas), Segna consegnato
             - Evento: Apri, Biglietto, Condividi, Elimina
             ## La pagina di un evento
@@ -505,6 +505,7 @@ object ExampleNotes {
             ## Il meteo
             Tocca Adesso in Home: si apre la pagina del meteo con le prossime ore, i prossimi giorni, vento, umidità, indice UV, qualità dell'aria, alba e tramonto.
             - Tieni premuto: Aggiorna adesso, Cambia località (la tua posizione o una città)
+            - In cima la riga dice quando è stato aggiornato, con Aggiorna accanto (anche nella pagina della SIM); tirare giù apre Cerca come ovunque
             - La località si sceglie anche in Impostazioni › Home
             ## Le notifiche
             | Notifica | Quando |

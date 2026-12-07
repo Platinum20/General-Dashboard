@@ -206,7 +206,7 @@ fun SearchScreen(
     val inApp = LocalInAppNav.current
     val haptic = rememberHaptic()
     val scope = rememberCoroutineScope()
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     val finder = rememberFinder(openNote = onOpenNote, openPlayer = onOpenPlayer)
 
     // Tutto si ricorda tornando indietro da un risultato (punto 16).

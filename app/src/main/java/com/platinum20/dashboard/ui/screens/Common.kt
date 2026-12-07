@@ -60,8 +60,6 @@ import android.view.View
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.pulltorefresh.PullToRefreshState
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -310,41 +308,6 @@ fun hapticToggle(onChange: (Boolean) -> Unit): (Boolean) -> Unit {
     return remember(haptic) { { on: Boolean -> haptic(if (on) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF); current(on) } }
 }
 
-/** Trascina per aggiornare: un piccolo scatto quando la soglia viene superata e lasciando si aggiorna. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun rememberHapticPullState(isRefreshing: Boolean): PullToRefreshState {
-    val state = rememberPullToRefreshState()
-    val view = LocalView.current
-    val refreshing by rememberUpdatedState(isRefreshing)
-    LaunchedEffect(state) {
-        snapshotFlow { state.distanceFraction >= 1f }
-            .distinctUntilChanged()
-            .collect { past -> if (past && !refreshing) view.haptic(Haptic.THRESHOLD) }
-    }
-    return state
-}
-
-/**
- * Il cerchio del "trascina per aggiornare" solo quando l'aggiornamento parte dal gesto:
- * i caricamenti automatici hanno già il loro piccolo indicatore dentro le card.
- */
-class PullRefresh(val showing: Boolean, val start: () -> Unit)
-
-@Composable
-fun rememberPullRefresh(busy: Boolean): PullRefresh {
-    var pulled by remember { mutableStateOf(false) }
-    val busyNow by rememberUpdatedState(busy)
-    LaunchedEffect(pulled) {
-        if (!pulled) return@LaunchedEffect
-        // Aspetta che il caricamento parta (se non parte, il cerchio non resta acceso) e che finisca.
-        withTimeoutOrNull(2_000) { snapshotFlow { busyNow }.first { it } }
-        snapshotFlow { busyNow }.first { !it }
-        pulled = false
-    }
-    return PullRefresh(showing = pulled, start = { pulled = true })
-}
-
 /** Tocco sulla scheda già aperta della barra in basso: le sezioni tornano in cima alla lista. */
 object TabReselect {
     val events = MutableSharedFlow<String>(extraBufferCapacity = 1)
@@ -508,24 +471,17 @@ fun TopLevelBar(
         )
         return
     }
-    // Il nome di dove si torna sta in una riga sua sopra il titolo (accanto alla freccia stringeva il titolo e
-    // tagliava la riga sopra, foto di Antonio 2 dic); col titolo ridotto sparisce e resta la freccia.
-    val backLabel = if (onBack != null) rememberBackLabel() else null
-    val barHeight = (TopBarCollapse.height(fraction) + if (backLabel != null) TopBarCollapse.BACK_LINE_DP * (1f - fraction) else 0f).dp
+    // Da qui in giù solo le pagine senza freccia (quelle con la freccia sono tornate sopra).
+    val barHeight = TopBarCollapse.height(fraction).dp
     val titleScale = TopBarCollapse.titleScale(fraction)
     TopAppBar(
         // Il fondo è quello della pagina, alone compreso, disegnato in coordinate dello schermo: scorrendo sotto il
         // titolo il contenuto sparisce come prima, ma senza una fascia piatta sopra l'alone (1.646).
         modifier = if (transparent) Modifier else Modifier.pageFloor(),
-        navigationIcon = {
-            if (onBack != null) IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel?.let { "Torna a $it" } ?: "Indietro")
-            }
-        },
         title = {
             // Niente pulsanti, ma chi usa TalkBack trova ricerca e impostazioni tra le azioni del titolo.
-            val openSearch = LocalOpenSearch.current.takeIf { onBack == null }
-            val openSettings = LocalOpenSettings.current.takeIf { onBack == null }
+            val openSearch = LocalOpenSearch.current
+            val openSettings = LocalOpenSettings.current
             // Senza rete lo dice la riga sopra il titolo (1.402), e sparisce da sola quando la rete torna.
             val context = androidx.compose.ui.platform.LocalContext.current
             remember { com.platinum20.dashboard.net.Online.init(context) }
@@ -539,19 +495,6 @@ fun TopLevelBar(
                     )
                 },
             ) {
-                if (backLabel != null && fraction < 1f) {
-                    Text(
-                        backLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .collapseHeight { 1f - fraction }
-                            .graphicsLayer { alpha = 1f - fraction }
-                            .clickable(onClick = onBack!!),
-                    )
-                }
                 if (line != null && fraction < 1f) {
                     // Quando cambia ("3 nuove" → "5 nuove") la riga nuova sale e la vecchia svanisce.
                     AnimatedContent(
@@ -1499,3 +1442,20 @@ internal fun exactTime(at: Long, today: java.time.LocalDate, zone: ZoneId = Zone
 
 /** Dopo quanto una lista che carica dice che ci vuole un po'. */
 internal const val SLOW_MS = 3_000L
+
+/**
+ * Il giorno di oggi, che cambia da solo a mezzanotte: tutte le pagine passano al giorno nuovo insieme.
+ * Prima alcune fissavano «oggi» quando si aprivano e dopo mezzanotte segnavano ancora ieri (revisione congrua, bug 5).
+ * Si ricontrolla ogni minuto: col telefono addormentato i tempi d'attesa non contano il sonno.
+ */
+@Composable
+fun rememberToday(): java.time.LocalDate {
+    val day by androidx.compose.runtime.produceState(java.time.LocalDate.now()) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L)
+            val now = java.time.LocalDate.now()
+            if (now != value) value = now
+        }
+    }
+    return day
+}

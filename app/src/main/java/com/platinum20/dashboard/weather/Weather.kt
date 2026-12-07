@@ -234,18 +234,6 @@ object WeatherCodes {
         else -> Kind.CLOUDY
     }
 
-    /** Per widget e notifiche, dove non ci sono le icone di Compose. */
-    fun emoji(code: Int, isDay: Boolean = true): String = when (kind(code)) {
-        Kind.CLEAR -> if (isDay) "☀️" else "🌙"
-        Kind.PARTLY -> if (isDay) "⛅" else "☁️"
-        Kind.CLOUDY -> "☁️"
-        Kind.FOG -> "🌫️"
-        Kind.DRIZZLE -> "🌦️"
-        Kind.RAIN -> "🌧️"
-        Kind.SNOW -> "❄️"
-        Kind.STORM -> "⛈️"
-    }
-
     fun windDirection(degrees: Int): String {
         val names = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
         return names[((degrees % 360 + 360) % 360 + 22) / 45 % 8]

@@ -43,7 +43,6 @@ import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,7 +52,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -244,23 +242,18 @@ fun SimScreen(onBack: () -> Unit, bottomPadding: PaddingValues = PaddingValues()
     }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.sharedItem(SharedKeys.SIM, rounded = true).pageFloor(), topBar = { TopLevelBar(
         title = "SIM",
-        // Quando è stato letto, sotto il titolo (1.357): si rilegge da solo, la frase "Tira giù" non serve più.
-        subtitle = status?.let { "WindTre · letto " + relativeTime(Instant.ofEpochMilli(it.at)) } ?: "WindTre",
+        subtitle = "WindTre",
         onBack = onBack,
     ) }) { inner ->
-        // Si aggiorna tirando giù la pagina, niente tasto (Antonio).
-        PullToRefreshBox(
-            isRefreshing = refreshing,
-            state = rememberHapticPullState(refreshing),
-            onRefresh = {
-                if (!refreshing) scope.launch {
-                    val ok = WindTreLink.refresh(context)
-                    if (!ok && SimStore.expired.value) login = true
-                    else if (!ok) CaptureFeedback.tell(context, "WindTre non ha risposto, riprovo più tardi", Icons.Outlined.SimCard)
-                }
-            },
-            modifier = Modifier.fillMaxSize().padding(top = inner.calculateTopPadding()),
-        ) {
+        // Tirare giù apre Cerca come in ogni pagina (revisione congrua 30 A): si aggiorna dalla riga di stato in cima.
+        val refresh: () -> Unit = {
+            if (!refreshing) scope.launch {
+                val ok = WindTreLink.refresh(context)
+                if (!ok && SimStore.expired.value) login = true
+                else if (!ok) CaptureFeedback.tell(context, "WindTre non ha risposto, riprovo più tardi", Icons.Outlined.SimCard)
+            }
+        }
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(top = inner.calculateTopPadding())) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -270,6 +263,19 @@ fun SimScreen(onBack: () -> Unit, bottomPadding: PaddingValues = PaddingValues()
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val s = status
+            StatusLine(
+                LinkStatus(
+                    LinkStatus.Kind.OK,
+                    when {
+                        refreshing -> "Sto leggendo i dati…"
+                        s == null -> "Ancora nessun dato"
+                        else -> "Letto " + relativeTime(Instant.ofEpochMilli(s.at))
+                    },
+                ),
+                action = "Aggiorna".takeIf { !refreshing },
+                onAction = refresh,
+                start = 4.dp,
+            )
             // Il blocco colorato (1.528, Antonio scelta B): l'anello dei giga rimasti e la risposta "ti bastano?".
             CanvasCard(
                 colors = CardDefaults.cardColors(
