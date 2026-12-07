@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.703.0
+**Un evento nuovo si vede subito**
+- Metti un evento col «+» e compare subito in Agenda e in Home, senza uscire e rientrare
+- Lo stesso per gli eventi cambiati o eliminati, e per quelli che arrivano dal calendario del telefono
+- Anche i widget Oggi e Calendario si aggiornano da soli
+
 ## 1.701.0
 **Eventi che si ripetono: l'ora si cambia anche lì**
 - Tocchi il blocco colorato di un evento che si ripete e in fondo scegli «Solo questa volta» o «Tutte le volte»

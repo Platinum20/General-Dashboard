@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.gestures.scrollBy
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -243,6 +244,9 @@ fun NotesScreen(
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             events = NotesEvents.load(context)
+            // Un evento appena messo col "+" (che non lascia la pagina) o arrivato dal telefono: si vede subito.
+            com.platinum20.dashboard.calendar.CalendarChanges.watch(context)
+            com.platinum20.dashboard.calendar.CalendarChanges.version.drop(1).collect { events = NotesEvents.load(context) }
         }
     }
     // Un turno messo o tolto su Creators Pro: il calendario si ridisegna subito, e con la pagina aperta si rilegge.
