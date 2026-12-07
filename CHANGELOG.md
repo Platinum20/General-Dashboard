@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.734.0
+**Niente più titoli che volano**
+- Toccando una cosa nella card Appunti, nelle News o nell'Agenda la sua pagina si apre e basta: il titolo non si sposta più dalla riga alla pagina
+- Restano solo le card della Home che si allargano nella loro pagina
+
+## 1.733.0
+**Cerca: icone al posto degli orari**
+- Nei risultati di Cerca gli eventi hanno a sinistra l'icona (turno, treno, evento…) e non più l'orario
+- L'orario passa nella riga sotto, con inizio e fine: «lun 7 dicembre · 10:00–11:00»
+
 ## 1.732.0
 **«Oggi» nella vista mese, Agenda più pulita**
 - Nella vista mese dell'Agenda, quando guardi un altro mese compare la pillola «← Oggi» (sei avanti) o «Oggi →» (sei indietro): un tocco e torni al mese di adesso
