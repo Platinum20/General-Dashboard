@@ -63,7 +63,7 @@ class ExampleNotesTest {
     // ---- La guida (2026-11-26, ampliata il 2026-12-02) ----
     private val P = ExampleNotes.GuidePage.entries
     private val g = P.associateWith { 200L + it.ordinal }
-    private val guide = ExampleNotes.guide(g, 1_000_000_000L, "/foto/home.jpg", "/foto/copertina.jpg", "/audio/campanello.wav")
+    private val guide = ExampleNotes.guide(g, 1_000_000_000L, "/foto/home.jpg", "/foto/copertina.jpg", "/audio/campanello.wav", "/file/prova.pdf")
     private fun page(p: ExampleNotes.GuidePage) = guide[p.ordinal]
 
     @Test

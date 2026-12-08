@@ -164,7 +164,14 @@ object ExampleNotes {
      * riempiono la card Da fare. Niente emoji (Antonio, 2026-12-02): nei riquadri i simboli di [NoteSymbols.callouts]. [map] il disegno della
      * Home, [chime] il vocale (vuoti = senza).
      */
-    fun guideTexts(ids: Map<GuidePage, Long>, map: String, chime: String): Map<GuidePage, String> {
+    fun guideTexts(
+        ids: Map<GuidePage, Long>,
+        map: String,
+        chime: String,
+        /** Il PDF di prova della pagina delle note (idea 9); vuoto = senza. */
+        pdf: String = "",
+        today: java.time.LocalDate = java.time.LocalDate.now(),
+    ): Map<GuidePage, String> {
         val hub = buildString {
             appendLine(GuidePage.HUB.title)
             appendLine("Canvas è **una Home sola** con il tasto **+** in basso a destra: niente schede, niente menu. Tutto parte da qui e ci torna.")
@@ -369,7 +376,7 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## La barra sopra la tastiera")
-            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, foto, vocale, disegno, sotto-nota, un'altra nota, una raccolta")
+            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, pulsante, codice, file, Agenda del giorno, foto, vocale, disegno, sotto-nota, un'altra nota, una raccolta")
             appendLine("2. Annulla e rifai")
             appendLine("3. Elenco puntato, numerato e spunte")
             appendLine("4. **Aa** apre la riga dei formati; l'ultimo tasto chiude la tastiera")
@@ -397,6 +404,32 @@ object ExampleNotes {
             }
             appendLine("## Le foto")
             appendLine("Il testo dentro le foto si legge e si cerca. Il fumetto di una foto: Ruota, Metti per prima (diventa la copertina), Copia il testo nella nota.")
+            // Idee Notion, gruppo B (2026-12-08): ogni pezzo nuovo con qualcosa da provare qui.
+            appendLine("## Il pulsante")
+            appendLine(NoteBlocks.buttonLine(NoteBlocks.Button("Allenamento di oggi", listOf("[ ] Panca 3×10", "[ ] Trazioni 3×8", "[ ] Corsa 20 min"))))
+            appendLine("_Prova:_ tocca il tasto qui sopra: sotto arrivano la data di oggi e le righe pronte da spuntare. Tienilo premuto per cambiare cosa scrive, se va sotto il tasto o in fondo, con o senza la data. Si mette dal **+** › Pulsante.")
+            appendLine("## Le tabelle che sanno fare i conti")
+            appendLine("| Film | ☐ Visto | ◷ Quando | ★ Voto |")
+            appendLine("| Interstellar | ✓ |  | ★★★★★ |")
+            appendLine("| Barbie | ✓ |  | ★★★ |")
+            appendLine("| Perfect Days |  |  |  |")
+            appendLine("| Σ conta | conta |  | media |")
+            appendLine("- **Tieni premuto il titolo di una colonna**: Ordina (A → Z, dal più alto, dal più recente), il Tipo (Testo, Spunta, Data, Stelle) e cosa contare In fondo")
+            appendLine("- Le spunte e le stelle si toccano; la stessa stella le toglie")
+            appendLine("- Una data scelta in una colonna Data **va in Agenda** col nome della riga")
+            appendLine("- La riga in fondo conta da sola: righe, fatte, somma, media, massimo, minimo. Un tocco sceglie cosa")
+            appendLine("_Prova:_ metti una data a Perfect Days e le stelle che vuoi, poi ordina per Voto.")
+            appendLine("## Il codice")
+            appendLine(NoteBlocks.codeLine("ping 192.168.1.1\nssh admin@192.168.1.1"))
+            appendLine("Lettere tutte larghe uguali e niente correttore. _Prova:_ **Copia** prende tutto il blocco, un tocco su una riga copia solo quella.")
+            if (pdf.isNotEmpty()) {
+                appendLine("## Un file dentro la nota")
+                appendLine(NoteBlocks.fileLine("Prova di Canvas.pdf", pdf))
+                appendLine("Un PDF o un altro file, dal **+** › File: si apre qui in Canvas e il suo testo si trova con Cerca. _Prova:_ aprilo, poi cerca «girasole».")
+            }
+            appendLine("## L'Agenda di un giorno")
+            appendLine(NoteBlocks.dayLine(today))
+            appendLine("Per i diari e i resoconti: le cose di quel giorno, con l'ora. Un tocco apre l'evento; tienila premuta per cambiare giorno. Dal **+** › Agenda.")
             appendLine("## Altro, in basso")
             appendLine("| Voce | Cosa fa |")
             appendLine("| Ricordamelo | un avviso sulla riga dove sei |")
@@ -647,9 +680,9 @@ object ExampleNotes {
     }
 
     /** La guida come note nuove: l'indice fissato in cima con disegno e copertina, poi le pagine in ordine. */
-    fun guide(ids: Map<GuidePage, Long>, now: Long, map: String, cover: String, chime: String): List<Note> {
+    fun guide(ids: Map<GuidePage, Long>, now: Long, map: String, cover: String, chime: String, pdf: String = ""): List<Note> {
         val minute = 60_000L
-        val texts = guideTexts(ids, map, chime)
+        val texts = guideTexts(ids, map, chime, pdf)
         return GuidePage.entries.mapIndexed { i, p ->
             val hub = p == GuidePage.HUB
             Note(
@@ -727,13 +760,14 @@ object ExampleNotes {
             val found = guideOnPhone(NotesStore.data.value.notes)
             val base = System.nanoTime() + 100
             val ids = GuidePage.entries.associateWith { p -> found[p] ?: (base + p.ordinal) }
-            val texts = guideTexts(ids, map, chime)
+            val pdf = runCatching { samplePdf(File(context.filesDir, "note-files/guida-prova.pdf")) }.getOrDefault("")
+            val texts = guideTexts(ids, map, chime, pdf)
             found.forEach { (p, id) ->
                 NotesStore.editNoteText(id) { texts.getValue(p) }
                 NotesStore.setNoteEmoji(id, p.symbol)
             }
             val cover = if (GuidePage.HUB in found) "" else runCatching { save(guideCover(), File(dir, "guida-copertina.jpg")) }.getOrDefault("")
-            val fresh = guide(ids, System.currentTimeMillis(), map, cover, chime).filter { it.id !in found.values }
+            val fresh = guide(ids, System.currentTimeMillis(), map, cover, chime, pdf).filter { it.id !in found.values }
             if (fresh.isNotEmpty()) NotesStore.addExamples(fresh, emptyList())
             // Le tre voci da aprire (2026-12-08) arrivano chiuse.
             NoteFolds.set(context, ids.getValue(GuidePage.NOTES), FOLDED_TRY.toSet())
@@ -744,6 +778,28 @@ object ExampleNotes {
      * Il vocale della guida: tre note che salgono (do, mi, sol) e l'accordo, poco più di tre secondi. Un WAV fatto a mano
      * (MediaPlayer lo suona come i vocali veri); puro, così il test ne controlla la durata.
      */
+    /** Il PDF di prova della guida (idea 9): una pagina con due righe, la seconda da cercare con Cerca. */
+    private fun samplePdf(out: File): String {
+        out.parentFile?.mkdirs()
+        val doc = android.graphics.pdf.PdfDocument()
+        try {
+            val page = doc.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, 1).create())
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 28f; isFakeBoldText = true }
+            page.canvas.drawText("Prova di Canvas", 60f, 110f, paint)
+            paint.apply { textSize = 18f; isFakeBoldText = false }
+            listOf(
+                "Questo PDF sta dentro una nota e si apre in Canvas.",
+                "Il suo testo si legge come quello delle foto:",
+                "cerca la parola girasole e Cerca trova la nota.",
+            ).forEachIndexed { i, t -> page.canvas.drawText(t, 60f, 170f + i * 32f, paint) }
+            doc.finishPage(page)
+            out.outputStream().use { doc.writeTo(it) }
+        } finally {
+            doc.close()
+        }
+        return out.absolutePath
+    }
+
     fun chimeWav(rate: Int = 22_050): ByteArray {
         val notes = listOf(523.25, 659.25, 783.99)
         val step = (rate * 0.45).toInt()
