@@ -107,9 +107,25 @@ class ExampleNotesTest {
         assertEquals(emptyList<Pair<Long, String>>(), ExampleNotes.symbolSwaps(guide))
     }
 
+    /** Le pagine della guida stanno sotto l'indice e in #guida, non in Appunti (2026-12-08): nessuna riempie la card. */
     @Test
-    fun guidaSoloDaFareNellaCard() {
-        assertEquals(listOf(g.getValue(ExampleNotes.GuidePage.TODO)), NoteLists.rows(guide).map { it.noteId })
+    fun guidaNonRiempieAppunti() {
+        assertEquals(emptyList<Long>(), NoteLists.rows(guide).map { it.noteId })
+        assertEquals(P.drop(1).map { g.getValue(it) }, guide.filter(ExampleNotes::isGuidePage).map { it.id })
+        // Una nota tua con #guida e un altro titolo resta in Appunti.
+        assertTrue(!ExampleNotes.isGuidePage(com.platinum20.dashboard.notes.Note(1L, "La mia guida\n#guida", 1L)))
+        // La pagina vecchia, col titolo di prima, è ancora una pagina della guida.
+        assertTrue(ExampleNotes.isGuidePage(com.platinum20.dashboard.notes.Note(2L, "Le note, tutto quello che sanno fare\n#guida", 1L)))
+    }
+
+    /** La pagina delle note era troppo lunga (2026-12-08): ora quattro, ognuna porta alla successiva. */
+    @Test
+    fun noteDivisaInPagineCorte() {
+        val parts = listOf(ExampleNotes.GuidePage.NOTES, ExampleNotes.GuidePage.NOTE_BLOCKS, ExampleNotes.GuidePage.NOTE_MORE, ExampleNotes.GuidePage.NOTE_LINKS)
+        parts.forEach { assertTrue(it.title, page(it).text.lines().size < 50) }
+        parts.zipWithNext().forEach { (a, b) -> assertTrue(a.title, "nota:${g.getValue(b)}" in NoteFormat.mentionUrls(page(a).text)) }
+        // Le voci da aprire stanno nella pagina dove la guida le chiude.
+        assertTrue(ExampleNotes.FOLDED_TRY.all { "- $it" in page(ExampleNotes.GuidePage.NOTE_LINKS).text })
     }
 
     @Test

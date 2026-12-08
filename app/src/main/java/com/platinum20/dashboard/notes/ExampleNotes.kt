@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v48"
+    private const val GUIDE_V2_KEY = "guide_v49"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -123,7 +123,12 @@ object ExampleNotes {
         HOME("La Home e le sue card", NoteSymbols.HOME),
         AGENDA("Agenda", NoteSymbols.CALENDAR, "Agenda e Da fare"),
         TODO("Appunti e abitudini", NoteSymbols.TODO, "Da fare e abitudini"),
-        NOTES("Le note, tutto quello che sanno fare", NoteSymbols.NOTE, "Le note, tutto quello che sanno fare"),
+        // La pagina delle note era troppo lunga e scattava (Antonio, 2026-12-08): ora sono quattro. La prima prende il
+        // posto di quella vecchia sul telefono.
+        NOTES("Le note: scrivere", NoteSymbols.NOTE, "Le note, tutto quello che sanno fare"),
+        NOTE_BLOCKS("Le note: i blocchi", NoteSymbols.WORK),
+        NOTE_MORE("Le note: Altro e i modelli", NoteSymbols.LIST),
+        NOTE_LINKS("Le note: raccolte e collegamenti", NoteSymbols.IDEA),
         MEDIA("Musica, video, radio e podcast", NoteSymbols.MUSIC, "Musica, video e Cerca"),
         NEWS("News e lettore", NoteSymbols.NEWS),
         SEARCH("Cerca", NoteSymbols.SEARCH),
@@ -153,6 +158,19 @@ object ExampleNotes {
 
     /** La riga che apre una pagina della guida (una sotto-nota). */
     private fun pageLink(ids: Map<GuidePage, Long>, p: GuidePage) = NoteLines.pageLine(p.title, ids.getValue(p))
+
+    /** "Poi: …", in fondo a una pagina delle note: porta alla successiva. Un link, non una sotto-nota. */
+    private fun nextPage(ids: Map<GuidePage, Long>, p: GuidePage) = "Poi: [${p.title}](nota:${ids.getValue(p)})"
+
+    /**
+     * Le pagine della guida tranne l'indice (2026-12-08): stanno sotto la Guida di Canvas e nella pagina #guida, non
+     * in Appunti (erano tante e finivano archiviate a mano). Pura.
+     */
+    fun isGuidePage(n: Note): Boolean {
+        if ("#guida" !in n.text) return false
+        val t = n.plainTitle
+        return GuidePage.entries.any { it != GuidePage.HUB && (t == it.title || t == it.old) } && "guida" in NoteSmart.tags(n.text)
+    }
 
     /** "Torna alla Guida di Canvas", in fondo a ogni pagina. */
     private fun back(ids: Map<GuidePage, Long>) = "Torna alla [Guida di Canvas](nota:${ids.getValue(GuidePage.HUB)})"
@@ -367,7 +385,7 @@ object ExampleNotes {
             [-] Tieni premuto un evento dell'Agenda
             [x] Apri la guida
             ## Un blocco in comune
-            Le righe qui sotto sono le stesse della pagina «Le note»: cambiale qui o là, cambiano tutte e due.
+            Le righe qui sotto sono le stesse della pagina «Le note: raccolte e collegamenti»: cambiale qui o là, cambiano tutte e due.
             ${syncBlock().replace("\n", "\n            ")}
             ${back(ids)}
             #guida
@@ -404,6 +422,13 @@ object ExampleNotes {
             }
             appendLine("## Le foto")
             appendLine("Il testo dentro le foto si legge e si cerca. Il fumetto di una foto: Ruota, Metti per prima (diventa la copertina), Copia il testo nella nota.")
+            appendLine(nextPage(ids, GuidePage.NOTE_BLOCKS))
+            appendLine(back(ids))
+            append("#guida")
+        }
+        val noteBlocks = buildString {
+            appendLine(GuidePage.NOTE_BLOCKS.title)
+            appendLine("I pezzi che si mettono dal **+** della barra: ognuno con qualcosa da provare qui.")
             // Idee Notion, gruppo B (2026-12-08): ogni pezzo nuovo con qualcosa da provare qui.
             appendLine("## Il pulsante")
             appendLine(NoteBlocks.buttonLine(NoteBlocks.Button("Allenamento di oggi", listOf("[ ] Panca 3×10", "[ ] Trazioni 3×8", "[ ] Corsa 20 min"))))
@@ -438,6 +463,13 @@ object ExampleNotes {
             appendLine("**Abitudine**: gli ultimi 30 giorni, la serie e «Fatta oggi». _Prova:_ scegline una qui sopra e tocca Fatta oggi. La stessa card c'è anche nella pagina dell'abitudine.")
             appendLine(AppBlocks.parcelLine())
             appendLine("**Pacco**: lo stato della spedizione in quattro passi. Se sopra c'è una spunta, quando arriva si mette da sola. _Prova:_ tieni premuto un codice di spedizione in una nota › Mostra lo stato qui.")
+            appendLine(nextPage(ids, GuidePage.NOTE_MORE))
+            appendLine(back(ids))
+            append("#guida")
+        }
+        val noteMore = buildString {
+            appendLine(GuidePage.NOTE_MORE.title)
+            appendLine("Quello che c'è in **Altro**, in basso nella nota, e come una nota nasce, si ripete e finisce.")
             appendLine("## Altro, in basso")
             appendLine("| Voce | Cosa fa |")
             appendLine("| Ricordamelo | un avviso sulla riga dove sei |")
@@ -469,6 +501,17 @@ object ExampleNotes {
             appendLine("Prova a scrivere qui: ")
             appendLine("## A che punto sei")
             appendLine("Una nota con delle spunte ha una linea sottile sotto il titolo che si riempie man mano; in alto a destra «2 di 4 fatte». Questa pagina ha due spunte, tutte fatte: la linea è piena.")
+            appendLine("## Note attaccate")
+            appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Note, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
+            appendLine("[x] Una lista con tutte le spunte fatte non finisce in Appunti")
+            appendLine("[x] Una con voci aperte sì, e da lì si spunta senza aprirla")
+            appendLine(nextPage(ids, GuidePage.NOTE_LINKS))
+            appendLine(back(ids))
+            append("#guida")
+        }
+        val noteLinks = buildString {
+            appendLine(GuidePage.NOTE_LINKS.title)
+            appendLine("Le note si legano fra loro: etichette, sotto-note, link a un titolo, blocchi in comune.")
             appendLine("## Le Raccolte")
             appendLine("Le note con la stessa etichetta sono una raccolta. Nella pagina dell'etichetta, in alto a destra, quattro viste: **Lista**, **Bacheca**, **Galleria**, **Tabella**.")
             appendLine("- Bacheca: una colonna per stato (Da fare, In corso, Fatto). Tieni premuta una nota per spostarla o darle una data")
@@ -501,10 +544,6 @@ object ExampleNotes {
             appendLine("## Un blocco in più note")
             appendLine("Il blocco qui sotto è uguale nella pagina [Appunti e abitudini](nota:${ids.getValue(GuidePage.TODO)}): cambialo qui e cambia anche là (le spunte restano di ogni nota). Per farne uno scegli delle righe › **In più note**, poi in un'altra nota scrivi @ e scegli il blocco.")
             appendLine(syncBlock())
-            appendLine("## Note attaccate")
-            appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Note, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
-            appendLine("[x] Una lista con tutte le spunte fatte non finisce in Appunti")
-            appendLine("[x] Una con voci aperte sì, e da lì si spunta senza aprirla")
             appendLine(back(ids))
             append("#guida")
         }
@@ -699,7 +738,8 @@ object ExampleNotes {
         """.trimIndent()
         return mapOf(
             GuidePage.HUB to hub, GuidePage.PLUS to plus, GuidePage.HOME to home, GuidePage.AGENDA to agenda,
-            GuidePage.TODO to todo, GuidePage.NOTES to notes, GuidePage.MEDIA to media, GuidePage.NEWS to news,
+            GuidePage.TODO to todo, GuidePage.NOTES to notes, GuidePage.NOTE_BLOCKS to noteBlocks,
+            GuidePage.NOTE_MORE to noteMore, GuidePage.NOTE_LINKS to noteLinks, GuidePage.MEDIA to media, GuidePage.NEWS to news,
             GuidePage.SEARCH to search, GuidePage.MAIL to mail, GuidePage.ACCOUNTS to accounts, GuidePage.WEATHER to weather,
             GuidePage.WIDGETS to widgets, GuidePage.SETTINGS to settings,
         )
@@ -788,15 +828,18 @@ object ExampleNotes {
             val ids = GuidePage.entries.associateWith { p -> found[p] ?: (base + p.ordinal) }
             val pdf = runCatching { samplePdf(File(context.filesDir, "note-files/guida-prova.pdf")) }.getOrDefault("")
             val texts = guideTexts(ids, map, chime, pdf)
+            val archived = NotesStore.data.value.notes.filter { it.archivedAt != null }.map { it.id }.toSet()
             found.forEach { (p, id) ->
                 NotesStore.editNoteText(id) { texts.getValue(p) }
+                // Le pagine finite nell'archivio tornano fra le note della guida (non in Appunti: [isGuidePage]).
+                if (id in archived) NotesStore.toggleNoteArchive(id)
                 NotesStore.setNoteEmoji(id, p.symbol)
             }
             val cover = if (GuidePage.HUB in found) "" else runCatching { save(guideCover(), File(dir, "guida-copertina.jpg")) }.getOrDefault("")
             val fresh = guide(ids, System.currentTimeMillis(), map, cover, chime, pdf).filter { it.id !in found.values }
             if (fresh.isNotEmpty()) NotesStore.addExamples(fresh, emptyList())
             // Le tre voci da aprire (2026-12-08) arrivano chiuse.
-            NoteFolds.set(context, ids.getValue(GuidePage.NOTES), FOLDED_TRY.toSet())
+            NoteFolds.set(context, ids.getValue(GuidePage.NOTE_LINKS), FOLDED_TRY.toSet())
         }
     }
 

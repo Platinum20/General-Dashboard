@@ -458,7 +458,23 @@ fun TopLevelBar(
         TopAppBar(
             modifier = (if (transparent) Modifier else Modifier.pageFloor()).then(topTap),
             navigationIcon = { BackArrow(onBack) },
-            title = {},
+            // I numeri stanno nel posto del titolo, allineati a destra (2026-12-08): lì hanno solo lo spazio che
+            // avanza fra la freccia e i tasti e si accorciano con «…». Fra le azioni finivano sopra «← Nota» quando
+            // a destra c'era un tasto largo (le quattro viste della pagina di un'etichetta).
+            title = {
+                if (onTitleClick == null && !subtitle.isNullOrBlank()) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(start = 8.dp, end = 8.dp),
+                        )
+                    }
+                }
+            },
             actions = {
                 if (onTitleClick != null) {
                     Row(
@@ -483,15 +499,6 @@ fun TopLevelBar(
                             modifier = Modifier.padding(start = 2.dp).size(22.dp),
                         )
                     }
-                } else if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 220.dp).padding(start = 8.dp, end = 8.dp),
-                    )
                 }
                 actions()
                 Spacer(Modifier.width(8.dp))
