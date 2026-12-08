@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.754.0
+**Le note imparano da Notion: raccolte, blocchi nuovi, cestino**
+- Raccolte: la pagina di un'etichetta si vede come lista, bacheca, galleria o tabella, con uno stato e una data per ogni nota (la data va in Agenda)
+- Dentro una nota: una raccolta, un pulsante che scrive righe pronte, un blocco codice, un file o PDF, gli impegni del giorno
+- Tabelle che si ordinano, con colonne di spunte, date o stelle e una riga in fondo che conta
+- Righe con sotto-voci che si chiudono, un pezzo di testo che diventa sotto-nota, l'indice delle sotto-note in fondo
+- Collegamenti @ a un titolo di un'altra nota, note a margine, un blocco uguale in più note
+- Cestino delle note per 30 giorni, Blocca la nota, una nota che si rifà da sola ogni giorno, settimana o mese
+- Modelli pronti per una nota nuova, Info della nota, simboli scritti da soli (-> diventa →) e la linea di avanzamento delle spunte
+- La Guida di Canvas spiega tutto, con una prova da fare per ogni cosa
+
 ## 1.753.0
 **Uscendo da Creators Pro non perdi più il venduto**
 - Esci da Creators Pro dimentica solo l'accesso: turni e venduto dei mesi scorsi restano
