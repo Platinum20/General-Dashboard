@@ -497,7 +497,7 @@ object Routes {
         return if (args.isEmpty()) SEARCH else SEARCH + "?" + args.joinToString("&")
     }
     const val NOTES = "notes"
-    const val NOTE_EDIT = "notes/edit?id={id}&find={find}"
+    const val NOTE_EDIT = "notes/edit?id={id}&find={find}&at={at}"
     const val MEDIA = "media"
     const val VIDEO = "media/video"
     const val VIDEO_PATTERN = "media/video?uri={uri}"
@@ -553,8 +553,9 @@ object Routes {
     fun login(service: MediaService) = "settings/login/${service.name}"
 
     /** [find] = la parola cercata in Cerca ovunque: la nota si apre su quella riga, con la parola colorata. */
-    fun noteEdit(id: Long?, find: String = "") =
-        "notes/edit?id=${id ?: -1L}" + if (find.isEmpty()) "" else "&find=${android.net.Uri.encode(find)}"
+    fun noteEdit(id: Long?, find: String = "", at: String = "") =
+        "notes/edit?id=${id ?: -1L}" + (if (find.isEmpty()) "" else "&find=${android.net.Uri.encode(find)}") +
+            (if (at.isEmpty()) "" else "&at=${android.net.Uri.encode(at)}")
 
     /** La pagina a schermo intero di un promemoria, una data, un pacco, o un'abitudine. */
     const val NOTE_ITEM = "notes/item/{kind}/{id}"
@@ -1721,6 +1722,8 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
                 arguments = listOf(
                     navArgument("id") { type = NavType.LongType; defaultValue = -1L },
                     navArgument("find") { type = NavType.StringType; defaultValue = "" },
+                    // Il titolo su cui aprirla (link "@" a un titolo, 2026-12-08).
+                    navArgument("at") { type = NavType.StringType; defaultValue = "" },
                 ),
             ) { entry ->
                 // Il titolo della nota vola dalla sua riga (2026-11-24, proposta 5).
@@ -1728,6 +1731,7 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
                 NoteEditorScreen(
                     noteId = entry.arguments?.getLong("id")?.takeIf { it >= 0 },
                     find = entry.arguments?.getString("find").orEmpty(),
+                    at = entry.arguments?.getString("at").orEmpty(),
                     onBack = { navController.popBackStack() },
                 )
                 }

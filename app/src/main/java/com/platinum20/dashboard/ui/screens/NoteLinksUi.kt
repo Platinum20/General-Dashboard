@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -57,7 +58,7 @@ private fun hm(ms: Long) = dayOf(ms).let { "%02d:%02d".format(it.hour, it.minute
 /** Una riga Canvas: icona a sinistra, nome + una riga, valore a destra. Tieni premuto = le stesse scelte. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun LinkRow(icon: ImageVector, title: String, line: String, right: String = "", onOpen: () -> Unit) {
+private fun LinkRow(icon: ImageVector, title: String, line: String, right: String = "", head: String = "Citato in", onOpen: () -> Unit) {
     val haptic = rememberHaptic()
     // La riga Canvas (revisione congrua 8).
     CanvasRow(
@@ -68,14 +69,14 @@ private fun LinkRow(icon: ImageVector, title: String, line: String, right: Strin
         onClick = { haptic(Haptic.TICK); onOpen() },
         onLongClick = {
             haptic(Haptic.LONG_PRESS)
-            ActionBubble.show(BubbleHead("Citato in", title), Slot.open { onOpen() })
+            ActionBubble.show(BubbleHead(head, title), Slot.open { onOpen() })
         },
     )
 }
 
 /** La seconda riga di una nota: la prima riga di testo dopo il titolo, senza segni. */
 private fun Note.secondLine(): String =
-    text.lines().drop(1).map { com.platinum20.dashboard.notes.NoteFormat.plain(it).trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+    text.lines().drop(1).filterNot(com.platinum20.dashboard.notes.SyncBlocks::isMarker).map { com.platinum20.dashboard.notes.NoteFormat.plain(com.platinum20.dashboard.notes.NoteMargins.strip(it)).trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
 
 /**
  * "Citato in": le note che hanno un link "@" verso questa cosa. Non c'è niente se nessuna nota la cita.
@@ -92,6 +93,29 @@ internal fun CitedIn(urls: List<String>, modifier: Modifier = Modifier) {
             LinkRow(Icons.AutoMirrored.Outlined.Notes, n.title.ifEmpty { "Nota" }, NoteSmart.citeLine(n, urls).let { if (it.isEmpty()) n.secondLine() else "“$it”" }) {
                 inApp?.openRoute?.invoke(Routes.noteEdit(n.id))
             }
+        }
+    }
+}
+
+/**
+ * L'indice delle sotto-note (idee da Notion, 2026-12-08): in fondo alla nota, tutte le sue sotto-note con quante cose
+ * aperte ha ognuna (o quando è cambiata). Solo se la nota ne ha.
+ */
+@Composable
+internal fun SubNotesIndex(text: String, modifier: Modifier = Modifier) {
+    val data by NotesStore.data.collectAsStateWithLifecycle()
+    val pages = remember(data, text) {
+        com.platinum20.dashboard.notes.NoteOutline.subPages(text).mapNotNull { id -> data.notes.firstOrNull { it.id == id } }
+    }
+    if (pages.isEmpty()) return
+    val inApp = LocalInAppNav.current
+    CardSection("Sotto-note · ${pages.size}", modifier = modifier) {
+        pages.forEach { n ->
+            LinkRow(
+                Icons.Outlined.Description, n.title.ifEmpty { "Nota" }, n.secondLine(),
+                com.platinum20.dashboard.notes.NoteOutline.state(n.text) ?: relativeTime(Instant.ofEpochMilli(n.updatedAt)),
+                head = "Sotto-nota",
+            ) { inApp?.openRoute?.invoke(Routes.noteEdit(n.id)) }
         }
     }
 }

@@ -162,6 +162,8 @@ import com.platinum20.dashboard.capture.PhotoAttach
 import com.platinum20.dashboard.notes.Checklist
 import com.platinum20.dashboard.notes.NoteFormat
 import com.platinum20.dashboard.notes.NoteLines
+import androidx.compose.material.icons.outlined.UnfoldLess
+import androidx.compose.material.icons.outlined.UnfoldMore
 import com.platinum20.dashboard.notes.NotePhotoFiles
 import com.platinum20.dashboard.notes.NotePhotos
 import com.platinum20.dashboard.notes.NoteText
@@ -180,7 +182,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
+fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: () -> Unit) {
     // Il titolo arriva volando dalla riga toccata (2026-11-24, proposta 5): la lista da cui si è aperta, letta una volta.
     val sharedTitle = remember(noteId) { noteId?.let { SharedRows.note(SharedRows.origin, it) } }
     val context = LocalContext.current
@@ -235,6 +237,16 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
     BackHandler(enabled = finding != null) { finding = null }
     // L'indice dei titoli (1.586): il titolo toccato e un numero che cambia a ogni tocco.
     var reveal by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    // Aperta da un link "@" a un titolo (2026-12-08): quel titolo sale in cima.
+    LaunchedEffect(at) {
+        if (at.isBlank()) return@LaunchedEffect
+        // Il testo deve essere già disegnato: prima non si sa dove sta il titolo.
+        kotlinx.coroutines.delay(400)
+        NoteLines.headings(body.text).firstOrNull { it.second == at }?.let { reveal = it.first to 1 }
+    }
+    // Le parti chiuse (2026-12-08): restano chiuse alla prossima apertura; «Chiudi tutto» / «Apri tutto» da Altro.
+    val foldedStart = remember(noteId) { com.platinum20.dashboard.notes.NoteFolds.get(context, noteId) }
+    var foldAll by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }
     val inApp = LocalInAppNav.current
     // "Ricordamelo" sulla riga e il posto della nota (idee 16 e 11, NoteExtrasUi.kt).
     val extras = rememberNoteExtras()
@@ -242,7 +254,11 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
     // Quando è stata salvata l'ultima volta da qui: la riga in alto dice "Salvata ora" (2026-11-24, proposta 8).
     var savedAt by remember { mutableLongStateOf(0L) }
     var justSaved by remember { mutableStateOf(false) }
+    // L'ultimo testo salvato da qui: se la nota cambia da fuori (un blocco sincronizzato scritto in un'altra nota,
+    // 2026-12-08), tornando qui si ricarica invece di risalvare quello vecchio.
+    var lastSaved by remember { mutableStateOf(noteId?.let { NotesStore.note(it)?.text }) }
     fun save(next: String = NoteText.join(title.text, body.text)) {
+        lastSaved = next
         val before = id?.let { NotesStore.note(it)?.text }
         id = NotesStore.saveNote(id, next) ?: id
         if (before != next) savedAt = System.currentTimeMillis()
@@ -266,7 +282,21 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val watch = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP && !deleted) NotesStore.saveNote(id, NoteText.join(title.text, body.text))?.let { id = it }
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP && !deleted) {
+                val now = NoteText.join(title.text, body.text)
+                NotesStore.saveNote(id, now)?.let { id = it }
+                lastSaved = now
+            }
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START && !deleted) {
+                val stored = id?.let { NotesStore.note(it)?.text }
+                val mine = NoteText.join(title.text, body.text)
+                if (stored != null && stored != lastSaved && stored != mine) {
+                    val (t, b) = NoteText.split(stored)
+                    title = TextFieldValue(t)
+                    body = TextFieldValue(b, TextRange(body.selection.end.coerceAtMost(b.length)))
+                    lastSaved = stored
+                }
+            }
         }
         lifecycle.addObserver(watch)
         onDispose { lifecycle.removeObserver(watch) }
@@ -672,6 +702,14 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                 songs.takeIf { it.isNotEmpty() }?.let { list ->
                     act(BubbleGroup.CREA, Icons.AutoMirrored.Outlined.QueueMusic, "Playlist su Spotify", "con i ${list.size} brani scritti nella nota") { songsToSpotify(list) }
                 },
+                // Le parti che si chiudono (2026-12-08): titoli e voci con sotto-voci, tutte insieme.
+                NoteLines.foldKeys(body.text).takeIf { it.isNotEmpty() }?.let {
+                    choice(
+                        "Parti",
+                        BubbleChip("Chiudi tutto", icon = Icons.Outlined.UnfoldLess) { haptic(Haptic.TICK); foldAll = true to ((foldAll?.second ?: 0) + 1) },
+                        BubbleChip("Apri tutto", icon = Icons.Outlined.UnfoldMore) { haptic(Haptic.TICK); foldAll = false to ((foldAll?.second ?: 0) + 1) },
+                    )
+                },
                 // L'indice dei titoli (proposta 8): era una fila di chip sopra il testo.
                 heads.takeIf { it.size >= 2 }?.let { list ->
                     choice("Vai a un titolo", *list.take(8).map { (at, name) ->
@@ -987,6 +1025,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                     find = finding,
                     findAt = findAt.coerceAtMost((found.size - 1).coerceAtLeast(0)),
                     revealAt = reveal,
+                    foldedStart = foldedStart,
+                    onFolded = { f -> com.platinum20.dashboard.notes.NoteFolds.set(context, id, f) },
+                    foldAll = foldAll,
                     slashExtras = listOf(
                         SlashItem(Icons.Outlined.Image, "Foto", "dove c'è il cursore") { pickInline() },
                         SlashItem(Icons.Outlined.PhotoCamera, "Scatta", "con la fotocamera") { camera.launch(ReceiptReader.photoUri(context)) },
@@ -1011,6 +1052,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                         save(NoteText.join(t0, b0))
                     }
                 }
+                // L'indice delle sotto-note (2026-12-08): in fondo, solo se ce ne sono; scrivendo no.
+                if (!imeOpen) SubNotesIndex(body.text, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
                 // Tocco sotto l'ultima riga (1.586): il cursore va in fondo e, se l'ultima riga è una voce, ne apre una nuova.
                 // Con la tastiera aperta lo spazio è più basso: se no la pagina scorre e titolo e foto escono (1.559).
                 Box(

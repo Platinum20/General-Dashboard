@@ -183,6 +183,13 @@ import com.platinum20.dashboard.Routes
 import com.platinum20.dashboard.notes.NoteFormat
 import com.platinum20.dashboard.notes.NoteLines
 import com.platinum20.dashboard.notes.NotesStore
+import com.platinum20.dashboard.notes.NoteText
+import com.platinum20.dashboard.notes.SyncBlocks
+import com.platinum20.dashboard.notes.NoteMargins
+import com.platinum20.dashboard.notes.NoteOutline
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Description
 
 /**
  * Il testo con le righe (1.555, Antonio scelta A di /mnt/project-files/editor-note-2/): punti, voci da spuntare e
@@ -413,6 +420,11 @@ internal fun RichNoteField(
     lineHandle: Boolean = false,
     /** Nota bloccata (idea Notion 2): solo da leggere, ma link, #etichette, date e codici si toccano lo stesso. */
     tapParts: Boolean = false,
+    /** Le parti chiuse quando la nota si apre (2026-12-08, [com.platinum20.dashboard.notes.NoteFolds]) e chi le ricorda. */
+    foldedStart: Set<String> = emptySet(),
+    onFolded: ((Set<String>) -> Unit)? = null,
+    /** «Chiudi tutto» (true) / «Apri tutto» (false) da Altro; il numero cambia a ogni tocco. */
+    foldAll: Pair<Boolean, Int>? = null,
 ) {
     // Un passo solo per tutte le note (2026-11-30): l'aria fra le righe la fa il carattere invisibile in cima a ogni riga, e con
     // un'altezza di riga fissa (Appunti di eventi e promemoria) non si vedeva: le righe lì erano più strette che nell'editor.
@@ -429,7 +441,15 @@ internal fun RichNoteField(
     // Il tocco dopo la fine di una riga (2026-11-26): dove il campo metterebbe il cursore e dove va davvero.
     var tapEnd by remember { mutableStateOf<TapEnd?>(null) }
     // Le righe che si chiudono (1.588): i titoli chiusi, per testo del titolo; e la tabella che si sta cambiando.
-    var folded by remember { mutableStateOf(setOf<String>()) }
+    var folded by remember { mutableStateOf(foldedStart) }
+    val foldedSaver by rememberUpdatedState(onFolded)
+    LaunchedEffect(folded) { foldedSaver?.invoke(folded) }
+    LaunchedEffect(foldAll) {
+        val (close, _) = foldAll ?: return@LaunchedEffect
+        folded = if (close) NoteLines.foldKeys(current.text) else emptySet()
+    }
+    // La nota a margine che si sta scrivendo (2026-12-08): la riga e il testo di adesso.
+    var marginEdit by remember { mutableStateOf<Pair<Int, String>?>(null) }
     // Le righe nascoste: sotto i titoli chiusi e, dalla 1.590, le spunte di una bacheca (si vedono come schede).
     val folds = remember(value.text, folded) { NoteLines.foldRanges(value.text, folded) + NoteLines.boardRanges(value.text) }
     // Quanto deve essere alta la riga nascosta sotto due colonne, sotto-nota, anteprima, bacheca (1.590): la misura il
@@ -567,7 +587,13 @@ internal fun RichNoteField(
     fun lineBubble(v: TextFieldValue, l: NoteLines.Line) {
         val apply: (TextFieldValue) -> Unit = { change(it, typed = false) }
         val again: (TextFieldValue, Int) -> Unit = { nv, i -> NoteLines.parse(nv.text).getOrNull(i)?.let { lineBubble(nv, it) } }
-        ActionBubble.show(lineHead(l, v.text), *(lineActions(context, l, v, apply, sendToTodo, again) + lineMore?.invoke(v.text, l.end).orEmpty()).toTypedArray())
+        // La nota a margine (2026-12-08): un appunto attaccato alla riga, solo per te.
+        val margin = if (l.isBlock) null else NoteMargins.of(v.text.substring(l.start, l.end)).let { now ->
+            act(BubbleGroup.METTI, Icons.Outlined.EditNote, if (now == null) "A margine" else "Cambia la nota a margine", if (now == null) "un appunto solo per te, non va nel PDF né condiviso" else "\u201c" + now.take(40) + "\u201d") {
+                marginEdit = l.index to now.orEmpty()
+            }
+        }
+        ActionBubble.show(lineHead(l, v.text), *(lineActions(context, l, v, apply, sendToTodo, again) + listOfNotNull(margin) + lineMore?.invoke(v.text, l.end).orEmpty()).toTypedArray())
     }
 
     // Anche con del testo scelto senza tastiera (1.586): la barra Aa deve esserci lo stesso.
@@ -735,6 +761,19 @@ internal fun RichNoteField(
         glides = emptyList()
     }
 
+    // La nota a margine (2026-12-08): si legge e si cambia qui; vuota non cambia niente (si toglie dal suo fumetto).
+    marginEdit?.let { (index, start) ->
+        BoardTextDialog(
+            title = "A margine",
+            start = start,
+            hint = "Solo per te: non va nel PDF né condiviso",
+            onDone = { t ->
+                marginEdit = null
+                change(TextFieldValue(NoteMargins.set(current.text, index, t), current.selection), typed = false)
+            },
+            onDismiss = { marginEdit = null },
+        )
+    }
     tableDate?.let { (blk, r, c) ->
         val cell = runCatching { NoteTable.grid(current.text, blk).getOrNull(r)?.getOrNull(c) }.getOrNull().orEmpty()
         DatePickDialog(NoteTable.cellDate(cell) ?: java.time.LocalDate.now(), onDismiss = { tableDate = null }) { d ->
@@ -1187,6 +1226,8 @@ internal fun RichNoteField(
             // I link si toccano (1.586): un tocco apre la nota collegata con "@" o la pagina; tieni premuto = le scelte.
             if (!readOnly || tapParts) NoteFormat.spans(text).filter { (it.kind == NoteFormat.Kind.LINK || it.kind == NoteFormat.Kind.URL) && folds.none { f -> it.start in f } && !NoteLines.lineAt(text, it.start).isBlock }.forEach { span ->
                 val (url, label) = NoteFormat.linkAt(text, span.start) ?: return@forEach
+                // La nota a margine (2026-12-08): il tocco la apre per leggerla e cambiarla, tieni premuto = Cambia o Togli.
+                val marginLine = if (url.startsWith(NoteMargins.SCHEME)) NoteLines.lineAt(text, span.start).index else null
                 val s0 = shown.toShown(span.start)
                 val e0 = shown.toShown(span.end).coerceAtMost(drawn)
                 if (s0 >= e0) return@forEach
@@ -1207,7 +1248,14 @@ internal fun RichNoteField(
                                 indication = null,
                                 onLongClick = {
                                     haptic(Haptic.LONG_PRESS)
-                                    ActionBubble.show(
+                                    if (marginLine != null) {
+                                        val note = NoteMargins.fromUrl(url)
+                                        ActionBubble.show(
+                                            BubbleHead("A margine", note),
+                                            act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cambia", "solo per te, non va nel PDF né condiviso") { marginEdit = marginLine to note },
+                                            Slot.remove { emit(TextFieldValue(NoteMargins.set(current.text, marginLine, null), current.selection)) },
+                                        )
+                                    } else ActionBubble.show(
                                         BubbleHead("Link", label),
                                         *listOfNotNull(
                                             Slot.open { openNoteLink(inApp, url, label) },
@@ -1222,7 +1270,10 @@ internal fun RichNoteField(
                                         ).toTypedArray(),
                                     )
                                 },
-                            ) { haptic(Haptic.TICK); openNoteLink(inApp, url, label) },
+                            ) {
+                                haptic(Haptic.TICK)
+                                if (marginLine != null) marginEdit = marginLine to NoteMargins.fromUrl(url) else openNoteLink(inApp, url, label)
+                            },
                     )
                 }
             }
@@ -1261,15 +1312,18 @@ internal fun RichNoteField(
                 }
             }
             // Le righe che si chiudono (1.588): accanto a ogni titolo con qualcosa sotto, la freccetta; chiuso dice quante righe.
-            shown.lines.filter { it.kind == NoteLines.Kind.HEADING && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line ->
-                val count = NoteLines.sectionSize(text, line.index)
+            // Dal 2026-12-08 anche ogni voce con delle sotto-voci (idee da Notion): la freccia chiude le voci rientrate sotto.
+            shown.lines.filter { (it.kind == NoteLines.Kind.HEADING || it.isList) && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line ->
+                val heading = line.kind == NoteLines.Kind.HEADING
+                val count = if (heading) NoteLines.sectionSize(text, line.index) else NoteLines.childCount(text, line.index)
                 if (count == 0) return@forEach
                 val name = NoteLines.plainLine(text.substring(line.start, line.end))
                 val closed = name in folded
                 val row = l.getLineForOffset(shown.toShown(line.end).coerceAtMost(drawn))
                 // A metà delle lettere del titolo (2026-11-30), non della riga: sopra c'è l'aria e la freccia restava alta.
                 val h = 32.dp
-                val center = l.getLineBaseline(row) - with(density) { 19.sp.toPx() } * 0.36f
+                val fontPx = with(density) { if (heading) 19.sp.toPx() else if (textStyle.fontSize.isSp) textStyle.fontSize.toPx() else 16.sp.toPx() }
+                val center = l.getLineBaseline(row) - fontPx * 0.36f
                 val top = (center - with(density) { h.toPx() } / 2f).coerceAtLeast(l.getLineTop(row))
                 androidx.compose.runtime.key("f${line.index}") {
                   // In fondo alla riga, a destra (Antonio 2026-11-30): attaccata al titolo sembrava a metà.
@@ -1296,6 +1350,23 @@ internal fun RichNoteField(
                   }
                 }
             }
+            // Il blocco sincronizzato (2026-12-08): una linea sottile a sinistra, dal segno in cima a quello in fondo.
+            SyncBlocks.blocks(text).forEach { b ->
+                val first = shown.lines.getOrNull(b.start) ?: return@forEach
+                val last = shown.lines.getOrNull(b.end) ?: return@forEach
+                if (hiddenLine(first) || shown.toShown(last.end) > drawn) return@forEach
+                val top = l.getLineTop(l.getLineForOffset(shown.toShown(first.start)))
+                val bottom = l.getLineBottom(l.getLineForOffset(shown.toShown(last.start)))
+                androidx.compose.runtime.key("sync${b.id}") {
+                    Box(
+                        Modifier
+                            .offset { IntOffset(-10.dp.roundToPx(), top.toInt()) }
+                            .size(2.dp, with(density) { (bottom - top).coerceAtLeast(1f).toDp() })
+                            .clip(RoundedCornerShape(1.dp))
+                            .background(colors.primary.copy(alpha = 0.45f)),
+                    )
+                }
+            }
             // ---- 1.590: due colonne, sotto-note, anteprime dei link, bacheca ----
             fun replaceLine(index: Int, with: String?) {
                 val now = current.text
@@ -1311,7 +1382,7 @@ internal fun RichNoteField(
             }
             val newBlocks = setOf(
                 NoteLines.Kind.COLUMNS, NoteLines.Kind.PAGE, NoteLines.Kind.BOOKMARK, NoteLines.Kind.BOARD, NoteLines.Kind.IMAGE, NoteLines.Kind.RACCOLTA,
-                NoteLines.Kind.BUTTON, NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY,
+                NoteLines.Kind.BUTTON, NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY, NoteLines.Kind.SYNC,
             )
             shown.lines.filter { it.kind in newBlocks && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line ->
                 val raw = text.substring(line.start, line.end)
@@ -1453,6 +1524,29 @@ internal fun RichNoteField(
                                 )
                             }
                             NoteImageBlock(path, place, onTap = { if (!readOnly) photoActions() }, onLongPress = if (readOnly) null else ({ photoActions() }))
+                        }
+                        // Il blocco sincronizzato (2026-12-08): la riga piccola in cima dice in quante note sta.
+                        NoteLines.Kind.SYNC -> {
+                            val bid = SyncBlocks.idOf(raw) ?: 0L
+                            val shared = remember(notesData, bid) { SyncBlocks.count(notesData.notes.map { it.text }, bid) }
+                            SyncMark(
+                                start = SyncBlocks.isStart(raw), shared = shared, modifier = place,
+                                onLongPress = if (readOnly) null else ({
+                                    haptic(Haptic.LONG_PRESS)
+                                    val title = SyncBlocks.title(SyncBlocks.contents(current.text)[bid].orEmpty())
+                                    ActionBubble.show(
+                                        BubbleHead("Blocco sincronizzato", title),
+                                        act(BubbleGroup.CAMBIA, Icons.Outlined.LinkOff, "Scollega da questa nota", "le righe restano, non cambiano più con le altre") {
+                                            change(TextFieldValue(SyncBlocks.unwrap(current.text, bid), current.selection), typed = false)
+                                        },
+                                        Slot.remove {
+                                            undoable("Blocco tolto da questa nota") {
+                                                change(TextFieldValue(SyncBlocks.remove(current.text, bid), TextRange(line.start.coerceAtMost(current.text.length))), typed = false)
+                                            }
+                                        },
+                                    )
+                                }),
+                            )
                         }
                         // Idee Notion, gruppo B (2026-12-08).
                         NoteLines.Kind.BUTTON -> {
@@ -1841,12 +1935,14 @@ internal fun RichNoteField(
 
 /** Apre un link della nota: "nota:ID" = l'altra nota, "app:" = una pagina di Canvas, "audio:" = lo suona, il resto dentro Canvas. */
 internal fun openNoteLink(inApp: InAppNav?, url: String, label: String) {
-    val id = url.removePrefix(NoteFormat.NOTE_LINK).toLongOrNull()
+    val target = NoteFormat.noteTarget(url)
     when {
-        url.startsWith(NoteFormat.NOTE_LINK) && id != null -> inApp?.openRoute?.invoke(Routes.noteEdit(id))
+        target != null -> inApp?.openRoute?.invoke(Routes.noteEdit(target.first, at = target.second.orEmpty()))
         url.startsWith(NoteFormat.APP_LINK) ->
             inApp?.openRoute?.invoke(url.removePrefix(NoteFormat.APP_LINK).replace("%20", " ").replace("%28", "(").replace("%29", ")"))
         url.startsWith(NoteAudio.SCHEME) -> NoteAudio.toggle(url.removePrefix(NoteAudio.SCHEME))
+        // Nota a margine e segni dei blocchi (2026-12-08): li apre l'editor, mai il web.
+        url.startsWith(NoteMargins.SCHEME) || url.startsWith(SyncBlocks.SCHEME) -> Unit
         url.startsWith(com.platinum20.dashboard.notes.NoteSeek.SCHEME) -> com.platinum20.dashboard.notes.NoteSeek.open(url)
         else -> inApp?.openWeb?.invoke(url, label)
     }
@@ -1952,6 +2048,17 @@ internal fun mentionTargets(
     val out = mutableListOf<MentionTarget>()
     data.notes.filter { hit(it.plainTitle) }.sortedByDescending { it.updatedAt }.take(5)
         .forEach { out += MentionTarget(Icons.AutoMirrored.Outlined.Notes, it.title, NoteFormat.NOTE_LINK + it.id) }
+    // Un titolo di un'altra nota (2026-12-08): "Viaggio a Lisbona › Da mangiare" apre la nota proprio lì. Quelli della
+    // nota cercata per nome e quelli che hanno la parola cercata.
+    if (query.isNotEmpty()) data.notes.sortedByDescending { it.updatedAt }.flatMap { n ->
+        val byName = hit(n.plainTitle)
+        NoteLines.headings(NoteText.split(n.text).second).filter { (_, h) -> byName || hit(h) }.map { (_, h) -> n to h }
+    }.take(4).forEach { (n, h) ->
+        out += MentionTarget(Icons.Outlined.Title, "${n.plainTitle} › $h", NoteFormat.headingUrl(n.id, h))
+    }
+    // Un blocco sincronizzato (2026-12-08): scelto con "@", le sue righe arrivano qui e restano uguali nelle due note.
+    SyncBlocks.all(data.notes.map { it.text }).filter { (_, lines) -> query.isEmpty() || hit(SyncBlocks.title(lines)) }.entries.take(3)
+        .forEach { (id, lines) -> out += MentionTarget(Icons.Outlined.Sync, "Blocco · " + SyncBlocks.title(lines), SyncBlocks.SCHEME + id) }
     // Eventi: uno per evento (le ripetizioni no), prima i più vicini a oggi.
     events.filter { hit(it.title) }.sortedBy { kotlin.math.abs(it.begin - now) }.distinctBy { it.eventId }.take(4)
         .forEach { out += MentionTarget(Icons.Outlined.Event, it.title, NoteFormat.APP_LINK + Routes.calendarEvent(it.eventId, it.begin, it.end)) }
@@ -2008,7 +2115,7 @@ internal class MentionMark(val icon: ImageVector, val emoji: String? = null)
 /** L'icona di un link "@" dal suo indirizzo (1.596): nota, promemoria o data, cosa da fare, abitudine, pacco, documento, sezione. */
 internal fun mentionMark(url: String, data: com.platinum20.dashboard.notes.NotesData): MentionMark {
     if (url.startsWith(NoteFormat.NOTE_LINK)) {
-        val id = url.removePrefix(NoteFormat.NOTE_LINK).toLongOrNull()
+        val id = NoteFormat.noteTarget(url)?.first
         return MentionMark(Icons.AutoMirrored.Outlined.Notes, data.notes.firstOrNull { it.id == id }?.emoji)
     }
     val route = url.removePrefix(NoteFormat.APP_LINK)
@@ -2400,7 +2507,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
     val inApp = LocalInAppNav.current
     val cursor = v.selection.end.coerceIn(0, v.text.length)
     val mention = if (selecting) null else mentionQuery(v.text, cursor)
-    val linkHere = if (selecting) null else NoteFormat.linkAt(v.text, cursor)
+    val linkHere = if (selecting) null else NoteFormat.linkAt(v.text, cursor)?.takeUnless { it.first.startsWith(NoteMargins.SCHEME) }
     fun openLink(url: String, label: String) {
         haptic(Haptic.TICK)
         openNoteLink(inApp, url, label)
@@ -2448,6 +2555,28 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
         )
     }
     val showFormats = selecting || formats
+    // Il pezzo scelto (2026-12-08): solo nell'editor della nota (che ha il suo +) e con qualcosa di scritto.
+    val piece = selecting && target.add != null && v.text.substring(v.selection.min, v.selection.max).isNotBlank()
+    val pieceHasSync = piece && v.text.substring(v.selection.min, v.selection.max).contains(SyncBlocks.SCHEME)
+    fun toSubNote() {
+        haptic(Haptic.CONFIRM)
+        val now = target.value()
+        val cut = NoteOutline.cut(now.text, now.selection.min, now.selection.max) ?: return
+        val id = NotesStore.saveNote(null, NoteOutline.noteText(cut)) ?: return
+        val e = NoteOutline.replace(now.text, cut, id)
+        target.set(TextFieldValue(e.text, TextRange(e.start)))
+        CaptureFeedback.tell(context, "Sotto-nota: " + cut.title.take(30), Icons.Outlined.Description, "Annulla") {
+            NotesStore.deleteNote(id)
+            target.set(now)
+        }
+    }
+    fun toSync() {
+        haptic(Haptic.CONFIRM)
+        val now = target.value()
+        val e = SyncBlocks.wrap(now.text, now.selection.min, now.selection.max, System.currentTimeMillis())
+        target.set(TextFieldValue(e.text, TextRange(e.start.coerceIn(0, e.text.length))))
+        CaptureFeedback.tell(context, "In un'altra nota scrivi @ e scegli il blocco", Icons.Outlined.Sync)
+    }
     // Quello che galleggia sopra la barra (2026-11-24, proposte 2 e 3): la barra resta sempre uguale, sopra compaiono
     // i formati (Aa o testo scelto), i risultati di "@" e il tasto della data o del link della riga.
     // Con un fumetto aperto (Colore, Trasforma in…) la fila sparisce: il Popup sta sopra a tutto e lo copriva.
@@ -2500,6 +2629,15 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                                         haptic(Haptic.TICK)
                                         val now = target.value()
                                         val m = mentionQuery(now.text, now.selection.end) ?: return@BarLabel
+                                        val bid = h.url.takeIf { it.startsWith(SyncBlocks.SCHEME) }?.removePrefix(SyncBlocks.SCHEME)?.toLongOrNull()
+                                        if (bid != null) {
+                                            // Un blocco sincronizzato (2026-12-08): via "@nome", sotto arrivano le sue righe fra i due segni.
+                                            val lines = SyncBlocks.all(data.notes.map { it.text })[bid].orEmpty()
+                                            val bare = now.text.removeRange(m.first, now.selection.end)
+                                            val e = SyncBlocks.insert(bare, m.first, bid, lines)
+                                            target.set(TextFieldValue(e.text, TextRange(e.start.coerceIn(0, e.text.length))))
+                                            return@BarLabel
+                                        }
                                         val e = NoteFormat.mentionLink(now.text, m.first, now.selection.end, h.title, h.url)
                                         target.set(TextFieldValue(e.text, TextRange(e.start)))
                                     }
@@ -2533,6 +2671,13 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                             BarSeparator()
                             BarIcon(Icons.Outlined.FormatQuote, "Citazione", on = line.kind == NoteLines.Kind.QUOTE, side = fside) { kind(NoteLines.Kind.QUOTE) }
                             BarIcon(Icons.Outlined.Lightbulb, "Riquadro con emoji", on = line.kind == NoteLines.Kind.CALLOUT, side = fside) { kind(NoteLines.Kind.CALLOUT) }
+                        }
+                    }
+                    // Un pezzo scelto nella nota (2026-12-08, idee da Notion): diventa una sotto-nota, o un blocco che sta in più note.
+                    if (mention == null && piece) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
+                            FloatChip(Icons.Outlined.Description, "Sotto-nota") { toSubNote() }
+                            if (!pieceHasSync) FloatChip(Icons.Outlined.Sync, "In più note") { toSync() }
                         }
                     }
                     // Una data scritta nella riga (1.588) o il cursore su un link: una chip a destra, sopra la barra.

@@ -688,7 +688,13 @@ object NotesStore {
             val now = System.currentTimeMillis()
             // Tutto il resto della nota resta com'era (2026-11-26): scrivere in una nota archiviata la tirava fuori dall'archivio.
             val note = existing?.copy(text = text, updatedAt = now) ?: Note(noteId, text, now, createdAt = now)
-            d.copy(notes = listOf(note) + d.notes.filter { it.id != noteId })
+            // Un blocco sincronizzato (2026-12-08): le sue righe vanno uguali nelle altre note che lo hanno (spunte escluse).
+            val shared = SyncBlocks.ids(text)
+            val others = d.notes.filter { it.id != noteId }.map { o ->
+                if (shared.isEmpty() || SyncBlocks.ids(o.text).none { it in shared }) o
+                else SyncBlocks.spread(text, o.text).let { t -> if (t == o.text) o else o.copy(text = t) }
+            }
+            d.copy(notes = listOf(note) + others)
         }
         return noteId
     }
