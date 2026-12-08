@@ -326,7 +326,11 @@ class MainActivity : ComponentActivity() {
         val handler = android.os.Handler(android.os.HandlerThread("CanvasDiagFrames").apply { start() }.looper)
         lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
-                androidx.lifecycle.Lifecycle.Event.ON_START -> com.platinum20.dashboard.diag.DiagLog.setForeground(true)
+                androidx.lifecycle.Lifecycle.Event.ON_START -> {
+                    com.platinum20.dashboard.diag.DiagLog.setForeground(true)
+                    // Un giorno nuovo con l'app aperta: Cestino e note che si rifanno da sole (idee Notion 1 e 3).
+                    runCatching { com.platinum20.dashboard.notes.NotesStore.init(this); com.platinum20.dashboard.notes.NotesStore.daily() }
+                }
                 androidx.lifecycle.Lifecycle.Event.ON_STOP -> com.platinum20.dashboard.diag.DiagLog.setForeground(false)
                 // Solo col registro acceso: altrimenti ogni fotogramma sveglierebbe un thread per niente.
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME ->
@@ -454,6 +458,8 @@ object Routes {
     /** L'archivio di Per dopo (1.493): le cose fatte, si apre toccando la card. */
     const val LATER_ARCHIVE = "home/later/archive"
     const val JOTTINGS_ARCHIVE = "home/jottings/archive"
+    /** Il Cestino delle note (idea Notion 1): dalla riga in fondo alla pagina Appunti. */
+    const val NOTE_TRASH = "home/jottings/trash"
     /** Un documento fotografato con la graffetta (dalla card Documenti della Home). */
     const val DOCUMENT = "home/document/{id}"
     /** Il portafoglio dei documenti (2026-12-07): dal titolo della card Documenti. */
@@ -479,7 +485,7 @@ object Routes {
 
     private val BAR_PAGES = setOf(
         HOME, NEWS, MEDIA, NOTES,
-        LATER_ARCHIVE, JOTTINGS_ARCHIVE, WEATHER, SIM, TAG, PERSON, DOCUMENTS,
+        LATER_ARCHIVE, JOTTINGS_ARCHIVE, NOTE_TRASH, WEATHER, SIM, TAG, PERSON, DOCUMENTS,
         RADIO, PODCAST, SPOTIFY_ITEM, YOUTUBE_CHANNEL, YOUTUBE_PLAYLIST, YOUTUBE_FEED,
         MEDIA_MIX, MEDIA_NEWS, SAVED_MEDIA, MUSIC_ALL, MUSIC_DISCOVER, LIKED_TRACKS,
     )
@@ -1764,6 +1770,11 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
             composable(Routes.JOTTINGS_ARCHIVE) {
                 CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
                 com.platinum20.dashboard.ui.screens.LaterArchiveScreen(onBack = { navController.popBackStack() })
+                }
+            }
+            composable(Routes.NOTE_TRASH) {
+                CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
+                com.platinum20.dashboard.ui.screens.NoteTrashScreen(onBack = { navController.popBackStack() })
                 }
             }
             composable(Routes.SIM) {

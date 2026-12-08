@@ -408,6 +408,8 @@ internal fun RichNoteField(
     onPhotoToTop: ((String) -> Unit)? = null,
     /** La maniglia ⋮⋮ a sinistra della riga del cursore (2026-11-24, proposta 5): serve il margine a sinistra del campo. */
     lineHandle: Boolean = false,
+    /** Nota bloccata (idea Notion 2): solo da leggere, ma link, #etichette, date e codici si toccano lo stesso. */
+    tapParts: Boolean = false,
 ) {
     // Un passo solo per tutte le note (2026-11-30): l'aria fra le righe la fa il carattere invisibile in cima a ogni riga, e con
     // un'altezza di riga fissa (Appunti di eventi e promemoria) non si vedeva: le righe lì erano più strette che nell'editor.
@@ -1139,7 +1141,7 @@ internal fun RichNoteField(
                 }
             } }
             // I link si toccano (1.586): un tocco apre la nota collegata con "@" o la pagina; tieni premuto = le scelte.
-            if (!readOnly) NoteFormat.spans(text).filter { (it.kind == NoteFormat.Kind.LINK || it.kind == NoteFormat.Kind.URL) && folds.none { f -> it.start in f } && !NoteLines.lineAt(text, it.start).isBlock }.forEach { span ->
+            if (!readOnly || tapParts) NoteFormat.spans(text).filter { (it.kind == NoteFormat.Kind.LINK || it.kind == NoteFormat.Kind.URL) && folds.none { f -> it.start in f } && !NoteLines.lineAt(text, it.start).isBlock }.forEach { span ->
                 val (url, label) = NoteFormat.linkAt(text, span.start) ?: return@forEach
                 val s0 = shown.toShown(span.start)
                 val e0 = shown.toShown(span.end).coerceAtMost(drawn)
@@ -1163,15 +1165,17 @@ internal fun RichNoteField(
                                     haptic(Haptic.LONG_PRESS)
                                     ActionBubble.show(
                                         BubbleHead("Link", label),
-                                        Slot.open { openNoteLink(inApp, url, label) },
-                                        act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Modifica il testo", "il cursore va sul link") {
-                                            emit(TextFieldValue(current.text, TextRange(span.end)))
-                                            focusRequester?.requestFocus()
-                                        },
-                                        BubbleAction(Icons.Outlined.LinkOff, "Togli", danger = true, slot = BubbleSlot.AWAY) {
-                                            val e = NoteFormat.link(current.text, span.start, span.start, null)
-                                            emit(TextFieldValue(e.text, TextRange(e.end)))
-                                        },
+                                        *listOfNotNull(
+                                            Slot.open { openNoteLink(inApp, url, label) },
+                                            if (readOnly) null else act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Modifica il testo", "il cursore va sul link") {
+                                                emit(TextFieldValue(current.text, TextRange(span.end)))
+                                                focusRequester?.requestFocus()
+                                            },
+                                            if (readOnly) null else BubbleAction(Icons.Outlined.LinkOff, "Togli", danger = true, slot = BubbleSlot.AWAY) {
+                                                val e = NoteFormat.link(current.text, span.start, span.start, null)
+                                                emit(TextFieldValue(e.text, TextRange(e.end)))
+                                            },
+                                        ).toTypedArray(),
                                     )
                                 },
                             ) { haptic(Haptic.TICK); openNoteLink(inApp, url, label) },
@@ -1180,7 +1184,7 @@ internal fun RichNoteField(
             }
             // Le parti intelligenti si toccano (2026-11-23): etichetta = la sua pagina, data = in calendario, codice = copiato,
             // codice di spedizione = segui il pacco. Tieni premuto = le stesse scelte nel fumetto.
-            if (!readOnly) smart.filter { sm -> folds.none { f -> sm.range.first in f } && !NoteLines.lineAt(text, sm.range.first).isBlock }.forEach { sm ->
+            if (!readOnly || tapParts) smart.filter { sm -> folds.none { f -> sm.range.first in f } && !NoteLines.lineAt(text, sm.range.first).isBlock }.forEach { sm ->
                 val s0 = shown.toShown(sm.range.first)
                 val e0 = shown.toShown(sm.range.last + 1).coerceAtMost(drawn)
                 if (s0 >= e0) return@forEach

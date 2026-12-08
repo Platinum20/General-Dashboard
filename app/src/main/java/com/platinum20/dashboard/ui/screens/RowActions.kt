@@ -232,6 +232,8 @@ internal fun showNoteBubble(context: android.content.Context, n: Note, openRoute
                 NotesStore.toggleNoteArchive(n.id)
                 undo("Archiviata", Icons.Outlined.Archive) { NotesStore.toggleNoteArchive(n.id) }
             } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti negli appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n.id) },
+            // Blocca / Sblocca (idea Notion 2), come nell'Altro della nota.
+            noteLockAction(context, n),
             noteEmojiDots(n.id, n.emoji),
             // Il colore della nota nell'Agenda (Antonio 2026-12-07: "qualunque cosa in agenda"): le note non hanno il
             // pallino nella pagina (si aprono nell'editor), quindi qui, gli stessi 11 colori su una fila.
@@ -246,8 +248,8 @@ internal fun showNoteBubble(context: android.content.Context, n: Note, openRoute
             Slot.pin(n.pinned) { NotesStore.togglePin(n.id) },
             noteShare(context, n),
             Slot.delete(also = DetailMarks.alsoLine(n.photos.size, DetailMarks.audioCount(n.text))) {
-                NotesStore.deleteNote(n.id)
-                undo("Nota eliminata", Icons.Outlined.Delete) { NotesStore.restoreNote(n) }
+                NotesStore.trashNote(n.id)
+                undo("Nota nel Cestino", Icons.Outlined.Delete) { NotesStore.restoreNote(n) }
             },
         ).toTypedArray(),
     )

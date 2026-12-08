@@ -27,6 +27,8 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         com.platinum20.dashboard.diag.DiagLog.work(applicationContext, "RefreshWorker")
         DiskCache.init(applicationContext)
         runCatching { NotesStore.init(applicationContext) }
+        // Il Cestino che si svuota e le note che si rifanno da sole (idee Notion 1 e 3), anche con l'app chiusa.
+        runCatching { NotesStore.daily() }
         val weather = runCatching { WeatherStore.fetch(applicationContext, freshLocation = false) }
         // Le notizie con l'app chiusa servono solo al widget News (1.532, Antonio): senza widget si leggono all'apertura.
         val news = runCatching {

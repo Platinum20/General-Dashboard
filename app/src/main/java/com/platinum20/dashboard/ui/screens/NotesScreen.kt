@@ -224,7 +224,7 @@ fun NotesScreen(
 
     // Una nota eliminata dal suo editor: l'"Annulla" compare qui, appena si torna alla lista.
     LaunchedEffect(Unit) {
-        DeletedNote.take()?.let { note -> offerUndo("Nota eliminata") { NotesStore.restoreNote(note) } }
+        DeletedNote.take()?.let { note -> offerUndo("Nota nel Cestino") { NotesStore.restoreNote(note) } }
     }
 
     val endOfDay = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
