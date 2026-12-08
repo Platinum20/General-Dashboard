@@ -62,6 +62,7 @@ object NotesSearch {
         when (NoteLines.kindOf(line).first) {
             NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.DIVIDER, NoteLines.Kind.RACCOLTA, NoteLines.Kind.BUTTON, NoteLines.Kind.SYNC -> null
             NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY -> NoteBlocks.readable(line)
+            NoteLines.Kind.APP -> AppBlocks.readable(line)
             NoteLines.Kind.TABLE -> line.split('|').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" · ")
             else -> NoteLines.plainLine(line)
         }?.takeIf { it.isNotBlank() }

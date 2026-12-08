@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Info
@@ -304,6 +305,22 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         }
         // Ordine di ogni scheda (revisione congrua 34): Quando › Dettagli › Appunti › Citato in.
         // Gli appunti fissi dell'abitudine (idea 24, 2026-11-23): la scheda della palestra sotto mano quando la spunti.
+        // Gli ultimi 30 giorni, la stessa card del blocco nelle note (Antonio 2026-12-08: «anche dentro l'abitudine»).
+        if (kind == ItemKind.HABIT) data.habits.firstOrNull { it.id == id }?.let { h ->
+            val today = rememberToday()
+            fun toggle() { haptic(Haptic.TICK); NotesStore.toggleHabit(id, today) }
+            HabitDaysCard(
+                habit = h, today = today, modifier = Modifier.fillMaxWidth(), head = "Ultimi 30 giorni",
+                onToggleToday = { toggle() }, onOpen = null,
+                onLongPress = {
+                    haptic(Haptic.LONG_PRESS)
+                    ActionBubble.show(
+                        BubbleHead("Abitudine", h.title),
+                        act(BubbleGroup.SEGNA, Icons.Outlined.Check, if (h.isDone(today)) "Togli «Fatta oggi»" else "Fatta oggi", "il quadratino di oggi") { toggle() },
+                    )
+                },
+            )
+        }
         if (kind == ItemKind.HABIT) AttachedNotesBlock(com.platinum20.dashboard.notes.AttachedNotes.habit(id), detail.title)
         if (kind == ItemKind.TASK) data.tasks.firstOrNull { it.id == id }?.let { t ->
             AppuntiCard("task-$id-notes", t.notes, "Note", detail.title, onCommit = { NotesStore.setTaskNotes(id, it) })

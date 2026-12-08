@@ -1,10 +1,18 @@
 # Changelog
 
-## 1.755.0
+## 1.756.0
 **Le note lunghe non vanno più a scatti**
 - La freccetta delle sotto-voci è un triangolino a sinistra, come nel disegno: ▾ aperta, ▸ chiusa
 - Le note lunghe, come la Guida, non vanno più a scatti mentre scrivi e scorri
 - Gli impegni del giorno dentro una nota si leggono senza fermare il resto
+
+## 1.755.0
+**Pezzi dell'app dentro le note**
+- Nel + della nota c'è una riga nuova, «Dall'app», con tre blocchi che si aggiornano da soli
+- Pacco: lo stato della spedizione in quattro passi. Quando arriva, la spunta subito sopra si mette da sola. Puoi anche tenere premuto un codice di spedizione nella nota › «Mostra lo stato qui»
+- Abitudine: gli ultimi 30 giorni a quadratini, la serie e «Fatta oggi» da toccare senza uscire dalla nota. La stessa card ora c'è anche nella pagina dell'abitudine
+- Quanto manca: il numero grande dei giorni che mancano a una data, in arancio gli ultimi tre. Puoi anche tenere premuta una data scritta nella nota › «Conta i giorni»
+- Nella Guida di Canvas ci sono tutti e tre, da provare
 
 ## 1.754.0
 **Le note imparano da Notion: raccolte, blocchi nuovi, cestino**

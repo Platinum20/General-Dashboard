@@ -141,6 +141,7 @@ import com.platinum20.dashboard.docs.DocumentsStore
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.LocalShipping
+import androidx.compose.material.icons.outlined.HourglassBottom
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Tag
@@ -478,6 +479,8 @@ internal fun RichNoteField(
     val tableDateDone = remember { mutableMapOf<Int, (Int, Int, java.time.LocalDate) -> Unit>() }
     // Il pulsante (idea 4) da cambiare: la sua riga; il codice (idea 8) da scrivere: la sua riga.
     var buttonDialog by remember { mutableStateOf<Int?>(null) }
+    // Quanto manca (2026-12-08): la riga del blocco di cui si sceglie il giorno.
+    var countDialog by remember { mutableStateOf<Int?>(null) }
     var wantCode by remember { mutableStateOf<Int?>(null) }
     var openFile by remember { mutableStateOf<Pair<String, String>?>(null) }
     val notesData by NotesStore.data.collectAsStateWithLifecycle()
@@ -799,6 +802,22 @@ internal fun RichNoteField(
             onDismiss = { buttonDialog = null },
         )
     }
+    countDialog?.let { index ->
+        val raw = NoteLines.parse(current.text).getOrNull(index)?.let { current.text.substring(it.start, it.end) }.orEmpty()
+        val at = com.platinum20.dashboard.notes.AppBlocks.target(raw)
+        val zone = java.time.ZoneId.systemDefault()
+        fun put(line: String) {
+            countDialog = null
+            val l = NoteLines.parse(current.text).getOrNull(index)?.takeIf { it.kind == NoteLines.Kind.APP } ?: return
+            val t = current.text.substring(0, l.start) + line + current.text.substring(l.end)
+            change(TextFieldValue(t, current.selection.let { TextRange(it.start.coerceAtMost(t.length), it.end.coerceAtMost(t.length)) }), typed = false)
+        }
+        DateTimePickDialog(
+            initial = (at ?: java.time.LocalDate.now().plusDays(7).atTime(9, 0)).atZone(zone).toInstant().toEpochMilli(),
+            onDismiss = { countDialog = null },
+            onAllDay = { d -> put(com.platinum20.dashboard.notes.AppBlocks.countLine(d)) },
+        ) { ms -> put(com.platinum20.dashboard.notes.AppBlocks.countLine(java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDateTime())) }
+    }
     openFile?.let { (path, name) -> NoteFileViewer(path, name) { openFile = null } }
     boardDialog?.let { (board, item, start) ->
         BoardTextDialog(
@@ -822,6 +841,9 @@ internal fun RichNoteField(
         when (NoteLines.parse(current.text).getOrNull(at)?.kind) {
             NoteLines.Kind.BUTTON -> buttonDialog = at
             NoteLines.Kind.CODE -> wantCode = at
+            NoteLines.Kind.APP -> NoteLines.parse(current.text)[at].let { l ->
+                if (com.platinum20.dashboard.notes.AppBlocks.type(current.text.substring(l.start, l.end)) == com.platinum20.dashboard.notes.AppBlocks.Type.COUNT) countDialog = at
+            }
             else -> {}
         }
     }
@@ -1295,7 +1317,16 @@ internal fun RichNoteField(
                     val top = l.getLineTop(row)
                     val w = with(density) { (x1 - x0).coerceAtLeast(1f).toDp() }
                     val h = with(density) { (l.getLineBottom(row) - top).toDp() }
-                    val acts = { smartActions(context, inApp, sm, current.text, noteId, fieldClipboard) }
+                    val acts = {
+                        smartActions(context, inApp, sm, current.text, noteId, fieldClipboard, addBlock = if (readOnly) null else ({ block ->
+                            // Il blocco va sotto la riga della data o del codice (pezzi dell'app, 2026-12-08).
+                            val now = current.text
+                            val ln = NoteLines.lineAt(now, sm.range.first.coerceIn(0, now.length))
+                            val e = NoteLines.insertBlock(now, ln.end, block)
+                            val sel = if (current.selection.max <= ln.end) current.selection else TextRange(e.start)
+                            change(TextFieldValue(e.text, sel), typed = false)
+                        }))
+                    }
                     Box(
                         Modifier
                             .offset { IntOffset(minOf(x0, x1).toInt(), top.toInt()) }
@@ -1417,7 +1448,7 @@ internal fun RichNoteField(
             }
             val newBlocks = setOf(
                 NoteLines.Kind.COLUMNS, NoteLines.Kind.PAGE, NoteLines.Kind.BOOKMARK, NoteLines.Kind.BOARD, NoteLines.Kind.IMAGE, NoteLines.Kind.RACCOLTA,
-                NoteLines.Kind.BUTTON, NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY, NoteLines.Kind.SYNC,
+                NoteLines.Kind.BUTTON, NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY, NoteLines.Kind.SYNC, NoteLines.Kind.APP,
             )
             shown.lines.filter { it.kind in newBlocks && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line ->
                 val raw = text.substring(line.start, line.end)
@@ -1685,6 +1716,19 @@ internal fun RichNoteField(
                                 }),
                             )
                         }
+                        NoteLines.Kind.APP -> AppBlockOnLine(
+                            raw = raw, index = line.index, data = notesData, readOnly = readOnly, modifier = place,
+                            inApp = inApp, replace = { replaceLine(line.index, it) },
+                            tickAbove = { seen ->
+                                val now = current.text
+                                val l0 = NoteLines.parse(now).getOrNull(line.index)
+                                if (l0 != null && now.substring(l0.start, l0.end) == seen) {
+                                    com.platinum20.dashboard.notes.AppBlocks.tickAbove(now, line.index)?.let { t -> change(TextFieldValue(t, current.selection), typed = false) }
+                                }
+                            },
+                            pickDay = { countDialog = line.index },
+                            remove = { said -> undoable(said) { replaceLine(line.index, null) } },
+                        )
                         NoteLines.Kind.RACCOLTA -> {
                             val (tag, filter) = com.platinum20.dashboard.notes.Collections.parseBlock(raw) ?: ("" to null)
                             NoteCollectionBlock(
@@ -2017,6 +2061,8 @@ internal fun smartActions(
     text: String,
     noteId: Long?,
     clip: androidx.compose.ui.platform.ClipboardManager,
+    /** Mette un pezzo dell'app sotto la riga ([com.platinum20.dashboard.notes.AppBlocks]); null = nota bloccata. */
+    addBlock: ((String) -> Unit)? = null,
 ): List<BubbleAction> = when (sm.kind) {
     com.platinum20.dashboard.notes.NoteSmart.Kind.DATE -> {
         val due = com.platinum20.dashboard.notes.NoteSmart.dateOf(sm.value)
@@ -2034,7 +2080,11 @@ internal fun smartActions(
             act(BubbleGroup.VAI, Icons.Outlined.CalendarMonth, "Vedi quel giorno", "l'agenda su ${dueLabel(due).substringBefore(',')}") {
                 inApp?.openRoute?.invoke(Routes.NOTES)
             },
-        )
+        ) + listOfNotNull(addBlock?.let { add ->
+            act(BubbleGroup.METTI, Icons.Outlined.HourglassBottom, "Conta i giorni", "sotto la riga, quanti ne mancano") {
+                add(com.platinum20.dashboard.notes.AppBlocks.countLine(due))
+            }
+        })
     }
     com.platinum20.dashboard.notes.NoteSmart.Kind.TAG -> listOf(
         act(BubbleGroup.VAI, Icons.Outlined.Tag, "Tutto con #${sm.value}", "note, cose da fare e date con questa etichetta") { inApp?.openRoute?.invoke(Routes.tag(sm.value)) },
@@ -2044,7 +2094,13 @@ internal fun smartActions(
     )
     com.platinum20.dashboard.notes.NoteSmart.Kind.PARCEL -> {
         val known = NotesStore.data.value.parcels.firstOrNull { it.code.equals(sm.value, ignoreCase = true) }
-        listOf(
+        listOfNotNull(
+            addBlock?.let { add ->
+                act(BubbleGroup.METTI, Icons.Outlined.LocalShipping, "Mostra lo stato qui", if (known != null) "sotto la riga, si aggiorna da solo" else "lo segue e mette lo stato sotto la riga") {
+                    val id = known?.id ?: NotesStore.addParcel(com.platinum20.dashboard.notes.NoteSmart.titleAround(text, sm).ifEmpty { "Pacco" }, sm.value, null)
+                    add(com.platinum20.dashboard.notes.AppBlocks.parcelLine(id))
+                }
+            },
             if (known != null) Slot.open {
                 inApp?.openRoute?.invoke(Routes.noteItem(ItemKind.PARCEL, known.id))
             } else Slot.follow(false) {
@@ -2586,6 +2642,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
             BubbleHead("Aggiungi", "nel testo"),
             choice("Blocchi", *listOfNotNull(chip("tabella", "Tabella"), chip("colonne", "Colonne"), chip("bacheca", "Bacheca")).toTypedArray()),
             choice("Altri blocchi", *listOfNotNull(chip("pulsante", "Pulsante"), chip("codice", "Codice"), chip("agenda", "Agenda")).toTypedArray()),
+            choice("Dall'app", *listOfNotNull(chip("pacco", "Pacco"), chip("abitudine", "Abitudine"), chip("manca", "Quanto manca")).toTypedArray()),
             choice("Collega", *listOfNotNull(chip("sottonota", "Sotto-nota"), chip("collega", "Un'altra nota")).toTypedArray()),
         )
     }

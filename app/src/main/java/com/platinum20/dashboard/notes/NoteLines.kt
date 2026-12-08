@@ -9,7 +9,7 @@ package com.platinum20.dashboard.notes
 object NoteLines {
     private val NUMBER_KEY = Regex("""^(\s*)\d+\. """)
 
-    enum class Kind { TEXT, BULLET, CHECK, HEADING, NUMBER, QUOTE, CALLOUT, DIVIDER, TABLE, AUDIO, COLUMNS, PAGE, BOOKMARK, BOARD, IMAGE, RACCOLTA, BUTTON, CODE, FILE, DAY, SYNC }
+    enum class Kind { TEXT, BULLET, CHECK, HEADING, NUMBER, QUOTE, CALLOUT, DIVIDER, TABLE, AUDIO, COLUMNS, PAGE, BOOKMARK, BOARD, IMAGE, RACCOLTA, BUTTON, CODE, FILE, DAY, SYNC, APP }
 
     /** Una riga: [start]..[end] ([end] = dove sta il "\n" o la fine), il segno davanti lungo [prefix]. */
     data class Line(val index: Int, val start: Int, val end: Int, val kind: Kind, val done: Boolean, val prefix: Int, val level: Int = 0, val number: Int = 0, val doing: Boolean = false) {
@@ -22,7 +22,7 @@ object NoteLines {
          */
         val isBlock: Boolean get() = kind == Kind.DIVIDER || kind == Kind.TABLE || kind == Kind.AUDIO || kind == Kind.COLUMNS ||
             kind == Kind.PAGE || kind == Kind.BOOKMARK || kind == Kind.BOARD || kind == Kind.IMAGE || kind == Kind.RACCOLTA ||
-            kind == Kind.BUTTON || kind == Kind.CODE || kind == Kind.FILE || kind == Kind.DAY || kind == Kind.SYNC
+            kind == Kind.BUTTON || kind == Kind.CODE || kind == Kind.FILE || kind == Kind.DAY || kind == Kind.SYNC || kind == Kind.APP
 
         /** Il segno davanti non si vede e l'editor ci disegna sopra (cerchio, numero, barra, emoji, linea). */
         val hasMark: Boolean get() = isList || kind == Kind.QUOTE || kind == Kind.CALLOUT || isBlock
@@ -99,6 +99,8 @@ object NoteLines {
         if (NoteBlocks.isCode(line)) return Triple(Kind.CODE, false, line.length)
         if (NoteBlocks.isFile(line)) return Triple(Kind.FILE, false, line.length)
         if (NoteBlocks.isDay(line)) return Triple(Kind.DAY, false, line.length)
+        // Pezzi dell'app dentro la nota (2026-12-08): pacco, abitudine, quanto manca ([AppBlocks]).
+        if (AppBlocks.isBlock(line)) return Triple(Kind.APP, false, line.length)
         // Una Raccolta dentro la nota (idee Notion, 2026-12-08): `[raccolta:film]`, le note con #film sempre aggiornate.
         if (Collections.isBlock(line)) return Triple(Kind.RACCOLTA, false, line.length)
         if (line.startsWith(QUOTE)) return Triple(Kind.QUOTE, false, QUOTE.length)
@@ -148,7 +150,7 @@ object NoteLines {
         Kind.QUOTE -> QUOTE
         Kind.CALLOUT -> CALLOUT
         Kind.DIVIDER, Kind.TABLE, Kind.AUDIO, Kind.COLUMNS, Kind.PAGE, Kind.BOOKMARK, Kind.BOARD, Kind.IMAGE, Kind.RACCOLTA,
-        Kind.BUTTON, Kind.CODE, Kind.FILE, Kind.DAY, Kind.SYNC -> ""
+        Kind.BUTTON, Kind.CODE, Kind.FILE, Kind.DAY, Kind.SYNC, Kind.APP -> ""
     }
 
     /**
