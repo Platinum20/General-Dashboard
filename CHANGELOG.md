@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.751.0
+**L'Agenda non si chiude più cambiando vista**
+- Toccando le icone lista, mese, settimana e anno l'app si chiudeva: ora si cambia vista senza problemi
+
 ## 1.750.0
 **WindTre: niente più raffiche di letture**
 - Tolto il controllo della 1.747 che ti dava per «uscito» anche quando non lo eri

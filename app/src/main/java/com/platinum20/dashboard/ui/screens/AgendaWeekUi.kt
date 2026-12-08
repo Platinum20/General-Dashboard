@@ -98,7 +98,12 @@ internal fun AgendaViewSwitch(current: AgendaView, onPick: (AgendaView) -> Unit)
     LaunchedEffect(current) { last = current }
     val left by animateDpAsState(SLOT * current.ordinal, if (forward) Motion.settle() else Motion.lively(), label = "sinistra")
     val right by animateDpAsState(SLOT * (current.ordinal + 1), if (forward) Motion.lively() else Motion.settle(), label = "destra")
-    Box(Modifier.glass(CircleShape).padding(3.dp)) {
+    // Il fondo come il tasto tondo di prima (glassTile + glassRim), NON Modifier.glass: la barra sta dentro la pagina che
+    // il vetro liquido legge, e un vetro che legge sé stesso fa cadere l'app su Android 13+ (crash 1.749, cambiando vista).
+    val rim = glassRim()
+    Box(
+        Modifier.clip(CircleShape).background(colors.glassTile).border(rim, CircleShape).padding(3.dp),
+    ) {
         Box(
             Modifier.offset(x = left).width((right - left).coerceAtLeast(SLOT * 0.6f)).height(SLOT)
                 .clip(CircleShape).background(colors.primary),
