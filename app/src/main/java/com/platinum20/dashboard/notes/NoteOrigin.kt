@@ -15,8 +15,8 @@ object NoteOrigin {
     /** Gli appunti attaccati a un evento o a un'abitudine. */
     fun about(key: String?): String? = when {
         key == null -> null
-        key.startsWith("ev:") -> "appunti dell'evento"
-        key.startsWith("habit:") -> "appunti dell'abitudine"
+        key.startsWith("ev:") -> "nota dell'evento"
+        key.startsWith("habit:") -> "nota dell'abitudine"
         else -> null
     }
 

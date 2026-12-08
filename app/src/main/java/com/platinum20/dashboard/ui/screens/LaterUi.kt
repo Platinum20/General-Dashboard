@@ -654,7 +654,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
             }
             if (groups.isNotEmpty()) item(key = "adesso") { TimelineNowMarker(Modifier.padding(horizontal = 16.dp), label = "ADESSO", rail = false) }
             if (active.isEmpty() && habits.isEmpty() && lists.isEmpty() && jottings.isEmpty()) item(key = "empty") {
-                Text(LooseCardKind.TODO.empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+                PageEmpty(Icons.AutoMirrored.Outlined.StickyNote2, "Niente appunti · scrivili col +")
             }
             shownActive.forEach { item -> item(key = item.key) { rowFor(item) } }
             shownHabits.forEach { h ->

@@ -401,7 +401,7 @@ fun AutoRefresh(everyMs: Long = 5 * 60_000L, refresh: suspend () -> Unit) {
  * (la data, "8 nuove dall'ultima visita") e il titolo grande. Niente pulsanti fissi: la ricerca
  * si apre trascinando dall'alto, le Impostazioni tenendo premuta una sezione della barra in basso.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun TopLevelBar(
     title: String,
@@ -420,6 +420,8 @@ fun TopLevelBar(
     collapsedTitle: String = title,
     /** Titolo che si tocca (Meteo: la città, tocco = cambia località): accanto una piccola freccia in giù. */
     onTitleClick: (() -> Unit)? = null,
+    /** Tieni premuta la riga in alto: il fumetto di tutta la lista, per esempio «Svuota» (giro 5, 7). */
+    onTitleLongClick: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -439,10 +441,12 @@ fun TopLevelBar(
         else -> 0f
     }
     // Toccare la riga in alto (fuori da freccia e tasti) riporta la lista in cima (revisione congrua 31).
-    val topTap = Modifier.clickable(
+    val topTap = Modifier.combinedClickable(
         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
         indication = null,
         onClickLabel = "Torna in cima",
+        onLongClickLabel = if (onTitleLongClick != null) "Altro" else null,
+        onLongClick = onTitleLongClick,
     ) {
         state?.heightOffset = 0f
         ScrollTop.tap()

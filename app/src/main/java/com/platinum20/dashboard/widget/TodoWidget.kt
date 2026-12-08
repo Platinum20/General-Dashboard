@@ -66,7 +66,7 @@ object TodoWidgetRows {
     fun moreText(n: Int): String = if (n == 1) "+ un'altra" else "+ altre $n"
 
     /** Niente da fare e nessuna abitudine: una riga sola, come la card vuota. */
-    const val EMPTY = "Niente da fare. Tocca + per aggiungere"
+    const val EMPTY = "Niente da fare · scrivilo col +"
 }
 
 /**

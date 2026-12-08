@@ -212,11 +212,11 @@ fun NewsScreen(
                         }
                     }
                     if (feed.isEmpty) item(key = "empty") {
-                        Text(
+                        CenteredEmpty(
+                            Icons.Outlined.Newspaper,
                             if (hidden.isNotEmpty()) "Niente notizie dalle fonti che segui · le nascoste si riattivano in Impostazioni › News"
                             else "Niente notizie · tira giù per aggiornare",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(8.dp),
+                            Modifier.padding(vertical = 48.dp),
                         )
                     }
                     // Una fonte ferma non merita un posto in cima: una riga grigia in fondo.

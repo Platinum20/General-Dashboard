@@ -2,7 +2,7 @@ package com.platinum20.dashboard.notes
 
 /** Un modo per aggiungere pacchi, mostrato sotto una lista corta così la scheda non resta mezza vuota. */
 enum class ParcelHint(val title: String, val subtitle: String) {
-    PASTE("Incolla un codice di tracciamento", "Lo prendo dagli appunti e riconosco il corriere"),
+    PASTE("Incolla un codice di tracciamento", "Lo prendo da quello che hai copiato e riconosco il corriere"),
     AUTOFILL("Prendili dalle notifiche", "Compila da solo aggiunge i pacchi dalle mail e dagli SMS di spedizione"),
     SHARE("Condividi la mail di spedizione", "Da Gmail: Condividi › Salva in Canvas, e il codice si compila da solo"),
 }

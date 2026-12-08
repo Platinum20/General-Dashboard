@@ -234,7 +234,7 @@ internal fun CollectionBoard(notes: List<Note>, setup: CollectionSetup, dialogs:
                     }
                 }
                 if (list.isEmpty()) Text(
-                    "Vuota", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    "Niente qui", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                 )
             }

@@ -90,7 +90,7 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
                 Slot.open { openItem(ItemKind.TASK, t.id) },
                 if (!t.tickable) null else Slot.pin(t.pinned) { haptic(if (t.pinned) Haptic.TOGGLE_OFF else Haptic.TOGGLE_ON); NotesStore.toggleTaskPin(t.id) },
                 taskShare(context, t),
-                Slot.delete(also = "Elimina anche gli appunti".takeIf { t.notes.isNotBlank() }) {
+                Slot.delete(also = "Elimina anche la nota".takeIf { t.notes.isNotBlank() }) {
                     NotesStore.deleteTask(t.id)
                     offerUndo(listOf(t), "Eliminata")
                 },
@@ -231,7 +231,7 @@ internal fun showNoteBubble(context: android.content.Context, n: Note, openRoute
             if (n.archivedAt == null) act(BubbleGroup.METTI, Icons.Outlined.Archive, "Archivia", "esce dalla card, resta nell'archivio") {
                 NotesStore.toggleNoteArchive(n.id)
                 undo("Archiviata", Icons.Outlined.Archive) { NotesStore.toggleNoteArchive(n.id) }
-            } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti negli appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n.id) },
+            } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti in Appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n.id) },
             // Blocca / Sblocca (idea Notion 2), come nell'Altro della nota.
             noteLockAction(context, n),
             noteEmojiDots(n.id, n.emoji),
@@ -240,7 +240,7 @@ internal fun showNoteBubble(context: android.content.Context, n: Note, openRoute
             *com.platinum20.dashboard.notes.ItemColors.note(n.id).let { key ->
                 com.platinum20.dashboard.notes.ItemColors.init(context)
                 val now = com.platinum20.dashboard.calendar.EventColors.current(com.platinum20.dashboard.calendar.EventColors.DEFAULT, null, com.platinum20.dashboard.notes.ItemColors.of(key))
-                eventColorActions(com.platinum20.dashboard.calendar.EventColors.DEFAULT, now, title = "Colore in Agenda") { c ->
+                eventColorActions(com.platinum20.dashboard.calendar.EventColors.DEFAULT, now, title = "Colore in Agenda", removable = false) { c ->
                     com.platinum20.dashboard.notes.ItemColors.set(context, key, c?.argb)
                 }.toTypedArray()
             },

@@ -50,6 +50,13 @@ object FeatureUse {
     fun top(keys: List<String>, counts: Map<String, Int>, n: Int = TOP): List<String> =
         keys.filter { (counts[it] ?: 0) > 0 }.sortedByDescending { counts[it] ?: 0 }.take(n)
 
+    /**
+     * Pura: quelle che il + mette da parte in «Altre» (giro 5, 12): dopo 30 giorni, mai usate e non tolte a mano.
+     * Appena ne usi una conta 1 e torna al suo posto.
+     */
+    fun asleep(keys: List<String>, st: State, now: Long): List<String> =
+        if (!ready(st.since, now)) emptyList() else keys.filter { (st.counts[it] ?: 0) == 0 && it !in st.hidden }
+
     /** Pura: sono passati i 30 giorni per dire «mai usata». */
     fun ready(since: Long, now: Long): Boolean = since > 0 && now - since >= DAYS * 24L * 60 * 60 * 1000
 
@@ -58,7 +65,7 @@ object FeatureUse {
         hidden -> "tolta dal +"
         count == 1 -> "usata 1 volta"
         count > 1 -> "usata $count volte"
-        ready -> "mai usata in $DAYS giorni"
+        ready -> "mai usata in $DAYS giorni · sta in «Altre»"
         else -> "mai usata finora"
     }
 }

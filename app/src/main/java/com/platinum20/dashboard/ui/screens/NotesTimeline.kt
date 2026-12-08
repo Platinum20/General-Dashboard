@@ -325,7 +325,7 @@ internal fun CalendarInvite(onAllow: () -> Unit, onLater: () -> Unit) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 4.dp)) {
             Text("Anche gli impegni del calendario", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Li metto qui, nel loro giorno, insieme al resto",
+                "Li metto qui, nel loro giorno",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

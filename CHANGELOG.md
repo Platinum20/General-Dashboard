@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.766.0
+**Revisione, giro 5: tutto parla uguale**
+- Il player senza niente che suona mostra le stesse card Riprendi della Home (copertina giusta, «mancano 32 min», tieni premuto per Ricomincia da capo e Togli) e non rimanda più a Media
+- Le pagine vuote hanno una forma sola: l'icona al centro, sotto «Niente …» e come riempirla (Mi piace, Salvati, Cronologia, Appunti, Cestino, #tag, News, Agenda, canali e playlist)
+- Via le ultime frasi fuori regola: «Niente nel Cestino», «Niente da fare · scrivilo col +», «Niente qui», «Niente dati da WindTre»
+- Cestino: toccando una nota la leggi com'era, con spunte, titoli e foto
+- Impostazioni › Note: ogni cosa del + ha la sua icona, la stessa del chip
+- Per togliere una scelta c'è sempre «Togli» rosso in basso: anche per l'Avviso (era «Nessuno») e il Colore
+- Svuotare una lista è sempre uguale: tieni premuta la riga in alto (Cestino, Cronologia) o il titolo (Recenti, Dopo) › «Svuota». Via la scritta rossa in fondo al Cestino, il bottone nei Recenti e la finestra della Cronologia
+- «Appunti» è solo la pagina: la nota attaccata a eventi e abitudini dice «nota» ovunque
+- Agenda: il riquadro per il calendario dice solo «Li metto qui, nel loro giorno», così non si taglia
+- Il + della nota mette da parte da solo, in «Altre», quello che non usi da 30 giorni; se lo usi torna su
+- Guida aggiornata
+
 ## 1.765.0
 **Video e Musica più ordinati**
 - Nella Home di Video, sotto Mi piace, Salvati e Cronologia, c'è il titolo «Consigliati» con la sua riga, come nella Home di Musica

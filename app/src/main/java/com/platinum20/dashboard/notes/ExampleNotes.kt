@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v50"
+    private const val GUIDE_V2_KEY = "guide_v51"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -397,7 +397,7 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## La barra sopra la tastiera")
-            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, pulsante, codice, file, Agenda del giorno, foto, vocale, disegno, sotto-nota, un'altra nota, una raccolta. In cima, **Le tue**: le quattro che usi di più")
+            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, pulsante, codice, file, Agenda del giorno, foto, vocale, disegno, sotto-nota, un'altra nota, una raccolta. In cima, **Le tue**: le quattro che usi di più. Quelle mai usate in 30 giorni vanno in fondo, in **Altre**: un tocco le apre")
             appendLine("In Impostazioni › Note vedi quante volte hai usato ogni cosa del +: dopo 30 giorni quelle mai usate lo dicono, e **Togli** le leva dal + (**Rimetti** le riporta).")
             appendLine("2. Annulla e rifai")
             appendLine("3. Elenco puntato, numerato e spunte")
@@ -499,7 +499,7 @@ object ExampleNotes {
             appendLine("## Info")
             appendLine("Altro › **Info**: quando l'hai creata e cambiata, quante parole e minuti di lettura, cosa c'è dentro (foto, tabelle, sotto-note, spunte).")
             appendLine("## Il Cestino")
-            appendLine("Una nota eliminata non sparisce: va nel **Cestino** e ci resta 30 giorni. Lo trovi in fondo alla pagina Appunti (la riga c'è solo se dentro c'è qualcosa): un tocco la apre da leggere, **Rimetti** la riporta com'era, tenendo premuto la elimini per sempre.")
+            appendLine("Una nota eliminata non sparisce: va nel **Cestino** e ci resta 30 giorni. Lo trovi in fondo alla pagina Appunti (la riga c'è solo se dentro c'è qualcosa): un tocco la apre da leggere com'era, **Rimetti** la riporta, tenendo premuto la elimini per sempre. Per svuotarlo tutto tieni premuta la riga in alto › **Svuota**.")
             appendLine("## Simboli da soli")
             appendLine("Mentre scrivi -> diventa →, <- diventa ←, 1/2 diventa ½, 3x2 diventa 3×2. Il tasto indietro subito dopo lo rimette com'era. Si spengono in Impostazioni › Note.")
             appendLine("Prova a scrivere qui: ")
@@ -544,7 +544,7 @@ object ExampleNotes {
             appendLine("## Un link a un titolo")
             appendLine("Con @ trovi anche i titoli delle altre note (Nota › Titolo): il link apre la nota proprio lì. Prova: [Agenda › Tieni premuto una riga](${NoteFormat.headingUrl(ids.getValue(GuidePage.AGENDA), "Tieni premuto una riga")})")
             appendLine("## La nota a margine")
-            appendLine("Maniglia ⋮⋮ di una riga › **A margine**: un appunto solo per te, segnato con ✎ in fondo alla riga. Non va nel PDF, quando condividi né nella voce che legge.")
+            appendLine("Maniglia ⋮⋮ di una riga › **A margine**: una nota solo per te, segnato con ✎ in fondo alla riga. Non va nel PDF, quando condividi né nella voce che legge.")
             appendLine(NoteMargins.set("Questa riga ne ha una: tocca il segno in fondo", 0, "Visto? Nel PDF questa non c'è"))
             appendLine("## Un blocco in più note")
             appendLine("Il blocco qui sotto è uguale nella pagina [Appunti e abitudini](nota:${ids.getValue(GuidePage.TODO)}): cambialo qui e cambia anche là (le spunte restano di ogni nota). Per farne uno scegli delle righe › **In più note**, poi in un'altra nota scrivi @ e scegli il blocco.")
@@ -562,7 +562,7 @@ object ExampleNotes {
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti (un brano o tutta la coda) stanno nel player
             ## La Home di Spotify e di YouTube
-            Il titolo Musica o Video, in Media, apre la loro **Home**. In cima tre banner uno accanto all'altro (la Cronologia si apre solo da qui):
+            Il titolo delle card Musica o Video, in Home, apre la loro **Home**. In cima tre banner uno accanto all'altro (la Cronologia si apre solo da qui):
             | Banner | Cosa c'è |
             | Mi piace | i brani o i video col cuore |
             | Salvati | quello che hai salvato col segnalibro |

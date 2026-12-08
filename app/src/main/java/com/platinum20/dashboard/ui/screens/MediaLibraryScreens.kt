@@ -146,7 +146,7 @@ fun MediaLikedScreen(videosOnly: Boolean, onBack: () -> Unit, onPlayVideo: (Stri
         },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(state, empty = if (videosOnly) "Qui compaiono i video col cuore" else "Qui compaiono i brani col cuore", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Filled.Favorite) {
+            FeedList(state, empty = if (videosOnly) "Niente video col cuore · tocca ♡ su un video" else "Niente brani col cuore · tocca ♡ su un brano", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Filled.Favorite) {
                 entries.forEach { entry ->
                     item(key = entry.key) {
                         when (entry) {
@@ -278,7 +278,7 @@ fun MediaNewsScreen(onBack: () -> Unit, onPlayVideo: (String) -> Unit) {
         val count = tips.size
         Column(Modifier.fillMaxSize().padding(inner)) {
             // In cima Mi piace, Salvati e Cronologia (Antonio 2 dic), anche mentre i consigliati arrivano.
-            FeedList(Loadable(data = tips, loading = home.loading && count == 0, error = home.error.takeIf { count == 0 }), empty = "Qui compaiono i video consigliati", spacing = 0.dp, edge = 0.dp, header = {
+            FeedList(Loadable(data = tips, loading = home.loading && count == 0, error = home.error.takeIf { count == 0 }), empty = "Niente consigliati per ora · tira giù per aggiornare", spacing = 0.dp, edge = 0.dp, header = {
                 // Sotto i banner il titolo della fila, come nella Home di Musica (Antonio 8 dic).
                 Column {
                     HomeBanners(video = true, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
@@ -573,7 +573,7 @@ fun SavedMediaScreen(video: Boolean, onBack: () -> Unit, onOpenRoute: (String) -
         },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(Loadable(data = saved), empty = "Qui compare quello che salvi tenendolo premuto", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Filled.Bookmark) {
+            FeedList(Loadable(data = saved), empty = "Niente di salvato · tieni premuto un brano o un video › Salva", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Filled.Bookmark) {
                 saved.forEach { l ->
                     item(key = l.note.id) {
                         MediaRow(
@@ -649,7 +649,7 @@ fun MusicAllScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenRoute
         topBar = { TopLevelBar(title = "Cronologia", scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(state, empty = "Qui compare quello che ascolti su Spotify, giorno per giorno", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Outlined.History) {
+            FeedList(state, empty = "Niente ascolti · qui trovi i brani di Spotify, giorno per giorno", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Outlined.History) {
                 // La linea del tempo della Cronologia dei video: "Oggi ——— ●", poi i brani con l'ora.
                 HistoryDays.group(played, { it.second.toEpochMilli() }, zone, today).forEach { (day, list) ->
                     item(key = "dh$day") { DayLineHeader(day, now = day == "Oggi") }

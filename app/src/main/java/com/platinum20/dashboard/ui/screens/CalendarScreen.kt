@@ -118,20 +118,23 @@ internal fun agendaDayTitle(day: LocalDate, today: LocalDate): String {
 
 /**
  * Il fumetto dei colori di un evento: tutti i pallini su una fila sola (Antonio 2026-12-07), quello di adesso acceso.
- * Ritoccarlo lo spegne e l'evento torna del colore del suo calendario (come i colori delle note: niente "Nessuno").
+ * Ritoccarlo lo spegne e l'evento torna del colore del suo calendario. Se un colore c'è, in basso «Togli» rosso come
+ * per Avviso e Ripeti (giro 5, 6 A); [removable] false quando il fumetto ha già il suo tasto rosso.
  */
 internal fun eventColorActions(
     palette: List<com.platinum20.dashboard.calendar.EventColors.Choice>,
     now: com.platinum20.dashboard.calendar.EventColors.Choice?,
     title: String = "Colore dell'evento",
+    removable: Boolean = true,
     apply: (com.platinum20.dashboard.calendar.EventColors.Choice?) -> Unit,
-): List<BubbleAction> = listOf(
+): List<BubbleAction> = listOfNotNull(
     dots(
         title,
         *palette.map { c ->
             BubbleChip(c.name, selected = c == now, color = Color(c.argb)) { apply(com.platinum20.dashboard.calendar.EventColors.pick(now, c)) }
         }.toTypedArray(),
     ),
+    if (removable && now != null) Slot.remove { apply(null) } else null,
 )
 
 @Composable
@@ -579,10 +582,13 @@ fun EventDetailScreen(
                         ) { CalendarRepository.setAlarm(context, current.id, m) }
                         ActionBubble.show(
                             BubbleHead("Avviso", current.title),
-                            choice("Avviso", *com.platinum20.dashboard.calendar.EventEdits.alarms(current.allDay).map { a ->
-                                BubbleChip(a.label, selected = a.minutes in current.reminders) { set(a.minutes) }
-                            }.toTypedArray()),
-                            BubbleAction(Icons.Outlined.NotificationsOff, "Nessuno", danger = true, slot = BubbleSlot.AWAY) { set(null) },
+                            *listOfNotNull(
+                                choice("Avviso", *com.platinum20.dashboard.calendar.EventEdits.alarms(current.allDay).map { a ->
+                                    BubbleChip(a.label, selected = a.minutes in current.reminders) { set(a.minutes) }
+                                }.toTypedArray()),
+                                // Togliere una scelta = «Togli» rosso, come Ripeti e Colore (giro 5, 6 A).
+                                if (current.reminders.isNotEmpty()) Slot.remove { set(null) } else null,
+                            ).toTypedArray(),
                         )
                     }) else DetailRow(Icons.Outlined.Notifications, alarmText)
                     // La stazione di partenza è già nel viaggio.

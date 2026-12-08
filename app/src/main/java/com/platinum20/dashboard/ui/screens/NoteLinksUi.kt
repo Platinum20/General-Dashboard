@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -194,8 +195,7 @@ fun TagScreen(name: String, onBack: () -> Unit) {
                 }
             }
             if (count == 0) item("e") {
-                Text("Niente note con #$name · scrivilo in una nota", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+                PageEmpty(Icons.Outlined.Tag, "Niente note con #$name · scrivilo in una nota")
             }
         }
     }
