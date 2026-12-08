@@ -1,12 +1,23 @@
 # Changelog
 
-## 1.754.0
+## 1.755.0
 **Pezzi dell'app dentro le note**
 - Nel + della nota c'è una riga nuova, «Dall'app», con tre blocchi che si aggiornano da soli
 - Pacco: lo stato della spedizione in quattro passi. Quando arriva, la spunta subito sopra si mette da sola. Puoi anche tenere premuto un codice di spedizione nella nota › «Mostra lo stato qui»
 - Abitudine: gli ultimi 30 giorni a quadratini, la serie e «Fatta oggi» da toccare senza uscire dalla nota. La stessa card ora c'è anche nella pagina dell'abitudine
 - Quanto manca: il numero grande dei giorni che mancano a una data, in arancio gli ultimi tre. Puoi anche tenere premuta una data scritta nella nota › «Conta i giorni»
 - La Guida di Canvas ha una pagina nuova per provarli
+
+## 1.754.0
+**Le note imparano da Notion: raccolte, blocchi nuovi, cestino**
+- Raccolte: la pagina di un'etichetta si vede come lista, bacheca, galleria o tabella, con uno stato e una data per ogni nota (la data va in Agenda)
+- Dentro una nota: una raccolta, un pulsante che scrive righe pronte, un blocco codice, un file o PDF, gli impegni del giorno
+- Tabelle che si ordinano, con colonne di spunte, date o stelle e una riga in fondo che conta
+- Righe con sotto-voci che si chiudono, un pezzo di testo che diventa sotto-nota, l'indice delle sotto-note in fondo
+- Collegamenti @ a un titolo di un'altra nota, note a margine, un blocco uguale in più note
+- Cestino delle note per 30 giorni, Blocca la nota, una nota che si rifà da sola ogni giorno, settimana o mese
+- Modelli pronti per una nota nuova, Info della nota, simboli scritti da soli (-> diventa →) e la linea di avanzamento delle spunte
+- La Guida di Canvas spiega tutto, con una prova da fare per ogni cosa
 
 ## 1.753.0
 **Uscendo da Creators Pro non perdi più il venduto**
