@@ -43,6 +43,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
+import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -113,7 +114,10 @@ fun YouTubeHistoryScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
     Scaffold(
         modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection).pageFloor(),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        topBar = { TopLevelBar(title = "Cronologia", scrollBehavior = barScroll, onBack = onBack) },
+        topBar = {
+            val context = LocalContext.current
+            TopLevelBar(title = "Cronologia", scrollBehavior = barScroll, onBack = onBack, onTitleLongClick = { showClearYtHistory(context) })
+        },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) { HistoryTab(onPlay) }
     }
@@ -457,7 +461,7 @@ private fun ChannelVideos(channel: YtChannel, hideShorts: Boolean, hideLive: Boo
     val hideMembers by AppSettings.hideMembers.collectAsState()
     val pick = pickFeed(state.data.orEmpty(), hideShorts, hideLive, hideMembers)
     val count = state.data.orEmpty().size
-    FeedList(state, empty = "Niente video in questo canale") {
+    FeedList(state, empty = "Niente video in questo canale", emptyIcon = Icons.Outlined.VideoLibrary) {
         if (pick.shorts.isNotEmpty()) {
             item(key = "shorts") { ShortsShelf(pick.shorts, onPlay) }
         }
@@ -478,7 +482,7 @@ private fun PlaylistVideos(playlist: YtPlaylist, onPlay: (String) -> Unit) {
     val all by YouTubeStore.playlistItems.collectAsState()
     val state = all[playlist.id] ?: Loadable(loading = true)
     LaunchedEffect(playlist.id) { YouTubeStore.loadPlaylist(context, playlist.id) }
-    FeedList(state, empty = "Qui compaiono i video quando li aggiungi alla playlist") {
+    FeedList(state, empty = "Niente video · aggiungili tenendoli premuti › Playlist", emptyIcon = Icons.AutoMirrored.Outlined.PlaylistPlay) {
         items(state.data.orEmpty(), key = { it.id }) { video ->
             VideoRow(video, onClick = { onPlay(video.watchUrl + "&list=" + playlist.id) })
         }
@@ -522,16 +526,21 @@ fun <T> FeedList(
             state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
             content()
             if (isEmpty && !state.loading) item {
-                if (emptyIcon != null) CenteredEmpty(emptyIcon, empty, Modifier.fillParentMaxHeight(0.75f))
+                // Pagina intera vuota: icona e scritta al centro (giro 5, 2 A). Sotto un blocco in cima resta una riga.
+                if (emptyIcon != null && header == null) PageEmpty(emptyIcon, empty)
                 else Text(empty, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 24.dp))
             }
         }
     }
 }
 
-/** Pagina vuota: l'icona della categoria grande e sotto la scritta, tutte e due al centro dello schermo. */
+/**
+ * Pagina vuota, una forma sola in tutta l'app (giro 5, 2 A): l'icona della cosa grande, sotto «Niente …» e, più
+ * piccola, come riempirla. Il testo è «Niente brani col cuore · tocca ♡ su un brano»: la parte dopo « · » va sotto.
+ */
 @Composable
 internal fun CenteredEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier = Modifier) {
+    val (title, hint) = EmptyText.split(text)
     Column(
         modifier.fillMaxWidth().padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -539,7 +548,24 @@ internal fun CenteredEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector
     ) {
         androidx.compose.material3.Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(56.dp))
         Spacer(Modifier.height(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (hint.isNotEmpty()) Text(
+            hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+}
+
+/** La pagina vuota dentro un elenco: occupa tre quarti dello schermo, così sta al centro. */
+@Composable
+internal fun androidx.compose.foundation.lazy.LazyItemScope.PageEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) =
+    CenteredEmpty(icon, text, Modifier.fillParentMaxHeight(0.75f))
+
+/** Le parole delle pagine vuote: «Niente X · come riempirla» diviso in titolo e riga sotto. */
+internal object EmptyText {
+    fun split(text: String): Pair<String, String> {
+        val i = text.indexOf(" · ")
+        return if (i < 0) text to "" else text.substring(0, i) to text.substring(i + 3)
     }
 }
 
@@ -723,6 +749,27 @@ private fun WatchedBar(video: YtVideo, modifier: Modifier) {
     ProgressLine(progress = { progress }, modifier = modifier, track = Color.White.copy(alpha = 0.35f))
 }
 
+/**
+ * Svuotare la Cronologia dei video (giro 5, 7): tieni premuto il titolo (o un giorno) › «Svuota» rosso nel fumetto,
+ * poi «Annulla» per qualche secondo. Niente finestra di conferma. Va via anche il punto dove eri (e da Riprendi).
+ */
+internal fun showClearYtHistory(context: android.content.Context) {
+    val count = YtHistory.items.value.size
+    if (count == 0) return
+    ActionBubble.show(
+        BubbleHead("Cronologia", (if (count == 1) "1 video" else "$count video") + " · anche il punto dove eri"),
+        Slot.clear {
+            MediaHistory.init(context)
+            val videos = YtHistory.clear()
+            val resume = MediaHistory.removeKind(ResumeKind.YOUTUBE)
+            CaptureFeedback.tell(context, "Cronologia svuotata", actionLabel = "Annulla") {
+                YtHistory.restore(videos)
+                MediaHistory.restore(resume)
+            }
+        },
+    )
+}
+
 /** I video guardati nell'app (con il punto in cui eri) e la cronologia del tuo account YouTube. */
 @Composable
 private fun HistoryTab(onPlay: (String) -> Unit) {
@@ -739,36 +786,13 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
     // Solo video (1.493, Antonio): la Cronologia si apre da Video; la musica ascoltata è già nella fila Musica.
     val recent: List<Pair<Any, Long>> = watched.map { it to it.watchedAt }
     val state = Loadable(data = recent.map { it.second } + fromYouTube.map { it.id }, loading = web.loading && recent.isEmpty())
-    // Svuotare cancella anche i punti in cui eri: prima si chiede, poi per qualche secondo si può annullare.
-    var confirmClear by remember { mutableStateOf(false) }
-    if (confirmClear) {
-        CanvasDialog(
-            onDismissRequest = { confirmClear = false },
-            title = { Text("Svuotare la cronologia?") },
-            text = { Text("${watched.size} video guardati qui e i punti in cui eri · spariscono anche da Riprendi in Media") },
-            confirmButton = {
-                ConfirmButton(danger = true, onClick = {
-                    confirmClear = false
-                    MediaHistory.init(context)
-                    val videos = YtHistory.clear()
-                    val resume = MediaHistory.removeKind(ResumeKind.YOUTUBE)
-                    // Annulla nella bolla di tutta l'app (revisione congrua 20), non una riga a parte.
-                    CaptureFeedback.tell(context, "Cronologia svuotata", actionLabel = "Annulla") {
-                        YtHistory.restore(videos)
-                        MediaHistory.restore(resume)
-                    }
-                }) { Text("Svuota") }
-            },
-            // Niente «Annulla» dove non si cambia niente: si chiude col gesto (giro 3, 10).
-        )
-    }
     Column(Modifier.fillMaxSize()) {
         val playingKey = rememberPlayingKey()
         val today = rememberToday()
-        FeedList(state, empty = "Qui compaiono i video che guardi, con il punto dove eri", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Outlined.History) {
+        FeedList(state, empty = "Niente video guardati · qui ritrovi il punto dove eri", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Outlined.History) {
             // La linea del tempo del Calendario (giro 2, 1.566): "Oggi ——— ●", poi le righe sullo sfondo.
             HistoryDays.group(watched, { it.watchedAt }, java.time.ZoneId.systemDefault(), today).forEach { (day, list) ->
-                item(key = "dh$day") { DayLineHeader(day, now = day == "Oggi", onLongClick = { confirmClear = true }) }
+                item(key = "dh$day") { DayLineHeader(day, now = day == "Oggi", onLongClick = { showClearYtHistory(context) }) }
                 list.forEach { w -> item(key = "l" + w.id) {
                     val video = YtVideo(
                         id = w.id, title = w.title, channel = w.channel, channelId = w.channelId, published = null,

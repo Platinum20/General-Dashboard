@@ -722,7 +722,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     if (current?.archivedAt == null) act(BubbleGroup.METTI, Icons.Outlined.Archive, "Archivia", "esce dalla card, resta nell'archivio") {
                         NotesStore.toggleNoteArchive(n)
                         CaptureFeedback.tell(context, "Archiviata", Icons.Outlined.Archive, "Annulla") { NotesStore.toggleNoteArchive(n) }
-                    } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti negli appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n) }
+                    } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti in Appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n) }
                 },
                 current?.let { n -> noteLockAction(context, n) },
                 nid?.let { emojiAction(it, current?.emoji) },

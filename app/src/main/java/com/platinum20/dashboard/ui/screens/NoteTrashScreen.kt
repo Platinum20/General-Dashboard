@@ -84,10 +84,14 @@ fun NoteTrashScreen(onBack: () -> Unit) {
             head = BubbleHead("Nel Cestino", open.title.ifBlank { "Nota senza titolo" }),
             deleteConfirm = "Per sempre: non si può annullare",
         ) {
-            Text(
-                com.platinum20.dashboard.notes.NoteFormat.plain(open.text),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            // La nota com'è (giro 5, 4): spunte, titoli e foto al loro posto, bloccata come «Blocca»: si legge, non si scrive.
+            RichNoteField(
+                value = androidx.compose.ui.text.input.TextFieldValue(open.text),
+                onValueChange = {},
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                placeholder = "",
+                readOnly = true,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
             )
         }
         return
@@ -96,38 +100,28 @@ fun NoteTrashScreen(onBack: () -> Unit) {
     Scaffold(
         containerColor = Color.Transparent,
         modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
-        topBar = { TopLevelBar(title = "Cestino", subtitle = trashSubtitle(trash.size), scrollBehavior = bar, onBack = onBack) },
+        topBar = {
+            TopLevelBar(
+                title = "Cestino", subtitle = trashSubtitle(trash.size), scrollBehavior = bar, onBack = onBack,
+                // Svuotare = tieni premuto il titolo della lista, come la coda (giro 5, 7): niente scritta rossa in fondo.
+                onTitleLongClick = if (trash.isEmpty()) null else ({
+                    haptic(Haptic.LONG_PRESS)
+                    ActionBubble.show(
+                        BubbleHead("Cestino", trashSubtitle(trash.size)),
+                        Slot.clear(confirm = "Tutte per sempre: non si può annullare") { NotesStore.emptyTrash() },
+                    )
+                }),
+            )
+        },
     ) { inner ->
         LazyColumn(
             Modifier.fillMaxSize().padding(inner),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = listBottom(120.dp)),
         ) {
             if (trash.isEmpty()) item(key = "empty") {
-                Text(
-                    "Vuoto. Le note che elimini restano qui 30 giorni.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
+                PageEmpty(Icons.Outlined.Delete, "Niente nel Cestino · le note eliminate restano 30 giorni")
             }
             items(trash, key = { it.id }) { n -> TrashRow(n, NoteLife.trashLine(n.deletedAt ?: now, now), onRestore = { restore(n) }, onOpen = { haptic(Haptic.TICK); reading = n.id }, onMenu = { actions(n) }) }
-            if (trash.size > 1) item(key = "empty-all") {
-                Text(
-                    "Svuota il Cestino",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .bouncyPress()
-                        .combinedClickable(onClick = {
-                            haptic(Haptic.LONG_PRESS)
-                            ActionBubble.show(
-                                BubbleHead("Cestino", trashSubtitle(trash.size)),
-                                Slot.clear(confirm = "Tutte per sempre: non si può annullare") { NotesStore.emptyTrash() },
-                            )
-                        }),
-                )
-            }
         }
     }
 }

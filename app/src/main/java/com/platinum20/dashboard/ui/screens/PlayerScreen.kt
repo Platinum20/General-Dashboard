@@ -224,7 +224,10 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
             remember { MediaHistory.init(context); VideoLibrary.init(context) }
             val history by MediaHistory.items.collectAsState()
             val videos by VideoLibrary.recent.collectAsState()
-            val resumable = remember(history, videos) { Resume.pick(history + videos.map(ResumeItem::fromVideo)).take(3) }
+            val dismissed by MediaHistory.dismissed.collectAsState()
+            val resumable = remember(history, videos, dismissed) {
+                Resume.pick((history + videos.map(ResumeItem::fromVideo)).filterNot { com.platinum20.dashboard.today.HomeResume.dismissKey(it) in dismissed }).take(3)
+            }
             Column(
                 Modifier.fillMaxSize().padding(inner).padding(horizontal = 16.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -233,19 +236,20 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
                 Text("Non sta suonando niente", style = MaterialTheme.typography.titleMedium)
                 if (resumable.isEmpty()) {
                     Text(
-                        "Scegli musica, un video, una radio o un podcast da Media",
+                        "Scegli dalle card Musica e Video della Home",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }
-                // Parte qui, nel player stesso: la pagina diventa quella di quello che suona.
+                // Parte qui, nel player stesso: le stesse card Riprendi della Home (giro 5, 1 A), la prima col titolo.
+                val inApp = LocalInAppNav.current
                 resumable.forEachIndexed { i, item ->
-                    MediaResumeCard(
+                    HomeResumeCard(
                         item,
-                        onClick = { com.platinum20.dashboard.media.MediaLauncher.start(context, item) },
-                        modifier = Modifier.fillMaxWidth(),
-                        hero = i == 0,
+                        onPlay = { com.platinum20.dashboard.media.MediaLauncher.start(context, item) },
+                        openRoute = inApp?.openRoute,
+                        titled = i == 0,
                     )
                 }
             }

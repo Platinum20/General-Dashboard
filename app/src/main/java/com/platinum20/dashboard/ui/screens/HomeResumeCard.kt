@@ -45,6 +45,8 @@ internal fun HomeResumeCard(
     onPlay: () -> Unit,
     openRoute: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
+    /** Il titolo «Riprendi» e quando l'hai lasciata: nel player vuoto lo porta solo la prima card della fila. */
+    titled: Boolean = true,
 ) {
     val context = LocalContext.current
     val haptic = rememberHaptic()
@@ -58,7 +60,7 @@ internal fun HomeResumeCard(
         },
     ) {
         // Solo testo, niente › (Antonio 2026-12-08): non c'è una pagina Riprendi dove andare.
-        CardTitle(
+        if (titled) CardTitle(
             "Riprendi",
             trailing = {
                 Text(
@@ -70,7 +72,7 @@ internal fun HomeResumeCard(
                 )
             },
         )
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp, top = if (titled) 0.dp else 14.dp), verticalAlignment = Alignment.CenterVertically) {
             ResumeCover(item)
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f)) {

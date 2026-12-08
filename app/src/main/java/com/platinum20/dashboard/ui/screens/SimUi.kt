@@ -258,7 +258,7 @@ fun SimScreen(onBack: () -> Unit, bottomPadding: PaddingValues = PaddingValues()
                     LinkStatus.Kind.OK,
                     when {
                         refreshing -> "Sto leggendo i dati…"
-                        s == null -> "Ancora nessun dato"
+                        s == null -> "Niente dati"
                         else -> "Letto " + relativeTime(Instant.ofEpochMilli(s.at))
                     },
                 ),
@@ -270,7 +270,7 @@ fun SimScreen(onBack: () -> Unit, bottomPadding: PaddingValues = PaddingValues()
             HeroCard {
                 Column(Modifier.padding(HERO_PAD)) {
                     if (s == null) {
-                        Text(if (refreshing) "Sto leggendo i dati…" else "Ancora nessun dato da WindTre", style = MaterialTheme.typography.titleMedium)
+                        Text(if (refreshing) "Sto leggendo i dati…" else "Niente dati da WindTre", style = MaterialTheme.typography.titleMedium)
                     } else {
                         SimRingHero(s, SimUsage.verdict(s, history, LocalDate.now()))
                     }

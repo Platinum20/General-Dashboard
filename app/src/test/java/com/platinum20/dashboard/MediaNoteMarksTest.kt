@@ -77,7 +77,7 @@ class MediaNoteMarksTest {
         assertEquals("da ANSA", NoteOrigin.from("Titolo\nhttps://www.ansa.it/sito/a.html"))
         assertEquals("dal video", NoteOrigin.from("[▶ 6:52](https://youtu.be/abc)"))
         assertNull(NoteOrigin.from("niente link"))
-        assertEquals("appunti dell'evento", NoteOrigin.about("ev:12@2026-12-02"))
+        assertEquals("nota dell'evento", NoteOrigin.about("ev:12@2026-12-02"))
         assertEquals("3 versioni", NoteOrigin.versions(3))
         assertNull(NoteOrigin.versions(0))
     }

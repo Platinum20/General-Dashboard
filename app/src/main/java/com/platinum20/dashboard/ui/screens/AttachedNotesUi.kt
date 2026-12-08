@@ -116,7 +116,7 @@ internal fun AppuntiCard(
             // Le stesse misure delle righe della scheda sopra: icona e testo in colonna con loro.
             Row(DetailRowPad, verticalAlignment = Alignment.Top) {
                 DetailLead(Icons.Outlined.EditNote)
-                Text("Scrivi un appunto", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Scrivi una nota", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         return
@@ -152,7 +152,7 @@ internal fun AppuntiCard(
                 *listOfNotNull(
                     onOpen?.let { open -> Slot.open { open() } },
                     Slot.shareText(context, com.platinum20.dashboard.share.ShareTexts.note(field.text), copyTitle = "Copia il testo"),
-                    onClear?.let { clear -> Slot.clear(confirm = "Tocca ancora: gli appunti si cancellano") { clear(); field = TextFieldValue(""); writing = false } },
+                    onClear?.let { clear -> Slot.clear(confirm = "Tocca ancora: la nota si cancella") { clear(); field = TextFieldValue(""); writing = false } },
                 ).toTypedArray(),
             )
         },
@@ -161,7 +161,7 @@ internal fun AppuntiCard(
             value = field,
             onValueChange = { field = it },
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-            placeholder = "Scrivi un appunto…",
+            placeholder = "Scrivi una nota…",
             focusRequester = focus,
             onFocusChange = { typing = it },
             sendToTodo = true,
@@ -175,7 +175,7 @@ internal fun AppuntiCard(
             photos.take(4).forEach { path ->
                 coil3.compose.AsyncImage(
                     model = java.io.File(path),
-                    contentDescription = "Foto degli appunti",
+                    contentDescription = "Foto della nota",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.size(56.dp).clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)).background(MaterialTheme.colorScheme.surfaceVariant),
                 )

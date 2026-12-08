@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.platinum20.dashboard.ui.screens
 
 import android.content.Intent
@@ -8,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -138,7 +141,16 @@ fun VideoPlayerScreen(
                     }
                     if (recent.isNotEmpty()) {
                         item {
-                            SectionHeader("Recenti", modifier = Modifier.padding(top = 4.dp), action = "Svuota", onAction = { VideoLibrary.clear() })
+                            // Niente bottoni nei titoli: si svuota tenendo premuto «Recenti», come la coda (giro 5, 7).
+                            SectionHeader(
+                                "Recenti",
+                                modifier = Modifier.padding(top = 4.dp).then(Modifier.combinedClickable(onClick = {}, onLongClick = {
+                                    ActionBubble.show(
+                                        BubbleHead("Recenti", if (recent.size == 1) "1 video" else "${recent.size} video"),
+                                        Slot.clear(confirm = "Tocca ancora: la lista si svuota") { VideoLibrary.clear() },
+                                    )
+                                })),
+                            )
                         }
                         items(recent, key = { it.uri }) { entry ->
                             RecentVideo(

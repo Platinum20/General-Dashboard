@@ -91,7 +91,7 @@ internal fun PodcastPage(podcast: Podcast, now: PodcastNow?, onBack: () -> Unit)
             },
         )
     }
-    FeedList(state, empty = "Questo podcast non ha episodi da ascoltare", spacing = 0.dp, edge = 0.dp, top = 0.dp, header = header) {
+    FeedList(state, empty = "Niente episodi da ascoltare", spacing = 0.dp, edge = 0.dp, top = 0.dp, header = header) {
         if (episodes.isNotEmpty()) mediaGroup(
             key = "eps",
             title = "Puntate",

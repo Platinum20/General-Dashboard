@@ -394,11 +394,13 @@ private fun lineEdit(kind: ItemKind, id: Long, data: NotesData, line: LineKind):
                     ActionBubble.show(
                         BubbleHead("Avviso", t.text),
                         // Parole corte e chiare (Antonio 2026-11-24: "all'ora" era ambiguo). Tutto il giorno: alle 9 o il giorno prima.
-                        choice("Avviso", *alertChoices(t.allDay).map { a ->
-                            BubbleChip(alertChip(a, t.allDay), selected = t.alert == a) { NotesStore.setTaskAlert(id, a) }
-                        }.toTypedArray()),
-                        // Nessun avviso = Togli, come "non si ripete".
-                        BubbleAction(Icons.Outlined.NotificationsOff, "Nessuno", danger = true, slot = BubbleSlot.AWAY) { NotesStore.setTaskAlert(id, com.platinum20.dashboard.notes.Alert.NONE) },
+                        *listOfNotNull(
+                            choice("Avviso", *alertChoices(t.allDay).map { a ->
+                                BubbleChip(alertChip(a, t.allDay), selected = t.alert == a) { NotesStore.setTaskAlert(id, a) }
+                            }.toTypedArray()),
+                            // Nessun avviso = Togli, come "non si ripete" e il colore (giro 5, 6 A).
+                            if (t.alert != com.platinum20.dashboard.notes.Alert.NONE) Slot.remove { NotesStore.setTaskAlert(id, com.platinum20.dashboard.notes.Alert.NONE) } else null,
+                        ).toTypedArray(),
                     )
                 })
                 LineKind.PLACE -> LineEdit.Field(t.place, "Luogo", number = false, prose = true) { NotesStore.setTaskPlace(id, it) }

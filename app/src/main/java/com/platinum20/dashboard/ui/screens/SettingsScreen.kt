@@ -1454,7 +1454,7 @@ private fun NotePlusUse() {
             val hidden = label in st.hidden
             val count = st.counts[label] ?: 0
             SettingsItem(
-                icon = Icons.Outlined.Add,
+                icon = notePlusIcon(label),
                 accent = TileAccent.NEUTRAL,
                 title = label,
                 subtitle = com.platinum20.dashboard.usage.FeatureUse.line(count, hidden, ready),

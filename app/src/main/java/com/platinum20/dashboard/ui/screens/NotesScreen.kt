@@ -580,11 +580,12 @@ fun NotesScreen(
         ) {
             if (empty) {
                 item(key = "empty") {
-                    Box(Modifier.padding(bottom = 4.dp)) { EmptyHint(
-                        "Tocca + e scrivi come parli: Canvas capisce da solo se c'è una data. \"venerdì alle 18 palestra\", " +
-                            "\"compleanno di Marta 12 marzo\" o un pacco Amazon finiscono nel loro giorno; " +
-                            "un'idea senza data va in fondo alla card Agenda della Home."
-                    ) }
+                    // La pagina vuota come le altre (giro 5, 2 A): icona al centro, «Niente …», sotto come riempirla.
+                    CenteredEmpty(
+                        Icons.Outlined.CalendarMonth,
+                        "Niente in programma · tocca + e scrivi «venerdì alle 18 palestra»",
+                        Modifier.padding(vertical = 48.dp),
+                    )
                 }
             }
             // I turni vengono da Creators Pro: se l'accesso è scaduto lo dice qui, dove si guardano (1.402).
@@ -1010,17 +1011,6 @@ fun com.platinum20.dashboard.notes.TaskItem.dateLine(): String = (nextDay()?.let
     else -> yearsAtNext()?.let { " · compie $it anni" } ?: " · ogni anno"
 }
 
-
-@Composable
-private fun EmptyHint(text: String) {
-    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Outlined.StickyNote2, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
 
 /** L'ultima nota eliminata dall'editor, finché la lista non offre "Annulla". */
 internal object DeletedNote {

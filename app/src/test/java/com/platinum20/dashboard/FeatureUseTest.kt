@@ -27,8 +27,17 @@ class FeatureUseTest {
     @Test fun righe() {
         assertEquals("usata 12 volte", FeatureUse.line(12, hidden = false, ready = true))
         assertEquals("usata 1 volta", FeatureUse.line(1, hidden = false, ready = true))
-        assertEquals("mai usata in 30 giorni", FeatureUse.line(0, hidden = false, ready = true))
+        assertEquals("mai usata in 30 giorni · sta in «Altre»", FeatureUse.line(0, hidden = false, ready = true))
         assertEquals("mai usata finora", FeatureUse.line(0, hidden = false, ready = false))
         assertEquals("tolta dal +", FeatureUse.line(5, hidden = true, ready = true))
+    }
+
+    @Test
+    fun altreDopoTrentaGiorni() {
+        val day = 24L * 60 * 60 * 1000
+        val st = FeatureUse.State(counts = mapOf("Foto" to 3), since = 1_000L, hidden = setOf("Codice"))
+        val keys = listOf("Foto", "Codice", "Pacco", "File")
+        assertEquals(emptyList<String>(), FeatureUse.asleep(keys, st, 1_000L + 10 * day))
+        assertEquals(listOf("Pacco", "File"), FeatureUse.asleep(keys, st, 1_000L + 31 * day))
     }
 }

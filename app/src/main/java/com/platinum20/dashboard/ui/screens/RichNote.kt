@@ -594,7 +594,7 @@ internal fun RichNoteField(
         val again: (TextFieldValue, Int) -> Unit = { nv, i -> NoteLines.parse(nv.text).getOrNull(i)?.let { lineBubble(nv, it) } }
         // La nota a margine (2026-12-08): un appunto attaccato alla riga, solo per te.
         val margin = if (l.isBlock) null else NoteMargins.of(v.text.substring(l.start, l.end)).let { now ->
-            act(BubbleGroup.METTI, Icons.Outlined.EditNote, if (now == null) "A margine" else "Cambia la nota a margine", if (now == null) "un appunto solo per te, non va nel PDF né condiviso" else "\u201c" + now.take(40) + "\u201d") {
+            act(BubbleGroup.METTI, Icons.Outlined.EditNote, if (now == null) "A margine" else "Cambia la nota a margine", if (now == null) "una nota solo per te, non va nel PDF né condivisa" else "\u201c" + now.take(40) + "\u201d") {
                 marginEdit = l.index to now.orEmpty()
             }
         }
