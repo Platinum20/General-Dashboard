@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.765.0
+**Video e Musica più ordinati**
+- Nella Home di Video, sotto Mi piace, Salvati e Cronologia, c'è il titolo «Consigliati» con la sua riga, come nella Home di Musica
+- Mi piace, Salvati e Cronologia vuoti (Musica e Video): la scritta sta al centro dello schermo con sopra la sua icona (cuore, segnalibro, orologio)
+
 ## 1.764.0
 **Home di Musica di nuovo piena**
 - Tornano le file sotto «Nuove uscite»: artisti e playlist dei tuoi generi. Spotify ora dà al massimo 10 risultati per ricerca e Canvas ne chiedeva di più, così le file restavano vuote
