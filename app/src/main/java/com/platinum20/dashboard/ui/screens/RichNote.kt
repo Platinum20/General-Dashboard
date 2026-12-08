@@ -214,6 +214,9 @@ object RichBar {
     /** La riga di una tabella appena messa dal menu "/": il campo la apre per scriverci (1.588). */
     var openTable by mutableStateOf<Int?>(null)
 
+    /** La riga di un pulsante o di un codice appena messi dal +: il campo apre le sue scelte o lo fa scrivere. */
+    var editBlock by mutableStateOf<Int?>(null)
+
     /** Il menu "/" aperto (1.589): Invio sceglie la sua prima voce. Null = menu chiuso o niente da scegliere. */
     var slashFirst: (() -> Unit)? = null
 }
@@ -448,6 +451,13 @@ internal fun RichNoteField(
         if (kotlin.math.abs(next - cur) > 0.3f) blockSp = blockSp.filterKeys { it in value.text } + (key to next)
     }
     var boardDialog by remember { mutableStateOf<Triple<Int, Int, String>?>(null) }
+    // La data di una casella di tabella (idea 13): il giorno da scegliere e chi lo scrive nella tabella giusta.
+    var tableDate by remember { mutableStateOf<Triple<IntRange, Int, Int>?>(null) }
+    val tableDateDone = remember { mutableMapOf<Int, (Int, Int, java.time.LocalDate) -> Unit>() }
+    // Il pulsante (idea 4) da cambiare: la sua riga; il codice (idea 8) da scrivere: la sua riga.
+    var buttonDialog by remember { mutableStateOf<Int?>(null) }
+    var wantCode by remember { mutableStateOf<Int?>(null) }
+    var openFile by remember { mutableStateOf<Pair<String, String>?>(null) }
     val notesData by NotesStore.data.collectAsStateWithLifecycle()
     val previews by com.platinum20.dashboard.notes.LinkPreview.cards.collectAsStateWithLifecycle()
     val fieldClipboard = LocalClipboardManager.current
@@ -725,6 +735,28 @@ internal fun RichNoteField(
         glides = emptyList()
     }
 
+    tableDate?.let { (blk, r, c) ->
+        val cell = runCatching { NoteTable.grid(current.text, blk).getOrNull(r)?.getOrNull(c) }.getOrNull().orEmpty()
+        DatePickDialog(NoteTable.cellDate(cell) ?: java.time.LocalDate.now(), onDismiss = { tableDate = null }) { d ->
+            tableDate = null
+            tableDateDone[blk.first]?.invoke(r, c, d)
+        }
+    }
+    buttonDialog?.let { index ->
+        val raw = NoteLines.parse(current.text).getOrNull(index)?.let { current.text.substring(it.start, it.end) }.orEmpty()
+        val b = com.platinum20.dashboard.notes.NoteBlocks.button(raw)
+        if (b == null) buttonDialog = null else NoteButtonDialog(
+            start = b,
+            onDone = { nb ->
+                buttonDialog = null
+                val l = NoteLines.parse(current.text).getOrNull(index) ?: return@NoteButtonDialog
+                val t = current.text.substring(0, l.start) + com.platinum20.dashboard.notes.NoteBlocks.buttonLine(nb) + current.text.substring(l.end)
+                change(TextFieldValue(t, current.selection.let { TextRange(it.start.coerceAtMost(t.length), it.end.coerceAtMost(t.length)) }), typed = false)
+            },
+            onDismiss = { buttonDialog = null },
+        )
+    }
+    openFile?.let { (path, name) -> NoteFileViewer(path, name) { openFile = null } }
     boardDialog?.let { (board, item, start) ->
         BoardTextDialog(
             title = if (item < 0) "Nuova scheda" else "Cambia la scheda",
@@ -737,6 +769,18 @@ internal fun RichNoteField(
             },
             onDismiss = { boardDialog = null },
         )
+    }
+    // Un pulsante appena messo: si dice subito cosa scrive; un codice: si scrive subito.
+    LaunchedEffect(RichBar.editBlock) {
+        val at = RichBar.editBlock ?: return@LaunchedEffect
+        // Dal + in basso la tastiera è chiusa e nessun campo scrive: allora è questo, l'unico editor della pagina.
+        if (RichBar.target.let { it != null && it.owner != owner }) return@LaunchedEffect
+        RichBar.editBlock = null
+        when (NoteLines.parse(current.text).getOrNull(at)?.kind) {
+            NoteLines.Kind.BUTTON -> buttonDialog = at
+            NoteLines.Kind.CODE -> wantCode = at
+            else -> {}
+        }
     }
     // Una tabella appena messa dal menu "/": si scrive subito nella prima casella.
     LaunchedEffect(RichBar.openTable) {
@@ -1265,7 +1309,10 @@ internal fun RichNoteField(
                 run()
                 CaptureFeedback.tell(context, said, Icons.Outlined.Delete, "Annulla") { emit(before) }
             }
-            val newBlocks = setOf(NoteLines.Kind.COLUMNS, NoteLines.Kind.PAGE, NoteLines.Kind.BOOKMARK, NoteLines.Kind.BOARD, NoteLines.Kind.IMAGE, NoteLines.Kind.RACCOLTA)
+            val newBlocks = setOf(
+                NoteLines.Kind.COLUMNS, NoteLines.Kind.PAGE, NoteLines.Kind.BOOKMARK, NoteLines.Kind.BOARD, NoteLines.Kind.IMAGE, NoteLines.Kind.RACCOLTA,
+                NoteLines.Kind.BUTTON, NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY,
+            )
             shown.lines.filter { it.kind in newBlocks && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line ->
                 val raw = text.substring(line.start, line.end)
                 val row = l.getLineForOffset(shown.toShown(line.start))
@@ -1407,6 +1454,108 @@ internal fun RichNoteField(
                             }
                             NoteImageBlock(path, place, onTap = { if (!readOnly) photoActions() }, onLongPress = if (readOnly) null else ({ photoActions() }))
                         }
+                        // Idee Notion, gruppo B (2026-12-08).
+                        NoteLines.Kind.BUTTON -> {
+                            val b = com.platinum20.dashboard.notes.NoteBlocks.button(raw) ?: com.platinum20.dashboard.notes.NoteBlocks.NEW_BUTTON
+                            NoteButtonBlock(
+                                label = b.label, readOnly = readOnly, modifier = place,
+                                onPress = {
+                                    haptic(Haptic.CONFIRM)
+                                    val e = com.platinum20.dashboard.notes.NoteBlocks.press(current.text, line.index, java.time.LocalDate.now())
+                                    change(TextFieldValue(e.text, TextRange(e.start)), typed = false)
+                                    runCatching { mainFocus.requestFocus() }
+                                },
+                                onLongPress = if (readOnly) null else ({
+                                    haptic(Haptic.LONG_PRESS)
+                                    fun set(nb: com.platinum20.dashboard.notes.NoteBlocks.Button) = replaceLine(line.index, com.platinum20.dashboard.notes.NoteBlocks.buttonLine(nb))
+                                    ActionBubble.show(
+                                        BubbleHead("Pulsante", b.label),
+                                        act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cosa scrive", com.platinum20.dashboard.notes.NoteBlocks.summary(b)) { buttonDialog = line.index },
+                                        choice(
+                                            "Dove",
+                                            BubbleChip("Sotto il tasto", selected = !b.atEnd, icon = Icons.Outlined.VerticalAlignTop) { set(b.copy(atEnd = false)) },
+                                            BubbleChip("In fondo", selected = b.atEnd, icon = Icons.Outlined.VerticalAlignBottom) { set(b.copy(atEnd = true)) },
+                                        ),
+                                        choice(
+                                            "La data di oggi",
+                                            BubbleChip("Sì", selected = b.withDate) { set(b.copy(withDate = true)) },
+                                            BubbleChip("No", selected = !b.withDate) { set(b.copy(withDate = false)) },
+                                        ),
+                                        Slot.remove { undoable("Pulsante tolto") { replaceLine(line.index, null) } },
+                                    )
+                                }),
+                            )
+                        }
+                        NoteLines.Kind.CODE -> {
+                            val code = com.platinum20.dashboard.notes.NoteBlocks.code(raw)
+                            fun copy(t: String, all: Boolean) {
+                                haptic(Haptic.TICK)
+                                Clip.copy(context, "Codice", t, if (all) "Codice copiato" else "Copiato: ${t.take(40)}")
+                            }
+                            NoteCodeBlock(
+                                code = code, editing = wantCode == line.index, readOnly = readOnly, modifier = place,
+                                onEditing = { on -> wantCode = if (on) line.index else null },
+                                onChange = { t -> replaceLine(line.index, com.platinum20.dashboard.notes.NoteBlocks.codeLine(t)) },
+                                onCopy = { t, all -> copy(t, all) },
+                                onLongPress = if (readOnly) null else ({
+                                    haptic(Haptic.LONG_PRESS)
+                                    ActionBubble.show(
+                                        BubbleHead("Codice"),
+                                        act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cambia il codice", "si scrive senza correttore") { wantCode = line.index },
+                                        act(BubbleGroup.CAMBIA, Icons.AutoMirrored.Outlined.Notes, "Diventa testo normale", "una riga di testo per ogni riga") {
+                                            val now = current.text
+                                            val ln = NoteLines.parse(now).getOrNull(line.index) ?: return@act
+                                            val t = now.substring(0, ln.start) + code + now.substring(ln.end)
+                                            change(TextFieldValue(t, TextRange(ln.start + code.length)), typed = false)
+                                        },
+                                        Slot.share(copy = { copy(code, true) }, copyTitle = "Copia il codice", copyDetail = "tutto il blocco") { shareText(context, code) },
+                                        Slot.remove { undoable("Codice tolto") { replaceLine(line.index, null) } },
+                                    )
+                                }),
+                            )
+                        }
+                        NoteLines.Kind.FILE -> {
+                            val name = com.platinum20.dashboard.notes.NoteBlocks.fileName(raw)
+                            val path = com.platinum20.dashboard.notes.NoteBlocks.filePath(raw).orEmpty()
+                            NoteFileCard(
+                                name = name, path = path, modifier = place,
+                                onOpen = { haptic(Haptic.TICK); openFile = path to name },
+                                onLongPress = if (readOnly) null else ({
+                                    haptic(Haptic.LONG_PRESS)
+                                    ActionBubble.show(
+                                        BubbleHead("File", name),
+                                        Slot.open { openFile = path to name },
+                                        Slot.share { com.platinum20.dashboard.notes.NoteFiles.share(context, path, name) },
+                                        Slot.remove { undoable("File tolto dalla nota") { replaceLine(line.index, null) } },
+                                    )
+                                }),
+                            )
+                        }
+                        NoteLines.Kind.DAY -> {
+                            val day = com.platinum20.dashboard.notes.NoteBlocks.day(raw) ?: java.time.LocalDate.now()
+                            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.widget.AgendaRow.Item>?>(null, day, notesData) {
+                                this.value = dayAgenda(context, day, notesData)
+                            }
+                            var pickDay by remember { mutableStateOf(false) }
+                            if (pickDay) DatePickDialog(day, onDismiss = { pickDay = false }) { d ->
+                                pickDay = false
+                                replaceLine(line.index, com.platinum20.dashboard.notes.NoteBlocks.dayLine(d))
+                            }
+                            NoteDayBlock(
+                                head = com.platinum20.dashboard.notes.NoteBlocks.dayHead(day, java.time.LocalDate.now()),
+                                rows = rows, modifier = place,
+                                onOpen = { item -> haptic(Haptic.TICK); openAgendaItem(inApp, item) },
+                                onLongPress = if (readOnly) null else ({
+                                    haptic(Haptic.LONG_PRESS)
+                                    ActionBubble.show(
+                                        BubbleHead("Agenda del giorno"),
+                                        act(BubbleGroup.CAMBIA, Icons.Outlined.Event, "Cambia il giorno", "il blocco mostra un altro giorno") { pickDay = true },
+                                        act(BubbleGroup.VAI, Icons.Outlined.CalendarMonth, "Apri l'Agenda", "tutta, non solo quel giorno") { inApp?.openRoute?.invoke(Routes.NOTES) },
+                                        Slot.remove { undoable("Agenda tolta dalla nota") { replaceLine(line.index, null) } },
+                                    )
+                                }),
+                            )
+                        }
                         NoteLines.Kind.RACCOLTA -> {
                             val (tag, filter) = com.platinum20.dashboard.notes.Collections.parseBlock(raw) ?: ("" to null)
                             NoteCollectionBlock(
@@ -1502,8 +1651,128 @@ internal fun RichNoteField(
                     change(TextFieldValue(t, TextRange(at.coerceIn(0, t.length))), typed = false)
                     if (cell != null) wantCell = Triple(block.first, cell.first, cell.second)
                 }
+                // Idee Notion, gruppo B (2026-12-08): colonne con un tipo, ordine e riga che conta.
+                val types = NoteTable.types(grid)
+                val foot = if (NoteTable.hasFooter(grid)) grid.first().indices.map { NoteTable.footerLabel(grid, it) } else null
+                fun rowTitle(g: List<List<String>>, r: Int): String {
+                    val first = g.first().indices.firstOrNull { types.getOrNull(it) == NoteTable.ColType.TEXT }
+                    val name = first?.let { NoteFormat.plain(g[r].getOrElse(it) { "" }).trim() }.orEmpty()
+                    val noteTitle = noteId?.let { NotesStore.note(it)?.plainTitle }?.takeIf { it.isNotBlank() }
+                    return listOfNotNull(name.ifEmpty { null }, noteTitle).joinToString(" · ").ifEmpty { "Data della tabella" }
+                }
+                fun dropTasks(ids: List<Long>) = ids.forEach(NotesStore::deleteTask)
+                fun columnBubble(c: Int) {
+                    haptic(Haptic.LONG_PRESS)
+                    val g = NoteTable.grid(current.text, block)
+                    val type = NoteTable.typeOf(g.first().getOrElse(c) { "" })
+                    val kind = NoteTable.sortKind(g, c)
+                    val fn = NoteTable.footFn(g, c)
+                    val name = NoteTable.headerName(g.first().getOrElse(c) { "" }).ifEmpty { "colonna ${('A' + c)}" }
+                    ActionBubble.show(
+                        BubbleHead("Colonna", name),
+                        *listOfNotNull(
+                            if (g.size > 2) choice(
+                                "Ordina",
+                                BubbleChip(kind.up, icon = Icons.Outlined.VerticalAlignTop) { put(NoteTable.sort(NoteTable.grid(current.text, block), c, false)) },
+                                BubbleChip(kind.down, icon = Icons.Outlined.VerticalAlignBottom) { put(NoteTable.sort(NoteTable.grid(current.text, block), c, true)) },
+                            ) else null,
+                            choice(
+                                "Tipo",
+                                *NoteTable.ColType.entries.map { t ->
+                                    BubbleChip(t.label, selected = t == type) {
+                                        val now = NoteTable.grid(current.text, block)
+                                        if (type == NoteTable.ColType.DATE && t != type) dropTasks(NoteTable.tasksIn(now, NoteTable.bodyRange(now)).filter { id -> NoteTable.bodyRange(now).any { r -> NoteTable.cellTask(now[r].getOrElse(c) { "" }) == id } })
+                                        var next = NoteTable.retype(now, c, t)
+                                        if (t == NoteTable.ColType.DATE) {
+                                            // Le date già scritte vanno in Agenda, ognuna col nome della sua riga.
+                                            NoteTable.bodyRange(next).forEach { r ->
+                                                val cell = next[r].getOrElse(c) { "" }
+                                                val day = NoteTable.cellDate(cell) ?: return@forEach
+                                                val tid = NotesStore.saveDate(NoteTable.cellTask(cell)?.takeIf { NotesStore.task(it) != null }, rowTitle(next, r), day, false) ?: return@forEach
+                                                next = NoteTable.setCell(next, r, c, NoteTable.dateCell(day, tid))
+                                            }
+                                        }
+                                        put(next)
+                                    }
+                                }.toTypedArray(),
+                            ),
+                            choice(
+                                "In fondo",
+                                BubbleChip("Niente", selected = fn == null) { put(NoteTable.setFooter(NoteTable.grid(current.text, block), c, null)) },
+                                *NoteTable.fnsFor(type).map { f ->
+                                    BubbleChip(f.label, selected = f == fn) { put(NoteTable.setFooter(NoteTable.grid(current.text, block), c, f)) }
+                                }.toTypedArray(),
+                            ),
+                            choice(
+                                "Aggiungi una colonna",
+                                BubbleChip("A sinistra", icon = Icons.Outlined.West) { put(NoteTable.addColumn(NoteTable.grid(current.text, block), c), 0 to c) },
+                                BubbleChip("A destra", icon = Icons.Outlined.East) { put(NoteTable.addColumn(NoteTable.grid(current.text, block), c + 1), 0 to c + 1) },
+                            ),
+                            if (g.first().size > 1) act(BubbleGroup.CAMBIA, Icons.Outlined.Delete, "Togli la colonna", name) {
+                                val before = current
+                                val now = NoteTable.grid(current.text, block)
+                                dropTasks(NoteTable.bodyRange(now).mapNotNull { r -> NoteTable.cellTask(now[r].getOrElse(c) { "" }) })
+                                put(NoteTable.dropColumn(now, c))
+                                CaptureFeedback.tell(context, "Colonna tolta", Icons.Outlined.Delete, "Annulla") { emit(before) }
+                            } else null,
+                        ).toTypedArray(),
+                    )
+                }
+                fun footerBubble(c: Int) {
+                    haptic(Haptic.LONG_PRESS)
+                    val g = NoteTable.grid(current.text, block)
+                    val type = NoteTable.typeOf(g.first().getOrElse(c) { "" })
+                    val fn = NoteTable.footFn(g, c)
+                    ActionBubble.show(
+                        BubbleHead("In fondo", NoteTable.headerName(g.first().getOrElse(c) { "" }).ifEmpty { "colonna ${('A' + c)}" }),
+                        choice(
+                            "Cosa conta",
+                            BubbleChip("Niente", selected = fn == null) { put(NoteTable.setFooter(NoteTable.grid(current.text, block), c, null)) },
+                            *NoteTable.fnsFor(type).map { f ->
+                                BubbleChip(f.label, selected = f == fn) { put(NoteTable.setFooter(NoteTable.grid(current.text, block), c, f)) }
+                            }.toTypedArray(),
+                        ),
+                    )
+                }
+                fun pickDate(r: Int, c: Int) {
+                    val cell = grid.getOrNull(r)?.getOrNull(c).orEmpty()
+                    val day = NoteTable.cellDate(cell)
+                    if (day == null) { tableDate = Triple(block, r, c); return }
+                    haptic(Haptic.LONG_PRESS)
+                    ActionBubble.show(
+                        BubbleHead("Data", tableDayLabel(day)),
+                        act(BubbleGroup.CAMBIA, Icons.Outlined.Event, "Cambia il giorno", "anche in Agenda") { tableDate = Triple(block, r, c) },
+                        act(BubbleGroup.VAI, Icons.Outlined.CalendarMonth, "Vedi in Agenda", "la data sta lì, col nome della riga") {
+                            val tid = NoteTable.cellTask(cell)
+                            if (tid != null && NotesStore.task(tid) != null) inApp?.openRoute?.invoke(Routes.noteItem(ItemKind.TASK, tid)) else inApp?.openRoute?.invoke(Routes.NOTES)
+                        },
+                        Slot.remove {
+                            NoteTable.cellTask(cell)?.let(NotesStore::deleteTask)
+                            put(NoteTable.setCell(NoteTable.grid(current.text, block), r, c, ""))
+                        },
+                    )
+                }
+                tableDateDone[block.first] = { r, c, day ->
+                    val g = NoteTable.grid(current.text, block)
+                    val cell = g.getOrNull(r)?.getOrNull(c).orEmpty()
+                    val tid = NotesStore.saveDate(NoteTable.cellTask(cell)?.takeIf { NotesStore.task(it) != null }, rowTitle(g, r), day, false)
+                    if (tid != null && NoteTable.cellTask(cell) == null) noteId?.let { nid ->
+                        NotesStore.note(nid)?.let { n -> NotesStore.setTaskNotes(tid, "[${n.plainTitle.ifEmpty { "Nota" }.replace('[', '(').replace(']', ')')}](${NoteFormat.NOTE_LINK}$nid)") }
+                    }
+                    put(NoteTable.setCell(g, r, c, NoteTable.dateCell(day, tid)))
+                }
                 androidx.compose.runtime.key("t${block.first}") {
                     NoteTableBlock(
+                        types = types,
+                        footer = foot,
+                        onToggle = { r, c ->
+                            haptic(Haptic.TICK)
+                            val g = NoteTable.grid(current.text, block)
+                            put(NoteTable.setCell(g, r, c, NoteTable.checkCell(!NoteTable.isDone(g[r].getOrElse(c) { "" }))))
+                        },
+                        onStars = { r, c, n -> haptic(Haptic.TICK); put(NoteTable.setCell(NoteTable.grid(current.text, block), r, c, NoteTable.starsCell(n))) },
+                        onDate = { r, c -> pickDate(r, c) },
+                        onFooter = { c -> footerBubble(c) },
                         grid = grid,
                         heights = heights.dropLast(1).map { with(density) { it.toDp() } } + with(density) { lastH.toDp() },
                         total = with(density) { (bottoms.last() - tops.first() - air).coerceAtLeast(1f).toDp() },
@@ -1526,9 +1795,15 @@ internal fun RichNoteField(
                                 mainFocus.requestFocus()
                             }
                         },
-                        onAddRow = { put(NoteTable.addRow(NoteTable.grid(current.text, block), grid.size), grid.size to 0) },
+                        onAddRow = {
+                            // La riga nuova va sopra la riga che conta.
+                            val at = NoteTable.bodyRange(grid).last + 1
+                            put(NoteTable.addRow(NoteTable.grid(current.text, block), at), at to 0)
+                        },
                         onAddColumn = { put(NoteTable.addColumn(NoteTable.grid(current.text, block), grid.first().size), 0 to grid.first().size) },
                         onLongPress = { r, c ->
+                            if (r == 0) { columnBubble(c); return@NoteTableBlock }
+                            if (foot != null && r == grid.lastIndex) { footerBubble(c); return@NoteTableBlock }
                             haptic(Haptic.LONG_PRESS)
                             val g = NoteTable.grid(current.text, block)
                             fun undoable(next: List<List<String>>, said: String) {
@@ -1550,10 +1825,10 @@ internal fun RichNoteField(
                                         BubbleChip("A destra", icon = Icons.Outlined.East) { put(NoteTable.addColumn(g, c + 1), r to c + 1) },
                                     ),
                                     listOfNotNull(
-                                        if (g.size > 1) BubbleChip("la riga ${r + 1}") { undoable(NoteTable.dropRow(g, r), "Riga tolta") } else null,
+                                        if (g.size > 1) BubbleChip("la riga ${r + 1}") { dropTasks(NoteTable.tasksIn(g, listOf(r))); undoable(NoteTable.dropRow(g, r), "Riga tolta") } else null,
                                         if (g.first().size > 1) BubbleChip("la colonna ${('A' + c)}") { undoable(NoteTable.dropColumn(g, c), "Colonna tolta") } else null,
                                     ).takeIf { it.isNotEmpty() }?.let { choice("Togli", *it.toTypedArray()) },
-                                    Slot.delete { undoable(emptyList(), "Tabella tolta") },
+                                    Slot.delete { dropTasks(NoteTable.tasksIn(g)); undoable(emptyList(), "Tabella tolta") },
                                 ).toTypedArray(),
                             )
                         },
@@ -2168,6 +2443,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
         ActionBubble.show(
             BubbleHead("Aggiungi", "nel testo"),
             choice("Blocchi", *listOfNotNull(chip("tabella", "Tabella"), chip("colonne", "Colonne"), chip("bacheca", "Bacheca")).toTypedArray()),
+            choice("Altri blocchi", *listOfNotNull(chip("pulsante", "Pulsante"), chip("codice", "Codice"), chip("agenda", "Agenda")).toTypedArray()),
             choice("Collega", *listOfNotNull(chip("sottonota", "Sotto-nota"), chip("collega", "Un'altra nota")).toTypedArray()),
         )
     }
@@ -2655,4 +2931,24 @@ internal class FitOnce {
         seen[key] = on to needPx
         return true
     }
+}
+
+/** Le cose di [day] in Agenda, come sotto quel giorno (idea 20): eventi, turni, treni, promemoria e date; niente in ritardo. */
+internal suspend fun dayAgenda(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.widget.AgendaRow.Item> {
+    val zone = java.time.ZoneId.systemDefault()
+    val events = runCatching { com.platinum20.dashboard.calendar.CalendarRepository.eventsOn(context, day) }.getOrDefault(emptyList())
+    val days = dueDays(data.tasks, data.parcels, events, now = day.atStartOfDay(), zone = zone, withToday = true, notes = data.notes)
+    return com.platinum20.dashboard.widget.AgendaRows.todayItems(days, day, zone).filter { !it.late }
+}
+
+/** Apre una riga dell'Agenda del giorno: l'evento, il promemoria o la data, il pacco; il resto apre l'Agenda. */
+internal fun openAgendaItem(inApp: InAppNav?, item: com.platinum20.dashboard.widget.AgendaRow.Item) {
+    val route = when (item.kind) {
+        com.platinum20.dashboard.widget.AgendaRow.Kind.EVENT -> Routes.calendarEvent(item.id, item.begin, item.end)
+        com.platinum20.dashboard.widget.AgendaRow.Kind.TASK, com.platinum20.dashboard.widget.AgendaRow.Kind.DATE -> Routes.noteItem(ItemKind.TASK, item.id)
+        com.platinum20.dashboard.widget.AgendaRow.Kind.PARCEL -> Routes.noteItem(ItemKind.PARCEL, item.id)
+        com.platinum20.dashboard.widget.AgendaRow.Kind.NOTE -> Routes.noteEdit(item.id)
+        else -> Routes.NOTES
+    }
+    inApp?.openRoute?.invoke(route)
 }

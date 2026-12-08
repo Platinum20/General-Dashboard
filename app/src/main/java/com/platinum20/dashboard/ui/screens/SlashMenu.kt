@@ -33,6 +33,9 @@ import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.ViewColumn
 import androidx.compose.material.icons.outlined.ViewKanban
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.SmartButton
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -158,6 +161,21 @@ internal fun slashEntries(target: RichBar.Target, openPage: (Long, String) -> Un
         },
         SlashEntry("bacheca", layout, Icons.Outlined.ViewKanban, "Bacheca", "") { now ->
             val e = NoteLines.insertBlock(now.text, now.selection.end, NoteLines.BOARD)
+            target.set(TextFieldValue(e.text, TextRange(e.start)))
+        },
+        // Idee Notion, gruppo B (2026-12-08): il pulsante apre subito le sue scelte, il codice si scrive subito.
+        SlashEntry("pulsante", blocks, Icons.Outlined.SmartButton, "Pulsante", "") { now ->
+            val e = NoteLines.insertBlock(now.text, now.selection.end, com.platinum20.dashboard.notes.NoteBlocks.buttonLine(com.platinum20.dashboard.notes.NoteBlocks.NEW_BUTTON))
+            target.set(TextFieldValue(e.text, TextRange(e.start)))
+            RichBar.editBlock = NoteLines.insertedBlockIndex(e)
+        },
+        SlashEntry("codice", blocks, Icons.Outlined.Code, "Codice", "```") { now ->
+            val e = NoteLines.insertBlock(now.text, now.selection.end, com.platinum20.dashboard.notes.NoteBlocks.NEW_CODE)
+            target.set(TextFieldValue(e.text, TextRange(e.start)))
+            RichBar.editBlock = NoteLines.insertedBlockIndex(e)
+        },
+        SlashEntry("agenda", blocks, Icons.Outlined.Today, "Agenda del giorno", "", chip = "Agenda") { now ->
+            val e = NoteLines.insertBlock(now.text, now.selection.end, com.platinum20.dashboard.notes.NoteBlocks.dayLine(java.time.LocalDate.now()))
             target.set(TextFieldValue(e.text, TextRange(e.start)))
         },
     ) + target.extras.mapIndexed { i, x ->

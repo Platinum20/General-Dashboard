@@ -59,7 +59,12 @@ object NotePhotoText {
         for (path in todo) {
             yield()
             // Un file che non c'è più conta come letto: se no tornerebbe in testa a ogni giro.
-            val rows = if (File(path).exists()) PhotoAttach.rows(context, Uri.fromFile(File(path))) else emptyList()
+            val rows = when {
+                !File(path).exists() -> emptyList()
+                // Un PDF o un file di testo dentro la nota (idea 9): il suo testo, pagina per pagina.
+                NoteBlocks.isPdf(path) || NoteBlocks.isText(path) -> NoteFiles.text(context, path).lines()
+                else -> PhotoAttach.rows(context, Uri.fromFile(File(path)))
+            }
             next = next + (path to rows.joinToString("\n"))
             // Subito in memoria: se il giro si ferma a metà (la nota cambia) quello letto resta.
             _texts.value = next
