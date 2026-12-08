@@ -238,7 +238,7 @@ fun SimScreen(onBack: () -> Unit, bottomPadding: PaddingValues = PaddingValues()
         // Tirare giù apre Cerca come in ogni pagina (revisione congrua 30 A): si aggiorna dalla riga di stato in cima.
         val refresh: () -> Unit = {
             if (!refreshing) scope.launch {
-                val ok = WindTreLink.refresh(context)
+                val ok = WindTreLink.refresh(context, manual = true)
                 if (!ok && SimStore.expired.value) login = true
                 else if (!ok) CaptureFeedback.tell(context, "WindTre non ha risposto, riprovo più tardi", Icons.Outlined.SimCard)
             }
