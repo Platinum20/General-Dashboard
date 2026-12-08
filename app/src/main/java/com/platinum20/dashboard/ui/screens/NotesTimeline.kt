@@ -219,7 +219,7 @@ internal fun dueDays(
                 .forEach { t -> add(DueRow("task-${t.id}", today, t.doneAt ?: nowMs, task = t)) }
             // Le note fissate per prime, poi dalla più nuova. Video, brani e articoli salvati non ci sono come note:
             // [looseItems] li mette in "Senza scadenza" con la loro anteprima (2026-11-12).
-            notes.filterNot(com.platinum20.dashboard.capture.SavedLinks::livesElsewhere).filter { it.archivedAt == null }.sortedWith(compareByDescending<com.platinum20.dashboard.notes.Note> { it.pinned }.thenByDescending { it.createdAt })
+            notes.filterNot(com.platinum20.dashboard.capture.SavedLinks::livesElsewhere).filter { it.archivedAt == null && !com.platinum20.dashboard.notes.ExampleNotes.isGuidePage(it) }.sortedWith(compareByDescending<com.platinum20.dashboard.notes.Note> { it.pinned }.thenByDescending { it.createdAt })
                 .forEach { n -> add(DueRow("note-${n.id}", today, Long.MAX_VALUE, note = n)) }
         }
         return buildList {

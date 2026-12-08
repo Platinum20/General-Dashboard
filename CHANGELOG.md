@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.758.0
+**La guida delle note in quattro pagine**
+- La pagina della guida sulle note era troppo lunga: ora sono quattro più corte (scrivere, i blocchi, Altro e i modelli, raccolte e collegamenti), e in fondo a ognuna «Poi:» porta alla successiva
+- Nella pagina #guida le pagine della guida non finiscono più fra le «Archiviate»: tornano tutte fra le note, e in Appunti resta solo la Guida di Canvas
+- In cima alle pagine con la freccia il numero a destra non si sovrappone più a «← Nota»: se non c'è spazio si accorcia
+
 ## 1.756.0
 **Le note lunghe non vanno più a scatti**
 - La freccetta delle sotto-voci è un triangolino a sinistra, come nel disegno: ▾ aperta, ▸ chiusa
