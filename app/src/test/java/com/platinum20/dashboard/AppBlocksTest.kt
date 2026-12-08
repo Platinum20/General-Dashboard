@@ -55,8 +55,8 @@ class AppBlocksTest {
         assertEquals("4", fa.number)
         assertEquals("giorni fa", fa.word)
         assertTrue(fa.past)
-        assertEquals("sabato 20 dicembre, 9:00", AppBlocks.countDetail(LocalDateTime.of(2026, 12, 20, 9, 0), today))
-        assertEquals("sabato 20 dicembre", AppBlocks.countDetail(LocalDate.of(2026, 12, 20).atStartOfDay(), today))
+        assertEquals("domenica 20 dicembre, 9:00", AppBlocks.countDetail(LocalDateTime.of(2026, 12, 20, 9, 0), today))
+        assertEquals("domenica 20 dicembre", AppBlocks.countDetail(LocalDate.of(2026, 12, 20).atStartOfDay(), today))
         assertEquals("martedì 5 gennaio 2027", AppBlocks.countDetail(LocalDate.of(2027, 1, 5).atStartOfDay(), today))
     }
 
@@ -88,7 +88,7 @@ class AppBlocksTest {
         val data = NotesData(parcels = listOf(Parcel(5, "Cuffie")), habits = listOf(Habit(3, "Corsa")))
         assertEquals("Pacco: Cuffie", AppBlocks.readable(AppBlocks.parcelLine(5), data, today))
         assertEquals("Abitudine: Corsa", AppBlocks.readable(AppBlocks.habitLine(3), data, today))
-        assertEquals("Quanto manca: 12 giorni (sabato 20 dicembre)", AppBlocks.readable(AppBlocks.countLine(LocalDate.of(2026, 12, 20)), data, today))
+        assertEquals("Quanto manca: 12 giorni (domenica 20 dicembre)", AppBlocks.readable(AppBlocks.countLine(LocalDate.of(2026, 12, 20)), data, today))
         assertNull(AppBlocks.readable("testo", data, today))
     }
 }
