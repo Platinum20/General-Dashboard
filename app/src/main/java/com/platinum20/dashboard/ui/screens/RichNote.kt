@@ -40,6 +40,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -630,6 +632,8 @@ internal fun RichNoteField(
     // Mentre si scrive in una tabella la sua ultima riga è più alta: sotto ci sta il + per una riga nuova (1.590).
     val tallAt = activeTable?.let { NoteTable.blockAt(value.text, it) }?.let { NoteLines.parse(value.text)[it.last].start }
     // Le parti intelligenti (2026-11-23): #etichette in blu, date e codici di spedizione sottolineati, codici in una bolla.
+    // Quante righe chiude ogni titolo e ogni voce: una lettura sola della nota per testo (le note lunghe andavano a scatti).
+    val foldCounts = remember(value.text) { NoteLines.foldCounts(value.text) }
     val smart = remember(value.text) { com.platinum20.dashboard.notes.NoteSmart.find(value.text, com.platinum20.dashboard.notes.NoteFormat.linkRanges(value.text)) }
     val smartStyles = remember(smart, accent) {
         smart.map { sm ->
@@ -1346,10 +1350,41 @@ internal fun RichNoteField(
             // Dal 2026-12-08 anche ogni voce con delle sotto-voci (idee da Notion): la freccia chiude le voci rientrate sotto.
             shown.lines.filter { (it.kind == NoteLines.Kind.HEADING || it.isList) && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line ->
                 val heading = line.kind == NoteLines.Kind.HEADING
-                val count = if (heading) NoteLines.sectionSize(text, line.index) else NoteLines.childCount(text, line.index)
+                val count = foldCounts[line.index] ?: 0
                 if (count == 0) return@forEach
                 val name = NoteLines.plainLine(text.substring(line.start, line.end))
                 val closed = name in folded
+                if (!heading) {
+                    // La voce con sotto-voci (come nel mockup, Antonio 2026-12-08): il triangolino a sinistra del segno,
+                    // ▾ aperta, ▸ chiusa.
+                    val first = l.getLineForOffset(shown.toShown(line.start).coerceAtMost(drawn))
+                    val box = 28.dp
+                    val boxPx = with(density) { box.toPx() }
+                    val fontPx = with(density) { if (textStyle.fontSize.isSp) textStyle.fontSize.toPx() else 16.sp.toPx() }
+                    val center = l.getLineBaseline(first) - fontPx * 0.36f
+                    val left = l.getLineLeft(first) - with(density) { (box + 2.dp).toPx() }
+                    androidx.compose.runtime.key("f${line.index}") {
+                        Box(
+                            Modifier
+                                .offset { IntOffset(left.toInt(), (center - boxPx / 2f).toInt()) }
+                                .size(box)
+                                .clip(CircleShape)
+                                .clickable(enabled = name.isNotEmpty(), onClickLabel = if (closed) "Apri le sotto-voci" else "Chiudi le sotto-voci") {
+                                    haptic(Haptic.TICK)
+                                    folded = if (closed) folded - name else folded + name
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                if (closed) Icons.AutoMirrored.Filled.ArrowRight else Icons.Filled.ArrowDropDown,
+                                contentDescription = null,
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+                    return@forEach
+                }
                 val row = l.getLineForOffset(shown.toShown(line.end).coerceAtMost(drawn))
                 // A metà delle lettere del titolo (2026-11-30), non della riga: sopra c'è l'aria e la freccia restava alta.
                 val h = 32.dp
@@ -3136,7 +3171,11 @@ internal class FitOnce {
 }
 
 /** Le cose di [day] in Agenda, come sotto quel giorno (idea 20): eventi, turni, treni, promemoria e date; niente in ritardo. */
-internal suspend fun dayAgenda(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.widget.AgendaRow.Item> {
+internal suspend fun dayAgenda(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.widget.AgendaRow.Item> =
+    // Fuori dal filo principale: il calendario del telefono si legge a ogni salvataggio della nota, e scrivendo andava a scatti.
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dayAgendaNow(context, day, data) }
+
+private suspend fun dayAgendaNow(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.widget.AgendaRow.Item> {
     val zone = java.time.ZoneId.systemDefault()
     val events = runCatching { com.platinum20.dashboard.calendar.CalendarRepository.eventsOn(context, day) }.getOrDefault(emptyList())
     val days = dueDays(data.tasks, data.parcels, events, now = day.atStartOfDay(), zone = zone, withToday = true, notes = data.notes)

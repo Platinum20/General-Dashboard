@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.756.0
+**Le note lunghe non vanno più a scatti**
+- La freccetta delle sotto-voci è un triangolino a sinistra, come nel disegno: ▾ aperta, ▸ chiusa
+- Le note lunghe, come la Guida, non vanno più a scatti mentre scrivi e scorri
+- Gli impegni del giorno dentro una nota si leggono senza fermare il resto
+
 ## 1.755.0
 **Pezzi dell'app dentro le note**
 - Nel + della nota c'è una riga nuova, «Dall'app», con tre blocchi che si aggiornano da soli

@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v46"
+    private const val GUIDE_V2_KEY = "guide_v47"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -135,7 +135,7 @@ object ExampleNotes {
     }
 
     /** Le tre voci chiuse da aprire nella pagina delle note (2026-12-08) e le loro sotto-voci. */
-    val FOLDED_TRY = listOf("Prova a chiudermi: tocca la freccia", "Da vedere", "Da mangiare")
+    val FOLDED_TRY = listOf("Prova a chiudermi: tocca il triangolino", "Da vedere", "Da mangiare")
     private val FOLDED_INSIDE = listOf(
         listOf("Eccomi, ero nascosta", "Anche io"),
         listOf("Il museo", "Il porto"),
@@ -482,7 +482,7 @@ object ExampleNotes {
             appendLine(Collections.blockLine("guida"))
             // Sotto-voci, sotto-note e collegamenti (idee da Notion, 2026-12-08): ognuna con la sua prova.
             appendLine("## Sotto-voci che si chiudono")
-            appendLine("Una voce con delle sotto-voci si chiude e si apre con la freccia a destra, come i titoli. Restano chiuse anche quando riapri la nota; in Altro ci sono **Chiudi tutto** e **Apri tutto**. Queste tre sono chiuse, aprile:")
+            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino a sinistra: ▾ aperta, ▸ chiusa. Restano chiuse anche quando riapri la nota; in Altro ci sono **Chiudi tutto** e **Apri tutto**. Queste tre sono chiuse, aprile:")
             FOLDED_TRY.forEachIndexed { i, v ->
                 appendLine("- $v")
                 FOLDED_INSIDE[i].forEach { appendLine("  - $it") }
