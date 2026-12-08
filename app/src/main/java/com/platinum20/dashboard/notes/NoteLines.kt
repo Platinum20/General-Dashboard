@@ -9,7 +9,7 @@ package com.platinum20.dashboard.notes
 object NoteLines {
     private val NUMBER_KEY = Regex("""^(\s*)\d+\. """)
 
-    enum class Kind { TEXT, BULLET, CHECK, HEADING, NUMBER, QUOTE, CALLOUT, DIVIDER, TABLE, AUDIO, COLUMNS, PAGE, BOOKMARK, BOARD, IMAGE }
+    enum class Kind { TEXT, BULLET, CHECK, HEADING, NUMBER, QUOTE, CALLOUT, DIVIDER, TABLE, AUDIO, COLUMNS, PAGE, BOOKMARK, BOARD, IMAGE, RACCOLTA }
 
     /** Una riga: [start]..[end] ([end] = dove sta il "\n" o la fine), il segno davanti lungo [prefix]. */
     data class Line(val index: Int, val start: Int, val end: Int, val kind: Kind, val done: Boolean, val prefix: Int, val level: Int = 0, val number: Int = 0, val doing: Boolean = false) {
@@ -21,7 +21,7 @@ object NoteLines {
          * bacheca. Il cursore non ci entra, Indietro lo toglie tutto, l'editor ci disegna sopra.
          */
         val isBlock: Boolean get() = kind == Kind.DIVIDER || kind == Kind.TABLE || kind == Kind.AUDIO || kind == Kind.COLUMNS ||
-            kind == Kind.PAGE || kind == Kind.BOOKMARK || kind == Kind.BOARD || kind == Kind.IMAGE
+            kind == Kind.PAGE || kind == Kind.BOOKMARK || kind == Kind.BOARD || kind == Kind.IMAGE || kind == Kind.RACCOLTA
 
         /** Il segno davanti non si vede e l'editor ci disegna sopra (cerchio, numero, barra, emoji, linea). */
         val hasMark: Boolean get() = isList || kind == Kind.QUOTE || kind == Kind.CALLOUT || isBlock
@@ -91,6 +91,8 @@ object NoteLines {
         if (line.trim() == BOARD) return Triple(Kind.BOARD, false, line.length)
         // Una foto dentro il testo (1.591): `[🖼 Foto](img:/percorso)`, dove la si mette.
         if (imageRx.matches(line)) return Triple(Kind.IMAGE, false, line.length)
+        // Una Raccolta dentro la nota (idee Notion, 2026-12-08): `[raccolta:film]`, le note con #film sempre aggiornate.
+        if (Collections.isBlock(line)) return Triple(Kind.RACCOLTA, false, line.length)
         if (line.startsWith(QUOTE)) return Triple(Kind.QUOTE, false, QUOTE.length)
         calloutRx.find(line)?.let { m -> return Triple(Kind.CALLOUT, false, m.value.length) }
         checkRx.find(line)?.let { m -> return Triple(Kind.CHECK, m.groupValues[1].equals("x", ignoreCase = true), m.value.length) }
@@ -137,7 +139,7 @@ object NoteLines {
         Kind.NUMBER -> "1. "
         Kind.QUOTE -> QUOTE
         Kind.CALLOUT -> CALLOUT
-        Kind.DIVIDER, Kind.TABLE, Kind.AUDIO, Kind.COLUMNS, Kind.PAGE, Kind.BOOKMARK, Kind.BOARD, Kind.IMAGE -> ""
+        Kind.DIVIDER, Kind.TABLE, Kind.AUDIO, Kind.COLUMNS, Kind.PAGE, Kind.BOOKMARK, Kind.BOARD, Kind.IMAGE, Kind.RACCOLTA -> ""
     }
 
     /**
