@@ -194,8 +194,9 @@ fun HomeScreen(
     val videos by VideoLibrary.recent.collectAsStateWithLifecycle()
     val playingNow by Playback.now.collectAsStateWithLifecycle()
     val somethingPlaying = playingNow?.let { it.playing || it.loading } == true
-    val resume = remember(minute, mediaHistory, videos, somethingPlaying) {
-        HomeResume.pick(mediaHistory + videos.map(ResumeItem::fromVideo), System.currentTimeMillis(), somethingPlaying)
+    val dismissedResume by MediaHistory.dismissed.collectAsStateWithLifecycle()
+    val resume = remember(minute, mediaHistory, videos, somethingPlaying, dismissedResume) {
+        HomeResume.pick(mediaHistory + videos.map(ResumeItem::fromVideo), System.currentTimeMillis(), somethingPlaying, dismissedResume)
     }
     // L'Agenda trova già pronti i suoi eventi, letti qui in sottofondo (prima li leggeva fermando lo schermo).
     LaunchedEffect(agenda.granted) { if (agenda.granted) NotesEvents.warm(context) }
@@ -348,10 +349,15 @@ fun HomeScreen(
                     inApp?.openRoute?.invoke(Routes.PLAYER)
                 })
             } ?: resume?.let { item ->
-                MediaResumeCard(item, hero = false, onClick = {
-                    haptic(Haptic.TICK)
-                    openResumeItem(context, item) { route -> inApp?.openRoute?.invoke(route) }
-                })
+                HomeResumeCard(
+                    item,
+                    onPlay = {
+                        haptic(Haptic.TICK)
+                        openResumeItem(context, item) { route -> inApp?.openRoute?.invoke(route) }
+                    },
+                    onOpenMedia = { inApp?.openTab?.invoke(Routes.MEDIA) },
+                    openRoute = inApp?.openRoute,
+                )
             }
             HomeCard.LATER -> LaterCard(todos, jottings, habits = notes.habits, notes = notes.notes, onOpen = {
                 haptic(Haptic.TICK)

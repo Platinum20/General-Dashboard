@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.762.0
+**La card Riprendi più chiara**
+- In alto «Riprendi ›» come nelle altre card (apre Media) e a destra quando l'hai lasciato: «ieri, 23:10»
+- I video hanno la miniatura intera (16:9), brani e podcast la copertina quadrata; la barra di dove eri sta sul bordo della copertina
+- Sotto il titolo «mancano 32 min» invece di «12:30 di 45:00»
+- Tenendo premuto ci sono anche «Ricomincia da capo» e «Togli» (la toglie dalla card, con Annulla)
+
 ## 1.761.0
 **Le spunte di Appunti sul bordo, come il Cestino**
 - Nella pagina Appunti e nella card in Home le spunte delle cose da fare, delle abitudini e le liste delle note stanno sul bordo come l'icona del Cestino, con gli stessi spazi
