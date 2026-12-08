@@ -400,8 +400,7 @@ object ExampleNotes {
             appendLine("- La riga in fondo conta da sola: righe, fatte, somma, media, massimo, minimo. Un tocco sceglie cosa")
             appendLine("_Prova:_ metti una data a Perfect Days e le stelle che vuoi, poi ordina per Voto.")
             appendLine("## Il codice")
-            appendLine(NoteBlocks.codeLine("ping 192.168.1.1
-ssh admin@192.168.1.1"))
+            appendLine(NoteBlocks.codeLine("ping 192.168.1.1\nssh admin@192.168.1.1"))
             appendLine("Lettere tutte larghe uguali e niente correttore. _Prova:_ **Copia** prende tutto il blocco, un tocco su una riga copia solo quella.")
             if (pdf.isNotEmpty()) {
                 appendLine("## Un file dentro la nota")
