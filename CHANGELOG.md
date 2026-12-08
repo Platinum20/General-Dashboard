@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.755.0
+**Le note lunghe non vanno più a scatti**
+- La freccetta delle sotto-voci è un triangolino a sinistra, come nel disegno: ▾ aperta, ▸ chiusa
+- Le note lunghe, come la Guida, non vanno più a scatti mentre scrivi e scorri
+- Gli impegni del giorno dentro una nota si leggono senza fermare il resto
+
 ## 1.754.0
 **Le note imparano da Notion: raccolte, blocchi nuovi, cestino**
 - Raccolte: la pagina di un'etichetta si vede come lista, bacheca, galleria o tabella, con uno stato e una data per ogni nota (la data va in Agenda)
