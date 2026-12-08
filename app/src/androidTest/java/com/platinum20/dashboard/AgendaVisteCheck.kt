@@ -112,7 +112,7 @@ class AgendaVisteCheck {
     @Test
     fun cambiaVista() {
         runCatching { seed() }.onFailure { Log.e("AgendaCheck", "seed failed", it) }
-        instr.runOnMainSync { AppSettings.setAgendaView(AgendaView.LIST) }
+        instr.runOnMainSync { AppSettings.init(context); AppSettings.setAgendaView(AgendaView.LIST) }
         val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         OpenRequest(OpenRequest.NOTES).writeTo(intent)
         ActivityScenario.launch<MainActivity>(intent).use {
