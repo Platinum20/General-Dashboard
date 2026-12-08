@@ -9,12 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,16 +34,15 @@ import com.platinum20.dashboard.media.coverImage
 import com.platinum20.dashboard.today.HomeResume
 
 /**
- * La card Riprendi della Home (mockup A, Antonio 2026-12-08): titolo «Riprendi ›» dentro la card (apre Media) con
+ * La card Riprendi della Home (mockup A, Antonio 2026-12-08): titolo «Riprendi» dentro la card (solo testo) con
  * quando l'hai lasciata, miniatura 16:9 per i video e quadrata per brani e podcast con la barra sul bordo,
- * «mancano 32 min» invece di «12:30 di 45:00». Tocco = riparte; tieni premuto = il fumetto del media con
+ * «mancano 32 min» invece di «12:30 di 45:00». Niente tasto play (Antonio 2026-12-08): tocco sulla card = riparte; tieni premuto = il fumetto del media con
  * Ricomincia da capo e Togli.
  */
 @Composable
 internal fun HomeResumeCard(
     item: ResumeItem,
     onPlay: () -> Unit,
-    onOpenMedia: () -> Unit,
     openRoute: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -62,10 +57,9 @@ internal fun HomeResumeCard(
             showResumeBubble(context, item, openRoute)
         },
     ) {
+        // Solo testo, niente › (Antonio 2026-12-08): non c'è una pagina Riprendi dove andare.
         CardTitle(
             "Riprendi",
-            modifier = Modifier.clickable { haptic(Haptic.TICK); onOpenMedia() },
-            opens = true,
             trailing = {
                 Text(
                     HomeResume.whenLeft(item.at, now),
@@ -76,7 +70,7 @@ internal fun HomeResumeCard(
                 )
             },
         )
-        Row(Modifier.padding(start = 16.dp, end = 12.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             ResumeCover(item)
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f)) {
@@ -93,10 +87,6 @@ internal fun HomeResumeCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            }
-            Spacer(Modifier.size(8.dp))
-            FilledIconButton(onClick = onPlay) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = "Riprendi")
             }
         }
     }
