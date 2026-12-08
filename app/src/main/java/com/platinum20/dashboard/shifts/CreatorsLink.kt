@@ -95,12 +95,13 @@ object CreatorsLink {
      * La pagina mostra una creator alla volta, i turni di Antonio sono su tutte: con la sessione della
      * pagina si chiedono gli eventi di ogni creator per questo mese e il prossimo. La fine la dice [Bridge.pulled].
      */
-    private fun pullScript(ranges: List<Pair<String, String>>): String {
+    private fun pullScript(ranges: List<Pair<String, String>>, done: List<String>): String {
         // L'anno della busta paga: da gennaio scorso, così a gennaio c'è ancora dicembre.
         val year = java.time.LocalDate.now().year
         val yearFrom = "${year - 1}-01-01T00:00:00.000Z"
         val yearTo = "$year-12-31T23:59:59.999Z"
         val list = ranges.joinToString(",") { "['${it.first}','${it.second}']" }
+        val have = done.filter { id -> id.all { it.isLetterOrDigit() || it == '-' } }.joinToString(",") { "'$it'" }
         return """
         (function () {
           var opt = { method: 'GET', credentials: 'include', headers: window.__cvHeaders || {} };
@@ -120,15 +121,15 @@ object CreatorsLink {
             });
           }).catch(function () { end(false); });
           // La busta paga: chi è Antonio, i suoi mesi di quest'anno, i turni di ognuno (venduto, guadagno, percentuale).
-          var wage = 'https://api.creatorspro.com/v1/sellers-wage/wages';
+          var wage = 'https://api.creatorspro.com/v1/sellers-wage/wages', have = [$have];
           fetch('https://api.creatorspro.com/v1/accounts/members', opt).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
             var id = m && m.data && m.data.id;
             if (!id) return;
             return fetch(wage + '?startedAt=' + encodeURIComponent('$yearFrom') + '&endedAt=' + encodeURIComponent('$yearTo') + '&memberId=' + id, opt)
               .then(function (r) { return r.ok ? r.json() : null; }).then(function (w) {
-                // Solo i mesi finiti da meno di due mesi: i vecchi non cambiano più.
+                // I mesi finiti da meno di due mesi (cambiano ancora) e quelli che in Canvas mancano: i vecchi già letti no.
                 var since = Date.now() - 62 * 86400000;
-                var ids = ((w && w.data) || []).filter(function (x) { return x && x.info && x.info.id && Date.parse(x.info.endedAt) > since; })
+                var ids = ((w && w.data) || []).filter(function (x) { return x && x.info && x.info.id && (Date.parse(x.info.endedAt) > since || have.indexOf(x.info.id) < 0); })
                   .map(function (x) { return x.info.id; });
                 return Promise.all(ids.map(function (i) { return fetch(wage + '/' + i, opt).catch(function () {}); }))
                   .then(function () { if (w) try { CanvasShift.paid(true); } catch (e) {} });
@@ -148,8 +149,15 @@ object CreatorsLink {
         }
 
     /** Chiede alla pagina (già entrata) i turni di tutte le creator. */
-    fun pull(view: WebView) =
-        view.evaluateJavascript(pullScript(months(java.time.LocalDate.now(), java.time.ZoneId.systemDefault())), null)
+    fun pull(view: WebView) {
+        val payMonths = ShiftStore.payMonths.value
+        // I mesi passati che in agenda non hanno turni (dopo un'uscita): si chiedono una volta insieme a questi.
+        val thisMonth = months(java.time.LocalDate.now(), java.time.ZoneId.systemDefault())
+        val back = ShiftPay.shiftMonthsMissing(payMonths, ShiftStore.shifts.value, before = java.time.Instant.parse(thisMonth.first().first).toEpochMilli())
+            .map { java.time.Instant.ofEpochMilli(it.first).toString() to java.time.Instant.ofEpochMilli(it.second).toString() }
+        val done = ShiftPay.monthsDone(payMonths, ShiftStore.pay.value)
+        view.evaluateJavascript(pullScript(thisMonth + back, done), null)
+    }
 
     @Volatile var pullEndedAt = 0L
         private set

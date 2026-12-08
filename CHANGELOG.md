@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.752.0
+**Uscendo da Creators Pro non perdi più il venduto**
+- Esci da Creators Pro dimentica solo l'accesso: turni e venduto dei mesi scorsi restano
+- Rientrando, Canvas riprende da solo il venduto e i turni dei mesi che mancano
+
 ## 1.751.0
 **L'Agenda non si chiude più cambiando vista**
 - Toccando le icone lista, mese, settimana e anno l'app si chiudeva: ora si cambia vista senza problemi
