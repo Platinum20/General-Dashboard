@@ -10,6 +10,8 @@ import android.util.Log
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -117,7 +119,13 @@ class AgendaVisteCheck {
         OpenRequest(OpenRequest.NOTES).writeTo(intent)
         ActivityScenario.launch<MainActivity>(intent).use {
             Thread.sleep(6000)
+            // Partita l'app, la richiesta di nuovo: arriva come onNewIntent quando la navigazione c'è già.
+            context.startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            Thread.sleep(5000)
             shot("viste-0-lista")
+            runCatching { compose.onAllNodesWithContentDescription("Mese")[0] }.onFailure {
+                Log.e("AgendaCheck", "niente icone: " + compose.onRoot(useUnmergedTree = true).printToString(maxDepth = 6).take(3000))
+            }
             val order = listOf("Mese", "Settimana", "Anno", "Lista", "Anno", "Mese", "Settimana", "Lista", "Settimana", "Mese", "Lista")
             order.forEachIndexed { i, v ->
                 Log.i("AgendaCheck", "tap $v")
