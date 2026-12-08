@@ -9,7 +9,7 @@ package com.platinum20.dashboard.notes
 object NoteLines {
     private val NUMBER_KEY = Regex("""^(\s*)\d+\. """)
 
-    enum class Kind { TEXT, BULLET, CHECK, HEADING, NUMBER, QUOTE, CALLOUT, DIVIDER, TABLE, AUDIO, COLUMNS, PAGE, BOOKMARK, BOARD, IMAGE, SYNC }
+    enum class Kind { TEXT, BULLET, CHECK, HEADING, NUMBER, QUOTE, CALLOUT, DIVIDER, TABLE, AUDIO, COLUMNS, PAGE, BOOKMARK, BOARD, IMAGE, RACCOLTA, SYNC }
 
     /** Una riga: [start]..[end] ([end] = dove sta il "\n" o la fine), il segno davanti lungo [prefix]. */
     data class Line(val index: Int, val start: Int, val end: Int, val kind: Kind, val done: Boolean, val prefix: Int, val level: Int = 0, val number: Int = 0, val doing: Boolean = false) {
@@ -21,7 +21,7 @@ object NoteLines {
          * bacheca. Il cursore non ci entra, Indietro lo toglie tutto, l'editor ci disegna sopra.
          */
         val isBlock: Boolean get() = kind == Kind.DIVIDER || kind == Kind.TABLE || kind == Kind.AUDIO || kind == Kind.COLUMNS ||
-            kind == Kind.PAGE || kind == Kind.BOOKMARK || kind == Kind.BOARD || kind == Kind.IMAGE || kind == Kind.SYNC
+            kind == Kind.PAGE || kind == Kind.BOOKMARK || kind == Kind.BOARD || kind == Kind.IMAGE || kind == Kind.RACCOLTA || kind == Kind.SYNC
 
         /** Il segno davanti non si vede e l'editor ci disegna sopra (cerchio, numero, barra, emoji, linea). */
         val hasMark: Boolean get() = isList || kind == Kind.QUOTE || kind == Kind.CALLOUT || isBlock
@@ -93,6 +93,8 @@ object NoteLines {
         if (imageRx.matches(line)) return Triple(Kind.IMAGE, false, line.length)
         // L'inizio e la fine di un blocco sincronizzato (2026-12-08): le righe fra i due sono uguali in più note.
         if (SyncBlocks.isMarker(line)) return Triple(Kind.SYNC, false, line.length)
+        // Una Raccolta dentro la nota (idee Notion, 2026-12-08): `[raccolta:film]`, le note con #film sempre aggiornate.
+        if (Collections.isBlock(line)) return Triple(Kind.RACCOLTA, false, line.length)
         if (line.startsWith(QUOTE)) return Triple(Kind.QUOTE, false, QUOTE.length)
         calloutRx.find(line)?.let { m -> return Triple(Kind.CALLOUT, false, m.value.length) }
         checkRx.find(line)?.let { m -> return Triple(Kind.CHECK, m.groupValues[1].equals("x", ignoreCase = true), m.value.length) }
@@ -139,7 +141,7 @@ object NoteLines {
         Kind.NUMBER -> "1. "
         Kind.QUOTE -> QUOTE
         Kind.CALLOUT -> CALLOUT
-        Kind.DIVIDER, Kind.TABLE, Kind.AUDIO, Kind.COLUMNS, Kind.PAGE, Kind.BOOKMARK, Kind.BOARD, Kind.IMAGE, Kind.SYNC -> ""
+        Kind.DIVIDER, Kind.TABLE, Kind.AUDIO, Kind.COLUMNS, Kind.PAGE, Kind.BOOKMARK, Kind.BOARD, Kind.IMAGE, Kind.RACCOLTA, Kind.SYNC -> ""
     }
 
     /**

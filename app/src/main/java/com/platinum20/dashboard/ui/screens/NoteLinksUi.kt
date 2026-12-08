@@ -131,12 +131,34 @@ fun TagScreen(name: String, onBack: () -> Unit) {
     val inApp = LocalInAppNav.current
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val count = notes.size + tasks.size + archived.size
+    // La Raccolta (idee Notion, 2026-12-08): la stessa pagina vista come Bacheca, Galleria o Tabella, con filtro e ordine.
+    val setup = remember(data.collections, name) { com.platinum20.dashboard.notes.Collections.setup(data.collections, name) }
+    val view = setup.view
+    val shown = remember(notes, setup) { com.platinum20.dashboard.notes.Collections.shown(notes, setup) }
+    val dialogs = remember { CollectionDialogState() }
+    val subtitle = if (view == com.platinum20.dashboard.notes.CollectionView.LISTA) (if (count == 1) "1 cosa con questa etichetta" else "$count cose con questa etichetta")
+        else com.platinum20.dashboard.notes.Collections.subtitle(shown.size, notes.size, setup)
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
-        topBar = { TopLevelBar(title = "#$name", subtitle = if (count == 1) "1 cosa con questa etichetta" else "$count cose con questa etichetta", scrollBehavior = bar, onBack = onBack) },
+        topBar = {
+            TopLevelBar(
+                title = "#$name", subtitle = subtitle, scrollBehavior = bar, onBack = onBack,
+                actions = {
+                    if (notes.isNotEmpty()) CollectionViewSwitch(view, onPick = { NotesStore.setCollection(setup.copy(view = it)) }) { showCollectionOptions(setup) }
+                },
+            )
+        },
     ) { inner ->
         LazyColumn(Modifier.fillMaxSize().padding(inner), contentPadding = PaddingValues(bottom = listBottom(160.dp))) {
+            if (notes.isNotEmpty() && view != com.platinum20.dashboard.notes.CollectionView.LISTA) item("raccolta-$view") {
+                val m = Modifier.padding(top = 6.dp, bottom = COLLECTION_GAP)
+                when (view) {
+                    com.platinum20.dashboard.notes.CollectionView.BACHECA -> CollectionBoard(notes, setup, dialogs, m)
+                    com.platinum20.dashboard.notes.CollectionView.GALLERIA -> CollectionGallery(notes, setup, dialogs, m)
+                    else -> CollectionTable(notes, setup, dialogs, m)
+                }
+            }
             if (tasks.isNotEmpty()) item("t") {
                 CardSection("Da fare e date", modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                     tasks.forEach { t ->
@@ -149,16 +171,16 @@ fun TagScreen(name: String, onBack: () -> Unit) {
                     }
                 }
             }
-            if (notes.isNotEmpty()) item("n") {
+            if (notes.isNotEmpty() && view == com.platinum20.dashboard.notes.CollectionView.LISTA) item("n") {
                 CardSection("Note", modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                    notes.forEach { n ->
+                    shown.forEach { n ->
                         LinkRow(Icons.AutoMirrored.Outlined.Notes, n.title.ifEmpty { "Nota" }, n.secondLine(), relativeTime(Instant.ofEpochMilli(n.updatedAt))) {
                             inApp?.openRoute?.invoke(Routes.noteEdit(n.id))
                         }
                     }
                 }
             }
-            if (archived.isNotEmpty()) item("a") {
+            if (archived.isNotEmpty() && view == com.platinum20.dashboard.notes.CollectionView.LISTA) item("a") {
                 CardSection("Archiviate", modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).graphicsLayer { alpha = FADED_ALPHA }) {
                     archived.forEach { n ->
                         LinkRow(Icons.AutoMirrored.Outlined.Notes, n.title.ifEmpty { "Nota" }, n.secondLine(), n.archivedAt?.let { relativeTime(Instant.ofEpochMilli(it)) }.orEmpty()) {
@@ -173,6 +195,7 @@ fun TagScreen(name: String, onBack: () -> Unit) {
             }
         }
     }
+    CollectionDialogs(dialogs)
 }
 
 /** La pagina di una persona dei turni: i prossimi turni insieme, gli ultimi, e le note che la citano. */
