@@ -520,6 +520,33 @@ object NoteLines {
         return if (index in lines.indices) children(lines, index).size else 0
     }
 
+    /**
+     * Per ogni titolo e voce che si può chiudere, quante righe ha sotto (indice della riga → righe), in una passata sola.
+     * L'editor lo chiedeva riga per riga, e ogni volta rileggeva tutta la nota: nelle note lunghe (la Guida) scriveva a scatti.
+     */
+    fun foldCounts(text: String): Map<Int, Int> {
+        val lines = parse(text)
+        val out = HashMap<Int, Int>()
+        // Titoli: le righe non vuote fino al titolo dopo, contate dal fondo.
+        var filled = 0
+        for (i in lines.indices.reversed()) {
+            val l = lines[i]
+            if (l.kind == Kind.HEADING) {
+                if (filled > 0) out[i] = filled
+                filled = 0
+            } else if (text.substring(l.start, l.end).isNotBlank()) filled++
+        }
+        // Voci: le sotto-voci subito sotto, più rientrate.
+        for (i in lines.indices) {
+            val l = lines[i]
+            if (!l.isList) continue
+            var j = i + 1
+            while (j < lines.size && lines[j].isList && lines[j].level > l.level) j++
+            if (j > i + 1) out[i] = j - i - 1
+        }
+        return out
+    }
+
     /** Tutte le righe che si possono chiudere (titoli con qualcosa sotto, voci con sotto-voci): per «Chiudi tutto». */
     fun foldKeys(text: String): Set<String> {
         val lines = parse(text)
