@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.754.0
+**Pezzi dell'app dentro le note**
+- Nel + della nota c'è una riga nuova, «Dall'app», con tre blocchi che si aggiornano da soli
+- Pacco: lo stato della spedizione in quattro passi. Quando arriva, la spunta subito sopra si mette da sola. Puoi anche tenere premuto un codice di spedizione nella nota › «Mostra lo stato qui»
+- Abitudine: gli ultimi 30 giorni a quadratini, la serie e «Fatta oggi» da toccare senza uscire dalla nota. La stessa card ora c'è anche nella pagina dell'abitudine
+- Quanto manca: il numero grande dei giorni che mancano a una data, in arancio gli ultimi tre. Puoi anche tenere premuta una data scritta nella nota › «Conta i giorni»
+- La Guida di Canvas ha una pagina nuova per provarli
+
 ## 1.753.0
 **Uscendo da Creators Pro non perdi più il venduto**
 - Esci da Creators Pro dimentica solo l'accesso: turni e venduto dei mesi scorsi restano

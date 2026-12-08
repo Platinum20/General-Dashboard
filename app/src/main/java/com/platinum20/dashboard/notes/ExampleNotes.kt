@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v44"
+    private const val GUIDE_V2_KEY = "guide_v45"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -430,6 +430,14 @@ object ExampleNotes {
             appendLine("## L'Agenda di un giorno")
             appendLine(NoteBlocks.dayLine(today))
             appendLine("Per i diari e i resoconti: le cose di quel giorno, con l'ora. Un tocco apre l'evento; tienila premuta per cambiare giorno. Dal **+** › Agenda.")
+            appendLine("## Pezzi dell'app dentro la nota")
+            appendLine("Dal **+** › riga **Dall'app**: blocchi che si aggiornano da soli. Un tocco apre la cosa, tieni premuto per cambiarla o toglierla.")
+            appendLine(AppBlocks.countLine(today.plusDays(7)))
+            appendLine("**Quanto manca**: i giorni che mancano, in arancio gli ultimi tre. _Prova:_ toccalo e scegli un altro giorno. Oppure tieni premuta una data scritta in una nota › Conta i giorni.")
+            appendLine(AppBlocks.habitLine())
+            appendLine("**Abitudine**: gli ultimi 30 giorni, la serie e «Fatta oggi». _Prova:_ scegline una qui sopra e tocca Fatta oggi. La stessa card c'è anche nella pagina dell'abitudine.")
+            appendLine(AppBlocks.parcelLine())
+            appendLine("**Pacco**: lo stato della spedizione in quattro passi. Se sopra c'è una spunta, quando arriva si mette da sola. _Prova:_ tieni premuto un codice di spedizione in una nota › Mostra lo stato qui.")
             appendLine("## Altro, in basso")
             appendLine("| Voce | Cosa fa |")
             appendLine("| Ricordamelo | un avviso sulla riga dove sei |")

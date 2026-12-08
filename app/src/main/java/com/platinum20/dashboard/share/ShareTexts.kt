@@ -152,6 +152,7 @@ object ShareTexts {
                 NoteLines.Kind.CHECK -> indent + (if (l.done) "☑ " else "☐ ") + content
                 NoteLines.Kind.HEADING -> content
                 NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.BOARD, NoteLines.Kind.RACCOLTA, NoteLines.Kind.BUTTON, NoteLines.Kind.SYNC -> null
+                NoteLines.Kind.APP -> com.platinum20.dashboard.notes.AppBlocks.readable(plain.substring(l.start, l.end))
                 NoteLines.Kind.DIVIDER -> "———"
                 NoteLines.Kind.CALLOUT -> com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(plain.substring(l.start, l.end))) + " " + content
                 NoteLines.Kind.PAGE -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(1) ?: it }
