@@ -1306,7 +1306,7 @@ internal fun RichNoteField(
                 CaptureFeedback.tell(context, said, Icons.Outlined.Delete, "Annulla") { emit(before) }
             }
             val newBlocks = setOf(
-                NoteLines.Kind.COLUMNS, NoteLines.Kind.PAGE, NoteLines.Kind.BOOKMARK, NoteLines.Kind.BOARD, NoteLines.Kind.IMAGE,
+                NoteLines.Kind.COLUMNS, NoteLines.Kind.PAGE, NoteLines.Kind.BOOKMARK, NoteLines.Kind.BOARD, NoteLines.Kind.IMAGE, NoteLines.Kind.RACCOLTA,
                 NoteLines.Kind.BUTTON, NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY,
             )
             shown.lines.filter { it.kind in newBlocks && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line ->
@@ -1550,6 +1550,14 @@ internal fun RichNoteField(
                                         Slot.remove { undoable("Agenda tolta dalla nota") { replaceLine(line.index, null) } },
                                     )
                                 }),
+                            )
+                        }
+                        NoteLines.Kind.RACCOLTA -> {
+                            val (tag, filter) = com.platinum20.dashboard.notes.Collections.parseBlock(raw) ?: ("" to null)
+                            NoteCollectionBlock(
+                                tag = tag, filter = filter, self = noteId, readOnly = readOnly, modifier = place,
+                                onFilter = { f -> replaceLine(line.index, com.platinum20.dashboard.notes.Collections.blockLine(tag, f)) },
+                                onRemove = { undoable("Raccolta tolta dalla nota") { replaceLine(line.index, null) } },
                             )
                         }
                         else -> {}
