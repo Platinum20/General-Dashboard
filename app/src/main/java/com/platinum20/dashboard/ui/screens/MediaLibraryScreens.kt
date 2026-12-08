@@ -1,5 +1,8 @@
 package com.platinum20.dashboard.ui.screens
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import com.platinum20.dashboard.media.coverImage
 import androidx.compose.foundation.clickable
@@ -143,7 +146,7 @@ fun MediaLikedScreen(videosOnly: Boolean, onBack: () -> Unit, onPlayVideo: (Stri
         },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(state, empty = if (videosOnly) "Qui compaiono i video col cuore" else "Qui compaiono i brani col cuore", spacing = 0.dp, edge = 0.dp) {
+            FeedList(state, empty = if (videosOnly) "Qui compaiono i video col cuore" else "Qui compaiono i brani col cuore", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Filled.Favorite) {
                 entries.forEach { entry ->
                     item(key = entry.key) {
                         when (entry) {
@@ -447,7 +450,7 @@ internal fun rememberSavedMedia(video: Boolean): List<com.platinum20.dashboard.c
 @Composable
 internal fun SavedCover(video: Boolean, big: Boolean, modifier: Modifier = Modifier) =
     CollectionCover(
-        androidx.compose.material.icons.Icons.Rounded.Bookmark, if (video) "VIDEO" else "MUSICA", "Salvati",
+        Icons.Rounded.Bookmark, if (video) "VIDEO" else "MUSICA", "Salvati",
         if (video) SAVED_VIDEO_COLOR else SAVED_MUSIC_COLOR, big, modifier,
     )
 
@@ -517,7 +520,7 @@ internal fun playSaved(context: android.content.Context, saved: List<com.platinu
 /** Tenendo premuta la playlist Salvati: le stesse azioni di una playlist (regola della pressione lunga). */
 internal fun savedListActions(context: android.content.Context, saved: List<com.platinum20.dashboard.capture.SavedLinks.Later>, video: Boolean, open: () -> Unit) {
     val playable = savedPlayable(saved.map { it.item })
-    val icons = androidx.compose.material.icons.Icons.Rounded
+    val icons = Icons.Rounded
     ActionBubble.show(
         BubbleHead("Playlist", "Salvati · " + savedCountLine(saved.size, video)),
         *listOfNotNull(
@@ -570,7 +573,7 @@ fun SavedMediaScreen(video: Boolean, onBack: () -> Unit, onOpenRoute: (String) -
         },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(Loadable(data = saved), empty = "Qui compare quello che salvi tenendolo premuto", spacing = 0.dp, edge = 0.dp) {
+            FeedList(Loadable(data = saved), empty = "Qui compare quello che salvi tenendolo premuto", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Filled.Bookmark) {
                 saved.forEach { l ->
                     item(key = l.note.id) {
                         MediaRow(
@@ -646,7 +649,7 @@ fun MusicAllScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenRoute
         topBar = { TopLevelBar(title = "Cronologia", scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
-            FeedList(state, empty = "Qui compare quello che ascolti su Spotify, giorno per giorno", spacing = 0.dp, edge = 0.dp) {
+            FeedList(state, empty = "Qui compare quello che ascolti su Spotify, giorno per giorno", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Outlined.History) {
                 // La linea del tempo della Cronologia dei video: "Oggi ——— ●", poi i brani con l'ora.
                 HistoryDays.group(played, { it.second.toEpochMilli() }, zone, today).forEach { (day, list) ->
                     item(key = "dh$day") { DayLineHeader(day, now = day == "Oggi") }

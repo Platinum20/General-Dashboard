@@ -2,6 +2,7 @@ package com.platinum20.dashboard.ui.screens
 
 
 
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import com.platinum20.dashboard.media.youtube.YtRatings
@@ -496,6 +497,8 @@ fun <T> FeedList(
     top: androidx.compose.ui.unit.Dp = 8.dp,
     /** Il blocco in cima (immagine grande, nome, ▶): c'è anche mentre l'elenco si carica, col tasto indietro. */
     header: (@Composable () -> Unit)? = null,
+    /** Con un'icona la pagina vuota mette icona e scritta al centro (Mi piace, Salvati, Cronologia: Antonio 8 dic). */
+    emptyIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val isEmpty = (state.data as? List<*>)?.isEmpty() ?: (state.data == null)
@@ -519,9 +522,24 @@ fun <T> FeedList(
             state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
             content()
             if (isEmpty && !state.loading) item {
-                Text(empty, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 24.dp))
+                if (emptyIcon != null) CenteredEmpty(emptyIcon, empty, Modifier.fillParentMaxHeight(0.75f))
+                else Text(empty, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 24.dp))
             }
         }
+    }
+}
+
+/** Pagina vuota: l'icona della categoria grande e sotto la scritta, tutte e due al centro dello schermo. */
+@Composable
+internal fun CenteredEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.material3.Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(56.dp))
+        Spacer(Modifier.height(12.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
@@ -747,7 +765,7 @@ private fun HistoryTab(onPlay: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         val playingKey = rememberPlayingKey()
         val today = rememberToday()
-        FeedList(state, empty = "Qui compaiono i video che guardi, con il punto dove eri", spacing = 0.dp, edge = 0.dp) {
+        FeedList(state, empty = "Qui compaiono i video che guardi, con il punto dove eri", spacing = 0.dp, edge = 0.dp, emptyIcon = Icons.Outlined.History) {
             // La linea del tempo del Calendario (giro 2, 1.566): "Oggi ——— ●", poi le righe sullo sfondo.
             HistoryDays.group(watched, { it.watchedAt }, java.time.ZoneId.systemDefault(), today).forEach { (day, list) ->
                 item(key = "dh$day") { DayLineHeader(day, now = day == "Oggi", onLongClick = { confirmClear = true }) }
