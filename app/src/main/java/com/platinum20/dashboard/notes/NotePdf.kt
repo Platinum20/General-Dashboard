@@ -40,6 +40,7 @@ object NotePdf {
             NoteLines.Kind.BOOKMARK -> NoteLines.bookmarkUrl(body.substring(l.start, l.end)).orEmpty()
             NoteLines.Kind.BOARD -> "Bacheca"
             NoteLines.Kind.IMAGE -> "Foto"
+            NoteLines.Kind.RACCOLTA -> Collections.parseBlock(body.substring(l.start, l.end))?.let { "Raccolta #${it.first}" }.orEmpty()
             NoteLines.Kind.CHECK -> pad + (if (l.done) "☑  " else if (l.doing) "◐  " else "☐  ") + text
             else -> text
         }

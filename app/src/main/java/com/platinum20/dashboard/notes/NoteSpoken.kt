@@ -11,7 +11,7 @@ object NoteSpoken {
     /** Il testo leggibile di ogni riga del corpo, vuote e blocchi esclusi. */
     fun lines(body: String): List<String> = NoteLines.parse(body).mapNotNull { line ->
         when (line.kind) {
-            NoteLines.Kind.DIVIDER, NoteLines.Kind.AUDIO, NoteLines.Kind.IMAGE, NoteLines.Kind.BOARD,
+            NoteLines.Kind.DIVIDER, NoteLines.Kind.AUDIO, NoteLines.Kind.IMAGE, NoteLines.Kind.BOARD, NoteLines.Kind.RACCOLTA,
             NoteLines.Kind.BOOKMARK, NoteLines.Kind.PAGE -> null
             NoteLines.Kind.TABLE -> {
                 val raw = body.substring(line.start, line.end)

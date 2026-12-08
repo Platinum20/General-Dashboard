@@ -178,6 +178,12 @@ internal fun dueDays(
             else -> dated += DueRow("parcel-${p.id}", day, startOf(day), parcel = p)
         }
     }
+    // Le note di una Raccolta con la loro data (idee Notion, 2026-12-08): quel giorno in Agenda, come una scadenza.
+    // Quelle di un giorno passato no: la data è un promemoria, non uno storico.
+    notes.filter { n -> n.archivedAt == null && n.due?.isBefore(today) == false }.forEach { n ->
+        val day = n.due!!
+        dated += DueRow("notedue-${n.id}", day, startOf(day), note = n)
+    }
     // Nel calendario unico anche gli eventi di oggi già finiti stanno sotto OGGI: [pastDays] tiene solo i giorni
     // prima, e senza questo il turno fatto oggi spariva (Antonio).
     events.filter { it.end > nowMs || (withToday && dayOf(it.begin) == today) }.distinctBy { it.eventId to it.begin }.forEach { e ->
@@ -869,7 +875,8 @@ internal fun photoLine(note: com.platinum20.dashboard.notes.Note): String? {
  */
 internal fun isLoose(row: DueRow): Boolean =
     // 1.532 (Antonio): i pacchi senza data tornano nel Calendario, sotto OGGI: un pacco atteso sta succedendo adesso.
-    row.note != null || row.task?.tickable == true
+    // Una nota di una Raccolta con la sua data (idee Notion) invece sta sulla linea, in quel giorno.
+    (row.note != null && !row.key.startsWith("notedue-")) || row.task?.tickable == true
 
 /** I giorni senza le cose senza scadenza: stanno in fondo alla card della Home. OGGI resta sempre. */
 internal fun List<DueDay>.withoutLoose(): List<DueDay> =
