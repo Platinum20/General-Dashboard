@@ -20,7 +20,7 @@ class NoteSottoVociTest {
     @Test fun unaVoceConSottoVociSiChiude() {
         val r = NoteLines.foldRanges(lista, setOf("Da vedere"))
         assertEquals(1, r.size)
-        assertEquals("- Da vedere\n- Da mangiare\n  - Pastéis\n- Dove dormire", NoteLines.Shown(lista, r).shown)
+        assertEquals("\n  - Belém\n  - Alfama", lista.substring(r[0].first, r[0].last + 1))
         assertEquals(2, NoteLines.childCount(lista, 0))
         assertEquals(0, NoteLines.childCount(lista, 5))
         // Senza sotto-voci non si chiude niente.
