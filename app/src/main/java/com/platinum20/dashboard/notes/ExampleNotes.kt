@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v43"
+    private const val GUIDE_V2_KEY = "guide_v44"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -271,8 +271,8 @@ object ExampleNotes {
             - La riga in mezzo dice, in quest'ordine: stato, durata, luogo, con chi, se si ripete, l'avviso
             - Un evento di più giorni ha due righe, Inizio e Fine, legate da una linea
             - Il mese mostra solo il mese in corso
-            ## Lista, mese, settimana, anno
-            In alto a destra quattro icone: lista, mese, settimana, anno. Quella accesa è la vista che vedi. Cambiando vista resti sul giorno che stavi guardando, e l'Agenda si riapre come l'hai lasciata.
+            ## Lista, settimana, mese, anno
+            In alto a destra quattro icone: lista, settimana, mese, anno. Quella accesa è la vista che vedi. Cambiando vista resti sul giorno che stavi guardando, e l'Agenda si riapre come l'hai lasciata.
             - La settimana ha sette colonne con le ore: turni ed eventi sono blocchi alti quanto durano, la linea colorata è adesso. In alto le feste e le cose senza ora
             - Un turno che passa la mezzanotte continua il giorno dopo, con «segue»
             - L'anno mostra i dodici mesi: più il cerchio di un giorno è pieno, più cose hai quel giorno. Tocca un mese per aprirlo
