@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.752.0
+**Le viste dell'Agenda in un nuovo ordine**
+- Le quattro icone in alto a destra ora vanno lista › settimana › mese › anno: dalla più vicina alla più larga
+
 ## 1.751.0
 **L'Agenda non si chiude più cambiando vista**
 - Toccando le icone lista, mese, settimana e anno l'app si chiudeva: ora si cambia vista senza problemi
