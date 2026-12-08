@@ -138,13 +138,17 @@ class AutoLoginTest {
     }
 
     @Test
-    fun sessionGoneWhenTheServerRefusesOrNothingComesForLong() {
-        assertTrue(WindTreLink.sessionGone(false, "https://ac.windtre.it/", denied = true))
-        val day = 24 * 60 * 60 * 1000L
-        assertTrue(WindTreLink.sessionGone(false, "https://ac.windtre.it/", misses = 3, dataAge = day))
-        // Una rete che manca per un'ora non basta.
-        assertFalse(WindTreLink.sessionGone(false, "https://ac.windtre.it/", misses = 3, dataAge = 60 * 60 * 1000L))
-        assertFalse(WindTreLink.sessionGone(false, "https://ac.windtre.it/", misses = 2, dataAge = day))
+    fun hiddenReadsAreSpacedAndStopAtTheBotCheck() {
+        val min = 60 * 1000L
+        assertTrue(WindTreLink.autoAllowed(0L, 0L, 100 * min))
+        // La Home riaperta un minuto dopo non riparte.
+        assertFalse(WindTreLink.autoAllowed(100 * min, 0L, 101 * min))
+        assertTrue(WindTreLink.autoAllowed(100 * min, 0L, 120 * min))
+        // Durante il blocco anti-robot niente, anche se è passato tanto.
+        assertFalse(WindTreLink.autoAllowed(0L, 500 * min, 400 * min))
+        assertTrue(WindTreLink.isBotCheck("https://validate.perfdrive.com/?ssa=1"))
+        assertFalse(WindTreLink.isBotCheck("https://ac.windtre.it/"))
+        assertFalse(WindTreLink.isBotCheck(null))
     }
 
     @Test

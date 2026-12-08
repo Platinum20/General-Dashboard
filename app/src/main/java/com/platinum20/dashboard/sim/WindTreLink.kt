@@ -35,19 +35,14 @@ object WindTreLink {
     private val busy = java.util.concurrent.atomic.AtomicBoolean(false)
     /** L'ultima pagina vista dallo script (anche i cambi di pagina interni dell'app web, che la WebView non dice). */
     @Volatile private var jsUrl: String? = null
-    /** L'ultima volta che il server ha risposto 401/403 a una chiamata della pagina. */
-    @Volatile private var deniedAt = 0L
-    /** Dopo quante riletture di fila senza niente, e dato più vecchio di quanto, si dà l'accesso per finito. */
-    internal const val GIVE_UP_MISSES = 3
-    internal const val GIVE_UP_AGE_MS = 12 * 60 * 60 * 1000L
+    /** L'ultima volta che una pagina è finita sul controllo anti-robot di WindTre (validate.perfdrive.com). */
+    @Volatile private var blockedSeenAt = 0L
 
     /** Intercetta fetch e XMLHttpRequest della pagina e passa a Canvas le risposte JSON di WindTre. */
     private val script = """
         (function () {
           if (window.__canvasSim) return; window.__canvasSim = true;
           function mine(u) { u = String(u || ''); return u.indexOf('://') < 0 || /windtre\.it/.test(u); }
-          // 401/403 dal server WindTre: la pagina crede d'essere dentro (sessionStorage) ma l'accesso è morto.
-          function deny(u, st) { try { if (st === 401 || st === 403) CanvasSim.denied(String(u)); } catch (e) {} }
           function send(u, t) {
             try { if (t && t.length < 2000000 && /^\s*[\[{]/.test(t)) CanvasSim.capture(String(u), t); } catch (e) {}
           }
@@ -55,7 +50,7 @@ object WindTreLink {
           if (f) window.fetch = function () {
             var a = arguments;
             return f.apply(this, a).then(function (r) {
-              try { var u = r.url || (a[0] && a[0].url) || a[0]; if (mine(u)) deny(u, r.status); if (mine(u)) r.clone().text().then(function (t) { send(u, t); }); } catch (e) {}
+              try { var u = r.url || (a[0] && a[0].url) || a[0]; if (mine(u)) r.clone().text().then(function (t) { send(u, t); }); } catch (e) {}
               return r;
             });
           };
@@ -67,7 +62,6 @@ object WindTreLink {
               try {
                 var u = x.responseURL || x.__u;
                 if (!mine(u)) return;
-                deny(u, x.status);
                 if (x.responseType === '' || x.responseType === 'text') send(u, x.responseText);
                 else if (x.responseType === 'json') send(u, JSON.stringify(x.response));
               } catch (e) {}
@@ -88,13 +82,6 @@ object WindTreLink {
 
         @JavascriptInterface
         fun storage(origin: String, json: String) = WindTreSession.offer(origin, json)
-
-        /** Una chiamata dell'area clienti rifiutata (401/403): solo l'indirizzo, nel registro una volta per giro. */
-        @JavascriptInterface
-        fun denied(url: String) {
-            if (deniedAt < WindTreAuto.startedAt) SimStore.note("WindTre rifiuta le chiamate (" + url.substringBefore('?').substringAfter("windtre.it") + "): accesso finito")
-            deniedAt = System.currentTimeMillis()
-        }
 
         @JavascriptInterface
         fun typed(user: String, pass: String) = WindTreAuto.typed(user, pass)
@@ -172,11 +159,13 @@ object WindTreLink {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                if (isBotCheck(url)) blockedSeenAt = System.currentTimeMillis()
                 // Senza lo script d'inizio pagina si aggancia appena può: perde solo le primissime richieste.
                 if (!early) { keep?.let { view.evaluateJavascript(it, null) }; view.evaluateJavascript(script, null) }
             }
 
             override fun onPageFinished(view: WebView, url: String) {
+                if (isBotCheck(url)) blockedSeenAt = System.currentTimeMillis()
                 if (!early) { view.evaluateJavascript(script, null); view.evaluateJavascript(auto, null) }
                 SimStore.note("pagina " + url.substringBefore('?').substringBefore('#'))
                 onPage(url)
@@ -191,9 +180,13 @@ object WindTreLink {
      * Aggiornamento in silenzio: apre l'area clienti in una WebView nascosta con la sessione già
      * fatta, aspetta che carichi i contatori e la chiude. False se la sessione è scaduta.
      */
-    suspend fun refresh(context: Context): Boolean {
+    suspend fun refresh(context: Context, manual: Boolean = false): Boolean {
         if (!SimStore.linked.value || visibleLogin) return false
+        val now = System.currentTimeMillis()
+        // Da sola: mai durante il blocco anti-robot, e al massimo una ogni [AUTO_GAP_MS] (anche se la Home si riapre).
+        if (!manual && !autoAllowed(SimStore.lastAutoRead(), SimStore.blockedUntil(), now)) return false
         if (!busy.compareAndSet(false, true)) return false
+        if (!manual) SimStore.setLastAutoRead(now)
         SimStore.setRefreshing(true)
         jsUrl = null
         val before = SimStore.status.value?.at ?: 0
@@ -202,7 +195,9 @@ object WindTreLink {
         WindTreAuto.begin(context)
         SimStore.note("— rilettura nascosta" + if (WindTreAuto.hasSaved(context)) " (e-mail salvata)" else " (nessuna e-mail salvata)")
         try {
-            withContext(Dispatchers.Main) {
+            // Una rilettura partita arriva in fondo anche se la Home si chiude o la card esce dallo schermo:
+            // prima si fermava a metà e ripartiva a ogni ritorno, decine di volte in pochi minuti (anti-robot di WindTre).
+            withContext(Dispatchers.Main + kotlinx.coroutines.NonCancellable) {
                 val view = WebView(context.applicationContext)
                 sizeLikeScreen(view, context)
                 prepare(view, context) { lastUrl = it }
@@ -210,11 +205,11 @@ object WindTreLink {
                 view.settings.blockNetworkImage = true
                 SimStore.beginSession()
                 view.loadUrl(HOME)
-                val read = withTimeoutOrNull(READ_MS) { waitData(before) }
+                val read = withTimeoutOrNull(READ_MS) { waitData(before, asked) }
                 // Ha trovato il modulo d'accesso e l'ha compilato: si aspetta che entri e carichi.
                 // Solo se ha davvero inviato il modulo: altrimenti si chiude subito (batteria).
-                if (read == null && WindTreAuto.submitted) {
-                    withTimeoutOrNull(RELOGIN_MS) { waitData(before) }
+                if (read == null && WindTreAuto.submitted && blockedSeenAt < asked) {
+                    withTimeoutOrNull(RELOGIN_MS) { waitData(before, asked) }
                 }
                 readText(view)
                 delay(800)
@@ -226,19 +221,15 @@ object WindTreLink {
             busy.set(false)
         }
         val got = (SimStore.status.value?.at ?: 0) > before
-        val misses = SimStore.missed(got)
-        SimStore.note(if (got) "letto" else "niente letto ($misses di fila)")
-        if (!got && !SimStore.expired.value && sessionGone(
-                loginSeen = WindTreAuto.loginSeenAt >= asked || WindTreAuto.codeAskedAt >= asked,
-                lastUrl = jsUrl ?: lastUrl,
-                denied = deniedAt >= asked,
-                misses = misses,
-                dataAge = if (before > 0) System.currentTimeMillis() - before else Long.MAX_VALUE,
-            )
-        ) {
-            SimStore.note("accesso considerato scaduto: si riprova senza la sessione vecchia")
+        SimStore.note(if (got) "letto" else "niente letto")
+        if (!got && blockedSeenAt >= asked) {
+            // Il controllo anti-robot di WindTre: Canvas non lo aggira. Si ferma e lo passi tu con "Rientra".
+            SimStore.note("WindTre chiede il controllo anti-robot: niente riletture da sola per 6 ore, entra a mano")
+            SimStore.setBlockedUntil(System.currentTimeMillis() + BLOCK_PAUSE_MS)
             SimStore.setExpired(true)
+            return false
         }
+        if (!got && sessionGone(WindTreAuto.loginSeenAt >= asked || WindTreAuto.codeAskedAt >= asked, jsUrl ?: lastUrl)) SimStore.setExpired(true)
         return got
     }
 
@@ -249,6 +240,7 @@ object WindTreLink {
      */
     fun shouldRead(context: Context, within: Long = SimStore.STALE_MS): Boolean {
         if (!SimStore.linked.value || !SimStore.isStale(within = within)) return false
+        if (!autoAllowed(SimStore.lastAutoRead(), SimStore.blockedUntil(), System.currentTimeMillis())) return false
         return !SimStore.expired.value || WindTreAuto.mayRetryExpired(context)
     }
 
@@ -265,21 +257,31 @@ object WindTreLink {
         }
     }
 
-    private suspend fun waitData(before: Long) {
-        while ((SimStore.status.value?.at ?: 0) == before) delay(500)
+    private suspend fun waitData(before: Long, asked: Long) {
+        while ((SimStore.status.value?.at ?: 0) == before) {
+            // Finita sul controllo anti-robot: inutile aspettare (e restare lì a caricare).
+            if (blockedSeenAt >= asked) return
+            delay(500)
+        }
         // Arrivato il primo dato, ancora un attimo per gli altri contatori e il testo.
         delay(4_000)
     }
 
-    /**
-     * Fuori dall'area clienti: il modulo d'accesso si è visto, la pagina è finita su un indirizzo d'accesso,
-     * il server rifiuta le chiamate (401/403), o da [GIVE_UP_MISSES] riletture di fila non arriva niente e il
-     * dato ha più di 12 ore. Prima solo i primi due: con la sessione morta ma la pagina convinta d'essere
-     * dentro (sessionStorage rimesso) non si accorgeva di niente e restava ferma per giorni (dicembre 2026).
-     */
-    internal fun sessionGone(loginSeen: Boolean, lastUrl: String?, denied: Boolean = false, misses: Int = 0, dataAge: Long = 0L) =
-        loginSeen || denied || (lastUrl != null && Regex("(?i)login|/accedi|signin|/auth").containsMatchIn(lastUrl)) ||
-            (misses >= GIVE_UP_MISSES && dataAge >= GIVE_UP_AGE_MS)
+    /** Fra due riletture partite da sole (Home riaperta, card tornata sullo schermo, lavoro in background). */
+    internal const val AUTO_GAP_MS = 20 * 60 * 1000L
+    /** Dopo il controllo anti-robot si lascia in pace WindTre per un po'. */
+    internal const val BLOCK_PAUSE_MS = 6 * 60 * 60 * 1000L
+
+    /** Una rilettura da sola adesso? Non durante il blocco e non a meno di [AUTO_GAP_MS] dall'ultima. */
+    internal fun autoAllowed(lastAuto: Long, blockedUntil: Long, now: Long) =
+        now >= blockedUntil && (lastAuto <= 0L || now - lastAuto >= AUTO_GAP_MS || now < lastAuto)
+
+    /** La pagina del controllo anti-robot (Radware) davanti all'area clienti. */
+    internal fun isBotCheck(url: String?) = url != null && Regex("(?i)^https?://[^/]*perfdrive\\.com").containsMatchIn(url)
+
+    /** Fuori dall'area clienti: il modulo d'accesso si è visto, o la pagina è finita su un indirizzo d'accesso. */
+    internal fun sessionGone(loginSeen: Boolean, lastUrl: String?) =
+        loginSeen || (lastUrl != null && Regex("(?i)login|/accedi|signin|/auth").containsMatchIn(lastUrl))
 
     /** Toglie la sessione WindTre dal telefono. */
     fun forget(context: Context) {

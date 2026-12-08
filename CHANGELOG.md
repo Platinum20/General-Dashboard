@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.750.0
+**WindTre: niente più raffiche di letture**
+- Tolto il controllo della 1.747 che ti dava per «uscito» anche quando non lo eri
+- Canvas rilegge WindTre da sola al massimo ogni 20 minuti: prima ripartiva ogni volta che riaprivi la Home o la card tornava sullo schermo, decine di volte in pochi minuti, e WindTre l'ha presa per un robot
+- Se WindTre mostra il controllo anti-robot, Canvas si ferma per 6 ore e la card dice «Rientra»: lo passi tu nella pagina d'accesso
+- «Aggiorna adesso» funziona sempre, anche fra una lettura automatica e l'altra
+
 ## 1.749.0
 **Agenda: lista, mese, settimana, anno**
 - In alto a destra quattro icone in fila (lista, mese, settimana, anno): quella accesa è la vista scelta, il cerchio scivola sulla nuova
