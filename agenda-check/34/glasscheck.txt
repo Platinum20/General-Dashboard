@@ -1,0 +1,45 @@
+
+com.platinum20.dashboard.AgendaVisteCheck:INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+
+com.platinum20.dashboard.AgendaVisteCheck:
+Error in cambiaVista(com.platinum20.dashboard.AgendaVisteCheck):
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription = 'Mese' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.AgendaVisteCheck.tap(AgendaVisteCheck.kt:109)
+	at com.platinum20.dashboard.AgendaVisteCheck.cambiaVista(AgendaVisteCheck.kt:132)
+
+
+Time: 30.907
+There was 1 failure:
+1) cambiaVista(com.platinum20.dashboard.AgendaVisteCheck)
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription = 'Mese' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.AgendaVisteCheck.tap(AgendaVisteCheck.kt:109)
+	at com.platinum20.dashboard.AgendaVisteCheck.cambiaVista(AgendaVisteCheck.kt:132)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+
+---- log
+--------- beginning of main
+12-08 01:19:28.344  4794  4972 I AgendaCheck: shot viste-0-lista
+12-08 01:19:28.348  4794  4972 I AgendaCheck: tap Mese
