@@ -72,3 +72,8 @@ internal fun AppuntiOnly?.keeps(kind: AppuntiKind, text: String): Boolean = when
 }
 
 internal fun AppuntiOnly?.keeps(item: LooseItem): Boolean = keeps(appuntiKindOf(item), tagText(item))
+
+/** Il giorno su cui aprire l'Agenda la prossima volta (Apri nel blocco «Agenda del giorno» di una nota); lo legge e lo spegne [NotesScreen]. */
+internal object AgendaStart {
+    @Volatile var day: java.time.LocalDate? = null
+}

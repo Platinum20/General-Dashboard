@@ -35,36 +35,55 @@ import com.platinum20.dashboard.notes.ParcelWord
 import java.time.LocalDate
 
 /**
- * I pezzi dell'app dentro la nota (Antonio 2026-12-08, proposte 2, 6, 9): lo stesso riquadro della «Agenda del giorno»
- * (vetro, intestazione piccola in alto). Un tocco apre la cosa, tieni premuto = le scelte.
+ * LA cornice di ogni blocco dentro la nota (giro 4, proposta 1): Pacco, Abitudine, Quanto manca, Agenda del giorno,
+ * Raccolta, Codice. Vetro, angoli delle tessere, titolo piccolo grigio in maiuscolo come le card della Home, con «›»
+ * quando un tocco apre la sua pagina. Un tocco apre la cosa, tieni premuto = le scelte.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AppBlockFrame(
+internal fun NoteBlockFrame(
     head: String,
     modifier: Modifier,
     onTap: (() -> Unit)?,
     onLongPress: (() -> Unit)?,
     trailing: String? = null,
+    opens: Boolean = onTap != null,
+    padded: Boolean = true,
+    headEnd: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier
             .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .background(colors.glassCard)
-            .border(glassRim(), RoundedCornerShape(12.dp))
+            .border(glassRim(), RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = { onTap?.invoke() }, onLongClick = onLongPress)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .then(if (padded) Modifier.padding(horizontal = 12.dp, vertical = 10.dp) else Modifier),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (head.isNotEmpty() || trailing != null) Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(head.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (head.isNotEmpty() || trailing != null) Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = if (padded) Modifier else Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp),
+        ) {
+            NoteBlockHead(head, opens, Modifier.weight(1f))
             if (trailing != null) Text(trailing, style = MaterialTheme.typography.labelSmall, color = colors.primary, maxLines = 1)
+            headEnd?.invoke()
         }
         content()
     }
+}
+
+/** Il titolo piccolo dei blocchi: maiuscolo, grigio, «›» se apre una pagina (come «DA FARE ›» nelle card della Home). */
+@Composable
+internal fun NoteBlockHead(head: String, opens: Boolean, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        head.uppercase() + if (opens && head.isNotEmpty()) " ›" else "",
+        style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = colors.onSurfaceVariant,
+        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier,
+    )
 }
 
 /** Una riga da scegliere dentro il blocco appena messo («Quale pacco?»): niente fumetto sopra il fumetto del +. */
@@ -98,8 +117,8 @@ internal fun NoteParcelBlock(
 ) {
     val colors = MaterialTheme.colorScheme
     if (parcel == null) {
-        AppBlockFrame("Quale pacco?", modifier, null, onLongPress) {
-            if (choices.isEmpty()) Text("Nessun pacco da seguire: scrivi il codice nella nota e toccalo", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        NoteBlockFrame("Quale pacco?", modifier, null, onLongPress) {
+            if (choices.isEmpty()) Text("Niente pacchi da seguire · scrivi il codice nella nota e toccalo", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             else choices.forEach { p -> PickRow(p.title.ifBlank { "Pacco" }, parcelLine(p, p.delivered, today), { onPick(p) }, onLongPress) }
         }
         return
@@ -108,7 +127,7 @@ internal fun NoteParcelBlock(
     val status = parcelStatus(parcel, parcel.delivered, today)
     val urgent = status.urgent
     val accent = if (urgent) Urgent.current else colors.primary
-    AppBlockFrame("Pacco · " + parcel.title.ifBlank { "Pacco" }, modifier, { onOpen(parcel) }, onLongPress) {
+    NoteBlockFrame("Pacco · " + parcel.title.ifBlank { "Pacco" }, modifier, { onOpen(parcel) }, onLongPress) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(AppBlocks.PARCEL_STEPS) { i ->
                 Box(
@@ -145,7 +164,7 @@ internal fun HabitDaysCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val days = habit.lastDays(today, AppBlocks.HABIT_DAYS)
-    AppBlockFrame(head, modifier, onOpen, onLongPress) {
+    NoteBlockFrame(head, modifier, onOpen, onLongPress) {
         days.chunked(15).forEach { week ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 week.forEach { (day, done) ->
@@ -182,8 +201,8 @@ internal fun HabitDaysCard(
 /** Nella nota senza abitudine scelta: le abitudini da toccare. */
 @Composable
 internal fun NoteHabitPick(habits: List<Habit>, today: LocalDate, modifier: Modifier, onPick: (Habit) -> Unit, onLongPress: (() -> Unit)?) {
-    AppBlockFrame("Quale abitudine?", modifier, null, onLongPress) {
-        if (habits.isEmpty()) Text("Nessuna abitudine: creane una dal + in basso", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    NoteBlockFrame("Quale abitudine?", modifier, null, onLongPress) {
+        if (habits.isEmpty()) Text("Niente abitudini · creane una dal + in basso", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         else habits.forEach { h -> PickRow(h.title, h.statusLine(today.atTime(12, 0)).text, { onPick(h) }, onLongPress) }
     }
 }
@@ -198,10 +217,10 @@ internal fun NoteCountBlock(
     onLongPress: (() -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
-    AppBlockFrame("", modifier, onTap, onLongPress) {
+    NoteBlockFrame("", modifier, onTap, onLongPress) {
         if (count == null) {
             Text("Scegli il giorno", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.primary)
-            return@AppBlockFrame
+            return@NoteBlockFrame
         }
         val tint = when {
             count.urgent -> Urgent.current

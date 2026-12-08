@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v49"
+    private const val GUIDE_V2_KEY = "guide_v50"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -314,7 +314,10 @@ object ExampleNotes {
             - Un evento di più giorni ha due righe, Inizio e Fine, legate da una linea
             - Il mese mostra solo il mese in corso
             ## Lista, settimana, mese, anno
-            In alto a destra quattro icone: lista, settimana, mese, anno. Quella accesa è la vista che vedi. Cambiando vista resti sul giorno che stavi guardando, e l'Agenda si riapre come l'hai lasciata.
+            In alto a destra quattro icone: lista, mese, settimana e anno (i pallini). Quella accesa è la vista che vedi. Cambiando vista resti sul giorno che stavi guardando, e l'Agenda si riapre come l'hai lasciata.
+            - Tieni premute le quattro icone: il fumetto **Mostra** sceglie un tipo solo (turni, viaggi, eventi, pacchi, da fare, note)
+            - Nella settimana tieni premuto un blocco o una striscia in alto: il fumetto di quel giorno
+            - Le domeniche e le feste hanno il rosso di Elimina, che cambia col tema
             - La settimana ha sette colonne con le ore: turni ed eventi sono blocchi alti quanto durano, la linea colorata è adesso. In alto le feste e le cose senza ora
             - Un turno che passa la mezzanotte continua il giorno dopo, con «segue»
             - L'anno mostra i dodici mesi: più il cerchio di un giorno è pieno, più cose hai quel giorno. Tocca un mese per aprirlo
@@ -394,7 +397,8 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## La barra sopra la tastiera")
-            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, pulsante, codice, file, Agenda del giorno, foto, vocale, disegno, sotto-nota, un'altra nota, una raccolta")
+            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, pulsante, codice, file, Agenda del giorno, foto, vocale, disegno, sotto-nota, un'altra nota, una raccolta. In cima, **Le tue**: le quattro che usi di più")
+            appendLine("In Impostazioni › Note vedi quante volte hai usato ogni cosa del +: dopo 30 giorni quelle mai usate lo dicono, e **Togli** le leva dal + (**Rimetti** le riporta).")
             appendLine("2. Annulla e rifai")
             appendLine("3. Elenco puntato, numerato e spunte")
             appendLine("4. **Aa** apre la riga dei formati; l'ultimo tasto chiude la tastiera")
@@ -454,7 +458,7 @@ object ExampleNotes {
             }
             appendLine("## L'Agenda di un giorno")
             appendLine(NoteBlocks.dayLine(today))
-            appendLine("Per i diari e i resoconti: le cose di quel giorno, con l'ora. Un tocco apre l'evento; tienila premuta per cambiare giorno. Dal **+** › Agenda.")
+            appendLine("Per i diari e i resoconti: le cose di quel giorno, con l'ora. Un tocco apre l'evento, il titolo col › apre l'Agenda su quel giorno; tienila premuta per cambiare giorno. Dal **+** › Agenda.")
             appendLine("## Pezzi dell'app dentro la nota")
             appendLine("Dal **+** › riga **Dall'app**: blocchi che si aggiornano da soli. Un tocco apre la cosa, tieni premuto per cambiarla o toglierla.")
             appendLine(AppBlocks.countLine(today.plusDays(7)))
@@ -495,7 +499,7 @@ object ExampleNotes {
             appendLine("## Info")
             appendLine("Altro › **Info**: quando l'hai creata e cambiata, quante parole e minuti di lettura, cosa c'è dentro (foto, tabelle, sotto-note, spunte).")
             appendLine("## Il Cestino")
-            appendLine("Una nota eliminata non sparisce: va nel **Cestino** e ci resta 30 giorni. Lo trovi in fondo alla pagina Appunti (la riga c'è solo se dentro c'è qualcosa): **Rimetti** la riporta com'era, tenendo premuto la elimini per sempre.")
+            appendLine("Una nota eliminata non sparisce: va nel **Cestino** e ci resta 30 giorni. Lo trovi in fondo alla pagina Appunti (la riga c'è solo se dentro c'è qualcosa): un tocco la apre da leggere, **Rimetti** la riporta com'era, tenendo premuto la elimini per sempre.")
             appendLine("## Simboli da soli")
             appendLine("Mentre scrivi -> diventa →, <- diventa ←, 1/2 diventa ½, 3x2 diventa 3×2. Il tasto indietro subito dopo lo rimette com'era. Si spengono in Impostazioni › Note.")
             appendLine("Prova a scrivere qui: ")
@@ -515,8 +519,9 @@ object ExampleNotes {
             appendLine("## Le Raccolte")
             appendLine("Le note con la stessa etichetta sono una raccolta. Nella pagina dell'etichetta, in alto a destra, quattro viste: **Lista**, **Bacheca**, **Galleria**, **Tabella**.")
             appendLine("- Bacheca: una colonna per stato (Da fare, In corso, Fatto). Tieni premuta una nota per spostarla o darle una data")
+            appendLine("- Tieni premuta una nota › **Solo In corso**: restano le note di quello stato, in basso la pillola «Solo In corso ✕» e uscendo torna tutto, come in Agenda")
             appendLine("- Tieni premuto il titolo di una colonna: lo rinomini, mostri solo lui o lo togli")
-            appendLine("- Tieni premute le quattro viste: cosa mostrare, in che ordine, uno stato in più")
+            appendLine("- Tieni premute le quattro viste: l'ordine e uno stato in più")
             appendLine("- Tabella: tocchi Nome, Stato o Data e si mette in ordine")
             appendLine("- Una nota con la data compare in Agenda quel giorno")
             appendLine("- Dentro una nota della raccolta, sotto il titolo: l'etichetta, lo stato e la data, da toccare")

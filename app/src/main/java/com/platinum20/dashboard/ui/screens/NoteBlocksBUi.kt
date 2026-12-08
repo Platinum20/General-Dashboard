@@ -169,12 +169,13 @@ internal fun NoteCodeBlock(
     Column(
         modifier
             .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.onSurface.copy(alpha = 0.07f))
-            .border(glassRim(), RoundedCornerShape(12.dp)),
+            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
+            .background(colors.glassCard)
+            .border(glassRim(), RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)),
     ) {
+        // Giro 4, proposta 1: la stessa cornice e lo stesso titolo degli altri blocchi; resta solo il carattere da macchina.
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Codice", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+            NoteBlockHead("Codice", opens = false, modifier = Modifier.weight(1f))
             Row(
                 Modifier
                     .clip(RoundedCornerShape(50))
@@ -245,9 +246,9 @@ internal fun NoteFileCard(name: String, path: String, modifier: Modifier, onOpen
         modifier
             .padding(vertical = 4.dp)
             .heightIn(min = 60.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .background(colors.glassCard)
-            .border(glassRim(), RoundedCornerShape(12.dp))
+            .border(glassRim(), RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
             .combinedClickable(onClick = onOpen, onLongClick = onLongPress)
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -348,19 +349,10 @@ internal fun NoteDayBlock(
     modifier: Modifier,
     onOpen: (com.platinum20.dashboard.widget.AgendaRow.Item) -> Unit,
     onLongPress: (() -> Unit)?,
+    onOpenDay: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        modifier
-            .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.glassCard)
-            .border(glassRim(), RoundedCornerShape(12.dp))
-            .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {}, onLongClick = onLongPress)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(head.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = colors.primary, maxLines = 1)
+    NoteBlockFrame(head, modifier, onOpenDay, onLongPress) {
         when {
             rows == null -> Text("…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             rows.isEmpty() -> Text("Niente in Agenda quel giorno", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)

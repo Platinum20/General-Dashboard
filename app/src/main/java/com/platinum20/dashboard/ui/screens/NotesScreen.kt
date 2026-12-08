@@ -337,7 +337,16 @@ fun NotesScreen(
                 ).joinToString(" · ").ifEmpty { null }.takeIf { view == AgendaView.LIST },
                 onBack = onBack,
                 actions = {
-                    AgendaViewSwitch(view) { switchTo(it) }
+                    AgendaViewSwitch(view, onLongPress = {
+                        ActionBubble.show(
+                            BubbleHead("Mostra", only?.let { "solo ${it.short}" } ?: "tutta l'Agenda"),
+                            choice(
+                                "Mostra",
+                                BubbleChip("Tutto", selected = only == null) { only = null },
+                                *AgendaOnly.entries.map { k -> BubbleChip(k.short.replaceFirstChar { it.uppercase() }, selected = only == k) { only = k } }.toTypedArray(),
+                            ),
+                        )
+                    }) { switchTo(it) }
                 },
             )
         },
@@ -504,6 +513,7 @@ fun NotesScreen(
             anchor = d
             com.platinum20.dashboard.settings.AppSettings.setAgendaView(AgendaView.LIST)
         }
+        LaunchedEffect(Unit) { AgendaStart.day?.let { d -> AgendaStart.day = null; openInList(d) } }
         // Cambiando vista con un'animazione: la nuova entra appena ingrandita e si posa (Antonio: «animala carina»).
         if (view != AgendaView.LIST) androidx.compose.animation.AnimatedContent(
             view,
