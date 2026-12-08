@@ -244,7 +244,9 @@ private fun androidx.compose.foundation.layout.RowScope.OtherMonthCell(day: Loca
 }
 
 /** Il rosso delle domeniche e delle feste: solo il numero, come nei calendari di carta. */
-private val RED_DAY = Color(0xFFE5534B)
+/** Domeniche e feste: il rosso del tema, lo stesso di Elimina (giro 4, 7 A). */
+private val RED_DAY: Color
+    @Composable get() = MaterialTheme.colorScheme.error
 
 @Composable
 private fun DayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Color, red: Boolean = false) {

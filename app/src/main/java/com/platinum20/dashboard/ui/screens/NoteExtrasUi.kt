@@ -103,7 +103,7 @@ internal class NoteExtras(val context: Context) {
                 place?.let { p ->
                     Slot.remove {
                         NotePlaces.remove(context, p.noteId)
-                        CaptureFeedback.tell(context, "Posto tolto", Icons.Outlined.Place, "Annulla") { NotePlaces.set(context, p) }
+                        CaptureFeedback.tell(context, "Posto tolto dalla nota", Icons.Outlined.Place, "Annulla") { NotePlaces.set(context, p) }
                     }
                 },
             ).toTypedArray(),
@@ -215,7 +215,7 @@ internal fun rememberNoteExtras(): NoteExtras {
                         if (place != null) CanvasButton("Togli ${place.name}", {
                             extras.searchFor = null
                             NotePlaces.remove(context, place.noteId)
-                            CaptureFeedback.tell(context, "Posto tolto", Icons.Outlined.Place, "Annulla") { NotePlaces.set(context, place) }
+                            CaptureFeedback.tell(context, "Posto tolto dalla nota", Icons.Outlined.Place, "Annulla") { NotePlaces.set(context, place) }
                         }, level = ButtonLevel.DANGER)
                     }
                 }

@@ -95,7 +95,7 @@ object Collections {
     fun blockNotes(all: List<Note>, setups: List<CollectionSetup>, tag: String, filter: String?, self: Long?): List<Note> {
         val s = setup(setups, tag)
         val members = all.filter { it.archivedAt == null && it.id != self && norm(tag) in NoteSmart.tags(it.text).map(::norm) }
-        return shown(members, s.copy(filter = filter ?: s.filter))
+        return shown(members, s.copy(filter = filter))
     }
 
     /** La data di una nota della raccolta, a parole corte («Domani», «Ven 12»). */

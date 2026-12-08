@@ -1487,7 +1487,7 @@ internal fun RichNoteField(
                                             change(TextFieldValue(NoteLines.uncolumn(current.text, line.index), TextRange(line.start)), typed = false)
                                         },
                                         act(BubbleGroup.CAMBIA, Icons.Outlined.SwapHoriz, "Scambia le colonne", "la destra va a sinistra") { replaceLine(line.index, NoteLines.columnsLine(b, a)) },
-                                        Slot.remove { undoable("Colonne tolte") { replaceLine(line.index, null) } },
+                                        Slot.remove { undoable("Colonne tolte dalla nota") { replaceLine(line.index, null) } },
                                     )
                                 },
                             )
@@ -1529,7 +1529,7 @@ internal fun RichNoteField(
                                             replaceLine(line.index, "[$title]($url)")
                                         },
                                         Slot.shareText(context, com.platinum20.dashboard.share.ShareTexts.lines(card?.title, url)),
-                                        Slot.remove { undoable("Anteprima tolta") { replaceLine(line.index, null) } },
+                                        Slot.remove { undoable("Anteprima tolta dalla nota") { replaceLine(line.index, null) } },
                                     )
                                 }),
                             )
@@ -1552,7 +1552,7 @@ internal fun RichNoteField(
                                         ),
                                         act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cambia il testo", "della scheda") { boardDialog = Triple(line.index, c.line, c.title) },
                                         Slot.remove {
-                                            undoable("Scheda tolta") { change(TextFieldValue(NoteLines.remove(current.text, c.line), current.selection), typed = false) }
+                                            undoable("Scheda tolta dalla nota") { change(TextFieldValue(NoteLines.remove(current.text, c.line), current.selection), typed = false) }
                                         },
                                     )
                                 },
@@ -1564,7 +1564,7 @@ internal fun RichNoteField(
                                         act(BubbleGroup.CAMBIA, Icons.AutoMirrored.Outlined.FormatListBulleted, "Diventa una lista", "le schede tornano voci da spuntare") { replaceLine(line.index, null) },
                                         act(BubbleGroup.CREA, Icons.Outlined.Add, "Aggiungi una scheda", "in Da fare") { boardDialog = Triple(line.index, -1, "") },
                                         Slot.remove {
-                                            undoable("Bacheca tolta") {
+                                            undoable("Bacheca tolta dalla nota") {
                                                 val now = current.text
                                                 val bl = NoteLines.parse(now).getOrNull(line.index) ?: return@undoable
                                                 val r = NoteLines.blockOf(now, bl)
@@ -1592,7 +1592,7 @@ internal fun RichNoteField(
                                         },
                                     ).toTypedArray(),
                                     Slot.share { com.platinum20.dashboard.notes.NotePhotoFiles.share(context, "", listOf(path)) },
-                                    Slot.remove { undoable("Foto tolta") { replaceLine(line.index, null) } },
+                                    Slot.remove { undoable("Foto tolta dalla nota") { replaceLine(line.index, null) } },
                                 )
                             }
                             NoteImageBlock(path, place, onTap = { if (!readOnly) photoActions() }, onLongPress = if (readOnly) null else ({ photoActions() }))
@@ -1647,7 +1647,7 @@ internal fun RichNoteField(
                                             BubbleChip("Sì", selected = b.withDate) { set(b.copy(withDate = true)) },
                                             BubbleChip("No", selected = !b.withDate) { set(b.copy(withDate = false)) },
                                         ),
-                                        Slot.remove { undoable("Pulsante tolto") { replaceLine(line.index, null) } },
+                                        Slot.remove { undoable("Pulsante tolto dalla nota") { replaceLine(line.index, null) } },
                                     )
                                 }),
                             )
@@ -1666,7 +1666,7 @@ internal fun RichNoteField(
                                 onLongPress = if (readOnly) null else ({
                                     haptic(Haptic.LONG_PRESS)
                                     ActionBubble.show(
-                                        BubbleHead("Codice"),
+                                        BubbleHead("Codice", code.lines().size.let { if (it == 1) "1 riga" else "$it righe" }),
                                         act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cambia il codice", "si scrive senza correttore") { wantCode = line.index },
                                         act(BubbleGroup.CAMBIA, Icons.AutoMirrored.Outlined.Notes, "Diventa testo normale", "una riga di testo per ogni riga") {
                                             val now = current.text
@@ -1675,7 +1675,7 @@ internal fun RichNoteField(
                                             change(TextFieldValue(t, TextRange(ln.start + code.length)), typed = false)
                                         },
                                         Slot.share(copy = { copy(code, true) }, copyTitle = "Copia il codice", copyDetail = "tutto il blocco") { shareText(context, code) },
-                                        Slot.remove { undoable("Codice tolto") { replaceLine(line.index, null) } },
+                                        Slot.remove { undoable("Codice tolto dalla nota") { replaceLine(line.index, null) } },
                                     )
                                 }),
                             )
@@ -1713,13 +1713,15 @@ internal fun RichNoteField(
                                 onOpen = { item -> haptic(Haptic.TICK); openAgendaItem(inApp, item) },
                                 onLongPress = if (readOnly) null else ({
                                     haptic(Haptic.LONG_PRESS)
+                                    // Giro 4, proposta 2: nome e giorno in cima, Apri primo (l'Agenda su quel giorno), Togli ultimo.
                                     ActionBubble.show(
-                                        BubbleHead("Agenda del giorno"),
+                                        BubbleHead("Agenda del giorno", com.platinum20.dashboard.notes.NoteBlocks.dayHead(day, java.time.LocalDate.now()).removePrefix("Agenda di ")),
                                         act(BubbleGroup.CAMBIA, Icons.Outlined.Event, "Cambia il giorno", "il blocco mostra un altro giorno") { pickDay = true },
-                                        act(BubbleGroup.VAI, Icons.Outlined.CalendarMonth, "Apri l'Agenda", "tutta, non solo quel giorno") { inApp?.openRoute?.invoke(Routes.NOTES) },
+                                        Slot.open { AgendaStart.day = day; inApp?.openRoute?.invoke(Routes.NOTES) },
                                         Slot.remove { undoable("Agenda tolta dalla nota") { replaceLine(line.index, null) } },
                                     )
                                 }),
+                                onOpenDay = { haptic(Haptic.TICK); AgendaStart.day = day; inApp?.openRoute?.invoke(Routes.NOTES) },
                             )
                         }
                         NoteLines.Kind.APP -> AppBlockOnLine(
@@ -1774,7 +1776,7 @@ internal fun RichNoteField(
                                     val t = NoteLines.remove(before.text, l2.index)
                                     NoteAudio.stopPlaying()
                                     emit(TextFieldValue(t, TextRange(l2.start.coerceIn(0, t.length))))
-                                    CaptureFeedback.tell(context, "Vocale tolto", Icons.Outlined.Delete, "Annulla") { emit(before) }
+                                    CaptureFeedback.tell(context, "Vocale tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(before) }
                                 },
                             )
                         }),
@@ -2007,7 +2009,7 @@ internal fun RichNoteField(
                                         if (g.size > 1) BubbleChip("la riga ${r + 1}") { dropTasks(NoteTable.tasksIn(g, listOf(r))); undoable(NoteTable.dropRow(g, r), "Riga tolta") } else null,
                                         if (g.first().size > 1) BubbleChip("la colonna ${('A' + c)}") { undoable(NoteTable.dropColumn(g, c), "Colonna tolta") } else null,
                                     ).takeIf { it.isNotEmpty() }?.let { choice("Togli", *it.toTypedArray()) },
-                                    Slot.delete { dropTasks(NoteTable.tasksIn(g)); undoable(emptyList(), "Tabella tolta") },
+                                    Slot.delete { dropTasks(NoteTable.tasksIn(g)); undoable(emptyList(), "Tabella tolta dalla nota") },
                                 ).toTypedArray(),
                             )
                         },
@@ -2248,7 +2250,7 @@ private fun markActions(
         NoteLines.Kind.DIVIDER -> listOf(
             Slot.remove {
                 set(NoteLines.remove(text, line.index))
-                CaptureFeedback.tell(context, "Linea tolta", Icons.Outlined.Delete, "Annulla") { emit(TextFieldValue(text, value.selection)) }
+                CaptureFeedback.tell(context, "Linea tolta dalla nota", Icons.Outlined.Delete, "Annulla") { emit(TextFieldValue(text, value.selection)) }
             },
         )
         else -> listOfNotNull(

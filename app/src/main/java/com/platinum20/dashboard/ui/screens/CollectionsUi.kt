@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.FilterAltOff
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.ViewKanban
@@ -120,11 +121,6 @@ internal fun showCollectionOptions(setup: CollectionSetup) {
         act(BubbleGroup.CREA, Icons.Outlined.Add, "Aggiungi uno stato", "una colonna in più nella bacheca") {
             if (setup.states.size < Collections.MAX_STATES) save(setup.copy(states = setup.states + Collections.newStateName(setup)))
         },
-        selector(
-            "Mostra",
-            BubbleChip("Tutte", selected = setup.filter == null, icon = Icons.Outlined.FilterAlt) { save(setup.copy(filter = null)) },
-            *setup.states.map { s -> BubbleChip(s, selected = setup.filter == s) { save(setup.copy(filter = s)) } }.toTypedArray(),
-        ),
         choice(
             "Ordine",
             *CollectionSort.entries.map { o -> BubbleChip(o.label, selected = setup.sort == o) { save(setup.copy(sort = o)) } }.toTypedArray(),
@@ -137,9 +133,7 @@ internal fun showStateOptions(setup: CollectionSetup, state: String, rename: () 
     ActionBubble.show(
         BubbleHead("Stato", state),
         act(BubbleGroup.CAMBIA, Icons.Outlined.DriveFileRenameOutline, "Rinomina", "anche nelle note che lo hanno", onClick = rename),
-        act(BubbleGroup.VAI, Icons.Outlined.FilterAlt, if (setup.filter == state) "Mostra tutte" else "Mostra solo questo", "la scelta resta finché la cambi") {
-            NotesStore.setCollection(setup.copy(filter = if (setup.filter == state) null else state))
-        },
+        onlyAction(state),
         *listOfNotNull(
             Collections.removeState(setup, state)?.let { next ->
                 Slot.remove { NotesStore.setCollection(next) }
@@ -148,7 +142,19 @@ internal fun showStateOptions(setup: CollectionSetup, state: String, rename: () 
     )
 }
 
-/** Il fumetto di una nota della raccolta: in quale stato sta, la data, aprirla. */
+/**
+ * «Solo In corso»: il filtro della pagina di un #tag (giro 4, 10), come «Solo i turni» in Agenda. Nasce dal fumetto di
+ * una nota o di uno stato, si vede nella pillola in basso «Solo In corso ✕» e si spegne uscendo dalla pagina.
+ */
+internal object CollectionOnly {
+    var state by mutableStateOf<String?>(null)
+}
+
+private fun onlyAction(state: String) =
+    if (CollectionOnly.state == state) act(BubbleGroup.VAI, Icons.Outlined.FilterAltOff, "Mostra tutte", "torna a tutta la raccolta") { CollectionOnly.state = null }
+    else act(BubbleGroup.VAI, Icons.Outlined.FilterAlt, "Solo $state", "nasconde il resto della raccolta") { CollectionOnly.state = state }
+
+/** Il fumetto di una nota della raccolta: in quale stato sta, la data, aprirla, solo il suo stato. */
 internal fun showMemberOptions(note: Note, setup: CollectionSetup, open: () -> Unit, pickDay: () -> Unit) {
     val now = Collections.statusOf(note, setup)
     ActionBubble.show(
@@ -156,6 +162,7 @@ internal fun showMemberOptions(note: Note, setup: CollectionSetup, open: () -> U
         act(BubbleGroup.CAMBIA, Icons.Outlined.Event, if (note.due == null) "Metti una data" else "Cambia la data", "quel giorno la trovi in Agenda", onClick = pickDay),
         *listOfNotNull(
             note.due?.let { act(BubbleGroup.CAMBIA, Icons.Outlined.EventBusy, "Togli la data", "esce dall'Agenda") { NotesStore.setNoteDue(note.id, null) } },
+            onlyAction(now),
         ).toTypedArray(),
         selector(
             "Sposta in",
@@ -313,7 +320,7 @@ internal fun CollectionTable(notes: List<Note>, setup: CollectionSetup, dialogs:
                 Text(n.due?.let { Collections.dueLabel(it, today) }.orEmpty(), style = MaterialTheme.typography.bodySmall, color = colors.primary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(0.23f).padding(horizontal = 4.dp))
             }
         }
-        if (shown.isEmpty()) Text("Nessuna nota qui", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+        if (shown.isEmpty()) Text("Niente qui", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(16.dp))
     }
 }
 
@@ -407,10 +414,11 @@ internal fun NoteCollectionBlock(
             ).toTypedArray(),
         )
     }
-    Column(modifier.padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(colors.glassCard).border(glassRim(), RoundedCornerShape(14.dp))) {
-        Text(
-            (listOfNotNull("#$tag", filter).joinToString(" · ") + " · ${notes.size}").uppercase(),
-            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant, maxLines = 1,
+    // Giro 4, proposta 1: la cornice e il titolo di tutti i blocchi della nota (angoli delle tessere, «#TAG · 4 ›»).
+    val corner = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE)
+    Column(modifier.padding(vertical = 4.dp).clip(corner).background(colors.glassCard).border(glassRim(), corner)) {
+        NoteBlockHead(
+            listOfNotNull("#$tag", filter).joinToString(" · ") + " · ${notes.size}", opens = true,
             modifier = Modifier.fillMaxWidth().combinedClickable(onLongClick = { headMenu() }) { haptic(Haptic.TICK); inApp?.openRoute?.invoke(Routes.tag(tag)) }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         )
@@ -435,7 +443,7 @@ internal fun NoteCollectionBlock(
             modifier = Modifier.fillMaxWidth().clickable { inApp?.openRoute?.invoke(Routes.tag(tag)) }.padding(horizontal = 12.dp, vertical = 8.dp),
         )
         if (notes.isEmpty()) Text(
-            "Nessuna nota con #$tag", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            "Niente note con #$tag · scrivilo in una nota", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         )
     }

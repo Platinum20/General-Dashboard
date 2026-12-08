@@ -847,8 +847,9 @@ object NotesStore {
     fun note(id: Long): Note? = _data.value.notes.firstOrNull { it.id == id }
 
     /** Salva come si mostra una Raccolta (vista, stati, filtro, ordine). */
+    // Il filtro non si salva più (giro 4, 10): vale finché resti nella pagina, come in Agenda e Appunti.
     fun setCollection(setup: CollectionSetup) = update { d ->
-        d.copy(collections = d.collections.filter { it.tag != setup.tag } + setup)
+        d.copy(collections = d.collections.filter { it.tag != setup.tag } + setup.copy(filter = null))
     }
 
     /** Uno stato rinominato nella raccolta: le note che lo avevano lo seguono. */

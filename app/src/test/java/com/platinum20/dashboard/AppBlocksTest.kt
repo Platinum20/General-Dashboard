@@ -78,7 +78,7 @@ class AppBlocksTest {
         val h = Habit(1, "Corsa", done)
         assertEquals("4 giorni di fila · 5 su 30 giorni", AppBlocks.habitLine(h, today))
         assertEquals(30, h.lastDays(today, AppBlocks.HABIT_DAYS).size)
-        assertEquals("Nessuna serie · 0 su 30 giorni", AppBlocks.habitLine(Habit(2, "Acqua"), today))
+        assertEquals("Niente serie · 0 su 30 giorni", AppBlocks.habitLine(Habit(2, "Acqua"), today))
         val weekly = Habit(3, "Palestra", setOf(today), perWeek = 3)
         assertEquals("1 su 3 questa settimana · 1 su 30 giorni", AppBlocks.habitLine(weekly, today))
     }

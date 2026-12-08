@@ -31,7 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CalendarViewWeek
-import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +72,7 @@ internal fun AgendaView.icon(): ImageVector = when (this) {
     AgendaView.LIST -> Icons.AutoMirrored.Outlined.ViewList
     AgendaView.MONTH -> Icons.Outlined.CalendarMonth
     AgendaView.WEEK -> Icons.Outlined.CalendarViewWeek
-    AgendaView.YEAR -> Icons.Outlined.GridView
+    AgendaView.YEAR -> Icons.Outlined.Apps
 }
 
 internal fun AgendaView.label(): String = when (this) {
@@ -89,8 +89,9 @@ private val SLOT = 38.dp
  * un vetro con le icone, e sotto la scelta un cerchio pieno che scivola. Il bordo che va avanti corre, quello dietro
  * lo segue con la molla più morbida: il cerchio si allunga mentre scivola e si ricompone all'arrivo.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun AgendaViewSwitch(current: AgendaView, onPick: (AgendaView) -> Unit) {
+internal fun AgendaViewSwitch(current: AgendaView, onLongPress: (() -> Unit)? = null, onPick: (AgendaView) -> Unit) {
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
     var last by remember { mutableStateOf(current) }
@@ -114,7 +115,8 @@ internal fun AgendaViewSwitch(current: AgendaView, onPick: (AgendaView) -> Unit)
                 val tint by animateColorAsState(if (on) colors.onPrimary else colors.onSurfaceVariant, Motion.settle(), label = "icona")
                 Box(
                     Modifier.size(SLOT).clip(CircleShape).bouncyPress(0.9f)
-                        .clickable(onClickLabel = v.label()) {
+                        // Tieni premuto = il fumetto «Mostra», come l'interruttore delle Raccolte (giro 4, 9 A).
+                        .combinedClickable(onClickLabel = v.label(), onLongClick = onLongPress?.let { l -> { haptic(Haptic.LONG_PRESS); l() } }) {
                             if (!on) { haptic(Haptic.TICK); onPick(v) }
                         },
                     contentAlignment = Alignment.Center,
@@ -258,13 +260,13 @@ private fun WeekGrid(page: WeekPage, today: LocalDate, now: LocalTime, bottom: D
         if (topH > 0.dp) BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 4.dp).height(topH + 2.dp)) {
             val colW = (maxWidth - GUTTER) / 7
             page.spans.forEach { ws ->
-                AllDayBar(ws.span.text, Color(ws.span.color), GUTTER + colW * ws.from, colW * (ws.to - ws.from + 1), ALL_LANE * ws.lane, true) { openRow(ws.span.row) }
+                AllDayBar(ws.span.text, Color(ws.span.color), GUTTER + colW * ws.from, colW * (ws.to - ws.from + 1), ALL_LANE * ws.lane, true, onLong = { onDay(page.days[ws.from]) }) { openRow(ws.span.row) }
             }
             page.allDay.forEachIndexed { col, items ->
                 val slots = freeLanes[col] + (page.spanLanes until page.spanLanes + allRows)
                 val shown = if (items.size > slots.size) items.take((slots.size - 1).coerceAtLeast(0)) else items
                 shown.forEachIndexed { i, it ->
-                    AllDayBar(it.short, Color(it.color), GUTTER + colW * col, colW, ALL_LANE * slots[i], it.holiday) { openRow(it.row) }
+                    AllDayBar(it.short, Color(it.color), GUTTER + colW * col, colW, ALL_LANE * slots[i], it.holiday, onLong = { onDay(page.days[col]) }) { openRow(it.row) }
                 }
                 if (items.size > slots.size && slots.isNotEmpty()) Text(
                     "+${items.size - shown.size}", fontSize = 10.sp, color = dim, textAlign = TextAlign.Center,
@@ -326,7 +328,7 @@ private fun WeekDayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Col
             fontWeight = if (day.isBefore(today)) FontWeight.Normal else FontWeight.SemiBold,
             color = when {
                 isToday -> MaterialTheme.colorScheme.onPrimary
-                red -> Color(0xFFE5534B).copy(alpha = if (day.isBefore(today)) 0.6f else 1f)
+                red -> MaterialTheme.colorScheme.error.copy(alpha = if (day.isBefore(today)) 0.6f else 1f)
                 day.isBefore(today) -> dim
                 else -> ink
             },
@@ -334,15 +336,17 @@ private fun WeekDayNumber(day: LocalDate, today: LocalDate, ink: Color, dim: Col
     }
 }
 
+/** Una striscia in alto (tutto il giorno o più giorni): tocco = la cosa, tieni premuto = il fumetto del giorno, come i blocchi con l'ora (giro 4, 6). */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AllDayBar(text: String, color: Color, x: Dp, w: Dp, y: Dp, filled: Boolean, onClick: () -> Unit) {
+private fun AllDayBar(text: String, color: Color, x: Dp, w: Dp, y: Dp, filled: Boolean, onLong: () -> Unit, onClick: () -> Unit) {
     val on = if (filled) (if (color.luminance() > 0.45f) Color(0xFF1B1312) else Color.White) else MaterialTheme.colorScheme.onSurface
     Box(
         Modifier.offset(x = x + 1.dp, y = y).width(w - 2.dp).height(ALL_LANE - 2.dp).clip(RoundedCornerShape(4.dp))
-            .background(if (filled) color else color.copy(alpha = 0.22f)).clickable(onClick = onClick),
+            .background(if (filled) color else color.copy(alpha = 0.22f)).combinedClickable(onLongClick = onLong, onClick = onClick),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Text(text, fontSize = 9.5.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = on, maxLines = 1,
+        Text(text, fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = on, maxLines = 1,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 3.dp))
     }
 }
@@ -371,7 +375,7 @@ private fun WeekBlockBox(b: WeekBlock, x: Dp, y: Dp, w: Dp, h: Dp, past: Boolean
         // invece di «T u …» illeggibile. Stretta a metà: solo il nome.
         if (w >= NARROW_TEXT) Column(Modifier.padding(horizontal = 3.dp, vertical = 2.dp)) {
             Text(name, fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = on, maxLines = if (h > 40.dp) 3 else 1, overflow = TextOverflow.Ellipsis)
-            if (w >= WIDE_TEXT && h > 30.dp && hours.isNotEmpty() && !b.follows) Text(hours, fontSize = 9.sp, lineHeight = 10.sp, color = on.copy(alpha = 0.8f), maxLines = 1)
+            if (w >= WIDE_TEXT && h > 30.dp && hours.isNotEmpty() && !b.follows) Text(hours, fontSize = 10.sp, lineHeight = 11.sp, color = on.copy(alpha = 0.8f), maxLines = 1)
         }
     }
 }
@@ -472,10 +476,11 @@ private fun MiniMonth(month: YearMonth, load: Map<LocalDate, Int>, today: LocalD
                                     .then(if (isToday) Modifier.border(1.5.dp, colors.onSurface, CircleShape) else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(
-                                    n.toString(), fontSize = 7.5.sp, lineHeight = 8.sp,
+                                // Giro 4, 8 A: niente scritte sotto 10; il numero resta solo su oggi, gli altri giorni sono il cerchio.
+                                if (isToday) Text(
+                                    n.toString(), fontSize = 10.sp, lineHeight = 10.sp, maxLines = 1, softWrap = false,
                                     color = if (level == 3) colors.onPrimary else colors.onSurface,
-                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                                    fontWeight = FontWeight.Bold,
                                 )
                             }
                         }
