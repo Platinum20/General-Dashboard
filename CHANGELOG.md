@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.760.0
+**Anche le spunte di Appunti sul bordo**
+- Nella pagina Appunti le spunte delle cose da fare, delle abitudini e le liste delle note stanno sul bordo come l'icona del Cestino, con gli stessi spazi
+
 ## 1.759.0
 **Le note in Appunti allineate come il Cestino**
 - Nella pagina Appunti le righe con l'icona (note, foto, salvati) hanno l'icona sul bordo e gli stessi spazi della riga Cestino
