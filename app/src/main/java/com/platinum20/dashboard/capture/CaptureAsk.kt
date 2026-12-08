@@ -191,7 +191,11 @@ object Ask {
                 Answer(
                     "${kind.label}: " + (if (days < 0) "scaduta il " else "scade il ") + exp.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN)) +
                         if (days >= 0) " · ${relative(days)}" else "",
-                    doc.countdownId?.let { OpenRequest(OpenRequest.ITEM, url = it.toString(), source = "TASK") },
+                    // La scadenza è un evento di tutto il giorno (2026-12-08); finché non lo è, la data.
+                    doc.countdownEvent?.let {
+                        val begin = exp.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+                        OpenRequest(OpenRequest.EVENT, url = "$it/$begin/${begin + 86_400_000L}")
+                    } ?: doc.countdownId?.let { OpenRequest(OpenRequest.ITEM, url = it.toString(), source = "TASK") },
                 )
             }
             AskKind.PARCEL -> {

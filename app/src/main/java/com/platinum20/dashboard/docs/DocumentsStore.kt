@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -39,7 +40,17 @@ data class Document(
     val straight: Boolean = true,
     /** "Avvisami prima" (2026-12-07): la data "Rinnovare: …" un mese prima della scadenza, in Agenda. */
     val remindId: Long? = null,
+    /**
+     * Scadenza e «Rinnovare» sono eventi del calendario come gli altri (Antonio, 2026-12-08: "allora tutto eventi").
+     * Il documento scrive prima la data in [countdownId]/[remindId]; [com.platinum20.dashboard.calendar.PromemoriaMove]
+     * la fa diventare l'evento qui sotto (o aggiorna quello che c'è già) e toglie la data.
+     */
+    val countdownEvent: Long? = null,
+    val remindEvent: Long? = null,
 ) {
+    /** «Avvisami prima» acceso: la data aspetta di diventare evento, o lo è già. */
+    val reminds: Boolean get() = remindId != null || remindEvent != null
+
     /** Il nome del PDF condiviso: "Patente.pdf", "Carta d'identità.pdf". */
     val pdfName: String get() = title.replace(Regex("""[\\/:*?"<>|]"""), "").trim().ifEmpty { "Documento" } + ".pdf"
 }
@@ -60,9 +71,14 @@ object DocumentsStore {
     private val _docs = MutableStateFlow<List<Document>>(emptyList())
     val docs: StateFlow<List<Document>> = _docs.asStateFlow()
 
+    /** Per togliere dal calendario gli eventi di scadenza e chiedere di spostare le date nuove. */
+    @Volatile private var appContext: Context? = null
+    private val io = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
     fun init(context: Context) {
         if (::file.isInitialized) return
         val app = context.applicationContext
+        appContext = app
         file = File(app.filesDir, FILE)
         dir = File(app.filesDir, DIR).apply { mkdirs() }
         _docs.value = runCatching { parse(file.readText()) }.getOrDefault(emptyList())
@@ -84,6 +100,7 @@ object DocumentsStore {
         val doc = Document(now, scan.kind, title, photo.path, number = scan.number, createdAt = now, frontFull = photo.full)
             .let { withExpiry(it, scan.expiry) }
         update { listOf(doc) + it }
+        toEvents()
         return doc
     }
 
@@ -98,6 +115,7 @@ object DocumentsStore {
             next = next.copy(kind = scan.kind, title = uniqueTitle(scan.kind.label, _docs.value.filter { it.id != id }))
         }
         update { list -> list.map { if (it.id == id) next else it } }
+        toEvents()
     }
 
     fun removeBack(id: Long) {
@@ -111,6 +129,7 @@ object DocumentsStore {
         val doc = doc(id) ?: return
         val next = doc.copy(title = clean).let { withExpiry(it, it.expiry) }
         update { list -> list.map { if (it.id == id) next else it } }
+        toEvents()
     }
 
     fun setNumber(id: Long, number: String) = update { list ->
@@ -121,6 +140,7 @@ object DocumentsStore {
         val doc = doc(id) ?: return
         val next = withExpiry(doc, expiry)
         update { list -> list.map { if (it.id == id) next else it } }
+        toEvents()
     }
 
     /** Elimina documento, foto e data nel calendario. */
@@ -129,20 +149,48 @@ object DocumentsStore {
         listOfNotNull(doc.front, doc.back, doc.frontFull, doc.backFull).forEach { File(it).delete() }
         doc.countdownId?.let(NotesStore::deleteTask)
         doc.remindId?.let(NotesStore::deleteTask)
+        dropEvents(doc.countdownEvent, doc.remindEvent)
         update { list -> list.filter { it.id != id } }
     }
 
-    /** La scadenza va (o si sposta, o si toglie) nel calendario come data "Scade …". */
+    /** La scadenza va (o si sposta, o si toglie) nel calendario come evento "Scade …". */
     private fun withExpiry(doc: Document, expiry: LocalDate?): Document {
         if (expiry == null) {
             doc.countdownId?.let(NotesStore::deleteTask)
             doc.remindId?.let(NotesStore::deleteTask)
-            return doc.copy(expiry = null, countdownId = null, remindId = null)
+            dropEvents(doc.countdownEvent, doc.remindEvent)
+            return doc.copy(expiry = null, countdownId = null, remindId = null, countdownEvent = null, remindEvent = null)
         }
         val id = NotesStore.saveDate(doc.countdownId, expiryTitle(doc.title), expiry, yearly = false)
         // L'avviso un mese prima segue la scadenza (e il nome) se è acceso.
-        val remind = doc.remindId?.let { NotesStore.saveDate(it, remindTitle(doc.title), remindDay(expiry), yearly = false) }
+        val remind = if (doc.reminds) NotesStore.saveDate(doc.remindId, remindTitle(doc.title), remindDay(expiry), yearly = false) else null
         return doc.copy(expiry = expiry, countdownId = id, remindId = remind)
+    }
+
+    /** Toglie dal calendario gli eventi di un documento (eliminato, senza scadenza, senza avviso). */
+    private fun dropEvents(vararg ids: Long?) {
+        val app = appContext ?: return
+        val list = ids.filterNotNull().takeIf { it.isNotEmpty() } ?: return
+        io.launch { list.forEach { runCatching { com.platinum20.dashboard.calendar.CalendarRepository.delete(app, it) } } }
+    }
+
+    /** Le date appena scritte diventano subito eventi, senza aspettare la prossima apertura. */
+    private fun toEvents() {
+        appContext?.let { com.platinum20.dashboard.calendar.PromemoriaMove.runLater(it) }
+    }
+
+    /**
+     * La data [taskId] di un documento è diventata l'evento [eventId] (scadenza o «Rinnovare» se [remind]).
+     * Se nel frattempo il documento ha scritto un'altra data, quella resta e si sposta al giro dopo.
+     */
+    fun movedToEvent(docId: Long, remind: Boolean, taskId: Long, eventId: Long) = update { list ->
+        list.map { d ->
+            when {
+                d.id != docId -> d
+                remind -> d.copy(remindEvent = eventId, remindId = d.remindId.takeIf { it != taskId })
+                else -> d.copy(countdownEvent = eventId, countdownId = d.countdownId.takeIf { it != taskId })
+            }
+        }
     }
 
     fun expiryTitle(title: String) = "Scade: $title"
@@ -160,10 +208,12 @@ object DocumentsStore {
             on && doc.expiry != null -> doc.copy(remindId = NotesStore.saveDate(doc.remindId, remindTitle(doc.title), remindDay(doc.expiry), yearly = false))
             else -> {
                 doc.remindId?.let(NotesStore::deleteTask)
-                doc.copy(remindId = null)
+                dropEvents(doc.remindEvent)
+                doc.copy(remindId = null, remindEvent = null)
             }
         }
         update { list -> list.map { if (it.id == id) next else it } }
+        toEvents()
     }
 
     /** "Patente", e se c'è già "Patente 2": due tessere sanitarie (di famiglia) non si confondono. */
@@ -348,7 +398,8 @@ object DocumentsStore {
                 .put("id", d.id).put("kind", d.kind.name).put("title", d.title).put("front", d.front)
                 .put("back", d.back).put("number", d.number).put("expiry", d.expiry?.toString())
                 .put("createdAt", d.createdAt).put("countdownId", d.countdownId)
-                .put("frontFull", d.frontFull).put("backFull", d.backFull).put("straight", d.straight).put("remindId", d.remindId))
+                .put("frontFull", d.frontFull).put("backFull", d.backFull).put("straight", d.straight).put("remindId", d.remindId)
+                .put("countdownEvent", d.countdownEvent).put("remindEvent", d.remindEvent))
         }
     }.toString()
 
@@ -371,6 +422,8 @@ object DocumentsStore {
                 backFull = str("backFull"),
                 straight = o.optBoolean("straight", false),
                 remindId = if (o.isNull("remindId")) null else o.optLong("remindId"),
+                countdownEvent = if (o.isNull("countdownEvent")) null else o.optLong("countdownEvent"),
+                remindEvent = if (o.isNull("remindEvent")) null else o.optLong("remindEvent"),
             )
         }
     }

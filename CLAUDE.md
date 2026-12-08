@@ -42,7 +42,7 @@ count to month end), `LaterCard` (LaterUi.kt) = ONE "Da fare" card, in order: to
 habits (`HabitTodoRow`, repeat badge; `habitTodoLine`/`habitFlame` in BriefActions.kt; orange from `HABIT_LATE_HOUR`),
 note checklists (`NoteListRow`), thin line, then notes/photos/saved media (`withoutLists`: a note shows once); one
 full page `LaterArchiveScreen` (also `Routes.JOTTINGS_ARCHIVE`). News card, SIM (`ContiCard`),
-Documenti (title › = wallet page `DocumentsPage.kt` `Routes.DOCUMENTS`, pure `docs/DocWallet.kt`; "Avvisami prima" = `Document.remindId`), Dalla posta. Logic in `today/` (`Briefing`, `Upcoming`, `Invites`, `Greeting`, `HomeResume`).
+Documenti (title › = wallet page `DocumentsPage.kt` `Routes.DOCUMENTS`, pure `docs/DocWallet.kt`; "Avvisami prima" = `Document.remindId`; expiry/remind dates become calendar events `countdownEvent`/`remindEvent` via `PromemoriaMove.moveDocs`), Dalla posta. Logic in `today/` (`Briefing`, `Upcoming`, `Invites`, `Greeting`, `HomeResume`).
 
 **Agenda** (UI name; one calendar for everything): page `NotesScreen.kt` (pills `AgendaPill.kt`: «Oggi ↑», «↑ 2 nuove»), pure `AgendaMarks.kt` (week marker, ore libere, accavallo, libero, andata/ritorno, `AgendaPills`), pure `NotesTimeline.kt` (`tripStops` middle line order stato › durata › luogo › con chi › ↻ › 🔔, `parcelStatus`, `dueDays`,
 `pastDays`, `timelineEntries`, `looseItems`/`withoutLoose` = undated things go to Da fare/Appunti), data

@@ -137,7 +137,7 @@ internal fun DocumentsPage(onBack: () -> Unit, onOpen: (Long) -> Unit) {
     fun longPress(doc: Document) {
         haptic(Haptic.LONG_PRESS)
         val remind = doc.expiry?.let {
-            if (doc.remindId != null) act(BubbleGroup.SEGNA, Icons.Outlined.NotificationsOff, "Non avvisarmi prima", "toglie «Rinnovare» dall'Agenda") { DocumentsStore.setRemind(doc.id, false) }
+            if (doc.reminds) act(BubbleGroup.SEGNA, Icons.Outlined.NotificationsOff, "Non avvisarmi prima", "toglie «Rinnovare» dall'Agenda") { DocumentsStore.setRemind(doc.id, false) }
             else act(BubbleGroup.SEGNA, Icons.Outlined.NotificationsActive, "Avvisami prima", "in Agenda un mese prima della scadenza") { DocumentsStore.setRemind(doc.id, true) }
         }
         val show = act(BubbleGroup.VAI, Icons.Outlined.Fullscreen, "Mostra", "a tutto schermo, luminosità al massimo") { zoom = doc to doc.front }

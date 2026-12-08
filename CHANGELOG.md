@@ -1,10 +1,11 @@
 # Changelog
 
 ## 1.767.0
-**Agenda: promemoria, non da fare**
-- Le date che non si spuntano (scadenze di patente, carta d'identità, rinnovi) si chiamano «Promemoria» ovunque: nel filtro, nel fumetto della riga, nella loro pagina e nella ricerca
-- Il fumetto Mostra dell'Agenda non ha più «Note»: le note stanno in Appunti. Una nota di una Raccolta con la data sta fra i promemoria
-- La Guida di Canvas dice i nuovi nomi
+**Agenda: le scadenze dei documenti sono eventi**
+- «Scade: Patente», «Scade: Carta d'identità» e «Rinnovare: …» diventano eventi del calendario come tutti gli altri promemoria: stessa pagina, stesso fumetto, stesso colore
+- Se cambi la scadenza o il nome del documento l'evento si sposta con lui; togliendo la scadenza, «Avvisami prima» o il documento, sparisce anche l'evento
+- Il fumetto Mostra dell'Agenda tiene solo Turni, Viaggi, Eventi e Pacchi: via «Da fare» e «Note», che stanno in Appunti
+- La Guida di Canvas dice le stesse cose
 
 ## 1.766.0
 **Revisione, giro 5: tutto parla uguale**

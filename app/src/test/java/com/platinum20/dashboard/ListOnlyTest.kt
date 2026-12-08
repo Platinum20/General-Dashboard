@@ -34,15 +34,15 @@ class ListOnlyTest {
         assertEquals(AgendaOnly.TURNI, agendaOnlyOf(shift))
         assertEquals(AgendaOnly.VIAGGI, agendaOnlyOf(train))
         assertEquals(AgendaOnly.EVENTI, agendaOnlyOf(dinner))
-        assertEquals(AgendaOnly.PROMEMORIA, agendaOnlyOf(todo))
-        // Una nota di una Raccolta con la data non è un tipo a sé: sta fra i promemoria.
+        // Tutto eventi: una data non ancora spostata e una nota con la data stanno con gli eventi.
+        assertEquals(AgendaOnly.EVENTI, agendaOnlyOf(todo))
         val dated = DueRow("notedue-3", d2, 5L, note = com.platinum20.dashboard.notes.Note(3, "Visita"))
-        assertEquals(AgendaOnly.PROMEMORIA, agendaOnlyOf(dated))
+        assertEquals(AgendaOnly.EVENTI, agendaOnlyOf(dated))
         assertNull(agendaOnlyOf(todayRow))
     }
 
     @Test fun nelFiltroNienteNoteNeDaFare() {
-        assertEquals(listOf("turni", "viaggi", "eventi", "pacchi", "promemoria"), AgendaOnly.entries.map { it.short })
+        assertEquals(listOf("turni", "viaggi", "eventi", "pacchi"), AgendaOnly.entries.map { it.short })
     }
 
     @Test fun soloTurniTieneOggiETogliGiorniVuoti() {

@@ -25,7 +25,8 @@ import java.time.ZoneOffset
  * ogni cosa con la data che non si spunta (compleanni, date da ricordare, ricorrenti) diventa un evento del
  * calendario del telefono, con ripetizione, avviso, luogo, note e colore. L'anno vero di un compleanno diventa
  * l'inizio della serie, così l'evento dice "compie N anni" ([EventFacts.anniversary]).
- * I Da fare (senza data, o con giorno e ora, che si spuntano) restano in Appunti.
+ * I Da fare (senza data, o con giorno e ora, che si spuntano) restano in Appunti. Anche la scadenza e il «Rinnovare»
+ * dei Documenti diventano eventi (Antonio, 2026-12-08: "allora tutto eventi"), legati al documento ([moveDocs]).
  * Senza permesso di scrivere nel calendario non si sposta niente: restano come prima.
  */
 object PromemoriaMove {
@@ -117,15 +118,46 @@ object PromemoriaMove {
         }
     }
 
+    /**
+     * Le date dei Documenti diventano i loro eventi: se il documento ne ha già uno lo aggiorna (nome, giorno),
+     * altrimenti lo crea. La data si toglie solo dopo che l'evento c'è.
+     */
+    private suspend fun moveDocs(context: Context, calendarId: Long, today: LocalDate, zone: ZoneId): Int {
+        val docs = com.platinum20.dashboard.docs.DocumentsStore
+        docs.init(context)
+        var moved = 0
+        for (doc in docs.docs.value) {
+            for (remind in listOf(false, true)) {
+                val taskId = (if (remind) doc.remindId else doc.countdownId) ?: continue
+                val task = NotesStore.task(taskId) ?: continue
+                val values = values(task, calendarId, today, zone) ?: continue
+                val old = if (remind) doc.remindEvent else doc.countdownEvent
+                val event = old?.takeIf { CalendarRepository.update(context, it, values - CalendarContract.Events.CALENDAR_ID) }
+                    ?: CalendarRepository.insert(context, values)
+                    ?: continue
+                // Come prima: l'avviso alle 9 del giorno, che il calendario dice «il giorno prima alle 9».
+                CalendarRepository.setAlarm(context, event, alarmMinutes(task))
+                withContext(Dispatchers.Main) {
+                    docs.movedToEvent(doc.id, remind, taskId, event)
+                    NotesStore.deleteTask(taskId)
+                }
+                moved++
+            }
+        }
+        return moved
+    }
+
     /** Quanti promemoria sono diventati eventi. Uno alla volta: si cancella solo dopo che l'evento c'è. */
     suspend fun run(context: Context): Int = lock.withLock {
-        val keep = documentDates(context)
-        val todo = toMove(NotesStore.data.value.tasks, keep)
-        if (todo.isEmpty() || !CalendarRepository.canWrite(context)) return@withLock 0
-        val calendar = CalendarRepository.writableCalendars(context).firstOrNull() ?: return@withLock 0
+        if (!CalendarRepository.canWrite(context)) return@withLock 0
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
-        var moved = 0
+        val docDates = documentDates(context)
+        val todo = toMove(NotesStore.data.value.tasks, docDates)
+        if (todo.isEmpty() && docDates.isEmpty()) return@withLock 0
+        val calendar = CalendarRepository.writableCalendars(context).firstOrNull() ?: return@withLock 0
+        var moved = moveDocs(context, calendar.id, today, zone)
+        val keep = documentDates(context)
         for (t in todo) {
             // Nel frattempo può essere stata cambiata o tolta: si rilegge.
             val now = NotesStore.task(t.id)?.takeIf { toMove(listOf(it), keep).isNotEmpty() } ?: continue
