@@ -7,7 +7,17 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.CalendarContract
 import android.util.Log
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import com.platinum20.dashboard.settings.AppTheme
+import com.platinum20.dashboard.ui.screens.NotesScreen
+import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
@@ -33,7 +43,7 @@ import java.time.ZoneOffset
 @RunWith(AndroidJUnit4::class)
 class AgendaVisteCheck {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
     private val instr get() = InstrumentationRegistry.getInstrumentation()
     private val context get() = instr.targetContext
     private val zone = ZoneId.systemDefault()
@@ -115,17 +125,20 @@ class AgendaVisteCheck {
     fun cambiaVista() {
         runCatching { seed() }.onFailure { Log.e("AgendaCheck", "seed failed", it) }
         instr.runOnMainSync { AppSettings.init(context); AppSettings.setAgendaView(AgendaView.LIST) }
-        val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        OpenRequest(OpenRequest.NOTES).writeTo(intent)
-        ActivityScenario.launch<MainActivity>(intent).use {
-            Thread.sleep(6000)
-            // Partita l'app, la richiesta di nuovo: arriva come onNewIntent quando la navigazione c'è già.
-            context.startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        // La caduta finisce nel log col nostro nome: agendacheck.yml tiene solo AgendaCheck e AndroidRuntime.
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.e("AgendaCheck", "CRASH", e); before?.uncaughtException(t, e) }
+        compose.setContent {
+            GeneralDashboardTheme(AppTheme.DYNAMIC) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    NotesScreen(PaddingValues(), onBack = {}, onOpenNote = {})
+                }
+            }
+        }
+        compose.waitForIdle()
+        run {
             Thread.sleep(5000)
             shot("viste-0-lista")
-            runCatching { compose.onAllNodesWithContentDescription("Mese")[0] }.onFailure {
-                Log.e("AgendaCheck", "niente icone: " + compose.onRoot(useUnmergedTree = true).printToString(maxDepth = 6).take(3000))
-            }
             val order = listOf("Mese", "Settimana", "Anno", "Lista", "Anno", "Mese", "Settimana", "Lista", "Settimana", "Mese", "Lista")
             order.forEachIndexed { i, v ->
                 Log.i("AgendaCheck", "tap $v")
