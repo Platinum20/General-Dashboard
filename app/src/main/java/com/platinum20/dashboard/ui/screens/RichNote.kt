@@ -1530,7 +1530,7 @@ internal fun RichNoteField(
                         NoteLines.Kind.DAY -> {
                             val day = com.platinum20.dashboard.notes.NoteBlocks.day(raw) ?: java.time.LocalDate.now()
                             val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.widget.AgendaRow.Item>?>(null, day, notesData) {
-                                value = dayAgenda(context, day, notesData)
+                                this.value = dayAgenda(context, day, notesData)
                             }
                             var pickDay by remember { mutableStateOf(false) }
                             if (pickDay) DatePickDialog(day, onDismiss = { pickDay = false }) { d ->

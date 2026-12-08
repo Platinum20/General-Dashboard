@@ -285,7 +285,6 @@ private fun RowScope.TypedCell(
     val colors = MaterialTheme.colorScheme
     // Invio dalla casella prima arriva qui: niente da scrivere, si passa oltre.
     LaunchedEffect(want) { if (want == (r to c)) onWanted() }
-    val T = com.platinum20.dashboard.notes.NoteTable
     Box(
         Modifier
             .weight(1f)
@@ -297,8 +296,8 @@ private fun RowScope.TypedCell(
                 enabled = !readOnly,
                 onClick = {
                     when (type) {
-                        T.ColType.CHECK -> onToggle(r, c)
-                        T.ColType.DATE -> onDate(r, c)
+                        com.platinum20.dashboard.notes.NoteTable.ColType.CHECK -> onToggle(r, c)
+                        com.platinum20.dashboard.notes.NoteTable.ColType.DATE -> onDate(r, c)
                         else -> {}
                     }
                 },
@@ -308,9 +307,9 @@ private fun RowScope.TypedCell(
         contentAlignment = Alignment.CenterStart,
     ) {
         when (type) {
-            T.ColType.CHECK -> CanvasCheck(T.isDone(text), size = 18.dp, description = "Spunta", onToggle = if (readOnly) null else ({ onToggle(r, c) }))
-            T.ColType.STARS -> Row {
-                val n = T.stars(text)
+            com.platinum20.dashboard.notes.NoteTable.ColType.CHECK -> CanvasCheck(com.platinum20.dashboard.notes.NoteTable.isDone(text), size = 18.dp, description = "Spunta", onToggle = if (readOnly) null else ({ onToggle(r, c) }))
+            com.platinum20.dashboard.notes.NoteTable.ColType.STARS -> Row {
+                val n = com.platinum20.dashboard.notes.NoteTable.stars(text)
                 (1..5).forEach { i ->
                     androidx.compose.material3.Text(
                         "★",
@@ -322,8 +321,8 @@ private fun RowScope.TypedCell(
                     )
                 }
             }
-            T.ColType.DATE -> {
-                val day = T.cellDate(text)
+            com.platinum20.dashboard.notes.NoteTable.ColType.DATE -> {
+                val day = com.platinum20.dashboard.notes.NoteTable.cellDate(text)
                 val plain = com.platinum20.dashboard.notes.NoteFormat.plain(text).trim()
                 androidx.compose.material3.Text(
                     when {
@@ -336,7 +335,7 @@ private fun RowScope.TypedCell(
                     maxLines = 2,
                 )
             }
-            T.ColType.TEXT -> {}
+            com.platinum20.dashboard.notes.NoteTable.ColType.TEXT -> {}
         }
     }
 }
