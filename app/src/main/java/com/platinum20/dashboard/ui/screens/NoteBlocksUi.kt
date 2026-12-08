@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -172,6 +173,38 @@ internal fun NotePageRow(emoji: String, title: String, modifier: Modifier, onOpe
     }
 }
 
+/**
+ * I segni di un blocco sincronizzato (2026-12-08): sopra una riga piccola «UGUALE IN 2 NOTE» con il simbolo, sotto solo
+ * aria. La linea sottile a sinistra delle righe del blocco la disegna l'editor. Tieni premuto = Scollega, Togli.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun SyncMark(start: Boolean, shared: Int, modifier: Modifier, onLongPress: (() -> Unit)?) {
+    val colors = MaterialTheme.colorScheme
+    if (!start) {
+        Box(modifier.height(10.dp))
+        return
+    }
+    Row(
+        modifier
+            .heightIn(min = 28.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .combinedClickable(onClick = { onLongPress?.invoke() }, onLongClick = onLongPress)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(Icons.Outlined.Sync, contentDescription = null, tint = colors.primary, modifier = Modifier.size(15.dp))
+        Text(
+            (if (shared > 1) "Uguale in $shared note" else "Blocco sincronizzato").uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+}
+
 /** L'anteprima di un link: immagine a sinistra, titolo e sito. Finché non è arrivata, il sito e l'indirizzo. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -305,7 +338,7 @@ internal fun NoteBoard(
 
 /** Il nome di una scheda, nuova o da cambiare: una casella sola, Fatto la salva. */
 @Composable
-internal fun BoardTextDialog(title: String, start: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun BoardTextDialog(title: String, start: String, onDone: (String) -> Unit, onDismiss: () -> Unit, hint: String = "Cosa c'è da fare") {
     val colors = MaterialTheme.colorScheme
     var value by remember { mutableStateOf(TextFieldValue(start, TextRange(start.length))) }
     val focus = remember { FocusRequester() }
@@ -329,7 +362,7 @@ internal fun BoardTextDialog(title: String, start: String, onDone: (String) -> U
                             .border(glassRim(), RoundedCornerShape(12.dp))
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                     ) {
-                        if (value.text.isEmpty()) Text("Cosa c'è da fare", style = style, color = colors.onSurfaceVariant.copy(alpha = 0.6f))
+                        if (value.text.isEmpty()) Text(hint, style = style, color = colors.onSurfaceVariant.copy(alpha = 0.6f))
                         field()
                     }
                 },

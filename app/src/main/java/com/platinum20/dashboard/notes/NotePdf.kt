@@ -23,7 +23,10 @@ object NotePdf {
     private const val M = 48f
 
     /** Pura: le righe della nota come si leggono sul foglio, con il loro tipo. */
-    fun rows(body: String): List<Pair<NoteLines.Kind, String>> = NoteLines.parse(body).map { l ->
+    fun rows(text: String): List<Pair<NoteLines.Kind, String>> = rowsOf(SyncBlocks.strip(NoteMargins.strip(text)))
+
+    /** Le note a margine e i segni dei blocchi sincronizzati (2026-12-08) non vanno sul foglio. */
+    private fun rowsOf(body: String): List<Pair<NoteLines.Kind, String>> = NoteLines.parse(body).map { l ->
         val text = NoteLines.withoutMarks(NoteLines.plainLine(body.substring(l.start, l.end)))
         val pad = "    ".repeat(l.level)
         l.kind to when (l.kind) {

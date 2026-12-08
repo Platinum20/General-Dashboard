@@ -134,6 +134,23 @@ object ExampleNotes {
         SETTINGS("Impostazioni", NoteSymbols.SETTINGS),
     }
 
+    /** Le tre voci chiuse da aprire nella pagina delle note (2026-12-08) e le loro sotto-voci. */
+    val FOLDED_TRY = listOf("Prova a chiudermi: tocca la freccia", "Da vedere", "Da mangiare")
+    private val FOLDED_INSIDE = listOf(
+        listOf("Eccomi, ero nascosta", "Anche io"),
+        listOf("Il museo", "Il porto"),
+        listOf("La pizza fritta"),
+    )
+
+    /** Il blocco sincronizzato della guida: lo stesso nelle pagine delle note e degli Appunti. */
+    private const val GUIDE_SYNC_ID = 20261208L
+    private fun syncBlock(): String = listOf(
+        SyncBlocks.startLine(GUIDE_SYNC_ID),
+        "- Cambia questa riga e guarda la pagina dell'altra nota",
+        "- La linea a sinistra dice che il blocco sta in più note",
+        SyncBlocks.endLine(GUIDE_SYNC_ID),
+    ).joinToString("\n")
+
     /** La riga che apre una pagina della guida (una sotto-nota). */
     private fun pageLink(ids: Map<GuidePage, Long>, p: GuidePage) = NoteLines.pageLine(p.title, ids.getValue(p))
 
@@ -342,6 +359,9 @@ object ExampleNotes {
             [ ] Scrivi "venerdì alle 20 cena da Luca" nel +
             [-] Tieni premuto un evento dell'Agenda
             [x] Apri la guida
+            ## Un blocco in comune
+            Le righe qui sotto sono le stesse della pagina «Le note»: cambiale qui o là, cambiano tutte e due.
+            ${syncBlock().replace("\n", "\n            ")}
             ${back(ids)}
             #guida
         """.trimIndent()
@@ -382,6 +402,7 @@ object ExampleNotes {
             appendLine("| Ricordamelo | un avviso sulla riga dove sei |")
             appendLine("| Il posto | quando ci arrivi, la notifica con la lista |")
             appendLine("| Cerca nella nota | le parole trovate si colorano |")
+            appendLine("| Chiudi tutto, Apri tutto | i titoli e le voci con la freccia |")
             appendLine("| Vai a un titolo | salta a un titoletto |")
             appendLine("| Ascolta | te la legge la voce delle News |")
             appendLine("| Versioni | i testi di prima, da rimettere |")
@@ -389,6 +410,27 @@ object ExampleNotes {
             appendLine("| Duplica, Archivia | una copia nuova, o fuori dalla card |")
             appendLine("| Condividi | PDF, copia, manda a qualcuno |")
             appendLine("| Togli le fatte | via le spunte già fatte |")
+            // Sotto-voci, sotto-note e collegamenti (idee da Notion, 2026-12-08): ognuna con la sua prova.
+            appendLine("## Sotto-voci che si chiudono")
+            appendLine("Una voce con delle sotto-voci si chiude e si apre con la freccia a destra, come i titoli. Restano chiuse anche quando riapri la nota; in Altro ci sono **Chiudi tutto** e **Apri tutto**. Queste tre sono chiuse, aprile:")
+            FOLDED_TRY.forEachIndexed { i, v ->
+                appendLine("- $v")
+                FOLDED_INSIDE[i].forEach { appendLine("  - $it") }
+            }
+            appendLine("## Un pezzo diventa una sotto-nota")
+            appendLine("Scegli delle righe: sopra la tastiera compare **Sotto-nota** e quel pezzo diventa una pagina dentro questa nota. La prima riga è il titolo, al suo posto resta la riga che la apre. Prova con le tre righe qui sotto:")
+            appendLine("Fammi diventare una sotto-nota")
+            appendLine("- Questa riga viene con me")
+            appendLine("- E anche questa")
+            appendLine("In fondo a una nota con delle sotto-note c'è l'indice **Sotto-note**, con quante cose aperte ha ognuna: guarda in fondo alla [Guida di Canvas](nota:${ids.getValue(GuidePage.HUB)}).")
+            appendLine("## Un link a un titolo")
+            appendLine("Con @ trovi anche i titoli delle altre note (Nota › Titolo): il link apre la nota proprio lì. Prova: [Agenda › Tieni premuto una riga](${NoteFormat.headingUrl(ids.getValue(GuidePage.AGENDA), "Tieni premuto una riga")})")
+            appendLine("## La nota a margine")
+            appendLine("Maniglia ⋮⋮ di una riga › **A margine**: un appunto solo per te, segnato con ✎ in fondo alla riga. Non va nel PDF, quando condividi né nella voce che legge.")
+            appendLine(NoteMargins.set("Questa riga ne ha una: tocca il segno in fondo", 0, "Visto? Nel PDF questa non c'è"))
+            appendLine("## Un blocco in più note")
+            appendLine("Il blocco qui sotto è uguale nella pagina [Appunti e abitudini](nota:${ids.getValue(GuidePage.TODO)}): cambialo qui e cambia anche là (le spunte restano di ogni nota). Per farne uno scegli delle righe › **In più note**, poi in un'altra nota scrivi @ e scegli il blocco.")
+            appendLine(syncBlock())
             appendLine("## Note attaccate")
             appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Note, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
             appendLine("[x] Una lista con tutte le spunte fatte non finisce in Appunti")
@@ -682,6 +724,8 @@ object ExampleNotes {
             val cover = if (GuidePage.HUB in found) "" else runCatching { save(guideCover(), File(dir, "guida-copertina.jpg")) }.getOrDefault("")
             val fresh = guide(ids, System.currentTimeMillis(), map, cover, chime).filter { it.id !in found.values }
             if (fresh.isNotEmpty()) NotesStore.addExamples(fresh, emptyList())
+            // Le tre voci da aprire (2026-12-08) arrivano chiuse.
+            NoteFolds.set(context, ids.getValue(GuidePage.NOTES), FOLDED_TRY.toSet())
         }
     }
 

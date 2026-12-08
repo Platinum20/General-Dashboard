@@ -128,6 +128,8 @@ object ShareTexts {
      * che fuori non si vedono (foto, vocali) tolti.
      */
     fun note(text: String): String {
+        // Le note a margine e i segni dei blocchi sincronizzati (2026-12-08) restano in Canvas.
+        @Suppress("NAME_SHADOWING") val text = com.platinum20.dashboard.notes.SyncBlocks.strip(com.platinum20.dashboard.notes.NoteMargins.strip(text))
         // I segnalibri: «Titolo (sito)» al loro posto, gli indirizzi una volta sola in fondo (giro 2, 16). Si leggono
         // dal testo vero, prima di togliere i segni: senza segni il link non c'è più.
         val links = mutableListOf<String>()
@@ -146,7 +148,7 @@ object ShareTexts {
             when (l.kind) {
                 NoteLines.Kind.CHECK -> indent + (if (l.done) "☑ " else "☐ ") + content
                 NoteLines.Kind.HEADING -> content
-                NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.BOARD -> null
+                NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.BOARD, NoteLines.Kind.SYNC -> null
                 NoteLines.Kind.DIVIDER -> "———"
                 NoteLines.Kind.CALLOUT -> com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(plain.substring(l.start, l.end))) + " " + content
                 NoteLines.Kind.PAGE -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(1) ?: it }

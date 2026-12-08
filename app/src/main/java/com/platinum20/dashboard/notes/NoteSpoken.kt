@@ -12,7 +12,7 @@ object NoteSpoken {
     fun lines(body: String): List<String> = NoteLines.parse(body).mapNotNull { line ->
         when (line.kind) {
             NoteLines.Kind.DIVIDER, NoteLines.Kind.AUDIO, NoteLines.Kind.IMAGE, NoteLines.Kind.BOARD,
-            NoteLines.Kind.BOOKMARK, NoteLines.Kind.PAGE -> null
+            NoteLines.Kind.BOOKMARK, NoteLines.Kind.PAGE, NoteLines.Kind.SYNC -> null
             NoteLines.Kind.TABLE -> {
                 val raw = body.substring(line.start, line.end)
                 NoteTable.cells(raw).filter { c -> c.isNotBlank() && !c.all { it == '-' || it == ':' } }
@@ -25,7 +25,7 @@ object NoteSpoken {
 
     /** Una riga senza link (resta il loro nome), indirizzi e segni dei formati. */
     fun clean(text: String): String {
-        val noLinks = linkRx.replace(text) { it.groupValues[1] }
+        val noLinks = linkRx.replace(NoteMargins.strip(text)) { it.groupValues[1] }
         return NoteFormat.plain(urlRx.replace(noLinks, "")).replace(Regex("\\s+"), " ").trim()
     }
 
