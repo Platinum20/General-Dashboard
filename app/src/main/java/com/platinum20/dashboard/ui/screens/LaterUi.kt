@@ -9,6 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -219,10 +220,10 @@ internal fun LaterCard(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Unit, onTick: (() -> Unit)?, scope: String = SharedRows.PAGE, likeTrash: Boolean = false) {
+private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Unit, onTick: (() -> Unit)?, scope: String = SharedRows.PAGE, likeTrash: Boolean = true) {
     // Il titolo di una nota vola nell'editor (proposta 5): la lista da cui parte lo dice all'editor.
     // Nella pagina Appunti le righe con icona stanno come la riga Cestino (Antonio 8 dic): icona sul bordo, stessi spazi.
-    val edge = likeTrash && onTick == null
+    val edge = likeTrash
     val noteKey = item.row?.note?.takeIf { item.kind == LooseKind.NOTE || item.kind == LooseKind.PHOTO }?.let { SharedRows.note(scope, it.id) }
     Row(
         Modifier
@@ -233,7 +234,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Una colonna sola da 48 per spunte, foto e icone (giro 2, 6).
-        if (onTick != null) CheckZone(item.done, if (item.done) "Da fare" else "Fatto", onTick, height = 32.dp)
+        if (onTick != null) CheckZone(item.done, if (item.done) "Da fare" else "Fatto", onTick, zone = if (edge) 32.dp else 48.dp, height = 32.dp)
         else Box(if (edge) Modifier.size(32.dp) else Modifier.size(48.dp, 32.dp), contentAlignment = Alignment.Center) {
             when {
                 item.image.isNotBlank() -> Box(contentAlignment = Alignment.Center) {
@@ -289,7 +290,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NoteListRow(row: NoteLists.Row, extra: () -> List<BubbleAction> = { emptyList() }) {
+private fun NoteListRow(row: NoteLists.Row, likeTrash: Boolean = true, extra: () -> List<BubbleAction> = { emptyList() }) {
     val haptic = rememberHaptic()
     val context = LocalContext.current
     val inApp = LocalInAppNav.current
@@ -306,10 +307,10 @@ private fun NoteListRow(row: NoteLists.Row, extra: () -> List<BubbleAction> = { 
                     onClick = { haptic(Haptic.TICK); expanded = !expanded; if (!expanded) ticked = emptySet() },
                     onLongClick = { haptic(Haptic.LONG_PRESS); ActionBubble.withExtra(extra()) { noteListActions(context, row) { inApp?.openRoute?.invoke(it) } } },
                 )
-                .padding(horizontal = 16.dp, vertical = 5.dp),
+                .padding(horizontal = 16.dp, vertical = if (likeTrash) 8.dp else 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(48.dp, 32.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(if (likeTrash) 32.dp else 48.dp, 32.dp), contentAlignment = Alignment.Center) {
                 IconTile(Icons.Outlined.Checklist, TileAccent.NEUTRAL, size = 32.dp, iconSize = 18.dp)
             }
             Spacer(Modifier.width(12.dp))
@@ -334,7 +335,7 @@ private fun NoteListRow(row: NoteLists.Row, extra: () -> List<BubbleAction> = { 
             )
         }
         androidx.compose.animation.AnimatedVisibility(expanded) {
-            Column(Modifier.fillMaxWidth().padding(start = 60.dp, bottom = 4.dp)) {
+            Column(Modifier.fillMaxWidth().padding(start = if (likeTrash) 44.dp else 60.dp, bottom = 4.dp)) {
                 row.entries.filter { !it.done || it.index in ticked }.forEach { e ->
                     val tick = {
                         haptic(if (e.done) Haptic.TICK else Haptic.CONFIRM)
@@ -385,6 +386,8 @@ private fun HabitTodoRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onTick: () -> Unit,
+    /** In Appunti (pagina e card in Home): spunta sul bordo e spazi come la riga Cestino (Antonio 8 dic). */
+    likeTrash: Boolean = true,
 ) {
     val done = habit.isDone(now.toLocalDate())
     val line = habitTodoLine(habit, now)
@@ -394,16 +397,22 @@ private fun HabitTodoRow(
             .bouncyPress()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .graphicsLayer { alpha = if (done) 0.5f else 1f }
-            .padding(horizontal = 16.dp, vertical = 5.dp),
+            .padding(horizontal = 16.dp, vertical = if (likeTrash) 8.dp else 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CheckZone(done, if (done) "Togli da oggi" else "Fatta oggi", onTick, height = 32.dp) {
-            // Le frecce in cerchio sull'angolo (Antonio, 2026-11-24): è un'abitudine, si ripete. La serie resta a destra.
+        // Le frecce in cerchio sull'angolo (Antonio, 2026-11-24): è un'abitudine, si ripete. La serie resta a destra.
+        val repeatMark = @Composable { m: Modifier ->
             Icon(
                 Icons.Outlined.Repeat, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.BottomEnd).size(14.dp)
-                    .background(MaterialTheme.colorScheme.card, CircleShape).padding(1.dp),
+                modifier = m.size(14.dp).background(MaterialTheme.colorScheme.card, CircleShape).padding(1.dp),
             )
+        }
+        if (likeTrash) Box(Modifier.size(32.dp)) {
+            // Zona stretta come l'icona del Cestino: il segno sta fuori dal ritaglio, sull'angolo della spunta.
+            CheckZone(done, if (done) "Togli da oggi" else "Fatta oggi", onTick, zone = 32.dp)
+            repeatMark(Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 2.dp))
+        } else CheckZone(done, if (done) "Togli da oggi" else "Fatta oggi", onTick, height = 32.dp) {
+            repeatMark(Modifier.align(Alignment.BottomEnd))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -655,10 +664,11 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                         onClick = { haptic(Haptic.TICK); openItem(ItemKind.HABIT, h.id) },
                         onLongClick = { haptic(Haptic.LONG_PRESS); ActionBubble.withExtra(onlyRows(AppuntiKind.ABITUDINI, h.title)) { showHabit(h, today) { openItem(ItemKind.HABIT, it.id) } } },
                         onTick = { haptic(if (h.isDone(today)) Haptic.TICK else Haptic.CONFIRM); NotesStore.toggleHabit(h.id, today) },
+                        likeTrash = true,
                     )
                 }
             }
-            shownLists.forEach { row -> item(key = "list-${row.noteId}") { NoteListRow(row) { onlyRows(AppuntiKind.LISTE, noteText(row.noteId)) } } }
+            shownLists.forEach { row -> item(key = "list-${row.noteId}") { NoteListRow(row, likeTrash = true) { onlyRows(AppuntiKind.LISTE, noteText(row.noteId)) } } }
             val parts = jottings.filter { only.keeps(it) }.appuntiParts()
             if (parts.notes.isNotEmpty() && (shownActive.isNotEmpty() || shownHabits.isNotEmpty() || shownLists.isNotEmpty())) {
                 item(key = "jottings-line") { RowDivider(Modifier.padding(vertical = 6.dp)) }

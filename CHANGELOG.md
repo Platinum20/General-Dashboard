@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.761.0
+**Le spunte di Appunti sul bordo, come il Cestino**
+- Nella pagina Appunti e nella card in Home le spunte delle cose da fare, delle abitudini e le liste delle note stanno sul bordo come l'icona del Cestino, con gli stessi spazi
+
 ## 1.760.0
 **Revisione, giro 4: le cose nuove come il resto**
 - I blocchi dentro le note (Pacco, Abitudine, Quanto manca, Agenda del giorno, Raccolta, Codice) hanno la stessa cornice e lo stesso titolo piccolo, con › quando aprono una pagina
