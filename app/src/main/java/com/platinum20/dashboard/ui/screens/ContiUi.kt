@@ -58,7 +58,7 @@ internal fun ContiCard(onOpenSim: () -> Unit) {
                 Slot.open { onOpenSim() },
                 act(BubbleGroup.CAMBIA, Icons.Outlined.Refresh, "Aggiorna adesso", "rilegge giga, minuti e credito") {
                     scope.launch {
-                        val ok = WindTreLink.refresh(context)
+                        val ok = WindTreLink.refresh(context, manual = true)
                         // Fuori davvero: la pagina SIM apre subito l'accesso.
                         if (!ok && SimStore.expired.value) onOpenSim()
                         else if (!ok) CaptureFeedback.tell(context, "WindTre non ha risposto, riprovo più tardi", Icons.Outlined.SimCard)
