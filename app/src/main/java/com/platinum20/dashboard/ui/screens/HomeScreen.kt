@@ -355,7 +355,6 @@ fun HomeScreen(
                         haptic(Haptic.TICK)
                         openResumeItem(context, item) { route -> inApp?.openRoute?.invoke(route) }
                     },
-                    onOpenMedia = { inApp?.openTab?.invoke(Routes.MEDIA) },
                     openRoute = inApp?.openRoute,
                 )
             }

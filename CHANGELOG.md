@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.763.0
+**Riprendi più semplice**
+- Nella card Riprendi della Home il titolo è solo testo, senza ›: non porta da nessuna parte
+- Via il tasto play: tocchi la card e riparte da dove eri
+
 ## 1.762.0
 **La card Riprendi più chiara**
 - In alto «Riprendi ›» come nelle altre card (apre Media) e a destra quando l'hai lasciato: «ieri, 23:10»
