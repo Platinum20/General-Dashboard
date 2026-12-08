@@ -45,7 +45,7 @@ object NoteWidgetRows {
         when (val parsed = Checklist.parseLine(i, line)) {
             is Checklist.Item -> NoteFormat.plain(parsed.text).trim().takeIf { it.isNotEmpty() }?.let { NoteWidgetLine(i, it, true, parsed.done) }
             is Checklist.Plain -> when (NoteLines.kindOf(line).first) {
-                NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.DIVIDER, NoteLines.Kind.RACCOLTA -> null
+                NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.DIVIDER, NoteLines.Kind.RACCOLTA, NoteLines.Kind.SYNC -> null
                 NoteLines.Kind.BULLET -> NoteLines.plainLine(line).takeIf { it.isNotEmpty() }?.let { NoteWidgetLine(i, "• $it", false) }
                 else -> NoteLines.plainLine(line).takeIf { it.isNotEmpty() }?.let { NoteWidgetLine(i, it, false) }
             }

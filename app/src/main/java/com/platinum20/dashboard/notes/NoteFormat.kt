@@ -168,6 +168,23 @@ object NoteFormat {
         return Edit(old.removeRange(r.first, end), r.first)
     }
 
+    /**
+     * Il link a un titolo di un'altra nota (idee da Notion, 2026-12-08): `nota:ID?t=Titolo` (titolo codificato). Il tocco
+     * apre la nota proprio su quel titolo; "Citato in" guarda solo la parte prima del "?".
+     */
+    fun headingUrl(id: Long, heading: String): String =
+        "$NOTE_LINK$id?t=" + java.net.URLEncoder.encode(heading, "UTF-8").replace("+", "%20")
+
+    /** La nota e il titolo (se c'è) di un indirizzo `nota:`; null = non è un link a una nota. */
+    fun noteTarget(url: String): Pair<Long, String?>? {
+        if (!url.startsWith(NOTE_LINK)) return null
+        val rest = url.removePrefix(NOTE_LINK)
+        val id = rest.substringBefore('?').toLongOrNull() ?: return null
+        val t = rest.substringAfter("?t=", "").takeIf { it.isNotEmpty() }
+            ?.let { runCatching { java.net.URLDecoder.decode(it, "UTF-8") }.getOrDefault(it) }
+        return id to t
+    }
+
     /** Un'altra nota dentro questa (scrivendo "@"): `[Titolo](nota:ID)` al posto di [from]..[to]. */
     fun noteLink(text: String, from: Int, to: Int, title: String, id: Long): Edit = mentionLink(text, from, to, title, "$NOTE_LINK$id")
 

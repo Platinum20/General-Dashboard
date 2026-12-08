@@ -9,7 +9,7 @@ package com.platinum20.dashboard.notes
 object NoteLines {
     private val NUMBER_KEY = Regex("""^(\s*)\d+\. """)
 
-    enum class Kind { TEXT, BULLET, CHECK, HEADING, NUMBER, QUOTE, CALLOUT, DIVIDER, TABLE, AUDIO, COLUMNS, PAGE, BOOKMARK, BOARD, IMAGE, RACCOLTA, BUTTON, CODE, FILE, DAY }
+    enum class Kind { TEXT, BULLET, CHECK, HEADING, NUMBER, QUOTE, CALLOUT, DIVIDER, TABLE, AUDIO, COLUMNS, PAGE, BOOKMARK, BOARD, IMAGE, RACCOLTA, BUTTON, CODE, FILE, DAY, SYNC }
 
     /** Una riga: [start]..[end] ([end] = dove sta il "\n" o la fine), il segno davanti lungo [prefix]. */
     data class Line(val index: Int, val start: Int, val end: Int, val kind: Kind, val done: Boolean, val prefix: Int, val level: Int = 0, val number: Int = 0, val doing: Boolean = false) {
@@ -22,7 +22,7 @@ object NoteLines {
          */
         val isBlock: Boolean get() = kind == Kind.DIVIDER || kind == Kind.TABLE || kind == Kind.AUDIO || kind == Kind.COLUMNS ||
             kind == Kind.PAGE || kind == Kind.BOOKMARK || kind == Kind.BOARD || kind == Kind.IMAGE || kind == Kind.RACCOLTA ||
-            kind == Kind.BUTTON || kind == Kind.CODE || kind == Kind.FILE || kind == Kind.DAY
+            kind == Kind.BUTTON || kind == Kind.CODE || kind == Kind.FILE || kind == Kind.DAY || kind == Kind.SYNC
 
         /** Il segno davanti non si vede e l'editor ci disegna sopra (cerchio, numero, barra, emoji, linea). */
         val hasMark: Boolean get() = isList || kind == Kind.QUOTE || kind == Kind.CALLOUT || isBlock
@@ -92,6 +92,8 @@ object NoteLines {
         if (line.trim() == BOARD) return Triple(Kind.BOARD, false, line.length)
         // Una foto dentro il testo (1.591): `[🖼 Foto](img:/percorso)`, dove la si mette.
         if (imageRx.matches(line)) return Triple(Kind.IMAGE, false, line.length)
+        // L'inizio e la fine di un blocco sincronizzato (2026-12-08): le righe fra i due sono uguali in più note.
+        if (SyncBlocks.isMarker(line)) return Triple(Kind.SYNC, false, line.length)
         // Idee Notion, gruppo B (2026-12-08): pulsante, codice, file, Agenda di un giorno ([NoteBlocks]).
         if (NoteBlocks.isButton(line)) return Triple(Kind.BUTTON, false, line.length)
         if (NoteBlocks.isCode(line)) return Triple(Kind.CODE, false, line.length)
@@ -146,7 +148,7 @@ object NoteLines {
         Kind.QUOTE -> QUOTE
         Kind.CALLOUT -> CALLOUT
         Kind.DIVIDER, Kind.TABLE, Kind.AUDIO, Kind.COLUMNS, Kind.PAGE, Kind.BOOKMARK, Kind.BOARD, Kind.IMAGE, Kind.RACCOLTA,
-        Kind.BUTTON, Kind.CODE, Kind.FILE, Kind.DAY -> ""
+        Kind.BUTTON, Kind.CODE, Kind.FILE, Kind.DAY, Kind.SYNC -> ""
     }
 
     /**
@@ -482,19 +484,53 @@ object NoteLines {
 
     /**
      * Le righe che si chiudono (1.588): sotto un titolo chiuso (in [folded], per testo del titolo) si nascondono le righe
-     * fino al titolo dopo. Ogni intervallo comincia dal "\n" in fondo al titolo, così il titolo resta intero.
+     * fino al titolo dopo. Dal 2026-12-08 anche una voce di elenco con delle sotto-voci (le voci subito sotto, più
+     * rientrate) si chiude. Ogni intervallo comincia dal "\n" in fondo alla riga, così la riga resta intera; una parte già
+     * dentro un'altra chiusa non si conta due volte.
      */
     fun foldRanges(text: String, folded: Set<String>): List<IntRange> {
         if (folded.isEmpty()) return emptyList()
         val lines = parse(text)
         val out = mutableListOf<IntRange>()
         lines.forEachIndexed { i, l ->
-            if (l.kind != Kind.HEADING || plainLine(text.substring(l.start, l.end)) !in folded) return@forEachIndexed
-            val next = lines.drop(i + 1).firstOrNull { it.kind == Kind.HEADING }
-            val end = if (next != null) next.start - 1 else text.length
+            if (l.kind != Kind.HEADING && !l.isList) return@forEachIndexed
+            if (out.any { l.start in it }) return@forEachIndexed
+            if (plainLine(text.substring(l.start, l.end)) !in folded) return@forEachIndexed
+            val end = if (l.kind == Kind.HEADING) {
+                val next = lines.drop(i + 1).firstOrNull { it.kind == Kind.HEADING }
+                if (next != null) next.start - 1 else text.length
+            } else {
+                children(lines, i).lastOrNull()?.end ?: return@forEachIndexed
+            }
             if (end > l.end) out += l.end until end
         }
         return out
+    }
+
+    /** Le sotto-voci di una voce: le voci subito sotto, più rientrate (con le loro sotto-voci). */
+    private fun children(lines: List<Line>, index: Int): List<Line> {
+        val l = lines[index]
+        if (!l.isList) return emptyList()
+        return lines.drop(index + 1).takeWhile { it.isList && it.level > l.level }
+    }
+
+    /** Quante sotto-voci ha la voce alla riga [index] (2026-12-08): zero = niente freccia. */
+    fun childCount(text: String, index: Int): Int {
+        val lines = parse(text)
+        return if (index in lines.indices) children(lines, index).size else 0
+    }
+
+    /** Tutte le righe che si possono chiudere (titoli con qualcosa sotto, voci con sotto-voci): per «Chiudi tutto». */
+    fun foldKeys(text: String): Set<String> {
+        val lines = parse(text)
+        return lines.mapIndexedNotNull { i, l ->
+            val can = when {
+                l.kind == Kind.HEADING -> lines.drop(i + 1).takeWhile { it.kind != Kind.HEADING }.any { text.substring(it.start, it.end).isNotBlank() }
+                l.isList -> children(lines, i).isNotEmpty()
+                else -> false
+            }
+            if (can) plainLine(text.substring(l.start, l.end)).takeIf { it.isNotEmpty() } else null
+        }.toSet()
     }
 
     /** Quante righe scritte stanno sotto il titolo che comincia alla riga [index], fino al titolo dopo. */
@@ -508,7 +544,7 @@ object NoteLines {
         parse(text).filter { it.kind == Kind.HEADING }.map { it.start to plainLine(text.substring(it.start, it.end)) }.filter { it.second.isNotEmpty() }
 
     /** Il testo che si legge: senza segni di riga né di formato (righe fuori dall'editor). */
-    fun plainLine(line: String): String = NoteFormat.plain(line.substring(kindOf(line).third)).trim()
+    fun plainLine(line: String): String = NoteFormat.plain(NoteMargins.strip(line.substring(kindOf(line).third))).trim()
 
     /**
      * La riga sotto il titolo nella card Appunti: con delle voci da spuntare "2 di 4 fatte · Documenti, Ombrello"
