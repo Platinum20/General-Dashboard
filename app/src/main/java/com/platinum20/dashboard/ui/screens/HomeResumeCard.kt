@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Replay
@@ -38,7 +37,7 @@ import com.platinum20.dashboard.media.coverImage
 import com.platinum20.dashboard.today.HomeResume
 
 /**
- * La card Riprendi della Home (mockup A, Antonio 2026-12-08): titolo «Riprendi ›» dentro la card (apre Media) con
+ * La card Riprendi della Home (mockup A, Antonio 2026-12-08): titolo «Riprendi» dentro la card (solo testo) con
  * quando l'hai lasciata, miniatura 16:9 per i video e quadrata per brani e podcast con la barra sul bordo,
  * «mancano 32 min» invece di «12:30 di 45:00». Tocco = riparte; tieni premuto = il fumetto del media con
  * Ricomincia da capo e Togli.
@@ -47,7 +46,6 @@ import com.platinum20.dashboard.today.HomeResume
 internal fun HomeResumeCard(
     item: ResumeItem,
     onPlay: () -> Unit,
-    onOpenMedia: () -> Unit,
     openRoute: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -62,10 +60,9 @@ internal fun HomeResumeCard(
             showResumeBubble(context, item, openRoute)
         },
     ) {
+        // Solo testo, niente › (Antonio 2026-12-08): non c'è una pagina Riprendi dove andare.
         CardTitle(
             "Riprendi",
-            modifier = Modifier.clickable { haptic(Haptic.TICK); onOpenMedia() },
-            opens = true,
             trailing = {
                 Text(
                     HomeResume.whenLeft(item.at, now),

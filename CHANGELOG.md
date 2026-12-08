@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.763.0
+**Riprendi: il titolo non si tocca**
+- Nella card Riprendi della Home il titolo è solo testo, senza ›: non porta da nessuna parte
+
 ## 1.762.0
 **La card Riprendi più chiara**
 - In alto «Riprendi ›» come nelle altre card (apre Media) e a destra quando l'hai lasciato: «ieri, 23:10»
