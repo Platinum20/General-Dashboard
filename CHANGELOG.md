@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.763.0
+**Home di Musica di nuovo piena**
+- Tornano le file sotto «Nuove uscite»: artisti e playlist dei tuoi generi. Spotify ora dà al massimo 10 risultati per ricerca e Canvas ne chiedeva di più, così le file restavano vuote
+- Anche i Daily Mix ritrovano i brani degli artisti che ascolti
+
 ## 1.762.0
 **La card Riprendi più chiara**
 - In alto «Riprendi ›» come nelle altre card (apre Media) e a destra quando l'hai lasciato: «ieri, 23:10»
