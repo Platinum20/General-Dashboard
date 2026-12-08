@@ -219,20 +219,22 @@ internal fun LaterCard(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Unit, onTick: (() -> Unit)?, scope: String = SharedRows.PAGE) {
+private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Unit, onTick: (() -> Unit)?, scope: String = SharedRows.PAGE, likeTrash: Boolean = false) {
     // Il titolo di una nota vola nell'editor (proposta 5): la lista da cui parte lo dice all'editor.
+    // Nella pagina Appunti le righe con icona stanno come la riga Cestino (Antonio 8 dic): icona sul bordo, stessi spazi.
+    val edge = likeTrash && onTick == null
     val noteKey = item.row?.note?.takeIf { item.kind == LooseKind.NOTE || item.kind == LooseKind.PHOTO }?.let { SharedRows.note(scope, it.id) }
     Row(
         Modifier
             .fillMaxWidth()
             .bouncyPress()
             .combinedClickable(onClick = { if (noteKey != null) SharedRows.origin = scope; onClick() }, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 5.dp),
+            .padding(horizontal = 16.dp, vertical = if (edge) 8.dp else 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Una colonna sola da 48 per spunte, foto e icone (giro 2, 6).
         if (onTick != null) CheckZone(item.done, if (item.done) "Da fare" else "Fatto", onTick, height = 32.dp)
-        else Box(Modifier.size(48.dp, 32.dp), contentAlignment = Alignment.Center) {
+        else Box(if (edge) Modifier.size(32.dp) else Modifier.size(48.dp, 32.dp), contentAlignment = Alignment.Center) {
             when {
                 item.image.isNotBlank() -> Box(contentAlignment = Alignment.Center) {
                     AsyncImage(
@@ -597,6 +599,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                     }
                 },
                 onTick = item.row?.task?.let { task -> { haptic(Haptic.TICK); NotesStore.toggleTask(task.id) } },
+                likeTrash = true,
             )
         }
         // Far scorrere di lato toglie la riga, con Annulla (revisione congrua 32 A): come la coda e le notizie.
@@ -634,6 +637,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                                 onClick = { haptic(Haptic.TICK); item.row?.let(open) },
                                 onLongClick = { item.row?.let { haptic(Haptic.LONG_PRESS); ActionBubble.withExtra(onlyRows(appuntiKindOf(item), tagText(item))) { rowActions(it) } } },
                                 onTick = item.row?.task?.let { task -> { haptic(Haptic.TICK); NotesStore.toggleTask(task.id) } },
+                                likeTrash = true,
                             )
                         }
                     }

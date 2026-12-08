@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.759.0
+**Le note in Appunti allineate come il Cestino**
+- Nella pagina Appunti le righe con l'icona (note, foto, salvati) hanno l'icona sul bordo e gli stessi spazi della riga Cestino
+
 ## 1.758.0
 **La guida delle note in quattro pagine**
 - La pagina della guida sulle note era troppo lunga: ora sono quattro più corte (scrivere, i blocchi, Altro e i modelli, raccolte e collegamenti), e in fondo a ognuna «Poi:» porta alla successiva
