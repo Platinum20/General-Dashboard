@@ -95,7 +95,7 @@ object NoteBlocks {
 
     // ---- Il blocco codice: "```riga 1⏎riga 2```" su una riga sola (gli a capo come U+2028, come le colonne) ----
 
-    private val codeRx = Regex("""^```(.*)```\s*$""")
+    private val codeRx = Regex("""^```([^\n]*)```\s*$""")
     const val NEW_CODE = "``````"
 
     fun isCode(line: String): Boolean = codeRx.matches(line)
