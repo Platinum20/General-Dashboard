@@ -1161,7 +1161,9 @@ internal fun RichNoteField(
                 ) {
                     // Il segno nel suo posto largo quanto il cerchio, sul bordo sinistro del rientro.
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.width(MARK_SLOT).fillMaxHeight()) {
-                        LineMark(line, lifted = dragging == line.index, ticking = tickAt?.first == line.start, grow = grownAt == line.start)
+                        // La voce puntata con sotto-voci: al posto del puntino c'è il triangolino (disegnato sotto, con le pieghe).
+                        if (!(line.kind == NoteLines.Kind.BULLET && (foldCounts[line.index] ?: 0) > 0))
+                            LineMark(line, lifted = dragging == line.index, ticking = tickAt?.first == line.start, grow = grownAt == line.start)
                     }
                 }
             } }
@@ -1355,14 +1357,18 @@ internal fun RichNoteField(
                 val name = NoteLines.plainLine(text.substring(line.start, line.end))
                 val closed = name in folded
                 if (!heading) {
-                    // La voce con sotto-voci (come nel mockup, Antonio 2026-12-08): il triangolino a sinistra del segno,
-                    // ▾ aperta, ▸ chiusa.
+                    // La voce con sotto-voci (come nel mockup, Antonio 2026-12-08): ▾ aperta, ▸ chiusa. Nelle voci puntate il
+                    // triangolino prende il posto del puntino; spunte e numeri lo tengono a sinistra del segno.
                     val first = l.getLineForOffset(shown.toShown(line.start).coerceAtMost(drawn))
                     val box = 28.dp
                     val boxPx = with(density) { box.toPx() }
                     val fontPx = with(density) { if (textStyle.fontSize.isSp) textStyle.fontSize.toPx() else 16.sp.toPx() }
                     val center = l.getLineBaseline(first) - fontPx * 0.36f
-                    val left = l.getLineLeft(first) - with(density) { (box + 2.dp).toPx() }
+                    val left = if (line.kind == NoteLines.Kind.BULLET) {
+                        val textX = l.getHorizontalPosition(shown.toShown(line.contentStart).coerceAtMost(drawn), true)
+                        val slot = (textX - with(density) { INDENT.toPx() }).coerceAtLeast(0f)
+                        slot + with(density) { MARK_SLOT.toPx() } / 2f - boxPx / 2f
+                    } else l.getLineLeft(first) - with(density) { (box + 2.dp).toPx() }
                     androidx.compose.runtime.key("f${line.index}") {
                         Box(
                             Modifier

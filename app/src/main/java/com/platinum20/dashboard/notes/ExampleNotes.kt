@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v47"
+    private const val GUIDE_V2_KEY = "guide_v48"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -482,7 +482,7 @@ object ExampleNotes {
             appendLine(Collections.blockLine("guida"))
             // Sotto-voci, sotto-note e collegamenti (idee da Notion, 2026-12-08): ognuna con la sua prova.
             appendLine("## Sotto-voci che si chiudono")
-            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino a sinistra: ▾ aperta, ▸ chiusa. Restano chiuse anche quando riapri la nota; in Altro ci sono **Chiudi tutto** e **Apri tutto**. Queste tre sono chiuse, aprile:")
+            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino al posto del puntino: ▾ aperta, ▸ chiusa (spunte e numeri lo hanno a sinistra). Restano chiuse anche quando riapri la nota; in Altro ci sono **Chiudi tutto** e **Apri tutto**. Queste tre sono chiuse, aprile:")
             FOLDED_TRY.forEachIndexed { i, v ->
                 appendLine("- $v")
                 FOLDED_INSIDE[i].forEach { appendLine("  - $it") }

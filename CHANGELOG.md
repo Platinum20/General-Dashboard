@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.757.0
+**Il triangolino al posto del puntino**
+- Nelle liste puntate, la voce con sotto-voci ha il triangolino al posto del puntino: ▾ aperta, ▸ chiusa
+- Spunte e numeri tengono il triangolino a sinistra del loro segno
+
 ## 1.756.0
 **Le note lunghe non vanno più a scatti**
 - La freccetta delle sotto-voci è un triangolino a sinistra, come nel disegno: ▾ aperta, ▸ chiusa
