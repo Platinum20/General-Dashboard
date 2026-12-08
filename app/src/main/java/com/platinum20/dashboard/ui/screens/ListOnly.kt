@@ -10,8 +10,6 @@ internal enum class AgendaOnly(val many: String, val short: String) {
     VIAGGI("i viaggi", "viaggi"),
     EVENTI("gli eventi", "eventi"),
     PACCHI("i pacchi", "pacchi"),
-    DA_FARE("le cose da fare", "da fare"),
-    NOTE("le note", "note"),
 }
 
 /** Il tipo di una riga dell'Agenda; null per la riga OGGI e per il rinnovo SIM, che non si filtrano. */
@@ -19,10 +17,10 @@ internal fun agendaOnlyOf(r: DueRow): AgendaOnly? = when {
     r.today -> null
     r.event?.people != null -> AgendaOnly.TURNI
     r.event?.trip != null -> AgendaOnly.VIAGGI
-    r.event != null -> AgendaOnly.EVENTI
     r.parcel != null -> AgendaOnly.PACCHI
-    r.task != null -> AgendaOnly.DA_FARE
-    r.note != null -> AgendaOnly.NOTE
+    // Tutto eventi (Antonio, 2026-12-08): niente «Da fare» né «Note» nel filtro. Una data che non è ancora diventata
+    // evento (calendario senza permesso) e una nota di una Raccolta con la data stanno con gli eventi.
+    r.event != null || r.task != null || r.note != null -> AgendaOnly.EVENTI
     else -> null
 }
 

@@ -64,7 +64,7 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
     fun taskBubble(t: TaskItem) {
         val dated = t.dueAt != null
         ActionBubble.show(
-            if (dated) BubbleHead("Da fare", t.text + (t.dueAt?.let { " · " + dayAndTime(it) } ?: "")) else BubbleHead("Da fare", t.text),
+            BubbleHead(if (t.tickable) "Da fare" else "Evento", t.text + (t.dueAt?.takeIf { dated }?.let { " · " + dayAndTime(it) } ?: "")),
             *listOfNotNull(
                 if (!t.tickable) null else BubbleAction(
                     if (t.done) Icons.Outlined.CheckBoxOutlineBlank else Icons.Outlined.CheckBox,

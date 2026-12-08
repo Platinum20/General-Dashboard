@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.767.0
+**Agenda: le scadenze dei documenti sono eventi**
+- «Scade: Patente», «Scade: Carta d'identità» e «Rinnovare: …» diventano eventi del calendario come tutti gli altri promemoria: stessa pagina, stesso fumetto, stesso colore
+- Se cambi la scadenza o il nome del documento l'evento si sposta con lui; togliendo la scadenza, «Avvisami prima» o il documento, sparisce anche l'evento
+- Il fumetto Mostra dell'Agenda tiene solo Turni, Viaggi, Eventi e Pacchi: via «Da fare» e «Note», che stanno in Appunti
+- La Guida di Canvas dice le stesse cose
+
 ## 1.766.0
 **Revisione, giro 5: tutto parla uguale**
 - Il player senza niente che suona mostra le stesse card Riprendi della Home (copertina giusta, «mancano 32 min», tieni premuto per Ricomincia da capo e Togli) e non rimanda più a Media

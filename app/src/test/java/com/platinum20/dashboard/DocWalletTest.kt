@@ -6,6 +6,7 @@ import com.platinum20.dashboard.docs.Document
 import com.platinum20.dashboard.docs.DocumentsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -52,5 +53,9 @@ class DocWalletTest {
     @Test fun avvisoSalvatoERiletto() {
         val docs = listOf(doc(1, "Patente", today.plusDays(90)).copy(countdownId = 7L, remindId = 8L))
         assertEquals(docs, DocumentsStore.parse(DocumentsStore.serialize(docs)))
+        // Diventate eventi (2026-12-08): gli id degli eventi restano, l'avviso resta acceso senza la data.
+        val moved = listOf(docs[0].copy(countdownId = null, remindId = null, countdownEvent = 41L, remindEvent = 42L))
+        assertEquals(moved, DocumentsStore.parse(DocumentsStore.serialize(moved)))
+        assertTrue(moved[0].reminds)
     }
 }

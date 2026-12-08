@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v51"
+    private const val GUIDE_V2_KEY = "guide_v52"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -304,8 +304,8 @@ object ExampleNotes {
         """.trimIndent()
         val agenda = """
             ${GuidePage.AGENDA.title}
-            Un calendario solo per tutto: eventi, turni, treni, voli, cose da fare con la data e pacchi.
-            > Promemoria, compleanni e date da ricordare sono eventi come gli altri: stanno nel calendario del telefono, si ripetono, hanno l'avviso, e un compleanno con l'anno dice quanti anni compie: l'anno vero si scrive nella riga con la torta della sua pagina. Quello che si spunta è un Da fare e resta in Appunti.
+            Un calendario solo per tutto: eventi, turni, treni, voli e pacchi.
+            > Promemoria, compleanni, date da ricordare e scadenze dei documenti sono eventi come gli altri: stanno nel calendario del telefono, si ripetono, hanno l'avviso, e un compleanno con l'anno dice quanti anni compie: l'anno vero si scrive nella riga con la torta della sua pagina. Quello che si spunta è un Da fare e resta in Appunti, come le note.
             ## Come si legge
             - La linea a sinistra è il tempo, il segno {b:blu} è **adesso**
             - Sotto OGGI c'è tutto quello di oggi, anche quello già finito, in ordine di ora
@@ -315,7 +315,7 @@ object ExampleNotes {
             - Il mese mostra solo il mese in corso
             ## Lista, settimana, mese, anno
             In alto a destra quattro icone: lista, mese, settimana e anno (i pallini). Quella accesa è la vista che vedi. Cambiando vista resti sul giorno che stavi guardando, e l'Agenda si riapre come l'hai lasciata.
-            - Tieni premute le quattro icone: il fumetto **Mostra** sceglie un tipo solo (turni, viaggi, eventi, pacchi, da fare, note)
+            - Tieni premute le quattro icone: il fumetto **Mostra** sceglie un tipo solo (turni, viaggi, eventi, pacchi)
             - Nella settimana tieni premuto un blocco o una striscia in alto: il fumetto di quel giorno
             - Le domeniche e le feste hanno il rosso di Elimina, che cambia col tema
             - La settimana ha sette colonne con le ore: turni ed eventi sono blocchi alti quanto durano, la linea colorata è adesso. In alto le feste e le cose senza ora
@@ -340,15 +340,14 @@ object ExampleNotes {
             - «Solo turni ✕» quando c'è un filtro acceso: un tocco e torna tutto
             ## Tieni premuto una riga
             Il fumetto cambia con quello che è:
-            - Da fare con la data: Fatto, Importante, Rimanda a domani, Apri, Condividi, Elimina
-            - Pacco: Traccia la spedizione (dentro Canvas), Segna consegnato
+                        - Pacco: Traccia la spedizione (dentro Canvas), Segna consegnato
             - Evento: Apri, Biglietto, Condividi, Elimina
-            In ogni fumetto c'è anche **Solo i turni** (o Solo i viaggi, Solo gli eventi, Solo i pacchi, Solo le cose da fare): l'Agenda, anche a mese, tiene solo quel tipo finché non tocchi la pillola in basso o esci.
+            In ogni fumetto c'è anche **Solo i turni** (o Solo i viaggi, Solo gli eventi, Solo i pacchi): l'Agenda, anche a mese, tiene solo quel tipo finché non tocchi la pillola in basso o esci.
             Un pacco dice sempre una di cinque parole: In viaggio, In consegna oggi, Da ritirare, Consegnato, Problema.
             ## La pagina di un evento
             In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Note**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
             > Per esempio "portare il caricabatterie" sul treno di domani mattina.
-            Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla». Il **pallino colorato** davanti al titolo cambia il colore, per tutto quello che sta in Agenda (eventi, Da fare, pacchi, turni, treni): tocchi un colore e la cosa lo prende ovunque; ritocchi quello acceso e torna del colore di prima. Le note con foto in Agenda prendono il colore tenendole premute.
+            Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla». Il **pallino colorato** davanti al titolo cambia il colore, per tutto quello che sta in Agenda (eventi, pacchi, turni, treni): tocchi un colore e la cosa lo prende ovunque; ritocchi quello acceso e torna del colore di prima. Le note con foto in Agenda prendono il colore tenendole premute.
             > Turni, viaggi, inviti di altri e calendari di sola lettura si leggono e basta: si scrive solo nelle Note (sugli inviti anche l'avviso).
             ## Treni e viaggi
             Le mail di viaggio diventano un evento solo: «Treno per Roma», con carrozza e posto. Per i treni il ritardo arriva dal vivo, in arancione, con il binario. Prima di partire c'è la notifica che segue il viaggio fermata per fermata.
