@@ -13,10 +13,15 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.LocalDate
 import java.time.ZoneId
 
 /** Cestino, Blocca, Rifalla da sola, Info, modelli e simboli da soli (idee Notion, Antonio 2026-12-08). */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
 class NoteLifeTest {
     private val zone = ZoneId.of("Europe/Rome")
     private fun at(d: LocalDate, h: Int = 10) = d.atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
