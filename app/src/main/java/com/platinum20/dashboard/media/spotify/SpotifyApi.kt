@@ -211,10 +211,19 @@ object SpotifyApi {
             (0 until (g?.length() ?: 0)).map { g!!.optString(it) to a.optString("name") }
         }
 
+    /**
+     * Da febbraio 2026 la ricerca dà al massimo [SEARCH_MAX] risultati: chiederne di più fa rispondere errore e le file
+     * di "Scopri" (e i Daily Mix) restavano vuote. Il numero chiesto si ferma lì.
+     */
+    const val SEARCH_MAX = 10
+
+    /** Quanti risultati chiedere davvero alla ricerca: fra 1 e [SEARCH_MAX]. */
+    fun searchLimit(wanted: Int): Int = wanted.coerceIn(1, SEARCH_MAX)
+
     /** Una ricerca di un tipo solo (artist, playlist, album): per le file di "Scopri". */
-    suspend fun searchKind(token: String, query: String, type: String, limit: Int = 12): List<SpItem> {
+    suspend fun searchKind(token: String, query: String, type: String, limit: Int = SEARCH_MAX): List<SpItem> {
         val q = URLEncoder.encode(query, "UTF-8")
-        return request(token, "search?q=$q&type=$type&limit=$limit&market=from_token")
+        return request(token, "search?q=$q&type=$type&limit=${searchLimit(limit)}&market=from_token")
             ?.optJSONObject(type + "s")?.optJSONArray("items").objects().mapNotNull { it.toItem() }
     }
 
