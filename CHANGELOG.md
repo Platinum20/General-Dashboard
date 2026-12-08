@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.760.0
+**Revisione, giro 4: le cose nuove come il resto**
+- I blocchi dentro le note (Pacco, Abitudine, Quanto manca, Agenda del giorno, Raccolta, Codice) hanno la stessa cornice e lo stesso titolo piccolo, con › quando aprono una pagina
+- Agenda del giorno: il titolo e «Apri» portano l'Agenda su quel giorno; i fumetti dei blocchi dicono cosa mostrano
+- Togliendo un blocco il messaggio è sempre «… tolto dalla nota», con Annulla
+- Via gli ultimi «Nessuna»: «Niente pacchi da seguire», «Niente qui», «Niente serie»
+- Agenda: l'Anno ha l'icona a pallini; tieni premute le quattro icone per «Mostra» un tipo solo
+- Settimana: anche le strisce in alto si tengono premute; le domeniche col rosso del tema; niente scritte minuscole, nei cerchi dell'anno il numero resta solo su oggi
+- Raccolte: tieni premuta una nota › «Solo In corso», con la pillola in basso, e uscendo torna tutto
+- Cestino: un tocco apre la nota da leggere, con «Rimetti» in basso
+- Il + della nota ha in cima «Le tue», le quattro che usi di più. In Impostazioni › Note vedi quante volte usi ogni cosa e puoi togliere dal + quelle che non usi
+- Guida aggiornata
+
 ## 1.759.0
 **Le note in Appunti allineate come il Cestino**
 - Nella pagina Appunti le righe con l'icona (note, foto, salvati) hanno l'icona sul bordo e gli stessi spazi della riga Cestino

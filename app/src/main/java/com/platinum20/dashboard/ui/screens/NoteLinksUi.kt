@@ -132,7 +132,11 @@ fun TagScreen(name: String, onBack: () -> Unit) {
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val count = notes.size + tasks.size + archived.size
     // La Raccolta (idee Notion, 2026-12-08): la stessa pagina vista come Bacheca, Galleria o Tabella, con filtro e ordine.
-    val setup = remember(data.collections, name) { com.platinum20.dashboard.notes.Collections.setup(data.collections, name) }
+    val only = CollectionOnly.state
+    val saved = remember(data.collections, name) { com.platinum20.dashboard.notes.Collections.setup(data.collections, name) }
+    val setup = remember(saved, only) { saved.copy(filter = only?.takeIf { it in saved.states }) }
+    androidx.compose.runtime.LaunchedEffect(only) { BarPill.filter = only?.let { s -> BarPill.Pill(filterPill("Solo $s")) { CollectionOnly.state = null } } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { CollectionOnly.state = null; BarPill.filter = null } }
     val view = setup.view
     val shown = remember(notes, setup) { com.platinum20.dashboard.notes.Collections.shown(notes, setup) }
     val dialogs = remember { CollectionDialogState() }

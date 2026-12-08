@@ -650,7 +650,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             }
                         }.toTypedArray(),
                 ),
-            ).filter { it.chips.isNotEmpty() }.toTypedArray(),
+            ).let { plusWithYours(context, it) }.filter { it.chips.isNotEmpty() }.toTypedArray(),
         )
     }
 

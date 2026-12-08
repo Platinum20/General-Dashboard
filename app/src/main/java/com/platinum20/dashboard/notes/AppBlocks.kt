@@ -109,7 +109,7 @@ object AppBlocks {
     fun habitLine(h: Habit, today: LocalDate): String {
         val last = h.lastDays(today, HABIT_DAYS).count { it.second }
         val head = if (h.weekly) "${h.weekCount(today)} su ${h.perWeek} questa settimana" else when (val s = h.streak(today)) {
-            0 -> "Nessuna serie"
+            0 -> "Niente serie"
             1 -> "1 giorno di fila"
             else -> "$s giorni di fila"
         }

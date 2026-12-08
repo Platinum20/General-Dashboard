@@ -25,6 +25,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,7 +42,8 @@ import com.platinum20.dashboard.notes.NotesStore
 
 /**
  * Il Cestino delle note (idea Notion 1, Antonio 2026-12-08): le note eliminate restano 30 giorni, poi spariscono da
- * sole. Tocco o tieni premuto una riga = Rimetti o Elimina per sempre; a destra «Rimetti» con un tocco.
+ * sole. Tocco = la nota si apre bloccata, da leggere, con «Rimetti» in basso (giro 4, 11); tieni premuto = Rimetti o
+ * Elimina per sempre; a destra «Rimetti» con un tocco.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -67,6 +71,28 @@ fun NoteTrashScreen(onBack: () -> Unit) {
         )
     }
 
+    var reading by remember { mutableStateOf<Long?>(null) }
+    val open = reading?.let { id -> trash.firstOrNull { it.id == id } }
+    if (open != null) {
+        androidx.activity.compose.BackHandler { reading = null }
+        DetailPage(
+            onBack = { reading = null },
+            onEdit = null,
+            onDelete = { NotesStore.purgeNote(open.id); reading = null },
+            meta = "NEL CESTINO · " + NoteLife.trashLine(open.deletedAt ?: now, now),
+            primary = DetailAction(Icons.Outlined.RestoreFromTrash, "Rimetti") { restore(open); reading = null },
+            head = BubbleHead("Nel Cestino", open.title.ifBlank { "Nota senza titolo" }),
+            deleteConfirm = "Per sempre: non si può annullare",
+        ) {
+            Text(
+                com.platinum20.dashboard.notes.NoteFormat.plain(open.text),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+        }
+        return
+    }
+
     Scaffold(
         containerColor = Color.Transparent,
         modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
@@ -84,7 +110,7 @@ fun NoteTrashScreen(onBack: () -> Unit) {
                     modifier = Modifier.padding(16.dp),
                 )
             }
-            items(trash, key = { it.id }) { n -> TrashRow(n, NoteLife.trashLine(n.deletedAt ?: now, now), onRestore = { restore(n) }, onMenu = { actions(n) }) }
+            items(trash, key = { it.id }) { n -> TrashRow(n, NoteLife.trashLine(n.deletedAt ?: now, now), onRestore = { restore(n) }, onOpen = { haptic(Haptic.TICK); reading = n.id }, onMenu = { actions(n) }) }
             if (trash.size > 1) item(key = "empty-all") {
                 Text(
                     "Svuota il Cestino",
@@ -112,12 +138,12 @@ internal fun trashSubtitle(count: Int): String =
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TrashRow(n: Note, line: String, onRestore: () -> Unit, onMenu: () -> Unit) {
+private fun TrashRow(n: Note, line: String, onRestore: () -> Unit, onOpen: () -> Unit, onMenu: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .bouncyPress()
-            .combinedClickable(onClick = onMenu, onLongClick = onMenu)
+            .combinedClickable(onClick = onOpen, onLongClick = onMenu)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
