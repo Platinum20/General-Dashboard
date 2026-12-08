@@ -220,7 +220,7 @@ internal fun LaterCard(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Unit, onTick: (() -> Unit)?, scope: String = SharedRows.PAGE, likeTrash: Boolean = false) {
+private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Unit, onTick: (() -> Unit)?, scope: String = SharedRows.PAGE, likeTrash: Boolean = true) {
     // Il titolo di una nota vola nell'editor (proposta 5): la lista da cui parte lo dice all'editor.
     // Nella pagina Appunti le righe con icona stanno come la riga Cestino (Antonio 8 dic): icona sul bordo, stessi spazi.
     val edge = likeTrash
@@ -290,7 +290,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NoteListRow(row: NoteLists.Row, likeTrash: Boolean = false, extra: () -> List<BubbleAction> = { emptyList() }) {
+private fun NoteListRow(row: NoteLists.Row, likeTrash: Boolean = true, extra: () -> List<BubbleAction> = { emptyList() }) {
     val haptic = rememberHaptic()
     val context = LocalContext.current
     val inApp = LocalInAppNav.current
@@ -386,8 +386,8 @@ private fun HabitTodoRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onTick: () -> Unit,
-    /** Nella pagina Appunti: spunta sul bordo e spazi come la riga Cestino (Antonio 8 dic). */
-    likeTrash: Boolean = false,
+    /** In Appunti (pagina e card in Home): spunta sul bordo e spazi come la riga Cestino (Antonio 8 dic). */
+    likeTrash: Boolean = true,
 ) {
     val done = habit.isDone(now.toLocalDate())
     val line = habitTodoLine(habit, now)

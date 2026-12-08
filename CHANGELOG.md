@@ -3,6 +3,7 @@
 ## 1.760.0
 **Anche le spunte di Appunti sul bordo**
 - Nella pagina Appunti le spunte delle cose da fare, delle abitudini e le liste delle note stanno sul bordo come l'icona del Cestino, con gli stessi spazi
+- Lo stesso allineamento anche nella card Appunti in Home
 
 ## 1.759.0
 **Le note in Appunti allineate come il Cestino**
