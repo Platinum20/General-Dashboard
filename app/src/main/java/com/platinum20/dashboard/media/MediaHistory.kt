@@ -91,6 +91,7 @@ object MediaHistory {
             // Una voce illeggibile (es. di una versione futura) si salta, non svuota tutta la cronologia.
             List(array.length()) { runCatching { ResumeItem.fromJson(array.getJSONObject(it)) }.getOrNull() }.filterNotNull()
         }.getOrDefault(emptyList())
+        _dismissed.value = p.getStringSet(KEY_DISMISSED, emptySet()).orEmpty().toSet()
     }
 
     fun record(item: ResumeItem) {
@@ -125,6 +126,18 @@ object MediaHistory {
         if (items.isEmpty()) return
         val keys = items.map { it.kind to it.key }.toSet()
         save(trim((items + _items.value.filterNot { (it.kind to it.key) in keys }).sortedByDescending { it.at }))
+    }
+
+    private const val KEY_DISMISSED = "dismissed"
+    private val _dismissed = MutableStateFlow<Set<String>>(emptySet())
+    /** Le voci tolte dalla card Riprendi della Home ("Togli"), come [com.platinum20.dashboard.today.HomeResume.dismissKey]. */
+    val dismissed: StateFlow<Set<String>> = _dismissed.asStateFlow()
+
+    /** Togli (o con [back] rimetti) una voce dalla card Riprendi; la cronologia resta com'è. */
+    fun dismiss(key: String, back: Boolean = false) {
+        val next = if (back) _dismissed.value - key else (_dismissed.value + key).toList().takeLast(40).toSet()
+        _dismissed.value = next
+        prefs?.edit()?.putStringSet(KEY_DISMISSED, next)?.apply()
     }
 
     /** Dati finti per i test. */

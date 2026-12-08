@@ -82,7 +82,7 @@ class ResumeTest {
         assertTrue(lines.none { it.text.startsWith("Riprendi") })
         assertEquals(item, HomeResume.pick(listOf(item), nowMs, somethingPlaying = false))
         assertEquals(null, HomeResume.pick(listOf(item), nowMs, somethingPlaying = true))
-        assertTrue(HomeResume.detail(item).endsWith("12:30 di 45:00"))
+        assertTrue(HomeResume.detail(item).startsWith("mancano 33 min"))
     }
 
     @Test
