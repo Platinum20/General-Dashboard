@@ -6,6 +6,11 @@
 - Nella pagina #guida le pagine della guida non finiscono più fra le «Archiviate»: tornano tutte fra le note, e in Appunti resta solo la Guida di Canvas
 - In cima alle pagine con la freccia il numero a destra non si sovrappone più a «← Nota»: se non c'è spazio si accorcia
 
+## 1.757.0
+**Il triangolino al posto del puntino**
+- Nelle liste puntate, la voce con sotto-voci ha il triangolino al posto del puntino: ▾ aperta, ▸ chiusa
+- Spunte e numeri tengono il triangolino a sinistra del loro segno
+
 ## 1.756.0
 **Le note lunghe non vanno più a scatti**
 - La freccetta delle sotto-voci è un triangolino a sinistra, come nel disegno: ▾ aperta, ▸ chiusa
