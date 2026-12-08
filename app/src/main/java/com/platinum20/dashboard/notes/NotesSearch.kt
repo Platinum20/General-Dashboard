@@ -60,7 +60,7 @@ object NotesSearch {
     /** Le righe di una nota da guardare: senza segni dei formati, senza i blocchi (foto, audio, righe divisorie). */
     private fun noteLines(n: Note): List<String> = n.text.lines().drop(1).mapNotNull { line ->
         when (NoteLines.kindOf(line).first) {
-            NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.DIVIDER -> null
+            NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.DIVIDER, NoteLines.Kind.RACCOLTA -> null
             NoteLines.Kind.TABLE -> line.split('|').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" · ")
             else -> NoteLines.plainLine(line)
         }?.takeIf { it.isNotBlank() }

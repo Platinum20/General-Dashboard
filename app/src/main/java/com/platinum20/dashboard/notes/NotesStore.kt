@@ -271,6 +271,10 @@ data class Note(
     val remake: NoteRemake? = null,
     /** La nota modello da cui è nata questa copia: la copia di prima va in archivio quando arriva la nuova. */
     val madeFrom: Long? = null,
+    /** Lo stato nella sua Raccolta ([Collections]): "Da fare", "Visto"… Null = il primo stato della raccolta. */
+    val status: String? = null,
+    /** La data nella sua Raccolta: la nota compare in Agenda quel giorno. */
+    val due: LocalDate? = null,
 ) {
     /** La copertina: quella che si vede sulla linea del tempo e in Per dopo. */
     val photo: String get() = photos.firstOrNull().orEmpty()
@@ -289,6 +293,8 @@ data class NotesData(
     val parcels: List<Parcel> = emptyList(),
     /** Le note eliminate (idea Notion 1): restano 30 giorni e si rimettono ([NoteLife]). */
     val trash: List<Note> = emptyList(),
+    /** Le Raccolte (pagine delle #etichette viste come bacheca, galleria, tabella), una per etichetta toccata. */
+    val collections: List<CollectionSetup> = emptyList(),
 ) {
     /** Pacchi ancora in viaggio, prima quelli attesi prima; quelli senza data in fondo. */
     val incoming: List<Parcel>
@@ -834,6 +840,33 @@ object NotesStore {
 
     fun note(id: Long): Note? = _data.value.notes.firstOrNull { it.id == id }
 
+    /** Salva come si mostra una Raccolta (vista, stati, filtro, ordine). */
+    fun setCollection(setup: CollectionSetup) = update { d ->
+        d.copy(collections = d.collections.filter { it.tag != setup.tag } + setup)
+    }
+
+    /** Uno stato rinominato nella raccolta: le note che lo avevano lo seguono. */
+    fun renameCollectionState(setup: CollectionSetup, from: String, to: String) {
+        val next = Collections.rename(setup, from, to) ?: return
+        val name = to.trim()
+        update { d ->
+            d.copy(
+                collections = d.collections.filter { it.tag != next.tag } + next,
+                notes = d.notes.map { n -> if (n.status == from && setup.tag in NoteSmart.tags(n.text).map(Collections::norm)) n.copy(status = name) else n },
+            )
+        }
+    }
+
+    /** Lo stato di una nota nella sua Raccolta (Bacheca: «Sposta in…»). */
+    fun setNoteStatus(id: Long, status: String?) = update { d ->
+        d.copy(notes = d.notes.map { if (it.id == id) it.copy(status = status) else it })
+    }
+
+    /** La data di una nota nella sua Raccolta: quel giorno compare in Agenda. Null = tolta. */
+    fun setNoteDue(id: Long, due: LocalDate?) = update { d ->
+        d.copy(notes = d.notes.map { if (it.id == id) it.copy(due = due) else it })
+    }
+
     /** Gli appunti attaccati a [key] (un evento, un'abitudine: [AttachedNotes]). */
     fun attached(key: String): Note? = _data.value.notes.firstOrNull { it.about == key }
 
@@ -927,6 +960,8 @@ object NotesStore {
                     .apply { it.emoji?.let { e -> put("emoji", e) } }
                     .apply { it.cover?.let { c -> put("cover", c) } }
                     .apply { it.about?.let { a -> put("about", a) } }
+                    .apply { it.status?.let { st -> put("status", st) } }
+                    .apply { it.due?.let { d -> put("due", d.toString()) } }
                     .apply { noteLife(it, this) })
             }
         })
@@ -939,8 +974,16 @@ object NotesStore {
                     .apply { it.cover?.let { c -> put("cover", c) } }
                     .apply { it.about?.let { a -> put("about", a) } }
                     .apply { it.archivedAt?.let { at -> put("archivedAt", at) } }
+                    .apply { it.status?.let { st -> put("status", st) } }
+                    .apply { it.due?.let { d -> put("due", d.toString()) } }
                     .put("deletedAt", it.deletedAt ?: 0L)
                     .apply { noteLife(it, this) })
+            }
+        })
+        .put("collections", JSONArray().apply {
+            d.collections.forEach { c ->
+                put(JSONObject().put("tag", c.tag).put("view", c.view.name).put("states", JSONArray(c.states)).put("sort", c.sort.name)
+                    .apply { c.filter?.let { f -> put("filter", f) } })
             }
         })
         .put("habits", JSONArray().apply {
@@ -1030,7 +1073,8 @@ object NotesStore {
                 o.optLong("updatedAt").let { updated ->
                     Note(o.getLong("id"), o.optString("text"), updated, o.optBoolean("pinned"), o.optLong("createdAt", updated), notePhotos(o),
                         o.optLong("archivedAt", 0L).takeIf { it > 0L }, o.optString("emoji").takeIf { it.isNotBlank() },
-                        o.optString("cover").takeIf { it.isNotBlank() }, o.optString("about").takeIf { it.isNotBlank() })
+                        o.optString("cover").takeIf { it.isNotBlank() }, o.optString("about").takeIf { it.isNotBlank() },
+                        status = o.optString("status").takeIf { it.isNotBlank() }, due = o.date("due"))
                         .withLife(o)
                 }
             },
@@ -1040,6 +1084,7 @@ object NotesStore {
                 Note(o.getLong("id"), o.optString("text"), updated, createdAt = o.optLong("createdAt", updated), photos = notePhotos(o),
                     archivedAt = o.optLong("archivedAt", 0L).takeIf { it > 0L }, emoji = o.optString("emoji").takeIf { it.isNotBlank() },
                     cover = o.optString("cover").takeIf { it.isNotBlank() }, about = o.optString("about").takeIf { it.isNotBlank() },
+                    status = o.optString("status").takeIf { it.isNotBlank() }, due = o.date("due"),
                     deletedAt = o.optLong("deletedAt", updated))
                     .withLife(o)
             },
@@ -1061,6 +1106,21 @@ object NotesStore {
                 Parcel(o.getLong("id"), o.optString("title"), o.optString("code"), o.date("expected"), o.date("deliveredOn"), o.optBoolean("pinned"),
                     pickup = o.optString("pickup").ifEmpty { null }, window = o.optString("window").ifEmpty { null },
                     returning = o.optBoolean("returning"), news = o.date("news"))
+            },
+            collections = (json.optJSONArray("collections") ?: JSONArray()).let { arr ->
+                (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.getJSONObject(i)
+                    val tag = o.optString("tag").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                    val states = o.optJSONArray("states")?.let { a -> (0 until a.length()).map { a.getString(it) }.filter { it.isNotBlank() } }
+                        ?.takeIf { it.isNotEmpty() } ?: Collections.DEFAULT_STATES
+                    CollectionSetup(
+                        tag,
+                        runCatching { CollectionView.valueOf(o.optString("view")) }.getOrDefault(CollectionView.LISTA),
+                        states,
+                        o.optString("filter").takeIf { it.isNotBlank() },
+                        runCatching { CollectionSort.valueOf(o.optString("sort")) }.getOrDefault(CollectionSort.RECENTI),
+                    )
+                }
             },
         )
     }

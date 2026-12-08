@@ -586,6 +586,17 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                     *listOfNotNull(entry("tabella", "Tabella"), entry("colonne", "Colonne"), entry("bacheca", "Bacheca"), BubbleChip("Disegno", icon = Icons.Outlined.Draw) { draw() }).toTypedArray(),
                 ),
                 choice("Collega", *listOfNotNull(entry("sottonota", "Sotto-nota"), entry("collega", "Un'altra nota")).toTypedArray()),
+                // Una Raccolta dentro la nota (idee Notion, 2026-12-08): le etichette più usate, tocco = il blocco con le sue note.
+                choice(
+                    "Raccolta",
+                    *com.platinum20.dashboard.notes.NoteSmart.allTags(NotesStore.data.value)
+                        .filter { t -> t !in com.platinum20.dashboard.notes.NoteSmart.tags(body.text) }.take(4).map { t ->
+                            BubbleChip("#$t") {
+                                val e = NoteLines.insertBlock(body.text, body.selection.end, com.platinum20.dashboard.notes.Collections.blockLine(t))
+                                target.set(TextFieldValue(e.text, TextRange(e.start)))
+                            }
+                        }.toTypedArray(),
+                ),
             ).filter { it.chips.isNotEmpty() }.toTypedArray(),
         )
     }
@@ -906,6 +917,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                             .autoFocus(enabled = noteId == null),
                     )
                 }
+                // In una Raccolta (idee Notion): l'etichetta, lo stato e la data sotto il titolo.
+                CollectionProps(id, Modifier.padding(top = 8.dp))
                 // A che punto sei (idea Notion 19): con delle spunte, la linea sotto il titolo si riempie.
                 com.platinum20.dashboard.notes.Checklist.progress(text)?.let { (doneCount, total) ->
                     NoteProgressLine(doneCount, total, Modifier.padding(start = 24.dp, end = 24.dp, top = 10.dp))
