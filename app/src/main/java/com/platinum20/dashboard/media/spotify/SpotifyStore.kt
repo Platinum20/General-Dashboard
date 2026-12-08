@@ -140,7 +140,7 @@ object SpotifyStore {
     /** "Scopri" della musica (1.488): per ogni tuo genere gli artisti che non ascolti ancora e le sue playlist. */
     val discover: StateFlow<Loadable<List<SpDiscoverRow>>> = _discover.asStateFlow()
 
-    fun refreshDiscover(force: Boolean = false) = load(_discover, force, FeedCache.spDiscover, maxAge = RELEASES_MAX_AGE) { token ->
+    fun refreshDiscover(force: Boolean = false) = load(_discover, force, FeedCache.spDiscover, maxAge = RELEASES_MAX_AGE, emptyIsStale = true) { token ->
         val genres = SpotifyDiscover.genres(SpotifyApi.topGenres(token))
         val known = (SpotifyApi.topArtists(token) + _listened.value.data.orEmpty().map { it.artist })
             .flatMap { listOf(it.id, it.title.lowercase()) }.toSet()
@@ -605,10 +605,13 @@ object SpotifyStore {
         force: Boolean,
         codec: FeedCodec<T>,
         maxAge: Long = MAX_AGE,
+        emptyIsStale: Boolean = false,
         block: suspend (String) -> T,
     ) {
         val state = flow.value
-        if (state.loading || (!force && fresh(state, maxAge))) return
+        // Una lista vuota salvata non basta (Scopri, 1.763): se le ricerche erano andate male si riprova subito.
+        fun usable(data: T?) = !emptyIsStale || (data as? Collection<*>)?.isEmpty() != true
+        if (state.loading || (!force && fresh(state, maxAge) && usable(state.data))) return
         flow.update { it.copy(loading = true, error = null) }
         scope.launch {
             var previous = state.data
@@ -617,7 +620,7 @@ object SpotifyStore {
                 FeedCache.restore(codec)?.let { saved ->
                     previous = saved.data
                     flow.update { it.copy(data = saved.data, loadedAt = saved.loadedAt) }
-                    if (!force && fresh(saved, maxAge)) {
+                    if (!force && fresh(saved, maxAge) && usable(saved.data)) {
                         flow.update { it.copy(loading = false) }
                         return@launch
                     }
