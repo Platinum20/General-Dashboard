@@ -224,24 +224,21 @@ object ShiftStore {
         runCatching { File(app.filesDir, CAPTURES).writeText(snapshot) }
     }
 
-    /** Scollega: via i turni (sono di Creators Pro, senza collegamento non si tengono aggiornati). */
+    /**
+     * Esci: Canvas dimentica l'accesso, non lo storico. Turni e busta paga dei mesi passati restano (Antonio, 2026-12-08:
+     * uscendo aveva perso tutto il venduto); al prossimo accesso si aggiornano e i mesi mancanti si riprendono.
+     */
     fun unlink() {
         _linked.value = false
         appContext?.let { ShiftWorker.cancel(it); runCatching { com.platinum20.dashboard.work.KeepAliveWorker.update(it) } }
-        _shifts.value = emptyList()
-        extend()
-        _pay.value = emptyList()
-        _payMonths.value = emptyList()
-        _readAt.value = 0
-        _payReadAt.value = 0
         _expired.value = false
-        myIds = emptySet()
         timelineUrl = null
         synchronized(this) { captures.clear(); requests.clear() }
         pageText = ""
         _hasData.value = false
         val app = appContext ?: return
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("linked", false).putBoolean("expired", false).remove("timelineUrl").remove(KEY_READS).apply()
         File(app.filesDir, CAPTURES).delete()
     }
 

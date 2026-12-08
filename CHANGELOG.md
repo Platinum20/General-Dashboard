@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.753.0
+**Uscendo da Creators Pro non perdi più il venduto**
+- Esci da Creators Pro dimentica solo l'accesso: turni e venduto dei mesi scorsi restano
+- Rientrando, Canvas riprende da solo il venduto e i turni dei mesi che mancano
+
 ## 1.752.0
 **Le viste dell'Agenda in un nuovo ordine**
 - Le quattro icone in alto a destra ora vanno lista › settimana › mese › anno: dalla più vicina alla più larga

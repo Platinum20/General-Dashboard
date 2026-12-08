@@ -231,6 +231,18 @@ object ShiftPay {
         return (read + old.filter { it.id !in ids && it.start !in from..to }).sortedBy { it.start }.takeLast(400)
     }
 
+    /**
+     * I mesi della busta paga già completi in Canvas (nessun turno, o i turni già letti): gli altri si richiedono
+     * anche se vecchi, così dopo un'uscita da Creators Pro o un telefono nuovo il venduto dei mesi scorsi torna.
+     */
+    fun monthsDone(months: List<PayMonth>, pay: List<ShiftEarning>): List<String> =
+        months.filter { m -> m.shifts <= 0 || pay.any { it.start in m.start..m.end } }.map { it.id }
+
+    /** I mesi passati con turni in busta paga ma nessun turno in agenda (al massimo [max], i più recenti): si rilegge la timeline. */
+    fun shiftMonthsMissing(months: List<PayMonth>, shifts: List<Shift>, before: Long, max: Int = 12): List<Pair<Long, Long>> =
+        months.filter { m -> m.shifts > 0 && m.end < before && shifts.none { it.start in m.start..m.end } }
+            .sortedByDescending { it.start }.take(max).map { it.start to it.end }
+
     fun mergeMonths(old: List<PayMonth>, read: List<PayMonth>): List<PayMonth> =
         (read + old.filter { o -> read.none { it.id == o.id } }).sortedBy { it.start }.takeLast(24)
 
