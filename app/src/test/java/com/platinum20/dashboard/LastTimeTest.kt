@@ -45,6 +45,8 @@ class LastTimeTest {
 
     @Test fun ilGiornoScrittoNonContaPerIlNome() {
         assertEquals("Barbiere da Pino", LastTime.matches(events, "barbiere venerdì", now, zone).single().title)
+        // Il nome scritto tutto intero: la proposta c'è lo stesso (copia luogo, durata, avviso).
+        assertEquals("Barbiere da Pino", LastTime.matches(events, "barbiere da pino venerdì", now, zone).single().title)
     }
 
     @Test fun scrittoTieneGiornoEOra() {

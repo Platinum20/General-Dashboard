@@ -14,7 +14,7 @@ no history ("since 1.x", "removed in"). Add a line only when you create or move 
 everything (opened it turns into the send arrow), gestures read by the bar's pointerInput: tap = Claude-style box `CaptureComposerInput` (open: tap sends), hold = voice
 `VoiceBox`, up = lock, left = cancel (`VoiceSlide`); voice text always lands in the box, never sent; keys `COMPOSER_KEY_DP`; News and Media
 are pages pushed over Home, `switchTab`), predictive back, `OpenRequest` deep links, PullToSearch, mini player and glass
-layers (queue, video settings, What's new) drawn OUTSIDE the NavHost. Agenda page (UI name "Agenda"; code keeps Calendar*/NOTES names) = `Routes.NOTES`, pushed over Home; top-right round button = list ↔ month (`AppSettings.agendaMonth`, `AgendaMonthUi.kt` pager + day bubble, pure `AgendaMonth.kt`). Bar + "+" rule = `Routes.hasBar` (list pages yes; detail/editor/player/settings/search no); list pages pad their bottom with `listBottom(min)` (Common.kt, reads `LocalBarSpace`).
+layers (queue, video settings, What's new) drawn OUTSIDE the NavHost. Agenda page (UI name "Agenda"; code keeps Calendar*/NOTES names) = `Routes.NOTES`, pushed over Home; top-right `AgendaViewSwitch` = 4 icons Lista/Mese/Settimana/Anno (`AppSettings.agendaView`, `anchor` day kept across views; month `AgendaMonthUi.kt` pager + `showDayBubble`, pure `AgendaMonth.kt`; week hours + year circles `AgendaWeekUi.kt`, pure `AgendaWeek.kt`). Bar + "+" rule = `Routes.hasBar` (list pages yes; detail/editor/player/settings/search no); list pages pad their bottom with `listBottom(min)` (Common.kt, reads `LocalBarSpace`).
 `settings/AppSettings.kt` = every preference (StateFlow). `ui/theme/Theme.kt` = themes Canvas / Material You / Puro, Inter.
 
 **Shared UI (`ui/screens/`, always reuse)**
@@ -68,7 +68,7 @@ a paragraph = blank line). Page scroll while typing = `keepLineDelta` in NoteEdi
 
 **Capture "+"** (`capture/`): `CaptureComposer` (bar morphs into input), `CaptureDestination` chips
 Da fare/Appunti/Calendario/Abitudine (never ask the type), `CaptureGuess`, `CaptureSave` (+ undo), `CaptureWhen`,
-`CaptureAsk` (questions answered locally), `PhotoAttach` (OCR), `VoiceCapture`/`Dictation`. UI `CaptureComposerLayer.kt`.
+`CaptureAsk` (questions answered locally), `LastTime` («Rifai» on the past event's row in Già in Canvas: past event as template), `PhotoAttach` (OCR), `VoiceCapture`/`Dictation`. UI `CaptureComposerLayer.kt`.
 
 **News** (`news/`): free sources, `NewsStories` (pure grouping, unread), `NewsHistory` (last visit), reader
 `news/reader/` on `ReaderScreen` (DetailPage), voice `news/voice/` (Piper via sherpa-onnx, AAR downloaded by gradle).

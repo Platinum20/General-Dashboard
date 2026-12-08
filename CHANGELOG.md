@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.749.0
+**Agenda: lista, mese, settimana, anno**
+- In alto a destra quattro icone in fila (lista, mese, settimana, anno): quella accesa è la vista scelta, il cerchio scivola sulla nuova
+- Settimana: sette colonne con le ore, gli eventi come blocchi alti quanto durano; quelli di tutto il giorno in una riga sopra. Scorri a destra e sinistra per le settimane
+- Anno: dodici mesi piccoli, ogni giorno un cerchio più pieno quanto più hai da fare. Tocca un mese e si apre lì
+- Cambiando vista resti sul giorno che stavi guardando; il tasto Oggi c'è in tutte le viste
+**Rifai, dentro Già in Canvas**
+- «Come l'ultima volta» non è più una lista a parte: l'evento di quella volta sta in «Già in Canvas», in cima, con «Rifai» a destra
+- Compare anche se scrivi il nome intero
+
 ## 1.748.0
 **Il compleanno con l'anno non sparisce più**
 - Scrivere l'anno vero in un compleanno lo faceva sparire dall'Agenda: ora la serie resta e si ripete ogni anno

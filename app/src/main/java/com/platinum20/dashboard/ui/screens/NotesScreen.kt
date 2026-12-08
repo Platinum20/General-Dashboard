@@ -36,6 +36,7 @@ import java.util.Locale
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -152,6 +153,7 @@ import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.notes.TaskItem
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.launch
 import androidx.compose.material3.Tab
@@ -285,8 +287,9 @@ fun NotesScreen(
         else if (CalendarAsk.shouldHide(CalendarAsk.recordDenial(context))) hideAgenda(context)
     }
     val calendarOff by CalendarAsk.off.collectAsStateWithLifecycle()
-    // Lista o mese (tasto tondo in alto a destra, bozza «A2»): si riapre nell'ultima scelta, anche dalla card in Home.
-    val monthView by com.platinum20.dashboard.settings.AppSettings.agendaMonth.collectAsStateWithLifecycle()
+    // Lista, mese, settimana o anno (le quattro icone in alto a destra, 2026-12-08): si riapre nell'ultima scelta.
+    val view by com.platinum20.dashboard.settings.AppSettings.agendaView.collectAsStateWithLifecycle()
+    val monthView = view == AgendaView.MONTH
     // «Solo i turni» dal fumetto di una riga (bozza B, Antonio 2026-12-07): vale finché resti nella pagina.
     var only by remember { mutableStateOf<AgendaOnly?>(null) }
     LaunchedEffect(only) { BarPill.filter = only?.let { k -> BarPill.Pill(filterPill("Solo ${k.short}")) { only = null } } }
@@ -303,6 +306,19 @@ fun NotesScreen(
     var shownMonth by remember { mutableStateOf<java.time.YearMonth?>(null) }
     // Il contrario: il mese del giorno in cima alla lista; col tasto il mese si apre lì, non su oggi (Antonio, 2026-12-03).
     var listMonth by remember { mutableStateOf<java.time.YearMonth?>(null) }
+    // Il giorno che si sta guardando, in qualunque vista: cambiando vista si resta lì (Antonio, 2026-12-08).
+    var anchor by remember { mutableStateOf<LocalDate?>(null) }
+    var listDay by remember { mutableStateOf<LocalDate?>(null) }
+    fun switchTo(next: AgendaView) {
+        val today = LocalDate.now()
+        val from = when (view) {
+            AgendaView.LIST -> listDay?.takeIf { YearMonth.from(it) != YearMonth.from(today) || it.isAfter(today) } ?: today
+            else -> anchor ?: today
+        }
+        anchor = from
+        if (next == AgendaView.LIST) jumpTo = from.takeIf { it != today }
+        com.platinum20.dashboard.settings.AppSettings.setAgendaView(next)
+    }
 
     val barScroll = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
     Scaffold(
@@ -318,17 +334,10 @@ fun NotesScreen(
                 scrollBehavior = barScroll,
                 subtitle = only?.let { k -> "Solo ${k.short}" } ?: listOfNotNull(
                     dueToday.takeIf { it > 0 }?.let { "$it oggi" },
-                ).joinToString(" · ").ifEmpty { null }.takeIf { !monthView },
+                ).joinToString(" · ").ifEmpty { null }.takeIf { view == AgendaView.LIST },
                 onBack = onBack,
                 actions = {
-                    RoundIconButton(
-                        if (monthView) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.CalendarMonth,
-                        if (monthView) "Vedi come lista" else "Vedi il mese",
-                    ) {
-                        haptic(Haptic.TICK)
-                        if (monthView) jumpTo = listStartFor(shownMonth, LocalDate.now())
-                        com.platinum20.dashboard.settings.AppSettings.setAgendaMonth(!monthView)
-                    }
+                    AgendaViewSwitch(view) { switchTo(it) }
                 },
             )
         },
@@ -488,22 +497,59 @@ fun NotesScreen(
                 if (!past && events.size == before) NotesEvents.stop()
             } finally { growing[0] = false }
         }
-        if (monthView) {
-            AgendaMonthView(
-                entries, today, listPadding,
-                onMonth = { shownMonth = it },
-                startMonth = listMonth,
-                loadedFrom = monthLoadedFrom,
-                onNearStart = { if (calendarGranted) scope.launch { growMonths(past = true) } },
-                onNearEnd = { if (calendarGranted) scope.launch { growMonths(past = false) } },
-            ) { day, page ->
-                haptic(Haptic.LONG_PRESS)
-                showMonthDay(context, day, today, page, openRow) { d ->
-                    jumpTo = d
-                    com.platinum20.dashboard.settings.AppSettings.setAgendaMonth(false)
+        val grow = { past: Boolean -> if (calendarGranted) scope.launch { growMonths(past = past) } }
+        // «Apri» nella bolla di un giorno: la lista, su quel giorno.
+        val openInList: (LocalDate) -> Unit = { d ->
+            jumpTo = d
+            anchor = d
+            com.platinum20.dashboard.settings.AppSettings.setAgendaView(AgendaView.LIST)
+        }
+        // Cambiando vista con un'animazione: la nuova entra appena ingrandita e si posa (Antonio: «animala carina»).
+        if (view != AgendaView.LIST) androidx.compose.animation.AnimatedContent(
+            view,
+            transitionSpec = {
+                (androidx.compose.animation.fadeIn(Motion.settle()) + androidx.compose.animation.scaleIn(Motion.settle(), initialScale = 0.96f))
+                    .togetherWith(androidx.compose.animation.fadeOut(Motion.settle()))
+            },
+            label = "vista",
+        ) { shownView ->
+            when (shownView) {
+                AgendaView.MONTH -> AgendaMonthView(
+                    entries, today, listPadding,
+                    onMonth = { shownMonth = it; anchor = anchorOfMonth(it, LocalDate.now()) },
+                    startMonth = anchor?.let { YearMonth.from(it) } ?: listMonth,
+                    loadedFrom = monthLoadedFrom,
+                    onNearStart = { grow(true) },
+                    onNearEnd = { grow(false) },
+                ) { day, page ->
+                    haptic(Haptic.LONG_PRESS)
+                    showMonthDay(context, day, today, page, openRow, openInList)
                 }
+                AgendaView.WEEK -> AgendaWeekView(
+                    entries, today, listPadding,
+                    startDay = anchor,
+                    loadedFrom = monthLoadedFrom,
+                    onWeek = { anchor = anchorOfWeek(it, LocalDate.now()) },
+                    onNearStart = { grow(true) },
+                    onNearEnd = { grow(false) },
+                    openRow = openRow,
+                ) { day, page ->
+                    haptic(Haptic.LONG_PRESS)
+                    showDayBubble(context, day, today, page.dayRows(day), openRow, openInList)
+                }
+                AgendaView.YEAR -> AgendaYearView(
+                    entries, today, listPadding,
+                    startYear = anchor?.year,
+                    loadedFrom = monthLoadedFrom,
+                    onYear = { y -> anchor = if (y == LocalDate.now().year) LocalDate.now() else anchor?.takeIf { it.year == y } ?: LocalDate.of(y, 1, 1) },
+                ) { month ->
+                    anchor = anchorOfMonth(month, LocalDate.now())
+                    com.platinum20.dashboard.settings.AppSettings.setAgendaView(AgendaView.MONTH)
+                }
+                AgendaView.LIST -> Box(Modifier.fillMaxSize())
             }
-        } else Box(Modifier.fillMaxSize()) {
+        }
+        else Box(Modifier.fillMaxSize()) {
         // Arrivati dal mese («Apri» su un giorno): la lista parte da quel giorno, o dal primo dopo se è vuoto.
         LaunchedEffect(jumpTo, entries) {
             val day = jumpTo ?: return@LaunchedEffect
@@ -645,6 +691,7 @@ fun NotesScreen(
         val firstVisible by remember { derivedStateOf { listState.firstVisibleItemIndex } }
         LaunchedEffect(firstVisible, entries, timelineIndex) {
             listMonth = listMonthAt(entries.map { it.second.day }, firstVisible - timelineIndex)
+            listDay = entries.drop((firstVisible - timelineIndex).coerceAtLeast(0)).firstOrNull { it.second.day != null }?.second?.day
         }
         val above = remember(arrived, entryKeys, firstVisible, timelineIndex) {
             AgendaPills.newAbove(arrived.mapNotNull { k -> entryKeys.indexOf(k).takeIf { it >= 0 }?.plus(timelineIndex) }, firstVisible)
