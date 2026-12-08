@@ -77,6 +77,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Info
@@ -165,6 +166,8 @@ enum class SettingsPage(val title: String) {
     ACCOUNTS("Account"),
     /** Il nome resta DATA: è nei collegamenti già salvati. */
     DATA("Rete e backup"),
+    /** Come si scrive nelle note (idea Notion 11). */
+    NOTE("Note"),
     INFO("Informazioni"),
     /** Non sta nel menu: si apre dalla riga SponsorBlock di Media, i tipi di segmento sono tanti. */
     SPONSORBLOCK("SponsorBlock"),
@@ -309,6 +312,10 @@ fun SettingsScreen(
                         if (autoFillOn) "Pacchi e scadenze da soli" else "Compilazione automatica spenta",
                         onClick = onOpenAutoFill)
                     RowDivider()
+                    val symbolsOn = AppSettings.noteSymbols.collectAsState().value
+                    MenuRow(Icons.Outlined.EditNote, TileAccent.GREEN, "Note",
+                        if (symbolsOn) "Simboli mentre scrivi: accesi" else "Simboli mentre scrivi: spenti") { onOpenPage(SettingsPage.NOTE) }
+                    RowDivider()
                     val hiddenNews = AppSettings.hiddenNewsSources.collectAsState().value.size
                     MenuRow(
                         Icons.Outlined.RecordVoiceOver, TileAccent.PURPLE, "News",
@@ -425,6 +432,7 @@ fun SettingsPageScreen(
                     item { SettingsBlock("Rete") { WifiOnlySetting(); RowDivider(); AdBlockSettings() } }
                     item { SettingsBlock("Backup") { BackupSettings() } }
                 }
+                SettingsPage.NOTE -> item { SettingsBlock("Mentre scrivi") { NoteSymbolsSetting() } }
                 SettingsPage.SPONSORBLOCK -> item { SettingsBlock("Salta i pezzi") { SponsorBlockSettings() } }
                 SettingsPage.INFO -> {
                     item { AppHero(onClick = onOpenUpdates) }
@@ -1410,6 +1418,20 @@ private fun VideoFilterSettings() {
 }
 
 /** Finita la coda parte un video proposto: vale per tutto il player, sta in Riproduzione. */
+/** -> diventa →, 1/2 diventa ½ (idea Notion 11): il tasto indietro subito dopo lo rimette com'era. */
+@Composable
+private fun NoteSymbolsSetting() {
+    val on by AppSettings.noteSymbols.collectAsState()
+    SettingsItem(
+        icon = Icons.Outlined.EditNote,
+        accent = TileAccent.GREEN,
+        title = "Simboli da soli",
+        subtitle = "-> diventa →, 1/2 diventa ½",
+        onClick = { AppSettings.setNoteSymbols(!on) },
+        trailing = { CanvasSwitch(checked = on, onCheckedChange = hapticToggle { v: Boolean -> AppSettings.setNoteSymbols(v) }) },
+    )
+}
+
 @Composable
 private fun AutoplaySetting() {
     val autoplay by AppSettings.autoplayNext.collectAsState()

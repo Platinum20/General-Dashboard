@@ -611,8 +611,8 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                         NotesStore.deleteTask(task.id)
                         com.platinum20.dashboard.capture.CaptureFeedback.tell(swipeContext, "Eliminata", actionLabel = "Annulla") { NotesStore.restoreTask(task) }
                     } else if (note != null) {
-                        NotesStore.deleteNote(note.id)
-                        com.platinum20.dashboard.capture.CaptureFeedback.tell(swipeContext, "Nota eliminata", actionLabel = "Annulla") { NotesStore.restoreNote(note) }
+                        NotesStore.trashNote(note.id)
+                        com.platinum20.dashboard.capture.CaptureFeedback.tell(swipeContext, "Nota nel Cestino", actionLabel = "Annulla") { NotesStore.restoreNote(note) }
                     }
                 }) { row() }
             }
@@ -670,6 +670,14 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
                         }
                     }
                     rows.forEach { item -> item(key = item.key) { rowFor(item) } }
+                }
+            }
+            // Il Cestino (idea Notion 1): l'ultima riga, solo se dentro c'è qualcosa.
+            if (data.trash.isNotEmpty()) item(key = "trash") {
+                val nav = LocalInAppNav.current
+                Column {
+                    RowDivider(Modifier.padding(vertical = 6.dp))
+                    TrashLink(data.trash.size) { haptic(Haptic.TICK); nav?.openRoute?.invoke(com.platinum20.dashboard.Routes.NOTE_TRASH) }
                 }
             }
             // Spazio in fondo perché ADESSO possa stare in cima allo schermo anche con poco sotto (come l'Agenda).

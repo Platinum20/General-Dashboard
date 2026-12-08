@@ -28,6 +28,7 @@ object SearchSources {
         SettingEntry("Mostra i Non mi piace", "Stima di Return YouTube Dislike", "MEDIA", "dislike youtube"),
         SettingEntry("SponsorBlock", "Salta sponsor e intro nei video", "SPONSORBLOCK", "sponsor salta youtube"),
         SettingEntry("Scarica i salvati", "Musica e video salvati anche senza rete", "MEDIA", "download offline"),
+        SettingEntry("Simboli da soli", "-> diventa →, 1/2 diventa ½ nelle note", "NOTE", "frecce simboli note sostituzioni"),
         SettingEntry("Notifica del mattino", "Il riepilogo della giornata", "ALERTS", "mattina riepilogo"),
         SettingEntry("Sveglia con la radio", "Una radio al posto della sveglia", "ALERTS", "sveglia radio"),
         SettingEntry("Avvisami se sta per piovere", "Un avviso prima della pioggia", "ALERTS", "pioggia meteo"),

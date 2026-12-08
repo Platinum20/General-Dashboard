@@ -92,6 +92,7 @@ import com.platinum20.dashboard.notes.NoteAudio
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Draw
@@ -199,6 +200,22 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     val current = id?.let { now -> data.notes.firstOrNull { it.id == now } }
     val pinned = current?.pinned ?: false
     val photos = current?.photos.orEmpty()
+    // Bloccata (idea Notion 2): si legge, si spunta e si copia, ma la tastiera non si apre.
+    val locked = current?.locked == true
+    // I simboli da soli (idea Notion 11): -> diventa →; il tasto indietro subito dopo lo rimette com'era.
+    val symbolsOn by com.platinum20.dashboard.settings.AppSettings.noteSymbols.collectAsStateWithLifecycle()
+    var lastSymbol by remember { mutableStateOf<com.platinum20.dashboard.notes.NoteAutoSymbols.Done?>(null) }
+    fun withSymbols(old: TextFieldValue, v: TextFieldValue): TextFieldValue {
+        if (!symbolsOn || old.text == v.text) return v
+        val at = v.selection.end
+        val undone = lastSymbol?.let { com.platinum20.dashboard.notes.NoteAutoSymbols.undo(it, old.text, v.text, at) }
+        lastSymbol = null
+        if (undone != null) return TextFieldValue(undone.first, TextRange(undone.second))
+        if (!v.selection.collapsed) return v
+        val r = com.platinum20.dashboard.notes.NoteAutoSymbols.fix(old.text, v.text, at) ?: return v
+        lastSymbol = r.done
+        return TextFieldValue(r.text, TextRange(r.cursor))
+    }
     // Quando è stata scritta e toccata l'ultima volta, prima di aprirla adesso.
     val opened = remember { noteId?.let { NotesStore.note(it) } }
     var viewer by remember { mutableStateOf<Int?>(null) }
@@ -672,6 +689,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             inApp?.openRoute(Routes.noteEdit(made))
                         }
                     },
+                    current?.let { n -> BubbleChip("Info") { save(); NotesStore.note(n.id)?.let { showNoteInfo(it) } } },
+                    current?.takeIf { text.isNotBlank() }?.let { n -> BubbleChip("Rifalla") { save(); NotesStore.note(n.id)?.let { showNoteRemake(context, it) } } },
                     nid?.takeIf { text.isNotBlank() }?.let { n ->
                         BubbleChip("Widget") {
                             save()
@@ -703,6 +722,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         CaptureFeedback.tell(context, "Archiviata", Icons.Outlined.Archive, "Annulla") { NotesStore.toggleNoteArchive(n) }
                     } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti negli appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n) }
                 },
+                current?.let { n -> noteLockAction(context, n) },
                 nid?.let { emojiAction(it, current?.emoji) },
                 // Barra: Fissa · Condividi · Elimina.
                 nid?.let { n ->
@@ -726,7 +746,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     deleted = true
                     id?.let { n ->
                         NotesStore.note(n)?.let(DeletedNote::put)
-                        NotesStore.deleteNote(n)
+                        NotesStore.trashNote(n)
                     }
                     onBack()
                 },
@@ -746,6 +766,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                 else -> "Nuova nota"
             },
             if (pinned) "fissata" else null,
+            if (locked) "bloccata" else null,
+            current?.remake?.let { "si rifà " + it.label },
             // Di chi sono gli appunti, da dove viene la nota e quante versioni vecchie ha (versione 5: R3-23, 98, 79).
             com.platinum20.dashboard.notes.NoteOrigin.about((current ?: opened)?.about),
             com.platinum20.dashboard.notes.NoteOrigin.from(text),
@@ -847,11 +869,14 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             HoldRoundButton(Icons.Outlined.Stop, "Ferma", tint = MaterialTheme.colorScheme.primary, onClick = { record() })
                         } else if (dictation.listening) {
                             HoldRoundButton(Icons.Outlined.Stop, "Ferma", tint = MaterialTheme.colorScheme.primary, onClick = { dictate() })
+                        } else if (locked) {
+                            // Bloccata: al posto di Aggiungi il lucchetto, un tocco la sblocca.
+                            HoldRoundButton(Icons.Outlined.Lock, "Sblocca", onClick = { haptic(Haptic.TOGGLE_OFF); current?.let { NotesStore.setNoteLocked(it.id, false) } })
                         } else {
                             HoldRoundButton(Icons.Outlined.Add, "Aggiungi", onClick = { add() }, onLongClick = { add() })
                         }
                         Text(
-                            if (dictation.listening || recordingSince != null) "Ferma" else "Aggiungi",
+                            if (dictation.listening || recordingSince != null) "Ferma" else if (locked) "Bloccata · tocca per sbloccare" else "Aggiungi",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -917,7 +942,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     }
                     BasicTextField(
                         value = title,
-                        onValueChange = { v ->
+                        readOnly = locked,
+                        onValueChange = { typedValue ->
+                            val v = withSymbols(title, typedValue)
                             // Invio (o un testo incollato su più righe) nel titolo: il resto scende nel testo.
                             val cut = v.text.indexOf('\n')
                             if (cut < 0) {
@@ -951,6 +978,10 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                 }
                 // In una Raccolta (idee Notion): l'etichetta, lo stato e la data sotto il titolo.
                 CollectionProps(id, Modifier.padding(top = 8.dp))
+                // A che punto sei (idea Notion 19): con delle spunte, la linea sotto il titolo si riempie.
+                com.platinum20.dashboard.notes.Checklist.progress(text)?.let { (doneCount, total) ->
+                    NoteProgressLine(doneCount, total, Modifier.padding(start = 24.dp, end = 24.dp, top = 10.dp))
+                }
                 if (photos.isNotEmpty()) {
                     Spacer(Modifier.size(14.dp))
                     PhotoStrip(
@@ -967,11 +998,14 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                 // "Detta qui" nel menu del testo tolto (Antonio 2026-11-24): "Detta" del + scrive già dove sta il cursore.
                 RichNoteField(
                     value = body,
-                    onValueChange = { v ->
+                    onValueChange = { typedValue ->
+                        val v = withSymbols(body, typedValue)
                         val changed = v.text != body.text
                         body = v
                         if (changed) typed()
                     },
+                    readOnly = locked,
+                    tapParts = locked,
                     textStyle = bodyStyle,
                     placeholder = "Scrivi qui…",
                     focusRequester = bodyFocus,
@@ -986,7 +1020,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     lineMore = { t, at -> listOf(extras.remindChoice({ save(); id }, title.text, t, at, id)) },
                     onAdd = { add() },
                     onPhotoToTop = { path -> photoToTop(path) },
-                    lineHandle = true,
+                    lineHandle = !locked,
                     onAllDone = { allDone() },
                     find = finding,
                     findAt = findAt.coerceAtMost((found.size - 1).coerceAtLeast(0)),
@@ -1008,6 +1042,16 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         .padding(horizontal = 24.dp)
                         .testTag("noteBody"),
                 )
+                // Una nota nuova e vuota (idea Notion 5): sotto il cursore si può partire da un modello.
+                if (current == null && text.isEmpty() && photos.isEmpty()) {
+                    NoteTemplateStrip(data.notes, Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) { t ->
+                        haptic(Haptic.TICK)
+                        val (t0, b0) = com.platinum20.dashboard.notes.NoteTemplates.start(t)
+                        title = TextFieldValue(t0, TextRange(t0.length))
+                        body = TextFieldValue(b0)
+                        save(NoteText.join(t0, b0))
+                    }
+                }
                 // L'indice delle sotto-note (2026-12-08): in fondo, solo se ce ne sono; scrivendo no.
                 if (!imeOpen) SubNotesIndex(body.text, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
                 // Tocco sotto l'ultima riga (1.586): il cursore va in fondo e, se l'ultima riga è una voce, ne apre una nuova.
@@ -1017,7 +1061,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         .fillMaxWidth()
                         // Scrivendo (1.591) sotto c'è tanto spazio vuoto: la riga può salire in alto, mai sotto la tastiera.
                         .height(if (imeOpen && bodyFocused) (LocalConfiguration.current.screenHeightDp * 0.6f).dp else if (imeOpen) 120.dp else 320.dp)
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = !locked) {
                             val e = NoteLines.tapBelow(body.text)
                             val changed = e.text != body.text
                             body = TextFieldValue(e.text, TextRange(e.start))

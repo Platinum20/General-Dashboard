@@ -263,6 +263,14 @@ data class Note(
     val cover: String? = null,
     /** Gli appunti di una cosa ([AttachedNotes]: "ev:12", "habit:3"): la nota vive su quella pagina, non in Appunti. */
     val about: String? = null,
+    /** Nel Cestino da quando (idea Notion 1): solo per le note di [NotesData.trash]. */
+    val deletedAt: Long? = null,
+    /** Bloccata (idea Notion 2): si legge, si spunta, si copia, ma non si scrive finché non la sblocchi. */
+    val locked: Boolean = false,
+    /** Si rifà da sola (idea Notion 3): ogni giorno, settimana o mese una copia nuova con le spunte vuote. */
+    val remake: NoteRemake? = null,
+    /** La nota modello da cui è nata questa copia: la copia di prima va in archivio quando arriva la nuova. */
+    val madeFrom: Long? = null,
     /** Lo stato nella sua Raccolta ([Collections]): "Da fare", "Visto"… Null = il primo stato della raccolta. */
     val status: String? = null,
     /** La data nella sua Raccolta: la nota compare in Agenda quel giorno. */
@@ -283,6 +291,8 @@ data class NotesData(
     val notes: List<Note> = emptyList(),
     val habits: List<Habit> = emptyList(),
     val parcels: List<Parcel> = emptyList(),
+    /** Le note eliminate (idea Notion 1): restano 30 giorni e si rimettono ([NoteLife]). */
+    val trash: List<Note> = emptyList(),
     /** Le Raccolte (pagine delle #etichette viste come bacheca, galleria, tabella), una per etichetta toccata. */
     val collections: List<CollectionSetup> = emptyList(),
 ) {
@@ -334,6 +344,7 @@ object NotesStore {
         _data.value = loaded
         _readProblem.value = copy?.name
         rollDates()
+        daily()
         // Dalla 1.447 l'app non tiene più spese (Antonio): se il file ne ha ancora, si riscrive subito senza.
         if (copy == null && runCatching { file.readText().let { "\"expenses\"" in it || "\"fixedExpenses\"" in it || "\"budgetCents\"" in it } }.getOrDefault(false)) {
             runCatching { file.writeText(serialize(_data.value)) }
@@ -794,11 +805,43 @@ object NotesStore {
         d.copy(notes = d.notes.map { if (it.id == id) it.copy(archivedAt = if (it.archivedAt == null) now else null) else it })
     }
 
+    /** Via per sempre: per le note che Canvas toglie da sola (vuote, salvati, video visti). Chi elimina a mano usa [trashNote]. */
     fun deleteNote(id: Long) = update { d -> d.copy(notes = d.notes.filter { it.id != id }) }
 
-    /** Rimette una nota eliminata per sbaglio: serve ad "Annulla". */
+    /** Elimina a mano (idea Notion 1): la nota va nel Cestino e ci resta 30 giorni. */
+    fun trashNote(id: Long, now: Long = System.currentTimeMillis()) = update { d -> NoteLife.toTrash(d, id, now) }
+
+    /** Dal Cestino torna fra le note. */
+    fun untrashNote(id: Long) = update { d -> NoteLife.fromTrash(d, id) }
+
+    /** Dal Cestino, via per sempre. */
+    fun purgeNote(id: Long) = update { d -> d.copy(trash = d.trash.filter { it.id != id }) }
+
+    fun emptyTrash() = update { d -> d.copy(trash = emptyList()) }
+
+    /** Rimette una nota eliminata per sbaglio: serve ad "Annulla" (anche se era già nel Cestino). */
     fun restoreNote(note: Note) = update { d ->
-        if (d.notes.any { it.id == note.id }) d else d.copy(notes = listOf(note) + d.notes)
+        val back = d.copy(trash = d.trash.filter { it.id != note.id })
+        if (back.notes.any { it.id == note.id }) back else back.copy(notes = listOf(note.copy(deletedAt = null)) + back.notes)
+    }
+
+    /** Blocca o sblocca una nota (idea Notion 2). */
+    fun setNoteLocked(id: Long, locked: Boolean) = update { d ->
+        d.copy(notes = d.notes.map { if (it.id == id) it.copy(locked = locked) else it })
+    }
+
+    /**
+     * "Rifalla da sola" (idea Notion 3): null la spegne. Se oggi è già un giorno della regola, la prima copia arriva
+     * subito; altrimenti al primo giorno buono.
+     */
+    fun setNoteRemake(id: Long, remake: NoteRemake?, today: LocalDate = LocalDate.now()) {
+        update { d -> d.copy(notes = d.notes.map { if (it.id == id) it.copy(remake = remake?.copy(last = null)) else it }) }
+        daily(today)
+    }
+
+    /** Una volta al giorno (all'avvio, ogni ora dal lavoro di sfondo): il Cestino si svuota, le note modello si rifanno. */
+    fun daily(today: LocalDate = LocalDate.now(), now: Long = System.currentTimeMillis()) = update { d ->
+        NoteLife.remakeDue(NoteLife.purge(d, now), today, now, ::newId)
     }
 
     fun note(id: Long): Note? = _data.value.notes.firstOrNull { it.id == id }
@@ -924,7 +967,23 @@ object NotesStore {
                     .apply { it.cover?.let { c -> put("cover", c) } }
                     .apply { it.about?.let { a -> put("about", a) } }
                     .apply { it.status?.let { st -> put("status", st) } }
-                    .apply { it.due?.let { d -> put("due", d.toString()) } })
+                    .apply { it.due?.let { d -> put("due", d.toString()) } }
+                    .apply { noteLife(it, this) })
+            }
+        })
+        // Il Cestino (idea Notion 1): le note eliminate, con quando.
+        .put("trash", JSONArray().apply {
+            d.trash.forEach {
+                put(JSONObject().put("id", it.id).put("text", it.text).put("updatedAt", it.updatedAt).put("createdAt", it.createdAt)
+                    .apply { if (it.photos.isNotEmpty()) put("photos", JSONArray(it.photos)) }
+                    .apply { it.emoji?.let { e -> put("emoji", e) } }
+                    .apply { it.cover?.let { c -> put("cover", c) } }
+                    .apply { it.about?.let { a -> put("about", a) } }
+                    .apply { it.archivedAt?.let { at -> put("archivedAt", at) } }
+                    .apply { it.status?.let { st -> put("status", st) } }
+                    .apply { it.due?.let { d -> put("due", d.toString()) } }
+                    .put("deletedAt", it.deletedAt ?: 0L)
+                    .apply { noteLife(it, this) })
             }
         })
         .put("collections", JSONArray().apply {
@@ -962,6 +1021,19 @@ object NotesStore {
         })
         .toString()
 
+    /** Blocco, regola e modello di una nota (idee Notion 2 e 3): scritti solo se ci sono. */
+    private fun noteLife(n: Note, o: JSONObject) {
+        if (n.locked) o.put("locked", true)
+        n.remake?.let { o.put("remake", it.encode()) }
+        n.madeFrom?.let { o.put("madeFrom", it) }
+    }
+
+    private fun Note.withLife(o: JSONObject): Note = copy(
+        locked = o.optBoolean("locked"),
+        remake = NoteRemake.decode(o.optString("remake")),
+        madeFrom = o.optLong("madeFrom", 0L).takeIf { it != 0L },
+    )
+
     internal fun parse(raw: String): NotesData {
         val json = JSONObject(raw)
         val tasks = json.optJSONArray("tasks") ?: JSONArray()
@@ -969,6 +1041,7 @@ object NotesStore {
         val countdowns = json.optJSONArray("countdowns") ?: JSONArray()
         val habits = json.optJSONArray("habits") ?: JSONArray()
         val parcels = json.optJSONArray("parcels") ?: JSONArray()
+        val trash = json.optJSONArray("trash") ?: JSONArray()
         fun JSONObject.date(key: String): LocalDate? =
             if (has(key)) runCatching { LocalDate.parse(optString(key)) }.getOrNull() else null
         val parsedTasks = (0 until tasks.length()).map { i ->
@@ -1008,7 +1081,18 @@ object NotesStore {
                         o.optLong("archivedAt", 0L).takeIf { it > 0L }, o.optString("emoji").takeIf { it.isNotBlank() },
                         o.optString("cover").takeIf { it.isNotBlank() }, o.optString("about").takeIf { it.isNotBlank() },
                         status = o.optString("status").takeIf { it.isNotBlank() }, due = o.date("due"))
+                        .withLife(o)
                 }
+            },
+            trash = (0 until trash.length()).map { i ->
+                val o = trash.getJSONObject(i)
+                val updated = o.optLong("updatedAt")
+                Note(o.getLong("id"), o.optString("text"), updated, createdAt = o.optLong("createdAt", updated), photos = notePhotos(o),
+                    archivedAt = o.optLong("archivedAt", 0L).takeIf { it > 0L }, emoji = o.optString("emoji").takeIf { it.isNotBlank() },
+                    cover = o.optString("cover").takeIf { it.isNotBlank() }, about = o.optString("about").takeIf { it.isNotBlank() },
+                    status = o.optString("status").takeIf { it.isNotBlank() }, due = o.date("due"),
+                    deletedAt = o.optLong("deletedAt", updated))
+                    .withLife(o)
             },
             habits = (0 until habits.length()).map { i ->
                 val o = habits.getJSONObject(i)
