@@ -71,6 +71,13 @@ internal fun NoteTableBlock(
     onAddRow: () -> Unit,
     onAddColumn: () -> Unit,
     onLongPress: (Int, Int) -> Unit,
+    /** Idee Notion, gruppo B: il tipo di ogni colonna, la riga che conta (l'ultima) e i tocchi sulle caselle con un tipo. */
+    types: List<com.platinum20.dashboard.notes.NoteTable.ColType> = emptyList(),
+    footer: List<String>? = null,
+    onToggle: (Int, Int) -> Unit = { _, _ -> },
+    onStars: (Int, Int, Int) -> Unit = { _, _, _ -> },
+    onDate: (Int, Int) -> Unit = { _, _ -> },
+    onFooter: (Int) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val tableH = heights.fold(0.dp) { a, b -> a + b }
@@ -93,11 +100,19 @@ internal fun NoteTableBlock(
                             // Sotto l'intestazione un filo più marcato (idea 39): la prima riga si legge come i nomi delle colonne.
                             .drawBehind { if (r > 0) drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), (if (r == 1) 2.dp else 1.dp).toPx()) },
                     ) {
+                        val isFoot = footer != null && r == grid.lastIndex
                         row.forEachIndexed { c, cell ->
-                            TableCell(
-                                text = cell, r = r, c = c, readOnly = readOnly, want = want, line = line,
-                                onWanted = onWanted, onFocus = onFocus, onCell = onCell, onNext = onNext, onLongPress = onLongPress,
-                            )
+                            val type = types.getOrElse(c) { com.platinum20.dashboard.notes.NoteTable.ColType.TEXT }
+                            when {
+                                isFoot -> FooterCell(footer!!.getOrElse(c) { "" }, c > 0, line, readOnly) { onFooter(c) }
+                                r > 0 && type != com.platinum20.dashboard.notes.NoteTable.ColType.TEXT -> TypedCell(
+                                    cell, type, r, c, readOnly, want, line, onWanted, onToggle, onStars, onDate, onLongPress,
+                                )
+                                else -> TableCell(
+                                    text = cell, r = r, c = c, readOnly = readOnly, want = want, line = line,
+                                    onWanted = onWanted, onFocus = onFocus, onCell = onCell, onNext = onNext, onLongPress = onLongPress,
+                                )
+                            }
                         }
                     }
                 }
@@ -223,3 +238,108 @@ private fun PlusStrip(modifier: Modifier, label: String, onClick: () -> Unit) {
         Icon(Icons.Outlined.Add, contentDescription = label, tint = colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
     }
 }
+
+/** La riga che conta (idea 5): «5 righe», «media 8»; un tocco sceglie cosa contare in quella colonna. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun RowScope.FooterCell(label: String, divider: Boolean, line: androidx.compose.ui.graphics.Color, readOnly: Boolean, onTap: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .drawBehind { if (divider) drawLine(line, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
+            .clickable(enabled = !readOnly, onClick = onTap)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        androidx.compose.material3.Text(
+            label.ifEmpty { if (readOnly) "" else "+" },
+            style = MaterialTheme.typography.labelMedium,
+            color = if (label.isEmpty()) colors.onSurfaceVariant.copy(alpha = 0.5f) else colors.onSurfaceVariant,
+            maxLines = 2,
+        )
+    }
+}
+
+/**
+ * Una casella di una colonna con un tipo (idea 13): la spunta si tocca, le stelle si toccano (la stessa toglie), la data
+ * apre il giorno e va in Agenda. Tieni premuto = le scelte della riga, come le altre caselle.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun RowScope.TypedCell(
+    text: String,
+    type: com.platinum20.dashboard.notes.NoteTable.ColType,
+    r: Int,
+    c: Int,
+    readOnly: Boolean,
+    want: Pair<Int, Int>?,
+    line: androidx.compose.ui.graphics.Color,
+    onWanted: () -> Unit,
+    onToggle: (Int, Int) -> Unit,
+    onStars: (Int, Int, Int) -> Unit,
+    onDate: (Int, Int) -> Unit,
+    onLongPress: (Int, Int) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    // Invio dalla casella prima arriva qui: niente da scrivere, si passa oltre.
+    LaunchedEffect(want) { if (want == (r to c)) onWanted() }
+    Box(
+        Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .drawBehind { if (c > 0) drawLine(line, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = !readOnly,
+                onClick = {
+                    when (type) {
+                        com.platinum20.dashboard.notes.NoteTable.ColType.CHECK -> onToggle(r, c)
+                        com.platinum20.dashboard.notes.NoteTable.ColType.DATE -> onDate(r, c)
+                        else -> {}
+                    }
+                },
+                onLongClick = { onLongPress(r, c) },
+            )
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        when (type) {
+            com.platinum20.dashboard.notes.NoteTable.ColType.CHECK -> CanvasCheck(com.platinum20.dashboard.notes.NoteTable.isDone(text), size = 18.dp, description = "Spunta", onToggle = if (readOnly) null else ({ onToggle(r, c) }))
+            com.platinum20.dashboard.notes.NoteTable.ColType.STARS -> Row {
+                val n = com.platinum20.dashboard.notes.NoteTable.stars(text)
+                (1..5).forEach { i ->
+                    androidx.compose.material3.Text(
+                        "★",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (i <= n) colors.primary else colors.outlineVariant,
+                        modifier = Modifier
+                            .clickable(enabled = !readOnly, interactionSource = remember { MutableInteractionSource() }, indication = null) { onStars(r, c, if (i == n) 0 else i) }
+                            .padding(horizontal = 1.dp),
+                    )
+                }
+            }
+            com.platinum20.dashboard.notes.NoteTable.ColType.DATE -> {
+                val day = com.platinum20.dashboard.notes.NoteTable.cellDate(text)
+                val plain = com.platinum20.dashboard.notes.NoteFormat.plain(text).trim()
+                androidx.compose.material3.Text(
+                    when {
+                        day != null -> tableDayLabel(day)
+                        plain.isNotEmpty() -> plain
+                        else -> if (readOnly) "" else "Scegli"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (day != null) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.6f),
+                    maxLines = 2,
+                )
+            }
+            com.platinum20.dashboard.notes.NoteTable.ColType.TEXT -> {}
+        }
+    }
+}
+
+/** "15 gen", con l'anno se non è quest'anno. */
+internal fun tableDayLabel(day: java.time.LocalDate, today: java.time.LocalDate = java.time.LocalDate.now()): String =
+    day.format(java.time.format.DateTimeFormatter.ofPattern(if (day.year == today.year) "d MMM" else "d MMM yyyy", java.util.Locale.ITALIAN))

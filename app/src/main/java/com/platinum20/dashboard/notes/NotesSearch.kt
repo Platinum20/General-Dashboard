@@ -60,14 +60,17 @@ object NotesSearch {
     /** Le righe di una nota da guardare: senza segni dei formati, senza i blocchi (foto, audio, righe divisorie). */
     private fun noteLines(n: Note): List<String> = n.text.lines().drop(1).mapNotNull { line ->
         when (NoteLines.kindOf(line).first) {
-            NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.DIVIDER, NoteLines.Kind.RACCOLTA -> null
+            NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.DIVIDER, NoteLines.Kind.RACCOLTA, NoteLines.Kind.BUTTON -> null
+            NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY -> NoteBlocks.readable(line)
             NoteLines.Kind.TABLE -> line.split('|').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" · ")
             else -> NoteLines.plainLine(line)
         }?.takeIf { it.isNotBlank() }
     }
 
     /** Le foto della nota: quelle in cima e quelle messe nel testo. */
-    fun photosOf(n: Note): List<String> = (n.photos + n.text.lines().mapNotNull(NoteLines::imagePath)).distinct()
+    fun photosOf(n: Note): List<String> = (n.photos + n.text.lines().mapNotNull(NoteLines::imagePath) +
+        // I file con del testo da leggere (idea 9): PDF, file di testo, immagini.
+        NoteBlocks.filePaths(n.text).filter { NoteBlocks.isPdf(it) || NoteBlocks.isText(it) || NoteBlocks.isImage(it) }).distinct()
 
     private fun noteHit(n: Note, query: String, photoText: Map<String, String>): SearchHit? {
         val title = n.title.ifEmpty { "Nota" }

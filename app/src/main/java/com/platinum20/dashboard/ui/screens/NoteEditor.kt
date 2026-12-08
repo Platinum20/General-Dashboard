@@ -155,6 +155,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.platinum20.dashboard.capture.CaptureFeedback
+import androidx.compose.material.icons.outlined.AttachFile
 import com.platinum20.dashboard.capture.Dictation
 import com.platinum20.dashboard.capture.PhotoAttach
 import com.platinum20.dashboard.notes.Checklist
@@ -317,6 +318,21 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
         }
     }
     fun pickInline() = inlinePick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+
+    // Un file dentro la nota (idea 9): PDF o altro, copiato fra i file di Canvas, dove c'è il cursore.
+    val filePick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            val line = com.platinum20.dashboard.notes.NoteFiles.keep(context, uri) ?: run {
+                CaptureFeedback.tell(context, "Il file non si legge")
+                return@launch
+            }
+            val e = NoteLines.insertBlock(body.text, body.selection.end.coerceIn(0, body.text.length), line)
+            body = TextFieldValue(e.text, TextRange(e.start))
+            save()
+            haptic(Haptic.CONFIRM)
+        }
+    }
+    fun pickFile() = filePick.launch(arrayOf("*/*"))
 
     // ---- La copertina (1.590): una foto in cima alla nota ----
     val coverPick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -567,6 +583,11 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", onBack: () -> Unit) {
                 choice(
                     "Blocchi",
                     *listOfNotNull(entry("tabella", "Tabella"), entry("colonne", "Colonne"), entry("bacheca", "Bacheca"), BubbleChip("Disegno", icon = Icons.Outlined.Draw) { draw() }).toTypedArray(),
+                ),
+                // Idee Notion, gruppo B (2026-12-08): pulsante, codice, file (PDF e altri), Agenda del giorno.
+                choice(
+                    "Altri blocchi",
+                    *listOfNotNull(entry("pulsante", "Pulsante"), entry("codice", "Codice"), BubbleChip("File", icon = Icons.Outlined.AttachFile) { pickFile() }, entry("agenda", "Agenda")).toTypedArray(),
                 ),
                 choice("Collega", *listOfNotNull(entry("sottonota", "Sotto-nota"), entry("collega", "Un'altra nota")).toTypedArray()),
                 // Una Raccolta dentro la nota (idee Notion, 2026-12-08): le etichette più usate, tocco = il blocco con le sue note.

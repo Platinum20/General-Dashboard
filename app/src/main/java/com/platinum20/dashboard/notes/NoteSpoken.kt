@@ -12,7 +12,7 @@ object NoteSpoken {
     fun lines(body: String): List<String> = NoteLines.parse(body).mapNotNull { line ->
         when (line.kind) {
             NoteLines.Kind.DIVIDER, NoteLines.Kind.AUDIO, NoteLines.Kind.IMAGE, NoteLines.Kind.BOARD, NoteLines.Kind.RACCOLTA,
-            NoteLines.Kind.BOOKMARK, NoteLines.Kind.PAGE -> null
+            NoteLines.Kind.BOOKMARK, NoteLines.Kind.PAGE, NoteLines.Kind.BUTTON, NoteLines.Kind.CODE, NoteLines.Kind.FILE, NoteLines.Kind.DAY -> null
             NoteLines.Kind.TABLE -> {
                 val raw = body.substring(line.start, line.end)
                 NoteTable.cells(raw).filter { c -> c.isNotBlank() && !c.all { it == '-' || it == ':' } }

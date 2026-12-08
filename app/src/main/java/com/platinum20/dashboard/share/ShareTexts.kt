@@ -131,7 +131,10 @@ object ShareTexts {
         // I segnalibri: «Titolo (sito)» al loro posto, gli indirizzi una volta sola in fondo (giro 2, 16). Si leggono
         // dal testo vero, prima di togliere i segni: senza segni il link non c'è più.
         val links = mutableListOf<String>()
-        val raw = text.lines().joinToString("\n") { line ->
+        val raw = text.lines().filterNot(com.platinum20.dashboard.notes.NoteBlocks::isButton).joinToString("\n") { line ->
+            // Codice, file e Agenda del giorno (idee Notion, gruppo B): fuori da Canvas il loro testo.
+            if (com.platinum20.dashboard.notes.NoteBlocks.isCode(line)) return@joinToString com.platinum20.dashboard.notes.NoteBlocks.code(line)
+            com.platinum20.dashboard.notes.NoteBlocks.readable(line)?.let { return@joinToString it }
             val m = bookmarkLine.find(line) ?: return@joinToString line
             val url = m.groupValues[3]
             if (url !in links) links += url
@@ -146,7 +149,7 @@ object ShareTexts {
             when (l.kind) {
                 NoteLines.Kind.CHECK -> indent + (if (l.done) "☑ " else "☐ ") + content
                 NoteLines.Kind.HEADING -> content
-                NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.BOARD, NoteLines.Kind.RACCOLTA -> null
+                NoteLines.Kind.IMAGE, NoteLines.Kind.AUDIO, NoteLines.Kind.BOARD, NoteLines.Kind.RACCOLTA, NoteLines.Kind.BUTTON -> null
                 NoteLines.Kind.DIVIDER -> "———"
                 NoteLines.Kind.CALLOUT -> com.platinum20.dashboard.notes.NoteSymbols.callout(NoteLines.calloutEmoji(plain.substring(l.start, l.end))) + " " + content
                 NoteLines.Kind.PAGE -> plain.substring(l.start, l.end).let { linkText.find(it)?.groupValues?.get(1) ?: it }
