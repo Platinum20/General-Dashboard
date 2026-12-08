@@ -10,8 +10,10 @@ internal enum class AgendaOnly(val many: String, val short: String) {
     VIAGGI("i viaggi", "viaggi"),
     EVENTI("gli eventi", "eventi"),
     PACCHI("i pacchi", "pacchi"),
-    DA_FARE("le cose da fare", "da fare"),
-    NOTE("le note", "note"),
+    // Le cose con la data che non si spuntano (scadenze, rinnovi) sono promemoria, non «da fare» (Antonio, 2026-12-08):
+    // i Da fare si spuntano e stanno in Appunti. Le note non sono un tipo dell'Agenda: una nota di una Raccolta con la
+    // sua data sta qui come promemoria.
+    PROMEMORIA("i promemoria", "promemoria"),
 }
 
 /** Il tipo di una riga dell'Agenda; null per la riga OGGI e per il rinnovo SIM, che non si filtrano. */
@@ -21,8 +23,8 @@ internal fun agendaOnlyOf(r: DueRow): AgendaOnly? = when {
     r.event?.trip != null -> AgendaOnly.VIAGGI
     r.event != null -> AgendaOnly.EVENTI
     r.parcel != null -> AgendaOnly.PACCHI
-    r.task != null -> AgendaOnly.DA_FARE
-    r.note != null -> AgendaOnly.NOTE
+    r.task != null -> AgendaOnly.PROMEMORIA
+    r.note != null -> AgendaOnly.PROMEMORIA
     else -> null
 }
 

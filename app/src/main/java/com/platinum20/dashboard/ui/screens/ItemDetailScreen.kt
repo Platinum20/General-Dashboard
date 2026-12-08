@@ -169,8 +169,8 @@ private fun ItemKind.dot(): Color = when (this) {
 
 /** La riga piccola in alto nella scheda: che cosa è. */
 private fun ItemKind.metaLabel(task: TaskItem? = null): String = when (this) {
-    // Una data che non si spunta è un evento (promemoria ed eventi sono una cosa sola, 1.739): mai «Da fare».
-    ItemKind.TASK -> if (task != null && !task.tickable) "Evento" else "Da fare"
+    // Una data che non si spunta è un promemoria (Antonio, 2026-12-08): mai «Da fare», che si spunta.
+    ItemKind.TASK -> if (task != null && !task.tickable) "Promemoria" else "Da fare"
     ItemKind.PARCEL -> "Pacco"
     ItemKind.HABIT -> "Abitudine"
 }

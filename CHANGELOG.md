@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.767.0
+**Agenda: promemoria, non da fare**
+- Le date che non si spuntano (scadenze di patente, carta d'identità, rinnovi) si chiamano «Promemoria» ovunque: nel filtro, nel fumetto della riga, nella loro pagina e nella ricerca
+- Il fumetto Mostra dell'Agenda non ha più «Note»: le note stanno in Appunti. Una nota di una Raccolta con la data sta fra i promemoria
+- La Guida di Canvas dice i nuovi nomi
+
 ## 1.766.0
 **Revisione, giro 5: tutto parla uguale**
 - Il player senza niente che suona mostra le stesse card Riprendi della Home (copertina giusta, «mancano 32 min», tieni premuto per Ricomincia da capo e Togli) e non rimanda più a Media
