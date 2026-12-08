@@ -1,0 +1,67 @@
+
+com.platinum20.dashboard.AgendaVisteCheck:.
+
+Time: 97.965
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.AgendaVisteCheck:.
+
+Time: 76.019
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-08 01:29:45.687  3971  4409 I AgendaCheck: shot viste-0-lista
+12-08 01:29:45.691  3971  4409 I AgendaCheck: tap Mese
+12-08 01:29:58.349  3971  4409 I AgendaCheck: shot viste-1-Mese
+12-08 01:29:58.349  3971  4409 I AgendaCheck: tap Settimana
+12-08 01:30:06.442  3971  4409 I AgendaCheck: shot viste-2-Settimana
+12-08 01:30:06.442  3971  4409 I AgendaCheck: tap Anno
+12-08 01:30:17.843  3971  4409 I AgendaCheck: shot viste-3-Anno
+12-08 01:30:17.844  3971  4409 I AgendaCheck: tap Lista
+12-08 01:30:24.637  3971  4409 I AgendaCheck: shot viste-4-Lista
+12-08 01:30:24.637  3971  4409 I AgendaCheck: tap Anno
+12-08 01:30:36.372  3971  4409 I AgendaCheck: shot viste-5-Anno
+12-08 01:30:36.378  3971  4409 I AgendaCheck: tap Mese
+12-08 01:30:45.030  3971  4409 I AgendaCheck: shot viste-6-Mese
+12-08 01:30:45.030  3971  4409 I AgendaCheck: tap Settimana
+12-08 01:30:50.770  3971  4409 I AgendaCheck: shot viste-7-Settimana
+12-08 01:30:50.770  3971  4409 I AgendaCheck: tap Lista
+12-08 01:30:54.867  3971  4409 I AgendaCheck: shot viste-8-Lista
+12-08 01:30:54.870  3971  4409 I AgendaCheck: tap Settimana
+12-08 01:30:59.056  3971  4409 I AgendaCheck: shot viste-9-Settimana
+12-08 01:30:59.056  3971  4409 I AgendaCheck: tap Mese
+12-08 01:31:04.456  3971  4409 I AgendaCheck: shot viste-10-Mese
+12-08 01:31:04.456  3971  4409 I AgendaCheck: tap Lista
+12-08 01:31:08.862  3971  4409 I AgendaCheck: shot viste-11-Lista
+12-08 01:31:08.862  3971  4409 I AgendaCheck: viste done, app alive
+12-08 01:31:29.490  6240  6322 I AgendaCheck: shot viste-0-lista
+12-08 01:31:29.490  6240  6322 I AgendaCheck: tap Mese
+12-08 01:31:40.552  6240  6322 I AgendaCheck: shot viste-1-Mese
+12-08 01:31:40.552  6240  6322 I AgendaCheck: tap Settimana
+12-08 01:31:46.110  6240  6322 I AgendaCheck: shot viste-2-Settimana
+12-08 01:31:46.110  6240  6322 I AgendaCheck: tap Anno
+12-08 01:31:56.213  6240  6322 I AgendaCheck: shot viste-3-Anno
+12-08 01:31:56.213  6240  6322 I AgendaCheck: tap Lista
+12-08 01:32:00.543  6240  6322 I AgendaCheck: shot viste-4-Lista
+12-08 01:32:00.543  6240  6322 I AgendaCheck: tap Anno
+12-08 01:32:07.824  6240  6322 I AgendaCheck: shot viste-5-Anno
+12-08 01:32:07.824  6240  6322 I AgendaCheck: tap Mese
+12-08 01:32:12.871  6240  6322 I AgendaCheck: shot viste-6-Mese
+12-08 01:32:12.871  6240  6322 I AgendaCheck: tap Settimana
+12-08 01:32:17.191  6240  6322 I AgendaCheck: shot viste-7-Settimana
+12-08 01:32:17.191  6240  6322 I AgendaCheck: tap Lista
+12-08 01:32:21.259  6240  6322 I AgendaCheck: shot viste-8-Lista
+12-08 01:32:21.259  6240  6322 I AgendaCheck: tap Settimana
+12-08 01:32:25.128  6240  6322 I AgendaCheck: shot viste-9-Settimana
+12-08 01:32:25.128  6240  6322 I AgendaCheck: tap Mese
+12-08 01:32:29.422  6240  6322 I AgendaCheck: shot viste-10-Mese
+12-08 01:32:29.422  6240  6322 I AgendaCheck: tap Lista
+12-08 01:32:33.058  6240  6322 I AgendaCheck: shot viste-11-Lista
+12-08 01:32:33.058  6240  6322 I AgendaCheck: viste done, app alive
