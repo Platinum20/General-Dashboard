@@ -41,7 +41,7 @@ import com.platinum20.dashboard.notes.NotesStore
  * Il Cestino delle note (idea Notion 1, Antonio 2026-12-08): le note eliminate restano 30 giorni, poi spariscono da
  * sole. Tocco o tieni premuto una riga = Rimetti o Elimina per sempre; a destra «Rimetti» con un tocco.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun NoteTrashScreen(onBack: () -> Unit) {
     val context = LocalContext.current
