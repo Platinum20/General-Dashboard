@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.763.0
+**Un titolo sotto i banner di Video**
+- Nella Home di Video, sotto Mi piace, Salvati e Cronologia, c'è il titolo «Consigliati» con la sua riga, come nella Home di Musica
+
 ## 1.762.0
 **La card Riprendi più chiara**
 - In alto «Riprendi ›» come nelle altre card (apre Media) e a destra quando l'hai lasciato: «ieri, 23:10»

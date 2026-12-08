@@ -275,7 +275,13 @@ fun MediaNewsScreen(onBack: () -> Unit, onPlayVideo: (String) -> Unit) {
         val count = tips.size
         Column(Modifier.fillMaxSize().padding(inner)) {
             // In cima Mi piace, Salvati e Cronologia (Antonio 2 dic), anche mentre i consigliati arrivano.
-            FeedList(Loadable(data = tips, loading = home.loading && count == 0, error = home.error.takeIf { count == 0 }), empty = "Qui compaiono i video consigliati", spacing = 0.dp, edge = 0.dp, header = { HomeBanners(video = true, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }) {
+            FeedList(Loadable(data = tips, loading = home.loading && count == 0, error = home.error.takeIf { count == 0 }), empty = "Qui compaiono i video consigliati", spacing = 0.dp, edge = 0.dp, header = {
+                // Sotto i banner il titolo della fila, come nella Home di Musica (Antonio 8 dic).
+                Column {
+                    HomeBanners(video = true, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    if (count > 0) DiscoverTitle("Consigliati", "Scelti per te da YouTube", Modifier.padding(top = 16.dp, bottom = 4.dp))
+                }
+            }) {
                 // Tutti i video in grande, uguali al primo (1.630, Antonio): niente più righe piccole in mezzo.
                 if (tips.isNotEmpty()) mediaGroup(
                     key = "tips",
@@ -409,11 +415,17 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
 @Composable
 private fun DiscoverRow(title: String, why: String, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.padding(horizontal = 16.dp)) {
-            SectionHeader(title)
-            Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
-        }
+        DiscoverTitle(title, why)
         LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), content = content)
+    }
+}
+
+/** Il titolo di una fila delle Home di Musica e Video: nome, sotto su una riga perché è lì. */
+@Composable
+private fun DiscoverTitle(title: String, why: String, modifier: Modifier = Modifier) {
+    Column(modifier.padding(horizontal = 16.dp)) {
+        SectionHeader(title)
+        Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
     }
 }
 
