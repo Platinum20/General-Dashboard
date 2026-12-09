@@ -203,6 +203,9 @@ import androidx.compose.material.icons.outlined.Description
  * lunghe e il campo "Note" di eventi, promemoria e date.
  */
 object RichBar {
+    /** Solo per le prove su emulatore: ogni misura di un blocco (chiave, altezza di prima e nuova). */
+    @Volatile var fitLog: ((String) -> Unit)? = null
+
     /** Il campo che sta scrivendo adesso: la barra lavora su di lui. */
     class Target(
         val owner: Any,
@@ -474,7 +477,11 @@ internal fun RichNoteField(
         val own = linePx * cur / (cur + extra)
         if (kotlin.math.abs(needPx - own) < 3f) return
         val next = (needPx * (cur + extra) / linePx).coerceIn(8f, 4000f)
-        if (kotlin.math.abs(next - cur) > 0.3f) blockSp = blockSp.filterKeys { it.substringBefore(NoteLines.KEY_SEP) in value.text } + (key to next)
+        RichBar.fitLog?.invoke("$key cur=$cur next=$next need=$needPx line=$linePx")
+        if (kotlin.math.abs(next - cur) <= 0.3f) return
+        // Una riga che si rimisura di continuo (2026-12-09, la pagina che va su e giù): dopo qualche giro si ferma.
+        if (!fitOn.allowed(key, android.os.SystemClock.uptimeMillis())) return
+        blockSp = blockSp.filterKeys { it.substringBefore(NoteLines.KEY_SEP) in value.text } + (key to next)
     }
     var boardDialog by remember { mutableStateOf<Triple<Int, Int, String>?>(null) }
     // La data di una casella di tabella (idea 13): il giorno da scegliere e chi lo scrive nella tabella giusta.
@@ -2674,9 +2681,10 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
         fun chip(id: String, label: String) = entries.firstOrNull { it.id == id }?.let { e -> BubbleChip(label, icon = e.icon) { e.run(target.value()) } }
         ActionBubble.show(
             BubbleHead("Aggiungi", "nel testo"),
-            choice("Blocchi", *listOfNotNull(chip("tabella", "Tabella"), chip("colonne", "Colonne"), chip("bacheca", "Bacheca")).toTypedArray()),
-            choice("Altri blocchi", *listOfNotNull(chip("pulsante", "Pulsante"), chip("codice", "Codice"), chip("agenda", "Agenda")).toTypedArray()),
-            choice("Dall'app", *listOfNotNull(chip("pacco", "Pacco"), chip("abitudine", "Abitudine"), chip("manca", "Quanto manca")).toTypedArray()),
+            // Stesso ordine del + della nota (2026-12-09).
+            choice("Blocchi", *listOfNotNull(chip("tabella", "Tabella"), chip("colonne", "Colonne"), chip("bacheca", "Bacheca"), chip("codice", "Codice")).toTypedArray()),
+            choice("Altri pezzi", *listOfNotNull(chip("pulsante", "Pulsante")).toTypedArray()),
+            choice("Dall'app", *listOfNotNull(chip("agenda", "Agenda"), chip("pacco", "Pacco"), chip("abitudine", "Abitudine"), chip("manca", "Quanto manca")).toTypedArray()),
             choice("Collega", *listOfNotNull(chip("sottonota", "Sotto-nota"), chip("collega", "Un'altra nota")).toTypedArray()),
         )
     }
@@ -3204,6 +3212,25 @@ internal class FitOnce {
         if (last != null && last.first === on && last.second == needPx) return false
         seen[key] = on to needPx
         return true
+    }
+
+    private val changes = HashMap<String, ArrayDeque<Long>>()
+
+    /**
+     * Si può cambiare ancora l'altezza di [key] adesso ([now] in ms)? Al massimo [MAX] volte in [WINDOW_MS]: una misura
+     * che non si assesta (due cose che si rubano l'altezza) faceva saltare la pagina su e giù senza fine.
+     */
+    fun allowed(key: String, now: Long): Boolean {
+        val q = changes.getOrPut(key) { ArrayDeque() }
+        while (q.isNotEmpty() && now - q.first() > WINDOW_MS) q.removeFirst()
+        if (q.size >= MAX) return false
+        q.addLast(now)
+        return true
+    }
+
+    companion object {
+        const val MAX = 6
+        const val WINDOW_MS = 1500L
     }
 }
 

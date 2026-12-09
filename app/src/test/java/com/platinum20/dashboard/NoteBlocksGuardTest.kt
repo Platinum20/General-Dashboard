@@ -26,7 +26,11 @@ class NoteBlocksGuardTest {
         assertEquals("Sopra\n| a | b |\n| 1 | 2 |\nx\nSotto", e.text)
         assertEquals(tEnd + 2, e.start)
         // Invio in fondo alla tabella va bene così.
-        assertNull(NoteLines.guardBlocks(table, table.substring(0, tEnd) + "\n" + table.substring(tEnd)))
+        val enter = table.substring(0, tEnd) + "\n" + table.substring(tEnd)
+        assertEquals(NoteLines.Edit(enter, tEnd + 1), NoteLines.guardBlocks(table, enter))
+        // In fondo a una bacheca Invio fa solo una riga nuova, non una scheda nascosta (2026-12-09).
+        val board = "sopra\n[bacheca]\n[ ] scheda"
+        assertEquals(board + "\n", NoteLines.guardBlocks(board, board + "\n")!!.text)
         // Scrivere dentro una riga della tabella non la rompe.
         val inside = table.indexOf("| 1") + 1
         assertEquals(table.substring(0, tEnd) + "\nz" + table.substring(tEnd), NoteLines.guardBlocks(table, table.substring(0, inside) + "z" + table.substring(inside))!!.text)
@@ -89,5 +93,17 @@ class NoteBlocksGuardTest {
         assertEquals("|  |  |", k[1])
         assertEquals("|  |  |" + NoteLines.KEY_SEP + "1", k[2])
         assertEquals(4, k.values.toSet().size)
+    }
+
+    /** La tabella dal + (2026-12-09): il cursore va nella riga vuota sotto, come per gli altri blocchi. */
+    @Test
+    fun cursorGoesBelowANewTable() {
+        val (t0, line) = com.platinum20.dashboard.notes.NoteTable.insert("sopra", 5)
+        val e = NoteLines.belowBlock(t0, line)
+        assertEquals(t0 + "\n", e.text)
+        assertEquals(e.text.length, e.start)
+        val mid = NoteLines.belowBlock("sopra\n| a |\n| b |\nsotto", 1)
+        assertEquals("sopra\n| a |\n| b |\n\nsotto", mid.text)
+        assertEquals("sopra\n| a |\n| b |\n".length, mid.start)
     }
 }

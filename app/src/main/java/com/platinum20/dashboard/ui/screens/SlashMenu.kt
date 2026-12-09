@@ -153,8 +153,11 @@ internal fun slashEntries(target: RichBar.Target, openPage: (Long, String) -> Un
             target.set(TextFieldValue(e.text, TextRange(e.start, e.end)))
         },
         SlashEntry("tabella", blocks, Icons.Outlined.TableChart, "Tabella", "|") { now ->
-            val (t, line) = NoteTable.insert(now.text, now.selection.end)
-            target.set(TextFieldValue(t, TextRange(now.selection.end.coerceAtMost(t.length))))
+            val (t0, line) = NoteTable.insert(now.text, now.selection.end)
+            // Come gli altri blocchi (2026-12-09): sotto la tabella una riga vuota col cursore. Prima il cursore restava
+            // sopra, e uscendo dalle caselle si scriveva sopra la tabella.
+            val e = NoteLines.belowBlock(t0, line)
+            target.set(TextFieldValue(e.text, TextRange(e.start)))
             RichBar.openTable = line
         },
         SlashEntry("colonne", layout, Icons.Outlined.ViewColumn, "Due colonne", "‖", chip = "Colonne") { now ->

@@ -881,6 +881,7 @@ class NoteEditorDeviceCheck {
         rawBlocks().forEach { (label, raw) ->
             open("Blocco\nsopra\n$raw\n", "indietro_$label")
             focusBody()
+            settle(2800)
             field().performTextInputSelection(TextRange(body().length))
             settle(300)
             key(Key.Backspace)
@@ -901,6 +902,7 @@ class NoteEditorDeviceCheck {
         rawBlocks().forEach { (label, raw) ->
             open("Blocco\nsopra\n$raw\n", "sotto_$label")
             focusBody()
+            settle(2800)
             field().performTextInputSelection(TextRange(body().length))
             settle(300)
             shell("input text ciao")
@@ -927,6 +929,7 @@ class NoteEditorDeviceCheck {
         rawBlocks().forEach { (label, raw) ->
             open("Blocco\nsopra\n$raw", "fine_$label")
             focusBody()
+            settle(2800)
             field().performTextInputSelection(TextRange(body().length))
             settle(300)
             key(Key.Enter)
@@ -946,6 +949,7 @@ class NoteEditorDeviceCheck {
         listOf("Colonne", "Bacheca", "Tabella", "Agenda", "Pacco", "Abitudine", "Sotto-nota").forEach { chip ->
             open("Blocco\nsopra", "piu_$chip")
             focusBody()
+            settle(2800)
             field().performTextInputSelection(TextRange(body().length))
             settle(300)
             compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
@@ -971,6 +975,34 @@ class NoteEditorDeviceCheck {
             // Poi via: due Indietro dalla riga vuota sotto non servono qui; si prova il fumetto in un altro test.
         }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** Tabella subito sotto una bacheca (e colonne sopra): l'editor non deve ridisegnarsi senza fine. */
+    @Test
+    fun tableAfterBoardSettles() {
+        val log = java.util.Collections.synchronizedList(mutableListOf<String>())
+        com.platinum20.dashboard.ui.screens.RichBar.fitLog = { log += "${System.currentTimeMillis() % 100000} $it" }
+        try {
+            open("Blocchi\n", "tabella_dopo_bacheca")
+            for (entry in listOf("Colonne", "Bacheca", "Tabella")) {
+                field().performTextInputSelection(TextRange(body().length))
+                compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
+                compose.waitForIdle()
+                log += "---- $entry"
+                compose.onAllNodesWithText(entry, useUnmergedTree = true)[0].performClick()
+                // Niente waitForIdle: se non si ferma, qui si vede chi si rimisura.
+                Thread.sleep(3000)
+                val n = log.size
+                Thread.sleep(1500)
+                note("[tabella_dopo_bacheca] dopo $entry: ${log.size - n} misure in 1,5 s")
+                if (log.size - n > 20) break
+            }
+        } finally {
+            com.platinum20.dashboard.ui.screens.RichBar.fitLog = null
+            log.takeLast(80).forEach { note("[fit] $it") }
+        }
+        shot("fine")
+        assertTrue(kinds().toString(), NoteLines.Kind.TABLE in kinds())
     }
 
     /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera; con la barra su e la tastiera giù la riapre. */

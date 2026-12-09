@@ -795,7 +795,9 @@ object NoteLines {
         if (a == b) {
             // Solo testo in più, in [a].
             val blk = blocks.firstOrNull { a > it.first && a <= it.last } ?: blocks.firstOrNull { a == it.first && ins.any { c -> c != '\n' } } ?: return null
-            if (a == blk.last && ins.startsWith("\n")) return null
+            // Invio in fondo al pezzo: solo una riga nuova sotto. Senza le regole delle liste: in fondo a una bacheca Invio
+            // faceva una scheda vuota nascosta e il testo finiva una riga più giù (2026-12-09).
+            if (a == blk.last && ins.startsWith("\n")) return Edit(new, a + ins.length)
             if (a == blk.first) {
                 // Davanti al pezzo: il testo va in una riga sua, sopra.
                 val piece = if (ins.endsWith("\n")) ins else ins + "\n"
@@ -865,6 +867,15 @@ object NoteLines {
         // Dopo il pezzo: c'è già una riga vuota (o il testo finisce con un a capo) → il cursore va lì.
         if (after.startsWith("\n") && (after.length == 1 || after[1] == '\n')) return Edit(before + line + after, blockEnd + 1)
         return Edit(before + line + "\n" + after, blockEnd + 1)
+    }
+
+    /** Il cursore sotto il pezzo che comincia alla riga [index], in una riga vuota (aggiunta se non c'è), come [insertBlock]. */
+    fun belowBlock(text: String, index: Int): Edit {
+        val line = parse(text).getOrNull(index) ?: return Edit(text, text.length)
+        val end = blockOf(text, line).last
+        val after = text.substring(end)
+        if (after.startsWith("\n") && (after.length == 1 || after[1] == '\n')) return Edit(text, end + 1)
+        return Edit(text.substring(0, end) + "\n" + after, end + 1)
     }
 
     /** La riga del pezzo appena messo con [insertBlock]: quella sopra il cursore. */
