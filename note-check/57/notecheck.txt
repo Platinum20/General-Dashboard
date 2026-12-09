@@ -1,0 +1,33 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in imeCompositionThenEnter(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: a_capo_in_composizione → prima riga⏎⏎dopo
+lista → [ ] uno⏎[ ] xiao⏎
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.imeCompositionThenEnter(NoteEditorDeviceCheck.kt:1061)
+
+
+Time: 74.457
+There was 1 failure:
+1) imeCompositionThenEnter(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: a_capo_in_composizione → prima riga⏎⏎dopo
+lista → [ ] uno⏎[ ] xiao⏎
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.imeCompositionThenEnter(NoteEditorDeviceCheck.kt:1061)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+
+---- log
+--------- beginning of main
+12-09 22:01:20.221  3514  3837 I NoteCheck: [ime_commit_poi_a_capo] prima riga⏎xiao⏎dopo
+12-09 22:01:29.167  3514  3837 I NoteCheck: [ime_commit_poi_tasto] prima riga⏎xiao⏎dopo
+12-09 22:01:37.452  3514  3837 I NoteCheck: [ime_finisci_poi_tasto] prima riga⏎xiao⏎dopo
+12-09 22:01:46.715  3514  3837 I NoteCheck: [ime_tasto_in_composizione] prima riga⏎xiao⏎dopo
+12-09 22:01:55.335  3514  3837 I NoteCheck: [ime_a_capo_in_composizione] prima riga⏎⏎dopo
+12-09 22:02:03.701  3514  3837 I NoteCheck: [ime_batch_samsung] prima riga⏎xiao⏎dopo
+12-09 22:02:10.960  3514  3837 I NoteCheck: [ime_lista] [ ] uno⏎[ ] xiao⏎

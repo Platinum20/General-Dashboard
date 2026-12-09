@@ -1,0 +1,7 @@
+[ime_commit_poi_a_capo] prima riga⏎xiao⏎dopo
+[ime_commit_poi_tasto] prima riga⏎xiao⏎dopo
+[ime_finisci_poi_tasto] prima riga⏎xiao⏎dopo
+[ime_tasto_in_composizione] prima riga⏎xiao⏎dopo
+[ime_a_capo_in_composizione] prima riga⏎⏎dopo
+[ime_batch_samsung] prima riga⏎xiao⏎dopo
+[ime_lista] [ ] uno⏎[ ] xiao⏎
