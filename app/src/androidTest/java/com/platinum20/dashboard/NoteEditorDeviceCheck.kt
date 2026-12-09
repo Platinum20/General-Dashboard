@@ -212,10 +212,11 @@ class NoteEditorDeviceCheck {
     }
 
     private fun focusBody() {
-        field().performClick()
+        // In cima a sinistra, sulla prima riga: al centro può esserci un blocco, che prende il tocco per sé.
+        field().performTouchInput { click(Offset(40f, 20f)) }
         // La prima volta la tastiera dell'emulatore può metterci di più: un secondo tocco e più pazienza.
         runCatching { compose.waitUntil(8_000) { imeOpen() } }.onFailure {
-            field().performClick()
+            field().performTouchInput { click(Offset(40f, 20f)) }
             compose.waitUntil(20_000) { imeOpen() }
         }
         compose.waitForIdle()
@@ -972,21 +973,21 @@ class NoteEditorDeviceCheck {
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
-    /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera, e se è chiusa la riapre. */
+    /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera; con la barra su e la tastiera giù la riapre. */
     @Test
     fun keyboardKeyToggles() {
-        open("Tasto\nciao", "tasto_tastiera")
+        open("Tasto\nciao bello", "tasto_tastiera")
         focusBody()
-        compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
+        field().performTextInputSelection(TextRange(0, 4))
         compose.waitForIdle()
-        ActionBubble.dismiss()
-        settle(800)
-        shot("fumetto_chiuso")
-        if (!imeOpen()) {
-            tap("Apri la tastiera")
-            compose.waitUntil(8_000) { imeOpen() }
-            shot("riaperta")
-        }
+        // Indietro chiude la tastiera; con del testo scelto la barra resta.
+        shell("input keyevent 4")
+        settle(1200)
+        shot("tastiera_giu")
+        assertFalse(imeOpen())
+        tap("Apri la tastiera")
+        compose.waitUntil(8_000) { imeOpen() }
+        shot("riaperta")
         tap("Chiudi la tastiera")
         settle(800)
         assertFalse(imeOpen())

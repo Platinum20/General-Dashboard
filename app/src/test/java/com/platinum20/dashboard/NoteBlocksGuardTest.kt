@@ -80,4 +80,14 @@ class NoteBlocksGuardTest {
         assertNull(NoteFormat.deleteMention(t, t.removeRange(1, 2), 1))
         assertEquals(listOf(5..20), NoteFormat.mentions(t))
     }
+
+    /** 2026-12-09: le righe uguali di una tabella nuova hanno ognuna la sua altezza (prima l'editor ballava). */
+    @Test
+    fun sameRowsKeepTheirOwnHeight() {
+        val t = "sopra\n|  |  |\n|  |  |\nsotto"
+        val k = NoteLines.sizeKeys(t)
+        assertEquals("|  |  |", k[1])
+        assertEquals("|  |  |" + NoteLines.KEY_SEP + "1", k[2])
+        assertEquals(4, k.values.toSet().size)
+    }
 }

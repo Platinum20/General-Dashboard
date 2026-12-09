@@ -755,6 +755,23 @@ object NoteLines {
     }
 
     /**
+     * La chiave dell'altezza misurata di ogni riga (2026-12-09): il suo testo, e per le righe uguali che vengono dopo anche
+     * quante ce ne sono prima ("\u0001" + n). Una tabella nuova ha righe tutte uguali ("|  |  |") ma alte diverse (la prima
+     * ha l'aria sopra): con la stessa chiave si rubavano l'altezza a vicenda e l'editor non si fermava più (su e giù).
+     */
+    fun sizeKeys(text: String): Map<Int, String> {
+        val seen = HashMap<String, Int>()
+        return parse(text).associate { l ->
+            val raw = text.substring(l.start, l.end)
+            val n = seen.getOrDefault(raw, 0)
+            seen[raw] = n + 1
+            l.index to if (n == 0) raw else raw + KEY_SEP + n
+        }
+    }
+
+    const val KEY_SEP = '\u0001'
+
+    /**
      * Il pezzo acceso (2026-12-09): il cursore sta in fondo a un pezzo (ci arriva con Indietro dalla riga sotto), e il
      * prossimo Indietro lo toglie. L'editor ci disegna un bordo. Null = nessuno.
      */

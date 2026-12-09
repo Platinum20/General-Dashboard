@@ -474,7 +474,7 @@ internal fun RichNoteField(
         val own = linePx * cur / (cur + extra)
         if (kotlin.math.abs(needPx - own) < 3f) return
         val next = (needPx * (cur + extra) / linePx).coerceIn(8f, 4000f)
-        if (kotlin.math.abs(next - cur) > 0.3f) blockSp = blockSp.filterKeys { it in value.text } + (key to next)
+        if (kotlin.math.abs(next - cur) > 0.3f) blockSp = blockSp.filterKeys { it.substringBefore(NoteLines.KEY_SEP) in value.text } + (key to next)
     }
     var boardDialog by remember { mutableStateOf<Triple<Int, Int, String>?>(null) }
     // La data di una casella di tabella (idea 13): il giorno da scegliere e chi lo scrive nella tabella giusta.
@@ -1103,6 +1103,7 @@ internal fun RichNoteField(
             // Gli stessi segni nascosti del testo disegnato, se no le posizioni scivolano di riga.
             val text = value.text
             val shown = editorShown(text, folds)
+            val sizeKeys = remember(text) { NoteLines.sizeKeys(text) }
             val density = LocalDensity.current
             val drawn = l.layoutInput.text.length
             shown.lines.filter { it.isList && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line -> androidx.compose.runtime.key(line.index) {
@@ -1491,7 +1492,7 @@ internal fun RichNoteField(
                 val place = Modifier
                     .offset { IntOffset(0, top.toInt()) }
                     .fillMaxWidth()
-                    .onSizeChanged { fit(raw, bottom - top, it.height, on = l) }
+                    .onSizeChanged { fit(sizeKeys[line.index] ?: raw, bottom - top, it.height, on = l) }
                     .padding(top = gap)
                 androidx.compose.runtime.key("b${line.index}:${line.kind}") {
                     when (line.kind) {
@@ -1843,7 +1844,7 @@ internal fun RichNoteField(
                     tableFitOn[block.first] = l
                     rows.forEachIndexed { i, row ->
                         val tallRow = active && i == rows.lastIndex
-                        fit(text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f, on = l)
+                        fit(sizeKeys[row.index] ?: text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f, on = l)
                     }
                 }
                 val heights = heightsNow.mapIndexed { i, h -> if (i == 0) (h - air).coerceAtLeast(1f) else h }
@@ -2423,6 +2424,7 @@ internal fun richText(
         marks.forEach { (r, style) -> if (r.last < text.length) addStyle(style, r.first, r.last + 1) }
     }
     val view = editorShown(text, folds)
+    val keys = if (sizes.isEmpty()) emptyMap() else NoteLines.sizeKeys(text)
     val drawn = buildAnnotatedString {
         var at = 0
         view.cuts.forEach { c ->
@@ -2445,7 +2447,7 @@ internal fun richText(
         view.lines.filter { folds.none { f -> it.start in f } }.forEach { line ->
             val at = view.toShown(line.start) + if (line.hasMark && line.prefix > 0) 1 else 0
             if (!firstAir && line.index == 0 && !line.isBlock && line.start != tall) return@forEach
-            val stored = sizes[text.substring(line.start, line.end)]
+            val stored = sizes[keys[line.index] ?: text.substring(line.start, line.end)]
             val size = when {
                 line.start == tall -> (maxOf(TALL_SIZE.value, (stored ?: BREATH_SIZE.value) + TALL_SIZE.value - BREATH_SIZE.value)).sp
                 // La linea sotto un riquadro o una citazione si stacca come il testo (2026-11-26).
