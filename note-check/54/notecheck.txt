@@ -1,0 +1,108 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:.....
+
+Time: 356.332
+
+OK (5 tests)
+
+
+
+---- log
+--------- beginning of main
+12-09 20:35:50.307  3400  3718 I NoteCheck: [fine_linea/invio] ime=true body=sopra⏎---⏎ciao
+12-09 20:35:50.350  3400  3718 I NoteCheck: [fine_linea] sopra⏎---⏎ciao
+12-09 20:36:04.242  3400  3718 I NoteCheck: [fine_tabella/invio] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |⏎ciao
+12-09 20:36:04.298  3400  3718 I NoteCheck: [fine_tabella] sopra⏎| a | b |⏎| 1 | 2 |⏎ciao
+12-09 20:36:16.452  3400  3718 I NoteCheck: [fine_colonne/invio] ime=true body=sopra⏎‖ uno ‖ due ‖⏎ciao
+12-09 20:36:16.484  3400  3718 I NoteCheck: [fine_colonne] sopra⏎‖ uno ‖ due ‖⏎ciao
+12-09 20:36:26.568  3400  3718 I NoteCheck: [fine_bacheca/invio] ime=true body=sopra⏎[bacheca]⏎[ ] scheda⏎ciao
+12-09 20:36:26.635  3400  3718 I NoteCheck: [fine_bacheca] sopra⏎[bacheca]⏎[ ] scheda⏎ciao
+12-09 20:36:37.881  3400  3718 I NoteCheck: [fine_pulsante/invio] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao
+12-09 20:36:37.915  3400  3718 I NoteCheck: [fine_pulsante] sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao
+12-09 20:36:50.793  3400  3718 I NoteCheck: [fine_codice/invio] ime=true body=sopra⏎```print(1)```⏎ciao
+12-09 20:36:50.847  3400  3718 I NoteCheck: [fine_codice] sopra⏎```print(1)```⏎ciao
+12-09 20:37:02.423  3400  3718 I NoteCheck: [fine_agenda/invio] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao
+12-09 20:37:02.520  3400  3718 I NoteCheck: [fine_agenda] sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao
+12-09 20:37:12.229  3400  3718 I NoteCheck: [fine_pacco/invio] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao
+12-09 20:37:12.241  3400  3718 I NoteCheck: [fine_pacco] sopra⏎[Pacco](pacco:0)⏎ciao
+12-09 20:37:24.054  3400  3718 I NoteCheck: [fine_abitudine/invio] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao
+12-09 20:37:24.108  3400  3718 I NoteCheck: [fine_abitudine] sopra⏎[Abitudine](abitudine:0)⏎ciao
+12-09 20:37:35.351  3400  3718 I NoteCheck: [fine_manca/invio] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao
+12-09 20:37:35.384  3400  3718 I NoteCheck: [fine_manca] sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao
+12-09 20:37:46.790  3400  3718 I NoteCheck: [fine_sottonota/invio] ime=true body=sopra⏎[📄 Altra nota](nota:78029579912)⏎ciao
+12-09 20:37:46.851  3400  3718 I NoteCheck: [fine_sottonota] sopra⏎[📄 Altra nota](nota:78029579912)⏎ciao
+12-09 20:37:57.870  3400  3718 I NoteCheck: [fine_raccolta/invio] ime=true body=sopra⏎[raccolta:film]⏎ciao
+12-09 20:37:57.918  3400  3718 I NoteCheck: [fine_raccolta] sopra⏎[raccolta:film]⏎ciao
+12-09 20:38:17.058  3400  3718 I NoteCheck: [tabella_dopo_bacheca] dopo Colonne: 0 misure in 1,5 s
+12-09 20:38:26.446  3400  3718 I NoteCheck: [tabella_dopo_bacheca] dopo Bacheca: 0 misure in 1,5 s
+12-09 20:38:33.884  3400  3718 I NoteCheck: [tabella_dopo_bacheca] dopo Tabella: 0 misure in 1,5 s
+12-09 20:38:33.884  3400  3718 I NoteCheck: [fit] ---- Colonne
+12-09 20:38:33.885  3400  3718 I NoteCheck: [fit] 97143 ‖  ‖  ‖ cur=25.0 next=32.876713 need=96 line=73.0
+12-09 20:38:33.885  3400  3718 I NoteCheck: [fit] 97188 ‖  ‖  ‖ cur=32.876713 next=39.452057 need=96 line=80.0
+12-09 20:38:33.885  3400  3718 I NoteCheck: [fit] 97235 ‖  ‖  ‖ cur=39.452057 next=36.417282 need=96 line=104.0
+12-09 20:38:33.885  3400  3718 I NoteCheck: [fit] 97288 ‖  ‖  ‖ cur=36.417282 next=27.7465 need=96 line=126.0
+12-09 20:38:33.885  3400  3718 I NoteCheck: [fit] 97314 ‖  ‖  ‖ cur=27.7465 next=22.962622 need=96 line=116.0
+12-09 20:38:33.885  3400  3718 I NoteCheck: [fit] 97349 ‖  ‖  ‖ cur=22.962622 next=24.76867 need=96 line=89.0
+12-09 20:38:33.886  3400  3718 I NoteCheck: [fit] 97385 ‖  ‖  ‖ cur=24.76867 next=33.02489 need=96 line=72.0
+12-09 20:38:33.886  3400  3718 I NoteCheck: [fit] 97412 ‖  ‖  ‖ cur=24.76867 next=30.098637 need=96 line=79.0
+12-09 20:38:33.886  3400  3718 I NoteCheck: [fit] ---- Bacheca
+12-09 20:38:33.886  3400  3718 I NoteCheck: [fit] 6505 [bacheca] cur=25.0 next=52.0 need=208 line=100.0
+12-09 20:38:33.886  3400  3718 I NoteCheck: [fit] 6536 ‖  ‖  ‖ cur=24.76867 next=30.098637 need=96 line=79.0
+12-09 20:38:33.886  3400  3718 I NoteCheck: [fit] 6536 [bacheca] cur=52.0 next=135.2 need=208 line=80.0
+12-09 20:38:33.887  3400  3718 I NoteCheck: [fit] 6562 ‖  ‖  ‖ cur=30.098637 next=36.57556 need=96 line=79.0
+12-09 20:38:33.888  3400  3718 I NoteCheck: [fit] 6563 [bacheca] cur=135.2 next=169.40723 need=208 line=166.0
+12-09 20:38:33.889  3400  3718 I NoteCheck: [fit] 6599 [bacheca] cur=169.40723 next=81.94582 need=208 line=430.0
+12-09 20:38:33.889  3400  3718 I NoteCheck: [fit] 6627 ‖  ‖  ‖ cur=36.57556 next=30.26943 need=96 line=116.0
+12-09 20:38:33.889  3400  3718 I NoteCheck: [fit] 6628 [bacheca] cur=81.94582 next=31.681656 need=208 line=538.0
+12-09 20:38:33.889  3400  3718 I NoteCheck: [fit] 6656 ‖  ‖  ‖ cur=30.26943 next=25.050562 need=96 line=116.0
+12-09 20:38:33.889  3400  3718 I NoteCheck: [fit] 6657 [bacheca] cur=31.681656 next=25.345324 need=208 line=260.0
+12-09 20:38:33.889  3400  3718 I NoteCheck: [fit] 6683 [bacheca] cur=25.345324 next=52.718273 need=208 line=100.0
+12-09 20:38:33.889  3400  3718 I NoteCheck: [fit] 6737 ‖  ‖  ‖ cur=25.050562 next=30.060675 need=96 line=80.0
+12-09 20:38:33.890  3400  3718 I NoteCheck: [fit] 6739 [bacheca] cur=25.345324 next=65.08429 need=208 line=81.0
+12-09 20:38:33.890  3400  3718 I NoteCheck: [fit] 6813 [bacheca] cur=25.345324 next=65.08429 need=208 line=81.0
+12-09 20:38:33.890  3400  3718 I NoteCheck: [fit] ---- Tabella
+12-09 20:38:36.300  3400  3718 I NoteCheck: [tabella_dopo_bacheca/fine] ime=true body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+12-09 20:38:45.674  3400  3718 I NoteCheck: [blocchi/piu_Colonne] ime=true body=
+12-09 20:38:49.733  3400  3718 I NoteCheck: [blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
+12-09 20:38:52.642  3400  3718 I NoteCheck: [blocchi/piu_Bacheca] ime=false body=‖  ‖  ‖⏎
+12-09 20:38:54.587  3400  3718 I NoteCheck: [blocchi/Bacheca] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-09 20:38:58.267  3400  3718 I NoteCheck: [blocchi/piu_Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-09 20:39:01.178  3400  3718 I NoteCheck: [blocchi/Tabella] ime=true body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+12-09 20:39:01.250  3400  3718 I NoteCheck: blocchi: [COLUMNS, BOARD, TABLE, TABLE, TEXT]
+12-09 20:39:16.078  3400  3718 I NoteCheck: [piu_Colonne/messo] ime=true body=sopra⏎‖  ‖  ‖⏎
+12-09 20:39:16.142  3400  3718 I NoteCheck: [piu_Colonne] messo: sopra⏎‖  ‖  ‖⏎
+12-09 20:39:20.202  3400  3718 I NoteCheck: [piu_Colonne] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:39:23.403  3400  3718 I NoteCheck: [piu_Colonne/scritto] ime=true body=sopra⏎‖  ‖  ‖⏎ciao⏎due
+12-09 20:39:23.508  3400  3718 I NoteCheck: [piu_Colonne] alla fine: sopra⏎‖  ‖  ‖⏎ciao⏎due
+12-09 20:39:35.082  3400  3718 I NoteCheck: [piu_Bacheca/messo] ime=false body=sopra⏎[bacheca]⏎
+12-09 20:39:35.137  3400  3718 I NoteCheck: [piu_Bacheca] messo: sopra⏎[bacheca]⏎
+12-09 20:39:39.326  3400  3718 I NoteCheck: [piu_Bacheca] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:39:42.215  3400  3718 I NoteCheck: [piu_Bacheca/scritto] ime=true body=sopra⏎[bacheca]⏎ciao⏎due
+12-09 20:39:42.281  3400  3718 I NoteCheck: [piu_Bacheca] alla fine: sopra⏎[bacheca]⏎ciao⏎due
+12-09 20:39:52.398  3400  3718 I NoteCheck: [piu_Tabella/messo] ime=true body=sopra⏎|  |  |⏎|  |  |⏎
+12-09 20:39:52.459  3400  3718 I NoteCheck: [piu_Tabella] messo: sopra⏎|  |  |⏎|  |  |⏎
+12-09 20:39:56.590  3400  3718 I NoteCheck: [piu_Tabella] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:39:59.268  3400  3718 I NoteCheck: [piu_Tabella/scritto] ime=true body=sopra⏎|  |  |⏎|  |  |⏎ciao⏎due
+12-09 20:39:59.410  3400  3718 I NoteCheck: [piu_Tabella] alla fine: sopra⏎|  |  |⏎|  |  |⏎ciao⏎due
+12-09 20:40:09.841  3400  3718 I NoteCheck: [piu_Agenda/messo] ime=false body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎
+12-09 20:40:09.908  3400  3718 I NoteCheck: [piu_Agenda] messo: sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎
+12-09 20:40:14.064  3400  3718 I NoteCheck: [piu_Agenda] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:40:16.910  3400  3718 I NoteCheck: [piu_Agenda/scritto] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+12-09 20:40:16.996  3400  3718 I NoteCheck: [piu_Agenda] alla fine: sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+12-09 20:40:26.767  3400  3718 I NoteCheck: [piu_Pacco/messo] ime=false body=sopra⏎[Pacco](pacco:0)⏎
+12-09 20:40:26.819  3400  3718 I NoteCheck: [piu_Pacco] messo: sopra⏎[Pacco](pacco:0)⏎
+12-09 20:40:30.907  3400  3718 I NoteCheck: [piu_Pacco] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:40:33.448  3400  3718 I NoteCheck: [piu_Pacco/scritto] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+12-09 20:40:33.511  3400  3718 I NoteCheck: [piu_Pacco] alla fine: sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+12-09 20:40:43.091  3400  3718 I NoteCheck: [piu_Abitudine/messo] ime=false body=sopra⏎[Abitudine](abitudine:0)⏎
+12-09 20:40:43.158  3400  3718 I NoteCheck: [piu_Abitudine] messo: sopra⏎[Abitudine](abitudine:0)⏎
+12-09 20:40:47.247  3400  3718 I NoteCheck: [piu_Abitudine] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:40:49.970  3400  3718 I NoteCheck: [piu_Abitudine/scritto] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+12-09 20:40:50.066  3400  3718 I NoteCheck: [piu_Abitudine] alla fine: sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+12-09 20:41:01.607  3400  3718 I NoteCheck: [piu_Sotto-nota/messo] ime=false body=sopra⏎[📄 Nuova pagina](nota:407237654145)⏎
+12-09 20:41:01.675  3400  3718 I NoteCheck: [piu_Sotto-nota] messo: sopra⏎[📄 Nuova pagina](nota:407237654145)⏎
+12-09 20:41:05.559  3400  3718 I NoteCheck: [piu_Sotto-nota] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:41:08.245  3400  3718 I NoteCheck: [piu_Sotto-nota/scritto] ime=true body=sopra⏎[📄 Nuova pagina](nota:407237654145)⏎ciao⏎due
+12-09 20:41:08.344  3400  3718 I NoteCheck: [piu_Sotto-nota] alla fine: sopra⏎[📄 Nuova pagina](nota:407237654145)⏎ciao⏎due
+12-09 20:41:17.239  3400  3718 I NoteCheck: [tasto_tastiera/tastiera_giu] ime=false body=ciao bello
+12-09 20:41:19.203  3400  3718 I NoteCheck: [tasto_tastiera/riaperta] ime=true body=ciao bello
