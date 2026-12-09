@@ -470,15 +470,18 @@ internal fun RichNoteField(
     // dalla prima: la nota saliva e scendeva senza fermarsi. [on] = il disegno su cui si è misurato; con la stessa
     // altezza da raggiungere non si rifà, con un'altra sì (una foto che finisce di caricarsi).
     val fitOn = remember { FitOnce() }
-    fun fit(key: String, linePx: Float, needPx: Int, extra: Float = 0f, on: Any? = null) {
+    fun fit(key: String, linePx: Float, needPx: Int, extra: Float = 0f, on: Any? = null, used: Float? = null) {
         if (needPx <= 0 || linePx <= 0f) return
         if (on != null && !fitOn.first(key, on, needPx)) return
-        val cur = blockSp[key] ?: BREATH_SIZE.value
+        val stored = blockSp[key] ?: BREATH_SIZE.value
+        // La grandezza con cui è stato disegnato QUESTO testo ([used], letta dal disegno), non l'ultima chiesta: il disegno
+        // arriva un giro dopo, e confrontare l'altezza vecchia con la grandezza nuova faceva oscillare (2026-12-09).
+        val cur = used?.let { (it - extra).coerceAtLeast(1f) } ?: stored
         val own = linePx * cur / (cur + extra)
         if (kotlin.math.abs(needPx - own) < 3f) return
         val next = (needPx * (cur + extra) / linePx).coerceIn(8f, 4000f)
-        RichBar.fitLog?.invoke("$key cur=$cur next=$next need=$needPx line=$linePx")
-        if (kotlin.math.abs(next - cur) <= 0.3f) return
+        RichBar.fitLog?.invoke("$key cur=$cur stored=$stored next=$next need=$needPx line=$linePx")
+        if (kotlin.math.abs(next - stored) <= 0.3f) return
         // Una riga che si rimisura di continuo (2026-12-09, la pagina che va su e giù): dopo qualche giro si ferma.
         if (!fitOn.allowed(key, android.os.SystemClock.uptimeMillis())) return
         blockSp = blockSp.filterKeys { it.substringBefore(NoteLines.KEY_SEP) in value.text } + (key to next)
@@ -1499,7 +1502,7 @@ internal fun RichNoteField(
                 val place = Modifier
                     .offset { IntOffset(0, top.toInt()) }
                     .fillMaxWidth()
-                    .onSizeChanged { fit(sizeKeys[line.index] ?: raw, bottom - top, it.height, on = l) }
+                    .onSizeChanged { fit(sizeKeys[line.index] ?: raw, bottom - top, it.height, on = l, used = drawnSp(l, shown, line)) }
                     .padding(top = gap)
                 androidx.compose.runtime.key("b${line.index}:${line.kind}") {
                     when (line.kind) {
@@ -1851,7 +1854,7 @@ internal fun RichNoteField(
                     tableFitOn[block.first] = l
                     rows.forEachIndexed { i, row ->
                         val tallRow = active && i == rows.lastIndex
-                        fit(sizeKeys[row.index] ?: text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f, on = l)
+                        fit(sizeKeys[row.index] ?: text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f, on = l, used = drawnSp(l, shown, row))
                     }
                 }
                 val heights = heightsNow.mapIndexed { i, h -> if (i == 0) (h - air).coerceAtLeast(1f) else h }
@@ -3197,6 +3200,13 @@ private fun Modifier.tapWatch(onDown: (androidx.compose.ui.geometry.Offset) -> U
             }
         }
     }
+}
+
+/** La grandezza (sp) del carattere più grande con cui [line] è stata disegnata in [l]: quella che fa alta la riga del blocco. */
+private fun drawnSp(l: androidx.compose.ui.text.TextLayoutResult, shown: NoteLines.Shown, line: NoteLines.Line): Float? {
+    val a = shown.toShown(line.start)
+    val b = shown.toShown(line.end) + 1
+    return l.layoutInput.text.spanStyles.filter { it.start < b && it.end > a && it.item.fontSize.isSp }.maxOfOrNull { it.item.fontSize.value }
 }
 
 /**

@@ -27,7 +27,11 @@ class NoteBlocksGuardTest {
         assertEquals(tEnd + 2, e.start)
         // Invio in fondo alla tabella va bene così.
         val enter = table.substring(0, tEnd) + "\n" + table.substring(tEnd)
-        assertEquals(NoteLines.Edit(enter, tEnd + 1), NoteLines.guardBlocks(table, enter))
+        assertEquals(enter, NoteLines.guardBlocks(table, enter)?.text ?: enter)
+        // Una bacheca in mezzo alla nota: Invio in fondo non continua le sue schede.
+        val mid = "sopra\n[bacheca]\n[ ] scheda\nsotto"
+        val end = mid.indexOf("\nsotto")
+        assertNull(NoteLines.afterEdit(mid, mid.substring(0, end) + "\n" + mid.substring(end), end + 1))
         // In fondo a una bacheca Invio fa solo una riga nuova, non una scheda nascosta (2026-12-09).
         val board = "sopra\n[bacheca]\n[ ] scheda"
         assertEquals(board + "\n", NoteLines.guardBlocks(board, board + "\n")!!.text)

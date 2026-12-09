@@ -199,6 +199,8 @@ object NoteLines {
             new.regionMatches(0, old, 0, cursor - 1) && new.regionMatches(cursor, old, cursor - 1, old.length - cursor + 1)
         ) {
             val p = cursor - 1
+            // In fondo a un pezzo (una bacheca: le sue schede sono voci nascoste) Invio fa solo una riga nuova (2026-12-09).
+            if (blocks(old).any { p in it }) return null
             val line = lineAt(old, p)
             // Le voci e la citazione (1.586) continuano nella riga nuova; Invio su una vuota le chiude.
             if (!(line.isList || line.kind == Kind.QUOTE) || p < line.contentStart) return null
