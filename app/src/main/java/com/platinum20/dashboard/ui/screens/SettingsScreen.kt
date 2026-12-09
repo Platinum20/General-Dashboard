@@ -435,7 +435,6 @@ fun SettingsPageScreen(
                 }
                 SettingsPage.NOTE -> {
                     item { SettingsBlock("Mentre scrivi") { NoteSymbolsSetting() } }
-                    item { NotePlusUse() }
                 }
                 SettingsPage.SPONSORBLOCK -> item { SettingsBlock("Salta i pezzi") { SponsorBlockSettings() } }
                 SettingsPage.INFO -> {
@@ -1434,36 +1433,6 @@ private fun NoteSymbolsSetting() {
         onClick = { AppSettings.setNoteSymbols(!on) },
         trailing = { CanvasSwitch(checked = on, onCheckedChange = hapticToggle { v: Boolean -> AppSettings.setNoteSymbols(v) }) },
     )
-}
-
-/**
- * Il + della nota, quanto lo usi (giro 4, proposta 13): ogni cosa con le volte che l'hai usata. Dopo 30 giorni quelle
- * mai usate lo dicono, e «Togli» le leva dal + (tutto resta: «Rimetti» la riporta).
- */
-@Composable
-private fun NotePlusUse() {
-    val context = LocalContext.current
-    LaunchedEffect(Unit) { com.platinum20.dashboard.usage.FeatureUse.init(context) }
-    val st by com.platinum20.dashboard.usage.FeatureUse.state.collectAsState()
-    val ready = com.platinum20.dashboard.usage.FeatureUse.ready(st.since, System.currentTimeMillis())
-    // Prima le mai usate (quelle da decidere), poi dalla più usata.
-    val rows = NOTE_PLUS.sortedWith(compareBy<String> { (st.counts[it] ?: 0) > 0 }.thenByDescending { st.counts[it] ?: 0 })
-    SettingsBlock("Nel + della nota") {
-        rows.forEachIndexed { i, label ->
-            if (i > 0) RowDivider()
-            val hidden = label in st.hidden
-            val count = st.counts[label] ?: 0
-            SettingsItem(
-                icon = notePlusIcon(label),
-                accent = TileAccent.NEUTRAL,
-                title = label,
-                subtitle = com.platinum20.dashboard.usage.FeatureUse.line(count, hidden, ready),
-                attention = ready && count == 0 && !hidden,
-                verb = if (hidden) "Rimetti" else "Togli",
-                onClick = { com.platinum20.dashboard.usage.FeatureUse.setHidden(context, label, !hidden) },
-            )
-        }
-    }
 }
 
 @Composable

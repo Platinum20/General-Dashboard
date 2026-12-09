@@ -11,6 +11,9 @@ import androidx.compose.material.icons.outlined.RemoveDone
 import com.platinum20.dashboard.notes.NoteLists
 import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material.icons.outlined.KeyboardHide
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -1422,6 +1425,27 @@ internal fun RichNoteField(
                   }
                 }
             }
+            // Il pezzo pronto ad andarsene (Antonio 2026-12-09, "non si capisce niente"): una regola sola per tutti i blocchi.
+            // Indietro dalla riga sotto lo accende (bordo blu), un altro Indietro lo toglie. Scrivere o spostarsi lo spegne.
+            if (focused && !readOnly && value.selection.collapsed) {
+                NoteLines.armedBlock(text, value.selection.start)?.let { r ->
+                    val rows = shown.lines.filter { it.start >= r.first && it.start <= r.last && !hiddenLine(it) && shown.toShown(it.start) < drawn }
+                    if (rows.isNotEmpty()) {
+                        val top = rows.minOf { l.getLineTop(l.getLineForOffset(shown.toShown(it.start))) }
+                        val bottom = rows.maxOf { l.getLineBottom(l.getLineForOffset(shown.toShown(it.start))) }
+                        val pad = with(density) { 4.dp.toPx() }
+                        androidx.compose.runtime.key("armed") {
+                            Box(
+                                Modifier
+                                    .offset { IntOffset(-pad.toInt(), (top - pad).toInt()) }
+                                    .size(with(density) { (l.size.width + pad * 2).toDp() }, with(density) { (bottom - top + pad * 2).coerceAtLeast(1f).toDp() })
+                                    .border(2.dp, colors.primary, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
+                                    .semantics { contentDescription = "Pezzo scelto: Indietro lo toglie" },
+                            )
+                        }
+                    }
+                }
+            }
             // Il blocco sincronizzato (2026-12-08): una linea sottile a sinistra, dal segno in cima a quello in fondo.
             SyncBlocks.blocks(text).forEach { b ->
                 val first = shown.lines.getOrNull(b.start) ?: return@forEach
@@ -2799,7 +2823,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BarIcon(Icons.Outlined.Add, "Aggiungi", plus = true, side = side) { add() }
+                BarIcon(Icons.Outlined.Add, "Aggiungi", side = side) { add() }
                 BarIcon(Icons.AutoMirrored.Outlined.Undo, "Annulla", enabled = target.canUndo(), side = side) { haptic(Haptic.TICK); target.undo() }
                 BarIcon(Icons.AutoMirrored.Outlined.Redo, "Ripeti", enabled = target.canRedo(), side = side) { haptic(Haptic.TICK); target.redo() }
                 BarSeparator()
@@ -2814,11 +2838,17 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                         if (selecting) target.set(v.copy(selection = TextRange(v.selection.max)))
                     } else formats = true
                 }
-                BarIcon(Icons.Outlined.KeyboardHide, "Chiudi la tastiera", side = side) {
+                // L'ultimo tasto (Antonio 2026-12-09): chiude la tastiera, e se è chiusa (dopo il +, un fumetto) la riapre.
+                @OptIn(ExperimentalLayoutApi::class)
+                val imeOpen = WindowInsets.isImeVisible
+                if (imeOpen) BarIcon(Icons.Outlined.KeyboardHide, "Chiudi la tastiera", side = side) {
                     haptic(Haptic.TICK)
                     formats = false
                     keyboard?.hide()
                     focusManager.clearFocus()
+                } else BarIcon(Icons.Outlined.Keyboard, "Apri la tastiera", side = side) {
+                    haptic(Haptic.TICK)
+                    keyboard?.show()
                 }
             }
         }
@@ -2932,14 +2962,11 @@ private fun BarLabel(icon: ImageVector, label: String, onClick: () -> Unit) {
 @Composable
 private fun BarIcon(
     icon: ImageVector, description: String, on: Boolean = false, enabled: Boolean = true,
-    /** Il + (2026-11-24): pieno come il tasto tondo "Aggiungi" delle pagine. */
-    plus: Boolean = false,
     side: androidx.compose.ui.unit.Dp = 42.dp,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val tint = when {
-        plus -> colors.surface
         on -> colors.onPrimary
         enabled -> colors.onSurface
         else -> colors.onSurfaceVariant.copy(alpha = 0.4f)
@@ -2950,7 +2977,7 @@ private fun BarIcon(
             .size(side)
             .then(if (enabled) Modifier.bouncyPress(0.9f) else Modifier)
             .clip(CircleShape)
-            .background(if (plus) colors.onSurface else if (on) colors.primary else colors.glassTile)
+            .background(if (on) colors.primary else colors.glassTile)
             .border(glassRim(), CircleShape)
             .clickable(enabled = enabled, onClickLabel = description, onClick = onClick),
     ) {

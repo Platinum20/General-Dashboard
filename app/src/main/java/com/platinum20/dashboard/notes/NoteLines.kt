@@ -755,6 +755,12 @@ object NoteLines {
     }
 
     /**
+     * Il pezzo acceso (2026-12-09): il cursore sta in fondo a un pezzo (ci arriva con Indietro dalla riga sotto), e il
+     * prossimo Indietro lo toglie. L'editor ci disegna un bordo. Null = nessuno.
+     */
+    fun armedBlock(text: String, cursor: Int): IntRange? = blocks(text).firstOrNull { it.last == cursor }
+
+    /**
      * La tastiera non rompe i pezzi unici (1.589). Scrivere attaccato a una tabella, una linea o un vocale va in una
      * riga nuova sotto; cancellare anche un solo carattere (o Indietro a inizio della riga sotto) toglie tutto il pezzo;
      * Indietro all'inizio del pezzo non lo incolla alla riga sopra. Null = la modifica non li tocca.
@@ -792,6 +798,10 @@ object NoteLines {
             while (d > 0 && old[d - 1] == '\n' && blocks.none { it.last == d }) d--
             if (blocks.any { it.last == d } && (d + 1 == old.length || old[d + 1] == '\n')) return Edit(old.removeRange(d, d + 1), d)
         }
+        // Indietro all'inizio di una riga scritta subito sotto un pezzo (2026-12-09): come dalla riga vuota, il primo
+        // Indietro accende il pezzo (il cursore va in fondo a lui, [armedBlock]) e solo il secondo lo toglie. Prima lo
+        // toglieva al primo colpo da qui e al secondo dalla riga vuota: due regole.
+        if (ins.isEmpty() && b == a + 1 && old[a] == '\n' && blocks.any { it.last == a }) return Edit(old, a)
         if (hit.isEmpty()) {
             // Indietro all'inizio del pezzo: la riga sopra resta dov'è (se era vuota se ne va lei).
             val blk = blocks.firstOrNull { b == it.first && a == it.first - 1 && ins.isEmpty() } ?: return null

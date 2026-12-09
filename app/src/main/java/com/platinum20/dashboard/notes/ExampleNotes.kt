@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v53"
+    private const val GUIDE_V2_KEY = "guide_v54"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -396,11 +396,10 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## La barra sopra la tastiera")
-            appendLine("1. **+** aggiunge i blocchi: tabella, colonne, bacheca, pulsante, codice, file, Agenda del giorno, foto, vocale, disegno, sotto-nota, un'altra nota, una raccolta. In cima, **Le tue**: le quattro che usi di più. Quelle mai usate in 30 giorni vanno in fondo, in **Altre**: un tocco le apre")
-            appendLine("In Impostazioni › Note vedi quante volte hai usato ogni cosa del +: dopo 30 giorni quelle mai usate lo dicono, e **Togli** le leva dal + (**Rimetti** le riporta).")
+            appendLine("1. **+** aggiunge i blocchi, sempre tutti e sempre nello stesso ordine: foto e voce, poi tabella, colonne, bacheca e codice, poi file, disegno e pulsante, poi i pezzi dell'app (Agenda, pacco, abitudine, quanto manca), sotto-nota, un'altra nota e le raccolte")
             appendLine("2. Annulla e rifai")
             appendLine("3. Elenco puntato, numerato e spunte")
-            appendLine("4. **Aa** apre la riga dei formati; l'ultimo tasto chiude la tastiera")
+            appendLine("4. **Aa** apre la riga dei formati; l'ultimo tasto chiude la tastiera, e se è chiusa la riapre")
             appendLine("## I formati")
             appendLine("- **Grassetto**, _corsivo_, ~~barrato~~ ed ==evidenziato==")
             appendLine("- Testo colorato: {r:rosso}, {b:blu}, {v:verde}, {p:viola}; oppure lo sfondo: {A:arancio}, {G:giallo}")
