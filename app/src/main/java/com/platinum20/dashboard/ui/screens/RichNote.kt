@@ -2044,7 +2044,7 @@ internal fun RichNoteField(
                                         if (g.size > 1) BubbleChip("la riga ${r + 1}") { dropTasks(NoteTable.tasksIn(g, listOf(r))); undoable(NoteTable.dropRow(g, r), "Riga tolta") } else null,
                                         if (g.first().size > 1) BubbleChip("la colonna ${('A' + c)}") { undoable(NoteTable.dropColumn(g, c), "Colonna tolta") } else null,
                                     ).takeIf { it.isNotEmpty() }?.let { choice("Togli", *it.toTypedArray()) },
-                                    Slot.delete { dropTasks(NoteTable.tasksIn(g)); undoable(emptyList(), "Tabella tolta dalla nota") },
+                                    Slot.remove { dropTasks(NoteTable.tasksIn(g)); undoable(emptyList(), "Tabella tolta dalla nota") },
                                 ).toTypedArray(),
                             )
                         },
