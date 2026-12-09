@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.768.0
+**Agenda: il fumetto Mostra senza «Tutto»**
+- Restano solo Turni, Viaggi, Eventi e Pacchi: se non ne accendi nessuno vedi tutta l'Agenda
+- Ritocca il tipo acceso per spegnerlo e tornare a vedere tutto
+- La Guida di Canvas dice lo stesso
+
 ## 1.767.0
 **Agenda: le scadenze dei documenti sono eventi**
 - «Scade: Patente», «Scade: Carta d'identità» e «Rinnovare: …» diventano eventi del calendario come tutti gli altri promemoria: stessa pagina, stesso fumetto, stesso colore

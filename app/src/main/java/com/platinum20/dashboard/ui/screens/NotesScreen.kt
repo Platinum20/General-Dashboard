@@ -342,8 +342,8 @@ fun NotesScreen(
                             BubbleHead("Mostra", only?.let { "solo ${it.short}" } ?: "tutta l'Agenda"),
                             choice(
                                 "Mostra",
-                                BubbleChip("Tutto", selected = only == null) { only = null },
-                                *AgendaOnly.entries.map { k -> BubbleChip(k.short.replaceFirstChar { it.uppercase() }, selected = only == k) { only = k } }.toTypedArray(),
+                                // Niente «Tutto» (Antonio 2026-12-09): nessuna bolla accesa = tutta l'Agenda; ritoccare quella accesa la spegne.
+                                *AgendaOnly.entries.map { k -> BubbleChip(k.short.replaceFirstChar { it.uppercase() }, selected = only == k) { only = if (only == k) null else k } }.toTypedArray(),
                             ),
                         )
                     }) { switchTo(it) }
