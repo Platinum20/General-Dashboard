@@ -1,0 +1,188 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in blocksEnterAtBlockEnd(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: pulsante → so⏎ciaopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksEnterAtBlockEnd(NoteEditorDeviceCheck.kt:942)
+
+Error in tickChecklistAndNestedTicked(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription = 'In fuori' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:188)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:182)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tickChecklistAndNestedTicked(NoteEditorDeviceCheck.kt:365)
+.
+Error in lineBubbleMoveAndSendToTodo(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription = 'Manda in Da fare' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:188)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:182)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.lineBubbleMoveAndSendToTodo(NoteEditorDeviceCheck.kt:717)
+.
+Error in tapThatScrollsKeepsKeyboard(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: la tastiera si è chiusa dopo il tocco 1
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapThatScrollsKeepsKeyboard(NoteEditorDeviceCheck.kt:754)
+...
+
+Time: 339.798
+There were 4 failures:
+1) blocksEnterAtBlockEnd(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: pulsante → so⏎ciaopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksEnterAtBlockEnd(NoteEditorDeviceCheck.kt:942)
+2) tickChecklistAndNestedTicked(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription = 'In fuori' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:188)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:182)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tickChecklistAndNestedTicked(NoteEditorDeviceCheck.kt:365)
+3) lineBubbleMoveAndSendToTodo(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription = 'Manda in Da fare' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:188)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:182)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.lineBubbleMoveAndSendToTodo(NoteEditorDeviceCheck.kt:717)
+4) tapThatScrollsKeepsKeyboard(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: la tastiera si è chiusa dopo il tocco 1
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapThatScrollsKeepsKeyboard(NoteEditorDeviceCheck.kt:754)
+
+FAILURES!!!
+Tests run: 9,  Failures: 4
+
+
+
+---- log
+--------- beginning of main
+12-09 20:56:45.484  3737  4059 I NoteCheck: [fine_linea/invio] ime=true body=sopra⏎---⏎ciao
+12-09 20:56:45.517  3737  4059 I NoteCheck: [fine_linea] sopra⏎---⏎ciao
+12-09 20:56:55.162  3737  4059 I NoteCheck: [fine_tabella/invio] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |⏎ciao
+12-09 20:56:55.240  3737  4059 I NoteCheck: [fine_tabella] sopra⏎| a | b |⏎| 1 | 2 |⏎ciao
+12-09 20:57:04.554  3737  4059 I NoteCheck: [fine_colonne/invio] ime=true body=sopra⏎‖ uno ‖ due ‖⏎ciao
+12-09 20:57:04.591  3737  4059 I NoteCheck: [fine_colonne] sopra⏎‖ uno ‖ due ‖⏎ciao
+12-09 20:57:13.926  3737  4059 I NoteCheck: [fine_bacheca/invio] ime=true body=sopra⏎[bacheca]⏎[ ] scheda⏎ciao
+12-09 20:57:13.944  3737  4059 I NoteCheck: [fine_bacheca] sopra⏎[bacheca]⏎[ ] scheda⏎ciao
+12-09 20:57:23.370  3737  4059 I NoteCheck: [fine_pulsante/invio] ime=true body=so⏎ciaopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)
+12-09 20:57:23.428  3737  4059 I NoteCheck: [fine_pulsante] so⏎ciaopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)
+12-09 20:57:32.441  3737  4059 I NoteCheck: [fine_codice/invio] ime=true body=sopra⏎```print(1)```⏎ciao
+12-09 20:57:32.475  3737  4059 I NoteCheck: [fine_codice] sopra⏎```print(1)```⏎ciao
+12-09 20:57:41.107  3737  4059 I NoteCheck: [fine_agenda/invio] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao
+12-09 20:57:41.130  3737  4059 I NoteCheck: [fine_agenda] sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao
+12-09 20:57:49.234  3737  4059 I NoteCheck: [fine_pacco/invio] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao
+12-09 20:57:49.281  3737  4059 I NoteCheck: [fine_pacco] sopra⏎[Pacco](pacco:0)⏎ciao
+12-09 20:57:57.771  3737  4059 I NoteCheck: [fine_abitudine/invio] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao
+12-09 20:57:57.797  3737  4059 I NoteCheck: [fine_abitudine] sopra⏎[Abitudine](abitudine:0)⏎ciao
+12-09 20:58:05.256  3737  4059 I NoteCheck: [fine_manca/invio] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao
+12-09 20:58:05.300  3737  4059 I NoteCheck: [fine_manca] sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao
+12-09 20:58:12.405  3737  4059 I NoteCheck: [fine_sottonota/invio] ime=true body=sopra⏎[📄 Altra nota](nota:55322008131)⏎ciao
+12-09 20:58:12.484  3737  4059 I NoteCheck: [fine_sottonota] sopra⏎[📄 Altra nota](nota:55322008131)⏎ciao
+12-09 20:58:19.621  3737  4059 I NoteCheck: [fine_raccolta/invio] ime=true body=sopra⏎[raccolta:film]⏎ciao
+12-09 20:58:19.653  3737  4059 I NoteCheck: [fine_raccolta] sopra⏎[raccolta:film]⏎ciao
+12-09 20:58:24.997  3737  4059 I NoteCheck: [spunte/prima] ime=false body=[ ] maglie⏎  [ ] calze⏎[ ] scarpe
+12-09 20:58:26.162  3737  4059 I NoteCheck: [spunte/sotto_voce_spuntata] ime=false body=[ ] maglie⏎  [x] calze⏎[ ] scarpe
+12-09 20:58:30.488  3737  4059 I NoteCheck: spunte: prima di Sotto-voce -> [ ] maglie
+12-09 20:58:30.488  3737  4059 I NoteCheck:   [ ] calze
+12-09 20:58:30.488  3737  4059 I NoteCheck: [x] scarpe
+12-09 20:58:33.709  3737  4059 I NoteCheck: [spunte/spuntata_rientrata] ime=true body=[ ] maglie⏎  [ ] calze⏎  [x] scarpe
+12-09 20:58:47.633  3737  4059 I NoteCheck: [tabella_dopo_bacheca] dopo Colonne: 0 misure in 1,5 s
+12-09 20:58:54.890  3737  4059 I NoteCheck: [tabella_dopo_bacheca] dopo Bacheca: 0 misure in 1,5 s
+12-09 20:59:00.396  3737  4059 I NoteCheck: [tabella_dopo_bacheca] dopo Tabella: 0 misure in 1,5 s
+12-09 20:59:00.396  3737  4059 I NoteCheck: [fit] ---- Colonne
+12-09 20:59:00.397  3737  4059 I NoteCheck: [fit] 27669 ‖  ‖  ‖ cur=25.0 stored=25.0 next=32.876713 need=96 line=73.0
+12-09 20:59:00.397  3737  4059 I NoteCheck: [fit] 27693 ‖  ‖  ‖ cur=25.0 stored=32.876713 next=30.0 need=96 line=80.0
+12-09 20:59:00.397  3737  4059 I NoteCheck: [fit] 27721 ‖  ‖  ‖ cur=32.876713 stored=30.0 next=30.347736 need=96 line=104.0
+12-09 20:59:00.397  3737  4059 I NoteCheck: [fit] ---- Bacheca
+12-09 20:59:00.397  3737  4059 I NoteCheck: [fit] 34919 [bacheca] cur=25.0 stored=25.0 next=52.0 need=208 line=100.0
+12-09 20:59:00.397  3737  4059 I NoteCheck: [fit] 34932 [bacheca] cur=25.0 stored=52.0 next=65.0 need=208 line=80.0
+12-09 20:59:00.397  3737  4059 I NoteCheck: [fit] 34948 [bacheca] cur=52.0 stored=65.0 next=65.156624 need=208 line=166.0
+12-09 20:59:00.397  3737  4059 I NoteCheck: [fit] ---- Tabella
+12-09 20:59:01.600  3737  4059 I NoteCheck: [tabella_dopo_bacheca/fine] ime=true body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+12-09 20:59:06.598  3737  4059 I NoteCheck: [fumetto_riga/fumetto] ime=false body=[ ] prima⏎[ ] seconda
+12-09 20:59:14.046  3737  4059 I NoteCheck: barra: scritto -> [ ] uno
+12-09 20:59:14.046  3737  4059 I NoteCheck: [ ] scarpe
+12-09 20:59:14.888  3737  4059 I NoteCheck: barra: subito dopo Numeri -> [ ] uno
+12-09 20:59:14.888  3737  4059 I NoteCheck: 1. scarpe
+12-09 20:59:16.741  3737  4059 I NoteCheck: [barra_dopo_parola/numeri] ime=true body=[ ] uno⏎1. scarpe
+12-09 20:59:17.207  3737  4059 I NoteCheck: barra: e poi x -> [ ] uno
+12-09 20:59:17.207  3737  4059 I NoteCheck: 1. scarpex
+12-09 20:59:20.952  3737  4059 I NoteCheck: [barra_dopo_parola/punti] ime=true body=[ ] uno⏎1. scarpex⏎- pane
+12-09 20:59:21.001  3737  4059 I NoteCheck: barra: Punti dopo pane -> [ ] uno
+12-09 20:59:21.001  3737  4059 I NoteCheck: 1. scarpex
+12-09 20:59:21.001  3737  4059 I NoteCheck: - pane
+12-09 20:59:29.927  3737  4059 I NoteCheck: [tastiera_tocco/dopo_il_tocco_0] ime=false body=riga numero 1⏎riga numero 2⏎riga numero 3⏎riga numero 4⏎riga numero 5⏎riga numero 6⏎riga numero 7⏎riga numero 8⏎riga numero 9⏎riga numero 10⏎riga numero 11⏎riga numero 12⏎riga numero 13⏎riga numero 14⏎riga numero 15⏎riga numero 16⏎riga numero 17⏎riga numero 18⏎riga numero 19⏎riga numero 20⏎riga numero 21⏎riga numero 22⏎riga numero 23⏎riga numero 24⏎riga numero 25⏎riga numero 26⏎riga numero 27⏎riga numero 28⏎riga numero 29⏎riga numero 30⏎riga numero 31⏎riga numero 32⏎riga numero 33⏎riga numero 34⏎riga numero 35⏎riga numero 36⏎riga numero 37⏎riga numero 38⏎riga numero 39⏎riga numero 40
+12-09 20:59:35.797  3737  4059 I NoteCheck: [indietro/indietro_su_voce_vuota] ime=true body=- uno⏎
+12-09 20:59:46.993  3737  4059 I NoteCheck: [sotto_linea] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:59:49.089  3737  4059 I NoteCheck: [sotto_linea/scritto] ime=true body=sopra⏎---⏎ciao⏎due
+12-09 20:59:50.629  3737  4059 I NoteCheck: [sotto_linea] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:59:58.371  3737  4059 I NoteCheck: [sotto_tabella] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:00:00.537  3737  4059 I NoteCheck: [sotto_tabella/scritto] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |⏎ciao⏎due
+12-09 21:00:02.043  3737  4059 I NoteCheck: [sotto_tabella] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:00:09.660  3737  4059 I NoteCheck: [sotto_colonne] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:00:11.853  3737  4059 I NoteCheck: [sotto_colonne/scritto] ime=true body=sopra⏎‖ uno ‖ due ‖⏎ciao⏎due
+12-09 21:00:13.355  3737  4059 I NoteCheck: [sotto_colonne] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:00:20.929  3737  4059 I NoteCheck: [sotto_bacheca] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:00:23.049  3737  4059 I NoteCheck: [sotto_bacheca/scritto] ime=true body=sopra⏎[bacheca]⏎[ ] scheda⏎ciao⏎due
+12-09 21:00:24.555  3737  4059 I NoteCheck: [sotto_bacheca] dopo Invio: 0 cambi, posizioni [77]
+12-09 21:00:32.394  3737  4059 I NoteCheck: [sotto_pulsante] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:00:34.447  3737  4059 I NoteCheck: [sotto_pulsante/scritto] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao⏎due
+12-09 21:00:35.949  3737  4059 I NoteCheck: [sotto_pulsante] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:00:43.598  3737  4059 I NoteCheck: [sotto_codice] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:00:45.700  3737  4059 I NoteCheck: [sotto_codice/scritto] ime=true body=sopra⏎```print(1)```⏎ciao⏎due
+12-09 21:00:47.207  3737  4059 I NoteCheck: [sotto_codice] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:00:55.197  3737  4059 I NoteCheck: [sotto_agenda] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:00:57.245  3737  4059 I NoteCheck: [sotto_agenda/scritto] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+12-09 21:00:58.747  3737  4059 I NoteCheck: [sotto_agenda] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:01:06.383  3737  4059 I NoteCheck: [sotto_pacco] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:01:08.477  3737  4059 I NoteCheck: [sotto_pacco/scritto] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+12-09 21:01:09.983  3737  4059 I NoteCheck: [sotto_pacco] dopo Invio: 0 cambi, posizioni [72]
+12-09 21:01:17.785  3737  4059 I NoteCheck: [sotto_abitudine] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:01:19.720  3737  4059 I NoteCheck: [sotto_abitudine/scritto] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+12-09 21:01:21.221  3737  4059 I NoteCheck: [sotto_abitudine] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:01:28.711  3737  4059 I NoteCheck: [sotto_manca] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:01:30.924  3737  4059 I NoteCheck: [sotto_manca/scritto] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao⏎due
+12-09 21:01:32.430  3737  4059 I NoteCheck: [sotto_manca] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:01:40.015  3737  4059 I NoteCheck: [sotto_sottonota] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:01:42.084  3737  4059 I NoteCheck: [sotto_sottonota/scritto] ime=true body=sopra⏎[📄 Altra nota](nota:245009549686)⏎ciao⏎due
+12-09 21:01:43.598  3737  4059 I NoteCheck: [sotto_sottonota] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:01:51.191  3737  4059 I NoteCheck: [sotto_raccolta] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 21:01:53.284  3737  4059 I NoteCheck: [sotto_raccolta/scritto] ime=true body=sopra⏎[raccolta:film]⏎ciao⏎due
+12-09 21:01:54.796  3737  4059 I NoteCheck: [sotto_raccolta] dopo Invio: 0 cambi, posizioni [313]
+12-09 21:02:02.582  3737  4059 I NoteCheck: [punti/due_punti_e_vuoto] ime=true body=- uno⏎- due⏎- 
+12-09 21:02:04.239  3737  4059 I NoteCheck: [punti/uscito_dalla_lista] ime=true body=- uno⏎- due⏎testo
