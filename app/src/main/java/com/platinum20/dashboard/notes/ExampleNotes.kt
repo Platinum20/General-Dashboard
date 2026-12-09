@@ -431,6 +431,7 @@ object ExampleNotes {
         val noteBlocks = buildString {
             appendLine(GuidePage.NOTE_BLOCKS.title)
             appendLine("I pezzi che si mettono dal **+** della barra: ognuno con qualcosa da provare qui.")
+            appendLine("!!✦ Togliere un pezzo, uguale per tutti: dalla riga sotto **Indietro** lo accende con un bordo blu, un altro **Indietro** lo toglie. Oppure tienilo premuto › **Togli**. Dopo c'è sempre Annulla.")
             // Idee Notion, gruppo B (2026-12-08): ogni pezzo nuovo con qualcosa da provare qui.
             appendLine("## Il pulsante")
             appendLine(NoteBlocks.buttonLine(NoteBlocks.Button("Allenamento di oggi", listOf("[ ] Panca 3×10", "[ ] Trazioni 3×8", "[ ] Corsa 20 min"))))
