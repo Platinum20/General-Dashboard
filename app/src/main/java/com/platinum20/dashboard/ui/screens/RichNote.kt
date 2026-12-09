@@ -11,6 +11,9 @@ import androidx.compose.material.icons.outlined.RemoveDone
 import com.platinum20.dashboard.notes.NoteLists
 import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material.icons.outlined.KeyboardHide
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -200,6 +203,9 @@ import androidx.compose.material.icons.outlined.Description
  * lunghe e il campo "Note" di eventi, promemoria e date.
  */
 object RichBar {
+    /** Solo per le prove su emulatore: ogni misura di un blocco (chiave, altezza di prima e nuova). */
+    @Volatile var fitLog: ((String) -> Unit)? = null
+
     /** Il campo che sta scrivendo adesso: la barra lavora su di lui. */
     class Target(
         val owner: Any,
@@ -464,14 +470,21 @@ internal fun RichNoteField(
     // dalla prima: la nota saliva e scendeva senza fermarsi. [on] = il disegno su cui si è misurato; con la stessa
     // altezza da raggiungere non si rifà, con un'altra sì (una foto che finisce di caricarsi).
     val fitOn = remember { FitOnce() }
-    fun fit(key: String, linePx: Float, needPx: Int, extra: Float = 0f, on: Any? = null) {
+    fun fit(key: String, linePx: Float, needPx: Int, extra: Float = 0f, on: Any? = null, used: Float? = null) {
         if (needPx <= 0 || linePx <= 0f) return
         if (on != null && !fitOn.first(key, on, needPx)) return
-        val cur = blockSp[key] ?: BREATH_SIZE.value
+        val stored = blockSp[key] ?: BREATH_SIZE.value
+        // La grandezza con cui è stato disegnato QUESTO testo ([used], letta dal disegno), non l'ultima chiesta: il disegno
+        // arriva un giro dopo, e confrontare l'altezza vecchia con la grandezza nuova faceva oscillare (2026-12-09).
+        val cur = used?.let { (it - extra).coerceAtLeast(1f) } ?: stored
         val own = linePx * cur / (cur + extra)
         if (kotlin.math.abs(needPx - own) < 3f) return
         val next = (needPx * (cur + extra) / linePx).coerceIn(8f, 4000f)
-        if (kotlin.math.abs(next - cur) > 0.3f) blockSp = blockSp.filterKeys { it in value.text } + (key to next)
+        RichBar.fitLog?.invoke("$key cur=$cur stored=$stored next=$next need=$needPx line=$linePx")
+        if (kotlin.math.abs(next - stored) <= 0.3f) return
+        // Una riga che si rimisura di continuo (2026-12-09, la pagina che va su e giù): dopo qualche giro si ferma.
+        if (!fitOn.allowed(key, android.os.SystemClock.uptimeMillis())) return
+        blockSp = blockSp.filterKeys { it.substringBefore(NoteLines.KEY_SEP) in value.text } + (key to next)
     }
     var boardDialog by remember { mutableStateOf<Triple<Int, Int, String>?>(null) }
     // La data di una casella di tabella (idea 13): il giorno da scegliere e chi lo scrive nella tabella giusta.
@@ -1100,6 +1113,7 @@ internal fun RichNoteField(
             // Gli stessi segni nascosti del testo disegnato, se no le posizioni scivolano di riga.
             val text = value.text
             val shown = editorShown(text, folds)
+            val sizeKeys = remember(text) { NoteLines.sizeKeys(text) }
             val density = LocalDensity.current
             val drawn = l.layoutInput.text.length
             shown.lines.filter { it.isList && !hiddenLine(it) && shown.toShown(it.start) < drawn }.forEach { line -> androidx.compose.runtime.key(line.index) {
@@ -1422,6 +1436,27 @@ internal fun RichNoteField(
                   }
                 }
             }
+            // Il pezzo pronto ad andarsene (Antonio 2026-12-09, "non si capisce niente"): una regola sola per tutti i blocchi.
+            // Indietro dalla riga sotto lo accende (bordo blu), un altro Indietro lo toglie. Scrivere o spostarsi lo spegne.
+            if (focused && !readOnly && value.selection.collapsed) {
+                NoteLines.armedBlock(text, value.selection.start)?.let { r ->
+                    val rows = shown.lines.filter { it.start >= r.first && it.start <= r.last && !hiddenLine(it) && shown.toShown(it.start) < drawn }
+                    if (rows.isNotEmpty()) {
+                        val top = rows.minOf { l.getLineTop(l.getLineForOffset(shown.toShown(it.start))) }
+                        val bottom = rows.maxOf { l.getLineBottom(l.getLineForOffset(shown.toShown(it.start))) }
+                        val pad = with(density) { 4.dp.toPx() }
+                        androidx.compose.runtime.key("armed") {
+                            Box(
+                                Modifier
+                                    .offset { IntOffset(-pad.toInt(), (top - pad).toInt()) }
+                                    .size(with(density) { (l.size.width + pad * 2).toDp() }, with(density) { (bottom - top + pad * 2).coerceAtLeast(1f).toDp() })
+                                    .border(2.dp, colors.primary, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
+                                    .semantics { contentDescription = "Pezzo scelto: Indietro lo toglie" },
+                            )
+                        }
+                    }
+                }
+            }
             // Il blocco sincronizzato (2026-12-08): una linea sottile a sinistra, dal segno in cima a quello in fondo.
             SyncBlocks.blocks(text).forEach { b ->
                 val first = shown.lines.getOrNull(b.start) ?: return@forEach
@@ -1467,7 +1502,7 @@ internal fun RichNoteField(
                 val place = Modifier
                     .offset { IntOffset(0, top.toInt()) }
                     .fillMaxWidth()
-                    .onSizeChanged { fit(raw, bottom - top, it.height, on = l) }
+                    .onSizeChanged { fit(sizeKeys[line.index] ?: raw, bottom - top, it.height, on = l, used = drawnSp(l, shown, line)) }
                     .padding(top = gap)
                 androidx.compose.runtime.key("b${line.index}:${line.kind}") {
                     when (line.kind) {
@@ -1819,7 +1854,7 @@ internal fun RichNoteField(
                     tableFitOn[block.first] = l
                     rows.forEachIndexed { i, row ->
                         val tallRow = active && i == rows.lastIndex
-                        fit(text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f, on = l)
+                        fit(sizeKeys[row.index] ?: text.substring(row.start, row.end), heightsNow[i], needs[i].toInt(), if (tallRow) TALL_SIZE.value - BREATH_SIZE.value else 0f, on = l, used = drawnSp(l, shown, row))
                     }
                 }
                 val heights = heightsNow.mapIndexed { i, h -> if (i == 0) (h - air).coerceAtLeast(1f) else h }
@@ -2009,7 +2044,7 @@ internal fun RichNoteField(
                                         if (g.size > 1) BubbleChip("la riga ${r + 1}") { dropTasks(NoteTable.tasksIn(g, listOf(r))); undoable(NoteTable.dropRow(g, r), "Riga tolta") } else null,
                                         if (g.first().size > 1) BubbleChip("la colonna ${('A' + c)}") { undoable(NoteTable.dropColumn(g, c), "Colonna tolta") } else null,
                                     ).takeIf { it.isNotEmpty() }?.let { choice("Togli", *it.toTypedArray()) },
-                                    Slot.delete { dropTasks(NoteTable.tasksIn(g)); undoable(emptyList(), "Tabella tolta dalla nota") },
+                                    Slot.remove { dropTasks(NoteTable.tasksIn(g)); undoable(emptyList(), "Tabella tolta dalla nota") },
                                 ).toTypedArray(),
                             )
                         },
@@ -2399,6 +2434,7 @@ internal fun richText(
         marks.forEach { (r, style) -> if (r.last < text.length) addStyle(style, r.first, r.last + 1) }
     }
     val view = editorShown(text, folds)
+    val keys = if (sizes.isEmpty()) emptyMap() else NoteLines.sizeKeys(text)
     val drawn = buildAnnotatedString {
         var at = 0
         view.cuts.forEach { c ->
@@ -2421,7 +2457,7 @@ internal fun richText(
         view.lines.filter { folds.none { f -> it.start in f } }.forEach { line ->
             val at = view.toShown(line.start) + if (line.hasMark && line.prefix > 0) 1 else 0
             if (!firstAir && line.index == 0 && !line.isBlock && line.start != tall) return@forEach
-            val stored = sizes[text.substring(line.start, line.end)]
+            val stored = sizes[keys[line.index] ?: text.substring(line.start, line.end)]
             val size = when {
                 line.start == tall -> (maxOf(TALL_SIZE.value, (stored ?: BREATH_SIZE.value) + TALL_SIZE.value - BREATH_SIZE.value)).sp
                 // La linea sotto un riquadro o una citazione si stacca come il testo (2026-11-26).
@@ -2648,9 +2684,10 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
         fun chip(id: String, label: String) = entries.firstOrNull { it.id == id }?.let { e -> BubbleChip(label, icon = e.icon) { e.run(target.value()) } }
         ActionBubble.show(
             BubbleHead("Aggiungi", "nel testo"),
-            choice("Blocchi", *listOfNotNull(chip("tabella", "Tabella"), chip("colonne", "Colonne"), chip("bacheca", "Bacheca")).toTypedArray()),
-            choice("Altri blocchi", *listOfNotNull(chip("pulsante", "Pulsante"), chip("codice", "Codice"), chip("agenda", "Agenda")).toTypedArray()),
-            choice("Dall'app", *listOfNotNull(chip("pacco", "Pacco"), chip("abitudine", "Abitudine"), chip("manca", "Quanto manca")).toTypedArray()),
+            // Stesso ordine del + della nota (2026-12-09).
+            choice("Blocchi", *listOfNotNull(chip("tabella", "Tabella"), chip("colonne", "Colonne"), chip("bacheca", "Bacheca"), chip("codice", "Codice")).toTypedArray()),
+            choice("Altri pezzi", *listOfNotNull(chip("pulsante", "Pulsante")).toTypedArray()),
+            choice("Dall'app", *listOfNotNull(chip("agenda", "Agenda"), chip("pacco", "Pacco"), chip("abitudine", "Abitudine"), chip("manca", "Quanto manca")).toTypedArray()),
             choice("Collega", *listOfNotNull(chip("sottonota", "Sotto-nota"), chip("collega", "Un'altra nota")).toTypedArray()),
         )
     }
@@ -2799,7 +2836,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BarIcon(Icons.Outlined.Add, "Aggiungi", plus = true, side = side) { add() }
+                BarIcon(Icons.Outlined.Add, "Aggiungi", side = side) { add() }
                 BarIcon(Icons.AutoMirrored.Outlined.Undo, "Annulla", enabled = target.canUndo(), side = side) { haptic(Haptic.TICK); target.undo() }
                 BarIcon(Icons.AutoMirrored.Outlined.Redo, "Ripeti", enabled = target.canRedo(), side = side) { haptic(Haptic.TICK); target.redo() }
                 BarSeparator()
@@ -2814,11 +2851,17 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                         if (selecting) target.set(v.copy(selection = TextRange(v.selection.max)))
                     } else formats = true
                 }
-                BarIcon(Icons.Outlined.KeyboardHide, "Chiudi la tastiera", side = side) {
+                // L'ultimo tasto (Antonio 2026-12-09): chiude la tastiera, e se è chiusa (dopo il +, un fumetto) la riapre.
+                @OptIn(ExperimentalLayoutApi::class)
+                val imeOpen = WindowInsets.isImeVisible
+                if (imeOpen) BarIcon(Icons.Outlined.KeyboardHide, "Chiudi la tastiera", side = side) {
                     haptic(Haptic.TICK)
                     formats = false
                     keyboard?.hide()
                     focusManager.clearFocus()
+                } else BarIcon(Icons.Outlined.Keyboard, "Apri la tastiera", side = side) {
+                    haptic(Haptic.TICK)
+                    keyboard?.show()
                 }
             }
         }
@@ -2932,14 +2975,11 @@ private fun BarLabel(icon: ImageVector, label: String, onClick: () -> Unit) {
 @Composable
 private fun BarIcon(
     icon: ImageVector, description: String, on: Boolean = false, enabled: Boolean = true,
-    /** Il + (2026-11-24): pieno come il tasto tondo "Aggiungi" delle pagine. */
-    plus: Boolean = false,
     side: androidx.compose.ui.unit.Dp = 42.dp,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val tint = when {
-        plus -> colors.surface
         on -> colors.onPrimary
         enabled -> colors.onSurface
         else -> colors.onSurfaceVariant.copy(alpha = 0.4f)
@@ -2950,7 +2990,7 @@ private fun BarIcon(
             .size(side)
             .then(if (enabled) Modifier.bouncyPress(0.9f) else Modifier)
             .clip(CircleShape)
-            .background(if (plus) colors.onSurface else if (on) colors.primary else colors.glassTile)
+            .background(if (on) colors.primary else colors.glassTile)
             .border(glassRim(), CircleShape)
             .clickable(enabled = enabled, onClickLabel = description, onClick = onClick),
     ) {
@@ -3162,6 +3202,13 @@ private fun Modifier.tapWatch(onDown: (androidx.compose.ui.geometry.Offset) -> U
     }
 }
 
+/** La grandezza (sp) del carattere più grande con cui [line] è stata disegnata in [l]: quella che fa alta la riga del blocco. */
+private fun drawnSp(l: androidx.compose.ui.text.TextLayoutResult, shown: NoteLines.Shown, line: NoteLines.Line): Float? {
+    val a = shown.toShown(line.start)
+    val b = shown.toShown(line.end) + 1
+    return l.layoutInput.text.spanStyles.filter { it.start < b && it.end > a && it.item.fontSize.isSp }.maxOfOrNull { it.item.fontSize.value }
+}
+
 /**
  * Una misura per riga e per disegno del testo (2026-12-02): due righe con lo stesso testo condividono l'altezza, e la
  * seconda che misurava sullo stesso disegno rimetteva in moto la prima, all'infinito. Pura, per i test.
@@ -3175,6 +3222,25 @@ internal class FitOnce {
         if (last != null && last.first === on && last.second == needPx) return false
         seen[key] = on to needPx
         return true
+    }
+
+    private val changes = HashMap<String, ArrayDeque<Long>>()
+
+    /**
+     * Si può cambiare ancora l'altezza di [key] adesso ([now] in ms)? Al massimo [MAX] volte in [WINDOW_MS]: una misura
+     * che non si assesta (due cose che si rubano l'altezza) faceva saltare la pagina su e giù senza fine.
+     */
+    fun allowed(key: String, now: Long): Boolean {
+        val q = changes.getOrPut(key) { ArrayDeque() }
+        while (q.isNotEmpty() && now - q.first() > WINDOW_MS) q.removeFirst()
+        if (q.size >= MAX) return false
+        q.addLast(now)
+        return true
+    }
+
+    companion object {
+        const val MAX = 6
+        const val WINDOW_MS = 1500L
     }
 }
 

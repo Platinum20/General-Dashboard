@@ -24,4 +24,14 @@ class FitOnceTest {
         assertTrue(f.first("foto", drawing, 10))
         assertTrue(f.first("foto", drawing, 600))
     }
+
+    /** 2026-12-09: una misura che non si assesta si ferma dopo qualche giro, poi riparte. */
+    @Test
+    fun endlessRefitStops() {
+        val f = FitOnce()
+        repeat(FitOnce.MAX) { assertTrue(f.allowed("t", 1000L + it)) }
+        assertFalse(f.allowed("t", 1100L))
+        assertTrue(f.allowed("altra", 1100L))
+        assertTrue(f.allowed("t", 1000L + FitOnce.WINDOW_MS + 10))
+    }
 }

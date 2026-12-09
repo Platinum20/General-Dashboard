@@ -616,28 +616,24 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         }
         ActionBubble.show(
             BubbleHead("Aggiungi", "nella nota"),
-            // Il + fa solo "aggiungi" (2026-11-24, proposte 6 e 7): tre file da quattro. Linea sta nella "/" e scrivendo ---;
-            // le cose da fare con la nota (PDF, Duplica, Versioni…) stanno in Altro.
+            // Il + fa solo "aggiungi". Sempre tutto, sempre nello stesso ordine (Antonio 2026-12-09: via «Le tue» e «Altre»):
+            // quello che scatti o registri, i blocchi per scrivere, gli altri pezzi, poi le cose dell'app e i collegamenti.
             *listOfNotNull(
                 choice(
                     "Foto e voce",
                     // Una foto sola: va dove sta il cursore; senza cursore, in cima. Si sposta dal suo fumetto.
                     BubbleChip("Foto", icon = Icons.Outlined.Image) { if (bodyFocused) pickInline() else pickPhotos() },
                     BubbleChip("Scatta", icon = Icons.Outlined.PhotoCamera) { camera.launch(ReceiptReader.photoUri(context)) },
-                    BubbleChip("Detta", icon = Icons.Outlined.Mic) { dictate() },
                     BubbleChip("Vocale", icon = Icons.Outlined.GraphicEq) { record() },
+                    BubbleChip("Detta", icon = Icons.Outlined.Mic) { dictate() },
                 ),
+                choice("Blocchi", *listOfNotNull(entry("tabella", "Tabella"), entry("colonne", "Colonne"), entry("bacheca", "Bacheca"), entry("codice", "Codice")).toTypedArray()),
                 choice(
-                    "Blocchi",
-                    *listOfNotNull(entry("tabella", "Tabella"), entry("colonne", "Colonne"), entry("bacheca", "Bacheca"), BubbleChip("Disegno", icon = Icons.Outlined.Draw) { draw() }).toTypedArray(),
+                    "Altri pezzi",
+                    *listOfNotNull(BubbleChip("File", icon = Icons.Outlined.AttachFile) { pickFile() }, BubbleChip("Disegno", icon = Icons.Outlined.Draw) { draw() }, entry("pulsante", "Pulsante")).toTypedArray(),
                 ),
-                // Idee Notion, gruppo B (2026-12-08): pulsante, codice, file (PDF e altri), Agenda del giorno.
-                choice(
-                    "Altri blocchi",
-                    *listOfNotNull(entry("pulsante", "Pulsante"), entry("codice", "Codice"), BubbleChip("File", icon = Icons.Outlined.AttachFile) { pickFile() }, entry("agenda", "Agenda")).toTypedArray(),
-                ),
-                // Pezzi dell'app dentro la nota (2026-12-08, proposte 2, 6, 9): blocchi vivi.
-                choice("Dall'app", *listOfNotNull(entry("pacco", "Pacco"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca")).toTypedArray()),
+                // Pezzi dell'app dentro la nota: blocchi vivi.
+                choice("Dall'app", *listOfNotNull(entry("agenda", "Agenda"), entry("pacco", "Pacco"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca")).toTypedArray()),
                 choice("Collega", *listOfNotNull(entry("sottonota", "Sotto-nota"), entry("collega", "Un'altra nota")).toTypedArray()),
                 // Una Raccolta dentro la nota (idee Notion, 2026-12-08): le etichette più usate, tocco = il blocco con le sue note.
                 choice(
@@ -650,7 +646,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             }
                         }.toTypedArray(),
                 ),
-            ).let { plusWithYours(context, it) }.filter { it.chips.isNotEmpty() }.toTypedArray(),
+            ).filter { it.chips.isNotEmpty() }.toTypedArray(),
         )
     }
 

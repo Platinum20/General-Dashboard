@@ -64,9 +64,11 @@ class NoteNotionTest {
         assertEquals("Casa\n[bacheca]\n[x] pittura\n[-] luce\n[x] porta\nfine", NoteLines.setState(t, 2, 2))
         assertEquals("Casa\n[bacheca]\n[ ] pittura\n[-] luce\n[x] porta\n[ ] vetri\nfine", NoteLines.boardAdd(t, 1, "vetri"))
         assertEquals("Casa\n[bacheca]\n[ ] muri\n[-] luce\n[x] porta\nfine", NoteLines.setContent(t, 2, "muri"))
-        // Indietro all'inizio della riga sotto: se ne va tutta la bacheca.
+        // Indietro all'inizio della riga sotto: la bacheca si accende; il secondo Indietro la toglie tutta.
         val end = t.indexOf("\nfine")
-        assertEquals("Casa\nfine", NoteLines.guardBlocks(t, t.removeRange(end, end + 1))!!.text)
+        val armed = NoteLines.guardBlocks(t, t.removeRange(end, end + 1))!!
+        assertEquals(t, armed.text)
+        assertEquals("Casa\nfine", NoteLines.guardBlocks(t, t.removeRange(end - 1, end))!!.text)
         assertEquals("Casa\n[bacheca]\n[x] luce", NoteLines.boardAdd("Casa\n[bacheca]", 1, "luce", 2).let { NoteLines.setState(it, 2, 2) })
     }
 

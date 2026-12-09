@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.769.0
+**Note: i blocchi si tolgono tutti allo stesso modo**
+- Togliere un blocco ora è uguale per tutti: dalla riga sotto Indietro lo accende con un bordo blu, un altro Indietro lo toglie. Tenendolo premuto c'è sempre «Togli»
+- Scrivendo sotto un blocco la pagina non va più su e giù: le altezze dei blocchi si assestano subito (una tabella nuova si ridisegnava senza fine)
+- La tabella dal + mette il cursore nella riga sotto: uscendo dalle caselle non scrivi più sopra la tabella
+- Invio in fondo a una bacheca va a capo, senza creare una scheda vuota nascosta
+- Il + della nota mostra sempre tutto, nello stesso ordine: niente più «Le tue» e «Altre» (via anche la lista in Impostazioni › Note)
+- Il + nella barra sopra la tastiera non è più colorato: è come gli altri tasti
+- L'ultimo tasto della barra chiude la tastiera e, se è chiusa, la riapre
+
 ## 1.768.0
 **Agenda: il fumetto Mostra senza «Tutto»**
 - Restano solo Turni, Viaggi, Eventi e Pacchi: se non ne accendi nessuno vedi tutta l'Agenda

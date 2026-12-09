@@ -26,7 +26,15 @@ class NoteBlocksGuardTest {
         assertEquals("Sopra\n| a | b |\n| 1 | 2 |\nx\nSotto", e.text)
         assertEquals(tEnd + 2, e.start)
         // Invio in fondo alla tabella va bene così.
-        assertNull(NoteLines.guardBlocks(table, table.substring(0, tEnd) + "\n" + table.substring(tEnd)))
+        val enter = table.substring(0, tEnd) + "\n" + table.substring(tEnd)
+        assertEquals(enter, NoteLines.guardBlocks(table, enter)?.text ?: enter)
+        // Una bacheca in mezzo alla nota: Invio in fondo non continua le sue schede.
+        val mid = "sopra\n[bacheca]\n[ ] scheda\nsotto"
+        val end = mid.indexOf("\nsotto")
+        assertNull(NoteLines.afterEdit(mid, mid.substring(0, end) + "\n" + mid.substring(end), end + 1))
+        // In fondo a una bacheca Invio fa solo una riga nuova, non una scheda nascosta (2026-12-09).
+        val board = "sopra\n[bacheca]\n[ ] scheda"
+        assertEquals(board + "\n", NoteLines.guardBlocks(board, board + "\n")!!.text)
         // Scrivere dentro una riga della tabella non la rompe.
         val inside = table.indexOf("| 1") + 1
         assertEquals(table.substring(0, tEnd) + "\nz" + table.substring(tEnd), NoteLines.guardBlocks(table, table.substring(0, inside) + "z" + table.substring(inside))!!.text)
@@ -36,10 +44,15 @@ class NoteBlocksGuardTest {
     fun backspaceRemovesTheWholeTable() {
         // Indietro in fondo alla tabella.
         assertEquals("Sopra\nSotto", NoteLines.guardBlocks(table, table.removeRange(tEnd - 1, tEnd))!!.text)
-        // Indietro a inizio della riga sotto.
+        // Indietro a inizio della riga sotto (2026-12-09): il primo accende la tabella, il secondo la toglie.
         val e = NoteLines.guardBlocks(table, table.removeRange(tEnd, tEnd + 1))!!
-        assertEquals("Sopra\nSotto", e.text)
-        assertEquals(6, e.start)
+        assertEquals(table, e.text)
+        assertEquals(tEnd, e.start)
+        assertEquals(6..tEnd, NoteLines.armedBlock(e.text, e.start))
+        val gone = NoteLines.guardBlocks(e.text, e.text.removeRange(e.start - 1, e.start))!!
+        assertEquals("Sopra\nSotto", gone.text)
+        assertEquals(6, gone.start)
+        assertNull(NoteLines.armedBlock(gone.text, gone.start))
         // Tabella in fondo alla nota: se ne va anche il "\n" prima.
         val last = "Sopra\n| a | b |"
         assertEquals("Sopra", NoteLines.guardBlocks(last, last.dropLast(1))!!.text)
@@ -74,5 +87,27 @@ class NoteBlocksGuardTest {
         assertEquals(5, e.start)
         assertNull(NoteFormat.deleteMention(t, t.removeRange(1, 2), 1))
         assertEquals(listOf(5..20), NoteFormat.mentions(t))
+    }
+
+    /** 2026-12-09: le righe uguali di una tabella nuova hanno ognuna la sua altezza (prima l'editor ballava). */
+    @Test
+    fun sameRowsKeepTheirOwnHeight() {
+        val t = "sopra\n|  |  |\n|  |  |\nsotto"
+        val k = NoteLines.sizeKeys(t)
+        assertEquals("|  |  |", k[1])
+        assertEquals("|  |  |" + NoteLines.KEY_SEP + "1", k[2])
+        assertEquals(4, k.values.toSet().size)
+    }
+
+    /** La tabella dal + (2026-12-09): il cursore va nella riga vuota sotto, come per gli altri blocchi. */
+    @Test
+    fun cursorGoesBelowANewTable() {
+        val (t0, line) = com.platinum20.dashboard.notes.NoteTable.insert("sopra", 5)
+        val e = NoteLines.belowBlock(t0, line)
+        assertEquals(t0 + "\n", e.text)
+        assertEquals(e.text.length, e.start)
+        val mid = NoteLines.belowBlock("sopra\n| a |\n| b |\nsotto", 1)
+        assertEquals("sopra\n| a |\n| b |\n\nsotto", mid.text)
+        assertEquals("sopra\n| a |\n| b |\n".length, mid.start)
     }
 }

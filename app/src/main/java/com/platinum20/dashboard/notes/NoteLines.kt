@@ -199,6 +199,8 @@ object NoteLines {
             new.regionMatches(0, old, 0, cursor - 1) && new.regionMatches(cursor, old, cursor - 1, old.length - cursor + 1)
         ) {
             val p = cursor - 1
+            // In fondo a un pezzo (una bacheca: le sue schede sono voci nascoste) Invio fa solo una riga nuova (2026-12-09).
+            if (blocks(old).any { p in it }) return null
             val line = lineAt(old, p)
             // Le voci e la citazione (1.586) continuano nella riga nuova; Invio su una vuota le chiude.
             if (!(line.isList || line.kind == Kind.QUOTE) || p < line.contentStart) return null
@@ -755,6 +757,29 @@ object NoteLines {
     }
 
     /**
+     * La chiave dell'altezza misurata di ogni riga (2026-12-09): il suo testo, e per le righe uguali che vengono dopo anche
+     * quante ce ne sono prima ("\u0001" + n). Una tabella nuova ha righe tutte uguali ("|  |  |") ma alte diverse (la prima
+     * ha l'aria sopra): con la stessa chiave si rubavano l'altezza a vicenda e l'editor non si fermava più (su e giù).
+     */
+    fun sizeKeys(text: String): Map<Int, String> {
+        val seen = HashMap<String, Int>()
+        return parse(text).associate { l ->
+            val raw = text.substring(l.start, l.end)
+            val n = seen.getOrDefault(raw, 0)
+            seen[raw] = n + 1
+            l.index to if (n == 0) raw else raw + KEY_SEP + n
+        }
+    }
+
+    const val KEY_SEP = '\u0001'
+
+    /**
+     * Il pezzo acceso (2026-12-09): il cursore sta in fondo a un pezzo (ci arriva con Indietro dalla riga sotto), e il
+     * prossimo Indietro lo toglie. L'editor ci disegna un bordo. Null = nessuno.
+     */
+    fun armedBlock(text: String, cursor: Int): IntRange? = blocks(text).firstOrNull { it.last == cursor }
+
+    /**
      * La tastiera non rompe i pezzi unici (1.589). Scrivere attaccato a una tabella, una linea o un vocale va in una
      * riga nuova sotto; cancellare anche un solo carattere (o Indietro a inizio della riga sotto) toglie tutto il pezzo;
      * Indietro all'inizio del pezzo non lo incolla alla riga sopra. Null = la modifica non li tocca.
@@ -772,7 +797,9 @@ object NoteLines {
         if (a == b) {
             // Solo testo in più, in [a].
             val blk = blocks.firstOrNull { a > it.first && a <= it.last } ?: blocks.firstOrNull { a == it.first && ins.any { c -> c != '\n' } } ?: return null
-            if (a == blk.last && ins.startsWith("\n")) return null
+            // Invio in fondo al pezzo: solo una riga nuova sotto. Senza le regole delle liste: in fondo a una bacheca Invio
+            // faceva una scheda vuota nascosta e il testo finiva una riga più giù (2026-12-09).
+            if (a == blk.last && ins.startsWith("\n")) return Edit(new, a + ins.length)
             if (a == blk.first) {
                 // Davanti al pezzo: il testo va in una riga sua, sopra.
                 val piece = if (ins.endsWith("\n")) ins else ins + "\n"
@@ -792,6 +819,10 @@ object NoteLines {
             while (d > 0 && old[d - 1] == '\n' && blocks.none { it.last == d }) d--
             if (blocks.any { it.last == d } && (d + 1 == old.length || old[d + 1] == '\n')) return Edit(old.removeRange(d, d + 1), d)
         }
+        // Indietro all'inizio di una riga scritta subito sotto un pezzo (2026-12-09): come dalla riga vuota, il primo
+        // Indietro accende il pezzo (il cursore va in fondo a lui, [armedBlock]) e solo il secondo lo toglie. Prima lo
+        // toglieva al primo colpo da qui e al secondo dalla riga vuota: due regole.
+        if (ins.isEmpty() && b == a + 1 && old[a] == '\n' && blocks.any { it.last == a }) return Edit(old, a)
         if (hit.isEmpty()) {
             // Indietro all'inizio del pezzo: la riga sopra resta dov'è (se era vuota se ne va lei).
             val blk = blocks.firstOrNull { b == it.first && a == it.first - 1 && ins.isEmpty() } ?: return null
@@ -838,6 +869,15 @@ object NoteLines {
         // Dopo il pezzo: c'è già una riga vuota (o il testo finisce con un a capo) → il cursore va lì.
         if (after.startsWith("\n") && (after.length == 1 || after[1] == '\n')) return Edit(before + line + after, blockEnd + 1)
         return Edit(before + line + "\n" + after, blockEnd + 1)
+    }
+
+    /** Il cursore sotto il pezzo che comincia alla riga [index], in una riga vuota (aggiunta se non c'è), come [insertBlock]. */
+    fun belowBlock(text: String, index: Int): Edit {
+        val line = parse(text).getOrNull(index) ?: return Edit(text, text.length)
+        val end = blockOf(text, line).last
+        val after = text.substring(end)
+        if (after.startsWith("\n") && (after.length == 1 || after[1] == '\n')) return Edit(text, end + 1)
+        return Edit(text.substring(0, end) + "\n" + after, end + 1)
     }
 
     /** La riga del pezzo appena messo con [insertBlock]: quella sopra il cursore. */
