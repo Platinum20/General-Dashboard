@@ -1,0 +1,14 @@
+[blocchi/piu_Colonne] ime=true body=
+[piu_Colonne/messo] ime=true body=sopra⏎‖  ‖  ‖⏎
+[piu_Colonne] messo: sopra⏎‖  ‖  ‖⏎
+[piu_Colonne] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Colonne/scritto] ime=true body=sopra⏎‖  ‖  ‖⏎ciao⏎due
+[piu_Colonne] alla fine: sopra⏎‖  ‖  ‖⏎ciao⏎due
+[piu_Bacheca/messo] ime=false body=sopra⏎[bacheca]⏎
+[piu_Bacheca] messo: sopra⏎[bacheca]⏎
+[piu_Bacheca] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Bacheca/scritto] ime=true body=sopra⏎[bacheca]⏎ciao⏎due
+[piu_Bacheca] alla fine: sopra⏎[bacheca]⏎ciao⏎due
+[barra_fissa/barra] ime=true body=ciao
+[barra_fissa/tastiera_chiusa] ime=false body=ciao
+[tasto_tastiera/fumetto_chiuso] ime=false body=ciao
