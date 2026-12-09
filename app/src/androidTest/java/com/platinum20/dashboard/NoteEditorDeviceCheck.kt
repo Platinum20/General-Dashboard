@@ -1005,6 +1005,62 @@ class NoteEditorDeviceCheck {
         assertTrue(kinds().toString(), NoteLines.Kind.TABLE in kinds())
     }
 
+    /**
+     * La tastiera Samsung/Gboard (2026-12-09, Antonio: «xiao» e Invio ripete la parola): la parola resta in composizione
+     * (sottolineata) finché non si conferma. Qui si parla al campo come fa la tastiera vera, con la sua InputConnection.
+     */
+    private fun ime(block: (android.view.inputmethod.InputConnection) -> Unit) {
+        compose.runOnUiThread {
+            val v = compose.activity.window.decorView.findFocus() ?: error("niente col fuoco")
+            val ic = v.onCreateInputConnection(android.view.inputmethod.EditorInfo()) ?: error("niente InputConnection")
+            block(ic)
+        }
+        settle(300)
+    }
+
+    private fun composeWord(ic: android.view.inputmethod.InputConnection, w: String) {
+        for (i in 1..w.length) ic.setComposingText(w.substring(0, i), 1)
+    }
+
+    @Test
+    fun imeCompositionThenEnter() {
+        val wrong = mutableListOf<String>()
+        val ways = listOf<Pair<String, (android.view.inputmethod.InputConnection) -> Unit>>(
+            "commit_poi_a_capo" to { ic -> composeWord(ic, "xiao"); ic.commitText("xiao", 1); ic.commitText("\n", 1) },
+            "commit_poi_tasto" to { ic -> composeWord(ic, "xiao"); ic.commitText("xiao", 1); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, 66)); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, 66)) },
+            "finisci_poi_tasto" to { ic -> composeWord(ic, "xiao"); ic.finishComposingText(); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, 66)); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, 66)) },
+            "tasto_in_composizione" to { ic -> composeWord(ic, "xiao"); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, 66)); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, 66)) },
+            "a_capo_in_composizione" to { ic -> composeWord(ic, "xiao"); ic.commitText("\n", 1) },
+            "batch_samsung" to { ic -> composeWord(ic, "xiao"); ic.beginBatchEdit(); ic.finishComposingText(); ic.commitText("\n", 1); ic.endBatchEdit() },
+        )
+        ways.forEach { (label, how) ->
+            open("Tastiera\nprima riga\n", "ime_$label")
+            focusBody()
+            field().performTextInputSelection(TextRange(body().length))
+            settle(2800)
+            field().performTextInputSelection(TextRange(body().length))
+            settle(300)
+            ime(how)
+            settle(600)
+            ime { ic -> composeWord(ic, "dopo"); ic.finishComposingText() }
+            settle(600)
+            val b = body()
+            note("[ime_$label] ${b.replace("\n", "⏎")}")
+            if (b != "prima riga\nxiao\ndopo") wrong += "$label → ${b.replace("\n", "⏎")}"
+        }
+        // Anche dopo una riga-blocco e in una lista.
+        open("Tastiera\n[ ] uno\n[ ] ", "ime_lista")
+        focusBody()
+        settle(2800)
+        field().performTextInputSelection(TextRange(body().length))
+        settle(300)
+        ime { ic -> composeWord(ic, "xiao"); ic.commitText("xiao", 1); ic.commitText("\n", 1) }
+        settle(600)
+        note("[ime_lista] ${body().replace("\n", "⏎")}")
+        if (body() != "[ ] uno\n[ ] xiao\n[ ] ") wrong += "lista → ${body().replace("\n", "⏎")}"
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
     /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera; con la barra su e la tastiera giù la riapre. */
     @Test
     fun keyboardKeyToggles() {
