@@ -797,6 +797,184 @@ class NoteEditorDeviceCheck {
         assertEquals(NoteLines.Kind.CHECK, kinds()[1])
     }
 
+    // ---------------------------------------------------------------- blocchi del +: cancellare e andare a capo (2026-12-09)
+
+    /** I pezzi che il + mette nella nota, come righe di testo (quelli che non chiedono niente quando arrivano). */
+    private fun rawBlocks(): List<Pair<String, String>> {
+        val other = NotesStore.saveNote(null, "Altra nota\nciao")!!
+        return listOf(
+            "linea" to "---",
+            "tabella" to "| a | b |\n| 1 | 2 |",
+            "colonne" to "‖ uno ‖ due ‖",
+            "bacheca" to "[bacheca]\n[ ] scheda",
+            "pulsante" to com.platinum20.dashboard.notes.NoteBlocks.buttonLine(com.platinum20.dashboard.notes.NoteBlocks.NEW_BUTTON),
+            "codice" to "```print(1)```",
+            "agenda" to com.platinum20.dashboard.notes.NoteBlocks.dayLine(java.time.LocalDate.now()),
+            "pacco" to com.platinum20.dashboard.notes.AppBlocks.parcelLine(0),
+            "abitudine" to com.platinum20.dashboard.notes.AppBlocks.habitLine(0),
+            "manca" to "[Quanto manca](manca:${java.time.LocalDate.now().plusDays(10)})",
+            "sottonota" to "[📄 Altra nota](nota:$other)",
+            "raccolta" to "[raccolta:film]",
+        )
+    }
+
+    /** Dove sta il campo del testo sullo schermo, letto senza aspettare che tutto stia fermo (per vedere se balla). */
+    private fun fieldY(): Float {
+        var y = Float.NaN
+        compose.runOnUiThread {
+            fun find(v: android.view.View): androidx.compose.ui.node.RootForTest? {
+                if (v is androidx.compose.ui.node.RootForTest) return v
+                if (v is android.view.ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i))?.let { return it }
+                return null
+            }
+            val root = find(compose.activity.window.decorView) ?: return@runOnUiThread
+            fun walk(n: androidx.compose.ui.semantics.SemanticsNode): androidx.compose.ui.semantics.SemanticsNode? {
+                if (androidx.compose.ui.semantics.SemanticsActions.SetText in n.config) return n
+                n.children.forEach { c -> walk(c)?.let { return it } }
+                return null
+            }
+            y = walk(root.semanticsOwner.unmergedRootSemanticsNode)?.positionInWindow?.y ?: Float.NaN
+        }
+        return y
+    }
+
+    /** Per [ms] millisecondi guarda dove sta il campo: se va su e giù, quante volte ha cambiato direzione. */
+    private fun bounces(ms: Long): Pair<Int, List<Int>> {
+        val ys = mutableListOf<Int>()
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            ys += fieldY().toInt()
+            Thread.sleep(40)
+        }
+        var turns = 0
+        var dir = 0
+        for (i in 1 until ys.size) {
+            val d = (ys[i] - ys[i - 1]).let { if (it > 2) 1 else if (it < -2) -1 else 0 }
+            if (d != 0 && dir != 0 && d != dir) turns++
+            if (d != 0) dir = d
+        }
+        return turns to ys.distinct()
+    }
+
+    /** Indietro due volte dalla riga vuota sotto il pezzo: prima se ne va la riga vuota, poi il pezzo. */
+    @Test
+    fun blocksBackspaceRemoves() {
+        val wrong = mutableListOf<String>()
+        rawBlocks().forEach { (label, raw) ->
+            open("Blocco\nsopra\n$raw\n", "indietro_$label")
+            focusBody()
+            field().performTextInputSelection(TextRange(body().length))
+            settle(300)
+            key(Key.Backspace)
+            shot("uno")
+            key(Key.Backspace)
+            shot("due")
+            val b = body()
+            note("[indietro_$label] dopo due Indietro: ${b.replace("\n", "⏎")}")
+            if (b.trimEnd('\n') != "sopra") wrong += "$label → ${b.replace("\n", "⏎")}"
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** Scrivere sotto un pezzo e andare a capo: la riga resta sua, la pagina non balla. */
+    @Test
+    fun blocksTypeAndEnterBelow() {
+        val wrong = mutableListOf<String>()
+        rawBlocks().forEach { (label, raw) ->
+            open("Blocco\nsopra\n$raw\n", "sotto_$label")
+            focusBody()
+            field().performTextInputSelection(TextRange(body().length))
+            settle(300)
+            shell("input text ciao")
+            val (turns, ys) = bounces(2500)
+            note("[sotto_$label] scrivendo: $turns cambi di direzione, posizioni $ys")
+            if (turns >= 2) wrong += "$label balla ($turns)"
+            settle(200)
+            key(Key.Enter)
+            type("due")
+            shot("scritto")
+            val (turns2, ys2) = bounces(1500)
+            note("[sotto_$label] dopo Invio: $turns2 cambi, posizioni $ys2")
+            if (turns2 >= 2) wrong += "$label balla dopo Invio ($turns2)"
+            val b = body()
+            if (b != "sopra\n$raw\nciao\ndue") wrong += "$label → ${b.replace("\n", "⏎")}"
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** Invio con il cursore in fondo al pezzo (ultima riga della nota): la riga nuova va sotto. */
+    @Test
+    fun blocksEnterAtBlockEnd() {
+        val wrong = mutableListOf<String>()
+        rawBlocks().forEach { (label, raw) ->
+            open("Blocco\nsopra\n$raw", "fine_$label")
+            focusBody()
+            field().performTextInputSelection(TextRange(body().length))
+            settle(300)
+            key(Key.Enter)
+            type("ciao")
+            shot("invio")
+            val b = body()
+            note("[fine_$label] ${b.replace("\n", "⏎")}")
+            if (b != "sopra\n$raw\nciao") wrong += "$label → ${b.replace("\n", "⏎")}"
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** Come Antonio: il + della barra, un pezzo, poi un tocco sotto e si scrive. */
+    @Test
+    fun blocksFromPlusThenTypeBelow() {
+        val wrong = mutableListOf<String>()
+        listOf("Colonne", "Bacheca", "Tabella", "Agenda", "Pacco", "Abitudine", "Sotto-nota").forEach { chip ->
+            open("Blocco\nsopra", "piu_$chip")
+            focusBody()
+            field().performTextInputSelection(TextRange(body().length))
+            settle(300)
+            compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
+            compose.waitForIdle()
+            tapText(chip)
+            settle(800)
+            shot("messo")
+            val after = body()
+            note("[piu_$chip] messo: ${after.replace("\n", "⏎")}")
+            compose.onNode(hasTestTag("noteBody")).performTouchInput { click(Offset(centerX, bottom - 4f)) }
+            settle(800)
+            shell("input text ciao")
+            val (turns, ys) = bounces(2500)
+            note("[piu_$chip] scrivendo sotto: $turns cambi, posizioni $ys ime=${imeOpen()}")
+            if (turns >= 2) wrong += "$chip balla ($turns)"
+            settle(300)
+            key(Key.Enter)
+            type("due")
+            shot("scritto")
+            val b = body()
+            note("[piu_$chip] alla fine: ${b.replace("\n", "⏎")}")
+            if (!b.endsWith("\nciao\ndue")) wrong += "$chip → ${b.replace("\n", "⏎")}"
+            // Poi via: due Indietro dalla riga vuota sotto non servono qui; si prova il fumetto in un altro test.
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera, e se è chiusa la riapre. */
+    @Test
+    fun keyboardKeyToggles() {
+        open("Tasto\nciao", "tasto_tastiera")
+        focusBody()
+        compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
+        compose.waitForIdle()
+        ActionBubble.dismiss()
+        settle(800)
+        shot("fumetto_chiuso")
+        if (!imeOpen()) {
+            tap("Apri la tastiera")
+            compose.waitUntil(8_000) { imeOpen() }
+            shot("riaperta")
+        }
+        tap("Chiudi la tastiera")
+        settle(800)
+        assertFalse(imeOpen())
+    }
+
     /** La guida (2026-11-26): ogni nota da cima a fondo, per vedere tabelle che vanno a capo, colonne e spazi. */
     private fun guideNote(i: Int) {
         val ids = com.platinum20.dashboard.notes.ExampleNotes.GuidePage.entries.associateWith { it.ordinal + 1L }
