@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v52"
+    private const val GUIDE_V2_KEY = "guide_v53"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -315,7 +315,7 @@ object ExampleNotes {
             - Il mese mostra solo il mese in corso
             ## Lista, settimana, mese, anno
             In alto a destra quattro icone: lista, mese, settimana e anno (i pallini). Quella accesa è la vista che vedi. Cambiando vista resti sul giorno che stavi guardando, e l'Agenda si riapre come l'hai lasciata.
-            - Tieni premute le quattro icone: il fumetto **Mostra** sceglie un tipo solo (turni, viaggi, eventi, pacchi)
+            - Tieni premute le quattro icone: il fumetto **Mostra** sceglie un tipo solo (turni, viaggi, eventi, pacchi); ritocca quello acceso e torna tutta l'Agenda
             - Nella settimana tieni premuto un blocco o una striscia in alto: il fumetto di quel giorno
             - Le domeniche e le feste hanno il rosso di Elimina, che cambia col tema
             - La settimana ha sette colonne con le ore: turni ed eventi sono blocchi alti quanto durano, la linea colorata è adesso. In alto le feste e le cose senza ora
