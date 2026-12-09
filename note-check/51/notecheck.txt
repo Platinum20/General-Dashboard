@@ -1,0 +1,70 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in blocksEnterAtBlockEnd(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:203)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksEnterAtBlockEnd(NoteEditorDeviceCheck.kt:911)
+
+Error in blocksBackspaceRemoves(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:203)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksBackspaceRemoves(NoteEditorDeviceCheck.kt:865)
+
+Error in blocksFromPlusThenTypeBelow(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.IllegalStateException: Cannot call setContent twice per test!
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.setContent(ComposeUiTest.android.kt:471)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.setContent(AndroidComposeTestRule.android.kt:348)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.open(NoteEditorDeviceCheck.kt:112)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksFromPlusThenTypeBelow(NoteEditorDeviceCheck.kt:929)
+
+Error in blocksTypeAndEnterBelow(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:203)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksTypeAndEnterBelow(NoteEditorDeviceCheck.kt:885)
+
+
+Time: 109.22
+There were 4 failures:
+1) blocksEnterAtBlockEnd(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:203)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksEnterAtBlockEnd(NoteEditorDeviceCheck.kt:911)
+2) blocksBackspaceRemoves(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:203)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksBackspaceRemoves(NoteEditorDeviceCheck.kt:865)
+3) blocksFromPlusThenTypeBelow(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.IllegalStateException: Cannot call setContent twice per test!
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.setContent(ComposeUiTest.android.kt:471)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.setContent(AndroidComposeTestRule.android.kt:348)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.open(NoteEditorDeviceCheck.kt:112)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksFromPlusThenTypeBelow(NoteEditorDeviceCheck.kt:929)
+4) blocksTypeAndEnterBelow(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:203)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksTypeAndEnterBelow(NoteEditorDeviceCheck.kt:885)
+
+FAILURES!!!
+Tests run: 4,  Failures: 4
+
+
+
+---- log
+--------- beginning of main
+12-09 19:44:56.788  3323  3594 I NoteCheck: [piu_Colonne/messo] ime=true body=sopra⏎‖  ‖  ‖⏎
+12-09 19:44:56.837  3323  3594 I NoteCheck: [piu_Colonne] messo: sopra⏎‖  ‖  ‖⏎
+12-09 19:45:00.882  3323  3594 I NoteCheck: [piu_Colonne] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 19:45:03.462  3323  3594 I NoteCheck: [piu_Colonne/scritto] ime=true body=sopra⏎‖  ‖  ‖⏎ciao⏎due
+12-09 19:45:03.480  3323  3594 I NoteCheck: [piu_Colonne] alla fine: sopra⏎‖  ‖  ‖⏎ciao⏎due

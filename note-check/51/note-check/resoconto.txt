@@ -1,0 +1,5 @@
+[piu_Colonne/messo] ime=true body=sopra⏎‖  ‖  ‖⏎
+[piu_Colonne] messo: sopra⏎‖  ‖  ‖⏎
+[piu_Colonne] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Colonne/scritto] ime=true body=sopra⏎‖  ‖  ‖⏎ciao⏎due
+[piu_Colonne] alla fine: sopra⏎‖  ‖  ‖⏎ciao⏎due
