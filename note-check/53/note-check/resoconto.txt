@@ -1,0 +1,134 @@
+[fine_linea/invio] ime=true body=so⏎ciaopra⏎---
+[fine_linea] so⏎ciaopra⏎---
+[fine_tabella/invio] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |⏎ciao
+[fine_tabella] sopra⏎| a | b |⏎| 1 | 2 |⏎ciao
+[fine_colonne/invio] ime=true body=sopra⏎‖ uno ‖ due ‖⏎ciao
+[fine_colonne] sopra⏎‖ uno ‖ due ‖⏎ciao
+[fine_bacheca/invio] ime=true body=sopra⏎[bacheca]⏎[ ] scheda⏎[ ] ⏎ciao
+[fine_bacheca] sopra⏎[bacheca]⏎[ ] scheda⏎[ ] ⏎ciao
+[fine_pulsante/invio] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao
+[fine_pulsante] sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao
+[fine_codice/invio] ime=true body=sopra⏎```print(1)```⏎ciao
+[fine_codice] sopra⏎```print(1)```⏎ciao
+[fine_agenda/invio] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao
+[fine_agenda] sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao
+[fine_pacco/invio] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao
+[fine_pacco] sopra⏎[Pacco](pacco:0)⏎ciao
+[fine_abitudine/invio] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao
+[fine_abitudine] sopra⏎[Abitudine](abitudine:0)⏎ciao
+[fine_manca/invio] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao
+[fine_manca] sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao
+[fine_sottonota/invio] ime=true body=sopra⏎[📄 Altra nota](nota:66000618609)⏎ciao
+[fine_sottonota] sopra⏎[📄 Altra nota](nota:66000618609)⏎ciao
+[fine_raccolta/invio] ime=true body=sopra⏎[raccolta:film]⏎ciao
+[fine_raccolta] sopra⏎[raccolta:film]⏎ciao
+[indietro_linea/uno] ime=true body=sopra⏎---
+[indietro_linea/due] ime=true body=sopra
+[indietro_linea] dopo due Indietro: sopra
+[indietro_tabella/uno] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |
+[indietro_tabella/due] ime=true body=sopra
+[indietro_tabella] dopo due Indietro: sopra
+[indietro_colonne/uno] ime=true body=sopra⏎‖ uno ‖ due ‖
+[indietro_colonne/due] ime=true body=sopra
+[indietro_colonne] dopo due Indietro: sopra
+[indietro_bacheca/uno] ime=true body=sopra⏎[bacheca]⏎[ ] scheda
+[indietro_bacheca/due] ime=true body=sopra
+[indietro_bacheca] dopo due Indietro: sopra
+[indietro_pulsante/uno] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)
+[indietro_pulsante/due] ime=true body=sopra
+[indietro_pulsante] dopo due Indietro: sopra
+[indietro_codice/uno] ime=true body=sopra⏎```print(1)```
+[indietro_codice/due] ime=true body=sopra
+[indietro_codice] dopo due Indietro: sopra
+[indietro_agenda/uno] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)
+[indietro_agenda/due] ime=true body=sopra
+[indietro_agenda] dopo due Indietro: sopra
+[indietro_pacco/uno] ime=true body=sopra⏎[Pacco](pacco:0)
+[indietro_pacco/due] ime=true body=sopra
+[indietro_pacco] dopo due Indietro: sopra
+[indietro_abitudine/uno] ime=true body=sopra⏎[Abitudine](abitudine:0)
+[indietro_abitudine/due] ime=true body=sopra
+[indietro_abitudine] dopo due Indietro: sopra
+[indietro_manca/uno] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)
+[indietro_manca/due] ime=true body=sopra
+[indietro_manca] dopo due Indietro: sopra
+[indietro_sottonota/uno] ime=true body=sopra⏎[📄 Altra nota](nota:168523304205)
+[indietro_sottonota/due] ime=true body=sopra
+[indietro_sottonota] dopo due Indietro: sopra
+[indietro_raccolta/uno] ime=true body=sopra⏎[raccolta:film]
+[indietro_raccolta/due] ime=true body=sopra
+[indietro_raccolta] dopo due Indietro: sopra
+[blocchi/piu_Colonne] ime=false body=
+[piu_Colonne/messo] ime=true body=sopra⏎‖  ‖  ‖⏎
+[piu_Colonne] messo: sopra⏎‖  ‖  ‖⏎
+[piu_Colonne] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Colonne/scritto] ime=true body=sopra⏎‖  ‖  ‖⏎ciao⏎due
+[piu_Colonne] alla fine: sopra⏎‖  ‖  ‖⏎ciao⏎due
+[piu_Bacheca/messo] ime=false body=sopra⏎[bacheca]⏎
+[piu_Bacheca] messo: sopra⏎[bacheca]⏎
+[piu_Bacheca] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Bacheca/scritto] ime=true body=sopra⏎[bacheca]⏎ciao⏎due
+[piu_Bacheca] alla fine: sopra⏎[bacheca]⏎ciao⏎due
+[piu_Tabella/messo] ime=true body=sopra⏎|  |  |⏎|  |  |
+[piu_Tabella] messo: sopra⏎|  |  |⏎|  |  |
+[piu_Tabella] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Tabella/scritto] ime=true body=sopraciao⏎due⏎|  |  |⏎|  |  |
+[piu_Tabella] alla fine: sopraciao⏎due⏎|  |  |⏎|  |  |
+[piu_Agenda/messo] ime=false body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎
+[piu_Agenda] messo: sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎
+[piu_Agenda] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Agenda/scritto] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+[piu_Agenda] alla fine: sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+[piu_Pacco/messo] ime=false body=sopra⏎[Pacco](pacco:0)⏎
+[piu_Pacco] messo: sopra⏎[Pacco](pacco:0)⏎
+[piu_Pacco] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Pacco/scritto] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+[piu_Pacco] alla fine: sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+[piu_Abitudine/messo] ime=false body=sopra⏎[Abitudine](abitudine:0)⏎
+[piu_Abitudine] messo: sopra⏎[Abitudine](abitudine:0)⏎
+[piu_Abitudine] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Abitudine/scritto] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+[piu_Abitudine] alla fine: sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+[piu_Sotto-nota/messo] ime=false body=sopra⏎[📄 Nuova pagina](nota:368123511485)⏎
+[piu_Sotto-nota] messo: sopra⏎[📄 Nuova pagina](nota:368123511485)⏎
+[piu_Sotto-nota] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+[piu_Sotto-nota/scritto] ime=true body=sopra⏎[📄 Nuova pagina](nota:368123511485)⏎ciao⏎due
+[piu_Sotto-nota] alla fine: sopra⏎[📄 Nuova pagina](nota:368123511485)⏎ciao⏎due
+[tasto_tastiera/tastiera_giu] ime=false body=ciao bello
+[tasto_tastiera/riaperta] ime=true body=ciao bello
+[sotto_linea] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_linea/scritto] ime=true body=sopra⏎---⏎ciao⏎due
+[sotto_linea] dopo Invio: 0 cambi, posizioni [313]
+[sotto_tabella] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_tabella/scritto] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |⏎ciao⏎due
+[sotto_tabella] dopo Invio: 0 cambi, posizioni [313]
+[sotto_colonne] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_colonne/scritto] ime=true body=sopra⏎‖ uno ‖ due ‖⏎ciao⏎due
+[sotto_colonne] dopo Invio: 0 cambi, posizioni [313]
+[sotto_bacheca] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_bacheca/scritto] ime=true body=sopra⏎[bacheca]⏎[ ] scheda⏎ciao⏎due
+[sotto_bacheca] dopo Invio: 0 cambi, posizioni [77]
+[sotto_pulsante] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_pulsante/scritto] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao⏎due
+[sotto_pulsante] dopo Invio: 0 cambi, posizioni [313]
+[sotto_codice] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_codice/scritto] ime=true body=sopra⏎```print(1)```⏎ciao⏎due
+[sotto_codice] dopo Invio: 0 cambi, posizioni [313]
+[sotto_agenda] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_agenda/scritto] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+[sotto_agenda] dopo Invio: 0 cambi, posizioni [313]
+[sotto_pacco] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_pacco/scritto] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+[sotto_pacco] dopo Invio: 0 cambi, posizioni [72]
+[sotto_abitudine] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_abitudine/scritto] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+[sotto_abitudine] dopo Invio: 0 cambi, posizioni [313]
+[sotto_manca] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_manca/scritto] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao⏎due
+[sotto_manca] dopo Invio: 0 cambi, posizioni [313]
+[sotto_sottonota] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_sottonota/scritto] ime=true body=sopra⏎[📄 Altra nota](nota:390598253149)⏎ciao⏎due
+[sotto_sottonota] dopo Invio: 0 cambi, posizioni [313]
+[sotto_raccolta] scrivendo: 0 cambi di direzione, posizioni [313]
+[sotto_raccolta/scritto] ime=true body=sopra⏎[raccolta:film]⏎ciao⏎due
+[sotto_raccolta] dopo Invio: 0 cambi, posizioni [313]

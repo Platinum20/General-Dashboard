@@ -1,0 +1,248 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in blocksEnterAtBlockEnd(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: linea → so⏎ciaopra⏎---
+bacheca → sopra⏎[bacheca]⏎[ ] scheda⏎[ ] ⏎ciao
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksEnterAtBlockEnd(NoteEditorDeviceCheck.kt:939)
+.
+Error in blocksFromBarPlus(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.junit4.android.ComposeNotIdleException: Idling resource timed out: possibly due to compose being busy.
+IdlingResourceRegistry has the following idling resources registered:
+- [busy] ComposeIdlingResource is busy due to pending recompositions, pending measure/layout.
+         - Note: Timeout on pending recomposition means that there are most likely infinite re-compositions happening in the tested code.
+         - Debug: hadRecomposerChanges = true, hadSnapshotChanges = false, hadAwaitersOnMainClock = false 
+All registered idling resources: Compose-Espresso link
+	at androidx.compose.ui.test.EspressoLink_androidKt.rethrowWithMoreInfo(EspressoLink.android.kt:136)
+	at androidx.compose.ui.test.EspressoLink_androidKt.runEspressoOnIdle(EspressoLink.android.kt:110)
+	at androidx.compose.ui.test.EspressoLink.runUntilIdle(EspressoLink.android.kt:79)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.waitForIdle(ComposeUiTest.android.kt:346)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$waitForIdle(ComposeUiTest.android.kt:219)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitForIdle(ComposeUiTest.android.kt:416)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitForIdle(AndroidComposeTestRule.android.kt:301)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:189)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:182)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksFromBarPlus(NoteEditorDeviceCheck.kt:491)
+	... 55 trimmed
+Caused by: androidx.test.espresso.IdlingResourceTimeoutException: Wait for [Compose-Espresso link] to become idle timed out
+	at androidx.test.espresso.IdlingPolicy.handleTimeout(IdlingPolicy.java:4)
+	at androidx.test.espresso.base.UiControllerImpl$5.resourcesHaveTimedOut(UiControllerImpl.java:1)
+	at androidx.test.espresso.base.IdlingResourceRegistry$Dispatcher.handleTimeout(IdlingResourceRegistry.java:4)
+	at androidx.test.espresso.base.IdlingResourceRegistry$Dispatcher.handleMessage(IdlingResourceRegistry.java:6)
+	at android.os.Handler.dispatchMessage(Handler.java:102)
+	at androidx.test.espresso.base.Interrogator.loopAndInterrogate(Interrogator.java:14)
+	at androidx.test.espresso.base.UiControllerImpl.loopUntil(UiControllerImpl.java:8)
+	at androidx.test.espresso.base.UiControllerImpl.loopMainThreadUntilIdle(UiControllerImpl.java:16)
+	at androidx.test.espresso.Espresso$1.run(Espresso.java:1)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+
+Error in blocksFromPlusThenTypeBelow(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: Tabella → sopraciao⏎due⏎|  |  |⏎|  |  |
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksFromPlusThenTypeBelow(NoteEditorDeviceCheck.kt:973)
+..
+
+Time: 436.225
+There were 3 failures:
+1) blocksEnterAtBlockEnd(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: linea → so⏎ciaopra⏎---
+bacheca → sopra⏎[bacheca]⏎[ ] scheda⏎[ ] ⏎ciao
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksEnterAtBlockEnd(NoteEditorDeviceCheck.kt:939)
+2) blocksFromBarPlus(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.junit4.android.ComposeNotIdleException: Idling resource timed out: possibly due to compose being busy.
+IdlingResourceRegistry has the following idling resources registered:
+- [busy] ComposeIdlingResource is busy due to pending recompositions, pending measure/layout.
+         - Note: Timeout on pending recomposition means that there are most likely infinite re-compositions happening in the tested code.
+         - Debug: hadRecomposerChanges = true, hadSnapshotChanges = false, hadAwaitersOnMainClock = false 
+All registered idling resources: Compose-Espresso link
+	at androidx.compose.ui.test.EspressoLink_androidKt.rethrowWithMoreInfo(EspressoLink.android.kt:136)
+	at androidx.compose.ui.test.EspressoLink_androidKt.runEspressoOnIdle(EspressoLink.android.kt:110)
+	at androidx.compose.ui.test.EspressoLink.runUntilIdle(EspressoLink.android.kt:79)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.waitForIdle(ComposeUiTest.android.kt:346)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$waitForIdle(ComposeUiTest.android.kt:219)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitForIdle(ComposeUiTest.android.kt:416)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitForIdle(AndroidComposeTestRule.android.kt:301)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:189)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:182)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksFromBarPlus(NoteEditorDeviceCheck.kt:491)
+	... 55 trimmed
+Caused by: androidx.test.espresso.IdlingResourceTimeoutException: Wait for [Compose-Espresso link] to become idle timed out
+	at androidx.test.espresso.IdlingPolicy.handleTimeout(IdlingPolicy.java:4)
+	at androidx.test.espresso.base.UiControllerImpl$5.resourcesHaveTimedOut(UiControllerImpl.java:1)
+	at androidx.test.espresso.base.IdlingResourceRegistry$Dispatcher.handleTimeout(IdlingResourceRegistry.java:4)
+	at androidx.test.espresso.base.IdlingResourceRegistry$Dispatcher.handleMessage(IdlingResourceRegistry.java:6)
+	at android.os.Handler.dispatchMessage(Handler.java:102)
+	at androidx.test.espresso.base.Interrogator.loopAndInterrogate(Interrogator.java:14)
+	at androidx.test.espresso.base.UiControllerImpl.loopUntil(UiControllerImpl.java:8)
+	at androidx.test.espresso.base.UiControllerImpl.loopMainThreadUntilIdle(UiControllerImpl.java:16)
+	at androidx.test.espresso.Espresso$1.run(Espresso.java:1)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+3) blocksFromPlusThenTypeBelow(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: Tabella → sopraciao⏎due⏎|  |  |⏎|  |  |
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksFromPlusThenTypeBelow(NoteEditorDeviceCheck.kt:973)
+
+FAILURES!!!
+Tests run: 6,  Failures: 3
+
+
+
+---- log
+--------- beginning of main
+12-09 20:16:55.083  3671  4171 I NoteCheck: [fine_linea/invio] ime=true body=so⏎ciaopra⏎---
+12-09 20:16:55.132  3671  4171 I NoteCheck: [fine_linea] so⏎ciaopra⏎---
+12-09 20:17:04.619  3671  4171 I NoteCheck: [fine_tabella/invio] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |⏎ciao
+12-09 20:17:04.676  3671  4171 I NoteCheck: [fine_tabella] sopra⏎| a | b |⏎| 1 | 2 |⏎ciao
+12-09 20:17:12.215  3671  4171 I NoteCheck: [fine_colonne/invio] ime=true body=sopra⏎‖ uno ‖ due ‖⏎ciao
+12-09 20:17:12.248  3671  4171 I NoteCheck: [fine_colonne] sopra⏎‖ uno ‖ due ‖⏎ciao
+12-09 20:17:18.869  3671  4171 I NoteCheck: [fine_bacheca/invio] ime=true body=sopra⏎[bacheca]⏎[ ] scheda⏎[ ] ⏎ciao
+12-09 20:17:18.919  3671  4171 I NoteCheck: [fine_bacheca] sopra⏎[bacheca]⏎[ ] scheda⏎[ ] ⏎ciao
+12-09 20:17:25.598  3671  4171 I NoteCheck: [fine_pulsante/invio] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao
+12-09 20:17:25.647  3671  4171 I NoteCheck: [fine_pulsante] sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao
+12-09 20:17:31.158  3671  4171 I NoteCheck: [fine_codice/invio] ime=true body=sopra⏎```print(1)```⏎ciao
+12-09 20:17:31.258  3671  4171 I NoteCheck: [fine_codice] sopra⏎```print(1)```⏎ciao
+12-09 20:17:39.380  3671  4171 I NoteCheck: [fine_agenda/invio] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao
+12-09 20:17:39.539  3671  4171 I NoteCheck: [fine_agenda] sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao
+12-09 20:17:49.103  3671  4171 I NoteCheck: [fine_pacco/invio] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao
+12-09 20:17:49.136  3671  4171 I NoteCheck: [fine_pacco] sopra⏎[Pacco](pacco:0)⏎ciao
+12-09 20:17:56.297  3671  4171 I NoteCheck: [fine_abitudine/invio] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao
+12-09 20:17:56.339  3671  4171 I NoteCheck: [fine_abitudine] sopra⏎[Abitudine](abitudine:0)⏎ciao
+12-09 20:18:03.742  3671  4171 I NoteCheck: [fine_manca/invio] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao
+12-09 20:18:03.764  3671  4171 I NoteCheck: [fine_manca] sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao
+12-09 20:18:10.880  3671  4171 I NoteCheck: [fine_sottonota/invio] ime=true body=sopra⏎[📄 Altra nota](nota:66000618609)⏎ciao
+12-09 20:18:10.934  3671  4171 I NoteCheck: [fine_sottonota] sopra⏎[📄 Altra nota](nota:66000618609)⏎ciao
+12-09 20:18:17.758  3671  4171 I NoteCheck: [fine_raccolta/invio] ime=true body=sopra⏎[raccolta:film]⏎ciao
+12-09 20:18:17.814  3671  4171 I NoteCheck: [fine_raccolta] sopra⏎[raccolta:film]⏎ciao
+12-09 20:18:35.340  3671  4171 I NoteCheck: [indietro_linea/uno] ime=true body=sopra⏎---
+12-09 20:18:36.703  3671  4171 I NoteCheck: [indietro_linea/due] ime=true body=sopra
+12-09 20:18:36.774  3671  4171 I NoteCheck: [indietro_linea] dopo due Indietro: sopra
+12-09 20:18:43.341  3671  4171 I NoteCheck: [indietro_tabella/uno] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |
+12-09 20:18:44.766  3671  4171 I NoteCheck: [indietro_tabella/due] ime=true body=sopra
+12-09 20:18:44.820  3671  4171 I NoteCheck: [indietro_tabella] dopo due Indietro: sopra
+12-09 20:18:49.670  3671  4171 I NoteCheck: [indietro_colonne/uno] ime=true body=sopra⏎‖ uno ‖ due ‖
+12-09 20:18:51.046  3671  4171 I NoteCheck: [indietro_colonne/due] ime=true body=sopra
+12-09 20:18:51.106  3671  4171 I NoteCheck: [indietro_colonne] dopo due Indietro: sopra
+12-09 20:18:55.358  3671  4171 I NoteCheck: [indietro_bacheca/uno] ime=true body=sopra⏎[bacheca]⏎[ ] scheda
+12-09 20:18:56.631  3671  4171 I NoteCheck: [indietro_bacheca/due] ime=true body=sopra
+12-09 20:18:56.689  3671  4171 I NoteCheck: [indietro_bacheca] dopo due Indietro: sopra
+12-09 20:19:01.119  3671  4171 I NoteCheck: [indietro_pulsante/uno] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)
+12-09 20:19:02.427  3671  4171 I NoteCheck: [indietro_pulsante/due] ime=true body=sopra
+12-09 20:19:02.490  3671  4171 I NoteCheck: [indietro_pulsante] dopo due Indietro: sopra
+12-09 20:19:06.588  3671  4171 I NoteCheck: [indietro_codice/uno] ime=true body=sopra⏎```print(1)```
+12-09 20:19:07.772  3671  4171 I NoteCheck: [indietro_codice/due] ime=true body=sopra
+12-09 20:19:07.828  3671  4171 I NoteCheck: [indietro_codice] dopo due Indietro: sopra
+12-09 20:19:11.903  3671  4171 I NoteCheck: [indietro_agenda/uno] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)
+12-09 20:19:13.309  3671  4171 I NoteCheck: [indietro_agenda/due] ime=true body=sopra
+12-09 20:19:13.364  3671  4171 I NoteCheck: [indietro_agenda] dopo due Indietro: sopra
+12-09 20:19:17.553  3671  4171 I NoteCheck: [indietro_pacco/uno] ime=true body=sopra⏎[Pacco](pacco:0)
+12-09 20:19:18.845  3671  4171 I NoteCheck: [indietro_pacco/due] ime=true body=sopra
+12-09 20:19:18.907  3671  4171 I NoteCheck: [indietro_pacco] dopo due Indietro: sopra
+12-09 20:19:23.686  3671  4171 I NoteCheck: [indietro_abitudine/uno] ime=true body=sopra⏎[Abitudine](abitudine:0)
+12-09 20:19:24.961  3671  4171 I NoteCheck: [indietro_abitudine/due] ime=true body=sopra
+12-09 20:19:25.016  3671  4171 I NoteCheck: [indietro_abitudine] dopo due Indietro: sopra
+12-09 20:19:28.903  3671  4171 I NoteCheck: [indietro_manca/uno] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)
+12-09 20:19:30.177  3671  4171 I NoteCheck: [indietro_manca/due] ime=true body=sopra
+12-09 20:19:30.234  3671  4171 I NoteCheck: [indietro_manca] dopo due Indietro: sopra
+12-09 20:19:34.753  3671  4171 I NoteCheck: [indietro_sottonota/uno] ime=true body=sopra⏎[📄 Altra nota](nota:168523304205)
+12-09 20:19:35.857  3671  4171 I NoteCheck: [indietro_sottonota/due] ime=true body=sopra
+12-09 20:19:35.911  3671  4171 I NoteCheck: [indietro_sottonota] dopo due Indietro: sopra
+12-09 20:19:39.646  3671  4171 I NoteCheck: [indietro_raccolta/uno] ime=true body=sopra⏎[raccolta:film]
+12-09 20:19:40.916  3671  4171 I NoteCheck: [indietro_raccolta/due] ime=true body=sopra
+12-09 20:19:40.970  3671  4171 I NoteCheck: [indietro_raccolta] dopo due Indietro: sopra
+12-09 20:19:49.142  3671  4171 I NoteCheck: [blocchi/piu_Colonne] ime=false body=
+12-09 20:20:31.269  3671  4171 I NoteCheck: [piu_Colonne/messo] ime=true body=sopra⏎‖  ‖  ‖⏎
+12-09 20:20:31.338  3671  4171 I NoteCheck: [piu_Colonne] messo: sopra⏎‖  ‖  ‖⏎
+12-09 20:20:35.136  3671  4171 I NoteCheck: [piu_Colonne] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:20:37.525  3671  4171 I NoteCheck: [piu_Colonne/scritto] ime=true body=sopra⏎‖  ‖  ‖⏎ciao⏎due
+12-09 20:20:37.606  3671  4171 I NoteCheck: [piu_Colonne] alla fine: sopra⏎‖  ‖  ‖⏎ciao⏎due
+12-09 20:20:43.720  3671  4171 I NoteCheck: [piu_Bacheca/messo] ime=false body=sopra⏎[bacheca]⏎
+12-09 20:20:43.782  3671  4171 I NoteCheck: [piu_Bacheca] messo: sopra⏎[bacheca]⏎
+12-09 20:20:47.497  3671  4171 I NoteCheck: [piu_Bacheca] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:20:49.922  3671  4171 I NoteCheck: [piu_Bacheca/scritto] ime=true body=sopra⏎[bacheca]⏎ciao⏎due
+12-09 20:20:49.974  3671  4171 I NoteCheck: [piu_Bacheca] alla fine: sopra⏎[bacheca]⏎ciao⏎due
+12-09 20:20:56.019  3671  4171 I NoteCheck: [piu_Tabella/messo] ime=true body=sopra⏎|  |  |⏎|  |  |
+12-09 20:20:56.080  3671  4171 I NoteCheck: [piu_Tabella] messo: sopra⏎|  |  |⏎|  |  |
+12-09 20:20:59.969  3671  4171 I NoteCheck: [piu_Tabella] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:21:02.134  3671  4171 I NoteCheck: [piu_Tabella/scritto] ime=true body=sopraciao⏎due⏎|  |  |⏎|  |  |
+12-09 20:21:02.301  3671  4171 I NoteCheck: [piu_Tabella] alla fine: sopraciao⏎due⏎|  |  |⏎|  |  |
+12-09 20:21:08.208  3671  4171 I NoteCheck: [piu_Agenda/messo] ime=false body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎
+12-09 20:21:08.262  3671  4171 I NoteCheck: [piu_Agenda] messo: sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎
+12-09 20:21:11.956  3671  4171 I NoteCheck: [piu_Agenda] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:21:14.227  3671  4171 I NoteCheck: [piu_Agenda/scritto] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+12-09 20:21:14.293  3671  4171 I NoteCheck: [piu_Agenda] alla fine: sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+12-09 20:21:20.169  3671  4171 I NoteCheck: [piu_Pacco/messo] ime=false body=sopra⏎[Pacco](pacco:0)⏎
+12-09 20:21:20.231  3671  4171 I NoteCheck: [piu_Pacco] messo: sopra⏎[Pacco](pacco:0)⏎
+12-09 20:21:24.055  3671  4171 I NoteCheck: [piu_Pacco] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:21:26.337  3671  4171 I NoteCheck: [piu_Pacco/scritto] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+12-09 20:21:26.397  3671  4171 I NoteCheck: [piu_Pacco] alla fine: sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+12-09 20:21:32.503  3671  4171 I NoteCheck: [piu_Abitudine/messo] ime=false body=sopra⏎[Abitudine](abitudine:0)⏎
+12-09 20:21:32.563  3671  4171 I NoteCheck: [piu_Abitudine] messo: sopra⏎[Abitudine](abitudine:0)⏎
+12-09 20:21:36.331  3671  4171 I NoteCheck: [piu_Abitudine] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:21:38.699  3671  4171 I NoteCheck: [piu_Abitudine/scritto] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+12-09 20:21:38.799  3671  4171 I NoteCheck: [piu_Abitudine] alla fine: sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+12-09 20:21:44.819  3671  4171 I NoteCheck: [piu_Sotto-nota/messo] ime=false body=sopra⏎[📄 Nuova pagina](nota:368123511485)⏎
+12-09 20:21:44.879  3671  4171 I NoteCheck: [piu_Sotto-nota] messo: sopra⏎[📄 Nuova pagina](nota:368123511485)⏎
+12-09 20:21:48.695  3671  4171 I NoteCheck: [piu_Sotto-nota] scrivendo sotto: 0 cambi, posizioni [313] ime=true
+12-09 20:21:50.990  3671  4171 I NoteCheck: [piu_Sotto-nota/scritto] ime=true body=sopra⏎[📄 Nuova pagina](nota:368123511485)⏎ciao⏎due
+12-09 20:21:51.072  3671  4171 I NoteCheck: [piu_Sotto-nota] alla fine: sopra⏎[📄 Nuova pagina](nota:368123511485)⏎ciao⏎due
+12-09 20:21:58.825  3671  4171 I NoteCheck: [tasto_tastiera/tastiera_giu] ime=false body=ciao bello
+12-09 20:22:00.911  3671  4171 I NoteCheck: [tasto_tastiera/riaperta] ime=true body=ciao bello
+12-09 20:22:10.820  3671  4171 I NoteCheck: [sotto_linea] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:22:13.012  3671  4171 I NoteCheck: [sotto_linea/scritto] ime=true body=sopra⏎---⏎ciao⏎due
+12-09 20:22:14.521  3671  4171 I NoteCheck: [sotto_linea] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:22:19.913  3671  4171 I NoteCheck: [sotto_tabella] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:22:22.239  3671  4171 I NoteCheck: [sotto_tabella/scritto] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |⏎ciao⏎due
+12-09 20:22:23.755  3671  4171 I NoteCheck: [sotto_tabella] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:22:29.046  3671  4171 I NoteCheck: [sotto_colonne] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:22:31.269  3671  4171 I NoteCheck: [sotto_colonne/scritto] ime=true body=sopra⏎‖ uno ‖ due ‖⏎ciao⏎due
+12-09 20:22:32.781  3671  4171 I NoteCheck: [sotto_colonne] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:22:37.898  3671  4171 I NoteCheck: [sotto_bacheca] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:22:40.167  3671  4171 I NoteCheck: [sotto_bacheca/scritto] ime=true body=sopra⏎[bacheca]⏎[ ] scheda⏎ciao⏎due
+12-09 20:22:41.686  3671  4171 I NoteCheck: [sotto_bacheca] dopo Invio: 0 cambi, posizioni [77]
+12-09 20:22:46.973  3671  4171 I NoteCheck: [sotto_pulsante] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:22:49.250  3671  4171 I NoteCheck: [sotto_pulsante/scritto] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎ciao⏎due
+12-09 20:22:50.755  3671  4171 I NoteCheck: [sotto_pulsante] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:22:55.933  3671  4171 I NoteCheck: [sotto_codice] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:22:58.107  3671  4171 I NoteCheck: [sotto_codice/scritto] ime=true body=sopra⏎```print(1)```⏎ciao⏎due
+12-09 20:22:59.612  3671  4171 I NoteCheck: [sotto_codice] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:23:05.056  3671  4171 I NoteCheck: [sotto_agenda] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:23:07.401  3671  4171 I NoteCheck: [sotto_agenda/scritto] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-09)⏎ciao⏎due
+12-09 20:23:08.906  3671  4171 I NoteCheck: [sotto_agenda] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:23:13.905  3671  4171 I NoteCheck: [sotto_pacco] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:23:16.121  3671  4171 I NoteCheck: [sotto_pacco/scritto] ime=true body=sopra⏎[Pacco](pacco:0)⏎ciao⏎due
+12-09 20:23:17.624  3671  4171 I NoteCheck: [sotto_pacco] dopo Invio: 0 cambi, posizioni [72]
+12-09 20:23:22.952  3671  4171 I NoteCheck: [sotto_abitudine] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:23:25.144  3671  4171 I NoteCheck: [sotto_abitudine/scritto] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎ciao⏎due
+12-09 20:23:26.684  3671  4171 I NoteCheck: [sotto_abitudine] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:23:31.820  3671  4171 I NoteCheck: [sotto_manca] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:23:34.143  3671  4171 I NoteCheck: [sotto_manca/scritto] ime=true body=sopra⏎[Quanto manca](manca:2026-12-19)⏎ciao⏎due
+12-09 20:23:35.645  3671  4171 I NoteCheck: [sotto_manca] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:23:40.526  3671  4171 I NoteCheck: [sotto_sottonota] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:23:42.881  3671  4171 I NoteCheck: [sotto_sottonota/scritto] ime=true body=sopra⏎[📄 Altra nota](nota:390598253149)⏎ciao⏎due
+12-09 20:23:44.390  3671  4171 I NoteCheck: [sotto_sottonota] dopo Invio: 0 cambi, posizioni [313]
+12-09 20:23:49.367  3671  4171 I NoteCheck: [sotto_raccolta] scrivendo: 0 cambi di direzione, posizioni [313]
+12-09 20:23:51.481  3671  4171 I NoteCheck: [sotto_raccolta/scritto] ime=true body=sopra⏎[raccolta:film]⏎ciao⏎due
+12-09 20:23:52.984  3671  4171 I NoteCheck: [sotto_raccolta] dopo Invio: 0 cambi, posizioni [313]
