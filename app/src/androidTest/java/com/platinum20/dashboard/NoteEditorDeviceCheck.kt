@@ -211,12 +211,12 @@ class NoteEditorDeviceCheck {
         return top
     }
 
-    private fun focusBody() {
-        // In cima a sinistra, sulla prima riga: al centro può esserci un blocco, che prende il tocco per sé.
-        field().performTouchInput { click(Offset(40f, 20f)) }
+    /** [top] = tocco sulla prima riga a sinistra (al centro può esserci un blocco, che prende il tocco per sé). */
+    private fun focusBody(top: Boolean = false) {
+        if (top) field().performTouchInput { click(Offset(40f, 20f)) } else field().performClick()
         // La prima volta la tastiera dell'emulatore può metterci di più: un secondo tocco e più pazienza.
         runCatching { compose.waitUntil(8_000) { imeOpen() } }.onFailure {
-            field().performTouchInput { click(Offset(40f, 20f)) }
+            if (top) field().performTouchInput { click(Offset(40f, 20f)) } else field().performClick()
             compose.waitUntil(20_000) { imeOpen() }
         }
         compose.waitForIdle()
@@ -880,7 +880,7 @@ class NoteEditorDeviceCheck {
         val wrong = mutableListOf<String>()
         rawBlocks().forEach { (label, raw) ->
             open("Blocco\nsopra\n$raw\n", "indietro_$label")
-            focusBody()
+            focusBody(top = true)
             settle(2800)
             field().performTextInputSelection(TextRange(body().length))
             settle(300)
@@ -901,7 +901,7 @@ class NoteEditorDeviceCheck {
         val wrong = mutableListOf<String>()
         rawBlocks().forEach { (label, raw) ->
             open("Blocco\nsopra\n$raw\n", "sotto_$label")
-            focusBody()
+            focusBody(top = true)
             settle(2800)
             field().performTextInputSelection(TextRange(body().length))
             settle(300)
@@ -928,7 +928,7 @@ class NoteEditorDeviceCheck {
         val wrong = mutableListOf<String>()
         rawBlocks().forEach { (label, raw) ->
             open("Blocco\nsopra\n$raw", "fine_$label")
-            focusBody()
+            focusBody(top = true)
             settle(2800)
             field().performTextInputSelection(TextRange(body().length))
             settle(300)
@@ -948,7 +948,7 @@ class NoteEditorDeviceCheck {
         val wrong = mutableListOf<String>()
         listOf("Colonne", "Bacheca", "Tabella", "Agenda", "Pacco", "Abitudine", "Sotto-nota").forEach { chip ->
             open("Blocco\nsopra", "piu_$chip")
-            focusBody()
+            focusBody(top = true)
             settle(2800)
             field().performTextInputSelection(TextRange(body().length))
             settle(300)
