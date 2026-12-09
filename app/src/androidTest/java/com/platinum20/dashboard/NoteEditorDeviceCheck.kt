@@ -105,16 +105,29 @@ class NoteEditorDeviceCheck {
 
     // ---------------------------------------------------------------- aiuti
 
+    /** La nota mostrata: più note nello stesso test cambiano solo questa (setContent si chiama una volta sola). */
+    private val shownId = androidx.compose.runtime.mutableLongStateOf(0L)
+    private var contentSet = false
+
     private fun open(text: String, test: String) {
         name = test
         step = 0
         id = NotesStore.saveNote(null, text)!!
+        ActionBubble.dismiss()
+        if (contentSet) {
+            compose.runOnUiThread { shownId.longValue = id }
+            compose.waitForIdle()
+            return
+        }
+        shownId.longValue = id
+        contentSet = true
         compose.setContent {
             GeneralDashboardTheme(AppTheme.CANVAS) {
                 CompositionLocalProvider {
                     val hide = rememberHideKeyboardOnDrag()
                     Box(Modifier.fillMaxSize().then(hide.modifier())) {
-                        NoteEditorScreen(id) {}
+                        val now = shownId.longValue
+                        androidx.compose.runtime.key(now) { NoteEditorScreen(now) {} }
                         ActionBubbleLayer()
                         CaptureFeedbackLayer(onNotes = false)
                     }
@@ -200,7 +213,11 @@ class NoteEditorDeviceCheck {
 
     private fun focusBody() {
         field().performClick()
-        compose.waitUntil(8_000) { imeOpen() }
+        // La prima volta la tastiera dell'emulatore può metterci di più: un secondo tocco e più pazienza.
+        runCatching { compose.waitUntil(8_000) { imeOpen() } }.onFailure {
+            field().performClick()
+            compose.waitUntil(20_000) { imeOpen() }
+        }
         compose.waitForIdle()
     }
 
