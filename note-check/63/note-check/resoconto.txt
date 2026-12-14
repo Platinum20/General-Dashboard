@@ -1,0 +1,7 @@
+[colonne_ferme] secondo 0: 0 composizioni, stato pending=false, ime=true
+[colonne_ferme] secondo 1: 0 composizioni, stato pending=false, ime=true
+[colonne_ferme] secondo 2: 0 composizioni, stato pending=false, ime=true
+[colonne_ferme] secondo 3: 0 composizioni, stato pending=false, ime=true
+[colonne_ferme] secondo 4: 0 composizioni, stato pending=false, ime=true
+[colonne_ferme] secondo 5: 0 composizioni, stato pending=false, ime=true
+[colonne_ferme/dopo] ime=true body=‖  ‖  ‖⏎

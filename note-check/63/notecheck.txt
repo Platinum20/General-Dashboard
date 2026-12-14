@@ -1,0 +1,18 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:.
+
+Time: 40.238
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-14 08:38:51.621  3585  3808 I NoteCheck: [colonne_ferme] secondo 0: 0 composizioni, stato pending=false, ime=true
+12-14 08:38:52.629  3585  3808 I NoteCheck: [colonne_ferme] secondo 1: 0 composizioni, stato pending=false, ime=true
+12-14 08:38:53.630  3585  3808 I NoteCheck: [colonne_ferme] secondo 2: 0 composizioni, stato pending=false, ime=true
+12-14 08:38:54.631  3585  3808 I NoteCheck: [colonne_ferme] secondo 3: 0 composizioni, stato pending=false, ime=true
+12-14 08:38:55.634  3585  3808 I NoteCheck: [colonne_ferme] secondo 4: 0 composizioni, stato pending=false, ime=true
+12-14 08:38:56.634  3585  3808 I NoteCheck: [colonne_ferme] secondo 5: 0 composizioni, stato pending=false, ime=true
+12-14 08:38:57.715  3585  3808 I NoteCheck: [colonne_ferme/dopo] ime=true body=‖  ‖  ‖⏎
