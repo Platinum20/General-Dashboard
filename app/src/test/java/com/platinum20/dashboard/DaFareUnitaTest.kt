@@ -1,8 +1,9 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.AgendaKind
+import com.platinum20.dashboard.agenda.AgendaItem
 import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.notes.NoteLists
-import com.platinum20.dashboard.ui.screens.DueRow
 import com.platinum20.dashboard.ui.screens.LooseItem
 import com.platinum20.dashboard.ui.screens.LooseKind
 import com.platinum20.dashboard.ui.screens.laterPageLine
@@ -18,7 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
 class DaFareUnitaTest {
-    private fun noteItem(n: Note) = LooseItem("note-${n.id}", LooseKind.NOTE, n.title, row = DueRow("note-${n.id}", null, Long.MAX_VALUE, note = n))
+    private fun noteItem(n: Note) = LooseItem("note-${n.id}", LooseKind.NOTE, n.title, row = AgendaItem("note-${n.id}", AgendaKind.NOTE, java.time.LocalDate.EPOCH, Long.MAX_VALUE, note = n))
 
     @Test fun laNotaConLeSpunteNonCompareDueVolte() {
         val gta = Note(1, "Gta\n[ ] salvare\n[ ] mappa")

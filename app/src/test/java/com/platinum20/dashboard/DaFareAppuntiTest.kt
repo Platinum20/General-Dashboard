@@ -1,5 +1,6 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.Agenda
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.platinum20.dashboard.capture.CaptureDestination
 import com.platinum20.dashboard.capture.CaptureMode
@@ -9,9 +10,7 @@ import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.ui.screens.archiveGroups
 import com.platinum20.dashboard.ui.screens.archivedItems
-import com.platinum20.dashboard.ui.screens.loosePageLine
 import com.platinum20.dashboard.ui.screens.archivedNotes
-import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.jottings
 import com.platinum20.dashboard.ui.screens.looseItems
 import com.platinum20.dashboard.ui.screens.todos
@@ -34,14 +33,14 @@ class DaFareAppuntiTest {
     @Test fun dueCardSeparate() {
         val tasks = listOf(TaskItem(1, "Chiamare il commercialista", createdAt = 1))
         val notes = listOf(Note(2, "Idea regalo", createdAt = 10), Note(3, "Scontrino", createdAt = 20, photos = listOf("/f.jpg")))
-        val items = looseItems(dueDays(tasks, emptyList(), now = now, zone = zone, withToday = true, notes = notes), notes, now.toLocalDate())
+        val items = looseItems(Agenda.build(tasks, notes = notes, now = now, zone = zone).loose, notes, now.toLocalDate())
         assertEquals(listOf("task-1"), items.todos().map { it.key })
         assertEquals(listOf("note-3", "note-2"), items.jottings().map { it.key })
     }
 
     @Test fun gliAppuntiArchiviatiEsconoDallaCard() {
         val notes = listOf(Note(2, "Idea regalo", createdAt = 10), Note(3, "Vecchia", createdAt = 5, archivedAt = 100), Note(4, "Più vecchia", createdAt = 1, archivedAt = 50))
-        val items = looseItems(dueDays(emptyList(), emptyList(), now = now, zone = zone, withToday = true, notes = notes), notes, now.toLocalDate())
+        val items = looseItems(Agenda.build(notes = notes, now = now, zone = zone).loose, notes, now.toLocalDate())
         assertEquals(listOf("note-2"), items.jottings().map { it.key })
         // Nell'archivio, dall'ultima archiviata.
         assertEquals(listOf("note-3", "note-4"), archivedNotes(notes).map { it.key })
@@ -65,9 +64,6 @@ class DaFareAppuntiTest {
         val notes = listOf(Note(5, "Vecchia", createdAt = 1, archivedAt = at(48)), Note(6, "Nuova", createdAt = 1, archivedAt = at(2)))
         val months = archiveGroups(archivedNotes(notes), byMonth = true, today = today, zone = zone)
         assertEquals(listOf("Ottobre", "Novembre"), months.map { it.label })
-        assertEquals("4 da fare · 12 fatte", loosePageLine(true, 4, 12))
-        assertEquals("1 appunto", loosePageLine(false, 1, 0))
-        assertEquals("Niente da fare", loosePageLine(true, 0, 0))
     }
 
     @Test fun laChipAccesaDaSola() {

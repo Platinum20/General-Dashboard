@@ -17,7 +17,7 @@ class WholeAppReviewTest {
         val days = listOf(
             today.minusDays(1) to true, // passato
             today to false, // OGGI
-            null to false, // promemoria senza data, in OGGI
+            today to false, // un'altra cosa di oggi
             today.plusDays(1) to false, // domani
             today.plusDays(3) to false,
         )
@@ -26,7 +26,7 @@ class WholeAppReviewTest {
 
     @Test
     fun habitsAtTheEndWhenNothingComesAfterToday() {
-        val days = listOf(today to false, null to false)
+        val days = listOf(today to false, today to false)
         assertEquals(2, habitsIndex(days, nowAt = 0, today = today))
         assertEquals(2, habitsIndex(days, nowAt = -1, today = today))
     }

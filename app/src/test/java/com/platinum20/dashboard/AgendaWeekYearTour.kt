@@ -18,10 +18,8 @@ import com.platinum20.dashboard.ui.screens.AgendaView
 import com.platinum20.dashboard.ui.screens.AgendaViewSwitch
 import com.platinum20.dashboard.ui.screens.AgendaWeekView
 import com.platinum20.dashboard.ui.screens.AgendaYearView
-import com.platinum20.dashboard.ui.screens.dueDays
-import com.platinum20.dashboard.ui.screens.pastDays
-import com.platinum20.dashboard.ui.screens.timelineEntries
-import com.platinum20.dashboard.ui.screens.withoutLoose
+import com.platinum20.dashboard.ui.screens.agendaEntries
+import com.platinum20.dashboard.agenda.Agenda
 import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -78,8 +76,7 @@ class AgendaWeekYearTour {
         RuntimeEnvironment.setFontScale(scale)
         val now = today.atTime(9, 0)
         val evs = events()
-        val entries = timelineEntries((pastDays(emptyList(), evs, now = now, zone = zone, withToday = true) +
-            dueDays(emptyList(), evs, now = now, zone = zone, withToday = true, endRows = true)).withoutLoose(), today, zone, months = true)
+        val entries = agendaEntries(Agenda.build(events = evs, now = now, zone = zone).days, today, zone, months = true)
         compose.setContent {
             GeneralDashboardTheme(AppTheme.CANVAS) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

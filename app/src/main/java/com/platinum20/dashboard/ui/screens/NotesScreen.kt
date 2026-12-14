@@ -1076,8 +1076,8 @@ internal object NotesEvents {
         if (last == null) runCatching { load(context) }
     }
 
-    /** Quanti giorni avanti: cresce di un anno alla volta scorrendo in fondo, così la linea non finisce mai. */
-    var days = EVENT_DAYS
+    /** Quanti giorni avanti: più di un anno all'apertura, poi cresce di un anno alla volta scorrendo in fondo. */
+    var days = com.platinum20.dashboard.today.Upcoming.DAYS
         private set
 
     /** Un anno in più, fino a [MAX_DAYS]: false quando non si può andare oltre. */
@@ -1094,8 +1094,8 @@ internal object NotesEvents {
         days = MAX_DAYS
     }
 
-    /** Quanti giorni indietro: parte da [PAST_DAYS] e cresce scorrendo in cima, a blocchi di sei mesi. */
-    var past = PAST_DAYS
+    /** Quanti giorni indietro: parte da due mesi e cresce scorrendo in cima, a blocchi di sei mesi. */
+    var past = 60
         private set
 
     fun growPast(): Boolean {

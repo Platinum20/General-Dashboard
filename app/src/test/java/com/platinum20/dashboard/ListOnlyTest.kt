@@ -1,13 +1,14 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.AgendaDay
+import com.platinum20.dashboard.agenda.AgendaKind
+import com.platinum20.dashboard.agenda.AgendaItem
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.Trip
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.ui.screens.AgendaOnly
 import com.platinum20.dashboard.ui.screens.AppuntiKind
 import com.platinum20.dashboard.ui.screens.AppuntiOnly
-import com.platinum20.dashboard.ui.screens.DueDay
-import com.platinum20.dashboard.ui.screens.DueRow
 import com.platinum20.dashboard.ui.screens.agendaOnlyOf
 import com.platinum20.dashboard.ui.screens.keeps
 import com.platinum20.dashboard.ui.screens.onlyOf
@@ -24,11 +25,11 @@ class ListOnlyTest {
     private val d2 = d1.plusDays(1)
     private fun ev(id: Long, people: Int? = null, trip: Trip? = null) =
         CalendarEvent(id, "E$id", 0L, 1L, false, "", 0, trip = trip, people = people)
-    private val shift = DueRow("s", d1, 1L, event = ev(-5, people = 2))
-    private val train = DueRow("t", d2, 2L, event = ev(7, trip = Trip("Bari", "Pescara", "IC 614")))
-    private val dinner = DueRow("e", d2, 3L, event = ev(8))
-    private val todo = DueRow("k", d2, 4L, task = TaskItem(1, "Bolletta", dueAt = 4L))
-    private val todayRow = DueRow("oggi", d1, 0L, today = true)
+    private val shift = AgendaItem("s", AgendaKind.SHIFT, d1, 1L, event = ev(-5, people = 2))
+    private val train = AgendaItem("t", AgendaKind.TRIP, d2, 2L, event = ev(7, trip = Trip("Bari", "Pescara", "IC 614")))
+    private val dinner = AgendaItem("e", AgendaKind.EVENT, d2, 3L, event = ev(8))
+    private val todo = AgendaItem("k", AgendaKind.REMINDER, d2, 4L, task = TaskItem(1, "Bolletta", dueAt = 4L))
+    private val todayRow = AgendaItem("oggi", AgendaKind.TODAY, d1, 0L)
 
     @Test fun tipoDiOgniRiga() {
         assertEquals(AgendaOnly.TURNI, agendaOnlyOf(shift))
@@ -36,7 +37,7 @@ class ListOnlyTest {
         assertEquals(AgendaOnly.EVENTI, agendaOnlyOf(dinner))
         // Tutto eventi: una data non ancora spostata e una nota con la data stanno con gli eventi.
         assertEquals(AgendaOnly.EVENTI, agendaOnlyOf(todo))
-        val dated = DueRow("notedue-3", d2, 5L, note = com.platinum20.dashboard.notes.Note(3, "Visita"))
+        val dated = AgendaItem("notedue-3", AgendaKind.NOTE_DUE, d2, 5L, note = com.platinum20.dashboard.notes.Note(3, "Visita"))
         assertEquals(AgendaOnly.EVENTI, agendaOnlyOf(dated))
         assertNull(agendaOnlyOf(todayRow))
     }
@@ -46,7 +47,7 @@ class ListOnlyTest {
     }
 
     @Test fun soloTurniTieneOggiETogliGiorniVuoti() {
-        val days = listOf(DueDay(d1, false, listOf(todayRow, shift)), DueDay(d2, false, listOf(train, dinner, todo)))
+        val days = listOf(AgendaDay(d1, listOf(todayRow, shift)), AgendaDay(d2, listOf(train, dinner, todo)))
         val out = days.onlyOf(AgendaOnly.TURNI)
         assertEquals(1, out.size)
         assertEquals(listOf(todayRow, shift), out[0].rows)

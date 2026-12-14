@@ -104,7 +104,7 @@ class AgendaSegniCheck {
     @Test
     fun agendaInOgniTema() {
         val entries = sample()
-        entries.forEach { Log.i("AgendaCheck", "${it.text} | ${it.trip?.middle ?: it.detail} | week=${it.week} free=${it.freeBefore} note=${it.dayNote} fin=${it.finished}") }
+        entries.forEach { Log.i("AgendaCheck", "${it.text} | ${it.trip?.middle ?: it.detail} note=${it.dayNote} fin=${it.finished}") }
         lateinit var list: LazyListState
         var theme by mutableStateOf(AppTheme.DYNAMIC)
         var pills by mutableStateOf(false)

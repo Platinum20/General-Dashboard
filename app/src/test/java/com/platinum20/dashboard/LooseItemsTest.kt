@@ -6,20 +6,18 @@ import com.platinum20.dashboard.capture.SavedLinks
 import com.platinum20.dashboard.media.ResumeItem
 import com.platinum20.dashboard.media.ResumeKind
 import com.platinum20.dashboard.notes.Note
+import com.platinum20.dashboard.agenda.Agenda
+import com.platinum20.dashboard.agenda.AgendaItem
+import com.platinum20.dashboard.agenda.AgendaKind
 import com.platinum20.dashboard.notes.TaskItem
-import com.platinum20.dashboard.ui.screens.DueDay
-import com.platinum20.dashboard.ui.screens.DueRow
 import com.platinum20.dashboard.ui.screens.LooseKind
-import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.looseItems
-import com.platinum20.dashboard.ui.screens.looseCount
 import com.platinum20.dashboard.ui.screens.archivedItems
 import com.platinum20.dashboard.ui.screens.calendarMonthCount
 import com.platinum20.dashboard.ui.screens.pending
 import com.platinum20.dashboard.ui.screens.jottings
 import com.platinum20.dashboard.ui.screens.appuntiParts
 import com.platinum20.dashboard.ui.screens.LooseItem
-import com.platinum20.dashboard.ui.screens.withoutLoose
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -38,16 +36,14 @@ class LooseItemsTest {
     private val today = now.toLocalDate()
 
     @Test fun leCoseSenzaDataEsconoDaiGiorni() {
-        val groups = listOf(
-            DueDay(today, false, listOf(
-                DueRow("today", today, Long.MIN_VALUE, today = true),
-                DueRow("task-1", today, Long.MAX_VALUE, task = TaskItem(1, "Comprare il latte")),
-                DueRow("task-2", today, 5L, task = TaskItem(2, "Dentista", dueAt = 5L)),
-                DueRow("note-3", today, Long.MAX_VALUE, note = Note(3, "Idea")),
-            )),
+        val book = Agenda.build(
+            tasks = listOf(TaskItem(1, "Comprare il latte"), TaskItem(2, "Dentista", dueAt = 5L)),
+            notes = listOf(Note(3, "Idea")),
+            now = now, zone = zone,
         )
         // La cosa da fare con l'ora sta in Da fare (2026-12-01): nel giorno resta solo OGGI.
-        assertEquals(listOf("today"), groups.withoutLoose().single().rows.map { it.key })
+        assertEquals(listOf("today"), book.on(today)!!.rows.map { it.key })
+        assertEquals(listOf("task-1", "task-2", "note-3"), book.loose.map { it.key })
     }
 
     @Test fun tuttoInsiemeNellOrdineGiusto() {
@@ -64,8 +60,7 @@ class LooseItemsTest {
             TaskItem(1, "Comprare il latte", createdAt = 1),
             TaskItem(2, "Chiamare Luca", createdAt = 2, done = true, doneAt = now.atZone(zone).toInstant().toEpochMilli() - 1000),
         )
-        val groups = dueDays(tasks, emptyList(), now = now, zone = zone, withToday = true, notes = notes)
-        val items = looseItems(groups, notes, today)
+        val items = looseItems(Agenda.build(tasks, notes = notes, now = now, zone = zone).loose, notes, today)
         assertEquals(
             // La nota fissata va in cima a tutto, sopra anche le cose da fare (2026-11-13).
             listOf("note-14", "task-1", "note-13", "saved-10", "article-11", "note-12", "task-2"),
@@ -88,7 +83,6 @@ class LooseItemsTest {
         assertTrue(items.last().done)
         // Ogni riga ha al massimo una riga sotto.
         assertTrue(items.all { it.line == null || '\n' !in it.line!! })
-        assertEquals("7", looseCount(items.size))
     }
 
     @Test fun leCoseFatteVannoInArchivio() {
@@ -112,8 +106,7 @@ class LooseItemsTest {
             TaskItem(4, "Posta", createdAt = 4, done = true, doneAt = 100, pinned = true),
         )
         val notes = listOf(Note(7, "Idea", createdAt = 10))
-        val groups = dueDays(tasks.take(2), emptyList(), now = now, zone = zone, withToday = true, notes = notes)
-        val items = looseItems(groups, notes, today)
+        val items = looseItems(Agenda.build(tasks.take(2), notes = notes, now = now, zone = zone).loose, notes, today)
         assertEquals(listOf("task-2", "task-1", "note-7"), items.map { it.key })
         assertTrue(items[0].pinned && !items[1].pinned)
         // Anche nell'archivio la fissata sta in cima, anche se spuntata prima.
@@ -127,12 +120,12 @@ class LooseItemsTest {
 
     @Test fun ilNumeroDelCalendarioContaFinoAFineMese() {
         val rows = listOf(
-            DueRow("today", today, Long.MIN_VALUE, today = true),
-            DueRow("a", today, 1L),
-            DueRow("b", today.plusDays(1), 2L),
-            DueRow("c", today.withDayOfMonth(30), 3L),
-            DueRow("d", today.plusMonths(1), 4L),
-            DueRow("e", today.minusDays(1), 5L),
+            AgendaItem("today", AgendaKind.TODAY, today, Long.MIN_VALUE),
+            AgendaItem("a", AgendaKind.EVENT, today, 1L),
+            AgendaItem("b", AgendaKind.EVENT, today.plusDays(1), 2L),
+            AgendaItem("c", AgendaKind.EVENT, today.withDayOfMonth(30), 3L),
+            AgendaItem("d", AgendaKind.EVENT, today.plusMonths(1), 4L),
+            AgendaItem("e", AgendaKind.EVENT, today.minusDays(1), 5L),
         )
         assertEquals(3, calendarMonthCount(rows, today))
     }
