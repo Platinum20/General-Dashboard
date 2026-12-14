@@ -1777,7 +1777,7 @@ internal fun RichNoteField(
                         }
                         NoteLines.Kind.DAY -> {
                             val day = com.platinum20.dashboard.notes.NoteBlocks.day(raw) ?: java.time.LocalDate.now()
-                            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.widget.AgendaRow.Item>?>(null, day, notesData) {
+                            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.today.DayAgenda.Item>?>(null, day, notesData) {
                                 this.value = dayAgenda(context, day, notesData)
                             }
                             var pickDay by remember { mutableStateOf(false) }
@@ -3292,24 +3292,24 @@ internal class FitOnce {
 }
 
 /** Le cose di [day] in Agenda, come sotto quel giorno (idea 20): eventi, turni, treni, promemoria e date; niente in ritardo. */
-internal suspend fun dayAgenda(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.widget.AgendaRow.Item> =
+internal suspend fun dayAgenda(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.today.DayAgenda.Item> =
     // Fuori dal filo principale: il calendario del telefono si legge a ogni salvataggio della nota, e scrivendo andava a scatti.
     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dayAgendaNow(context, day, data) }
 
-private suspend fun dayAgendaNow(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.widget.AgendaRow.Item> {
+private suspend fun dayAgendaNow(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.today.DayAgenda.Item> {
     val zone = java.time.ZoneId.systemDefault()
     val events = runCatching { com.platinum20.dashboard.calendar.CalendarRepository.eventsOn(context, day) }.getOrDefault(emptyList())
     val days = dueDays(data.tasks, data.parcels, events, now = day.atStartOfDay(), zone = zone, withToday = true, notes = data.notes)
-    return com.platinum20.dashboard.widget.AgendaRows.todayItems(days, day, zone).filter { !it.late }
+    return com.platinum20.dashboard.today.DayAgenda.todayItems(days, day, zone).filter { !it.late }
 }
 
 /** Apre una riga dell'Agenda del giorno: l'evento, il promemoria o la data, il pacco; il resto apre l'Agenda. */
-internal fun openAgendaItem(inApp: InAppNav?, item: com.platinum20.dashboard.widget.AgendaRow.Item) {
+internal fun openAgendaItem(inApp: InAppNav?, item: com.platinum20.dashboard.today.DayAgenda.Item) {
     val route = when (item.kind) {
-        com.platinum20.dashboard.widget.AgendaRow.Kind.EVENT -> Routes.calendarEvent(item.id, item.begin, item.end)
-        com.platinum20.dashboard.widget.AgendaRow.Kind.TASK, com.platinum20.dashboard.widget.AgendaRow.Kind.DATE -> Routes.noteItem(ItemKind.TASK, item.id)
-        com.platinum20.dashboard.widget.AgendaRow.Kind.PARCEL -> Routes.noteItem(ItemKind.PARCEL, item.id)
-        com.platinum20.dashboard.widget.AgendaRow.Kind.NOTE -> Routes.noteEdit(item.id)
+        com.platinum20.dashboard.today.DayAgenda.Kind.EVENT -> Routes.calendarEvent(item.id, item.begin, item.end)
+        com.platinum20.dashboard.today.DayAgenda.Kind.TASK, com.platinum20.dashboard.today.DayAgenda.Kind.DATE -> Routes.noteItem(ItemKind.TASK, item.id)
+        com.platinum20.dashboard.today.DayAgenda.Kind.PARCEL -> Routes.noteItem(ItemKind.PARCEL, item.id)
+        com.platinum20.dashboard.today.DayAgenda.Kind.NOTE -> Routes.noteEdit(item.id)
         else -> Routes.NOTES
     }
     inApp?.openRoute?.invoke(route)

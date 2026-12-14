@@ -29,13 +29,14 @@ object NoteSymbols {
     /** Il simbolo di "SIM, turni e account" nella guida 1.679: chi ce l'ha ancora vede la stessa icona. */
     const val OLD_SIM = "◐"
     const val WEATHER = "☂\uFE0E"
-    const val WIDGET = "▣"
+    /** Le scorciatoie nella guida (era il segno dei widget, tolti: stesso segno per le note già sul telefono). */
+    const val SHORTCUT = "▣"
     const val SETTINGS = "⚙\uFE0E"
 
     /** La fila da scegliere nella bolla "Simbolo". */
     val choices = listOf(NOTE, LIST, TRIP, FOOD, HEALTH, HOME, WORK, IDEA)
 
-    private val all = (choices + listOf(GIFT, PIN, GUIDE, PLUS, CALENDAR, MUSIC, TODO, NEWS, SEARCH, MAIL, SIM, WEATHER, WIDGET, SETTINGS, OLD_SIM)).toSet()
+    private val all = (choices + listOf(GIFT, PIN, GUIDE, PLUS, CALENDAR, MUSIC, TODO, NEWS, SEARCH, MAIL, SIM, WEATHER, SHORTCUT, SETTINGS, OLD_SIM)).toSet()
 
     /** Ogni emoji di prima col simbolo che dice la stessa cosa. */
     private val fromEmoji = mapOf(

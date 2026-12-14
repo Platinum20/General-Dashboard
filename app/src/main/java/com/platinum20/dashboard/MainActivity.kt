@@ -239,10 +239,8 @@ import com.platinum20.dashboard.ui.screens.WeatherScreen
 import com.platinum20.dashboard.ui.screens.SimScreen
 import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import com.platinum20.dashboard.ui.theme.isAppInDarkTheme
-import com.platinum20.dashboard.widget.Widgets
 import com.platinum20.dashboard.work.MorningWorker
 import com.platinum20.dashboard.work.RainAlertWorker
-import com.platinum20.dashboard.work.RefreshWorker
 import com.platinum20.dashboard.work.UpdateCheckWorker
 import androidx.compose.runtime.setValue
 import com.platinum20.dashboard.ui.screens.Backdrop
@@ -251,7 +249,7 @@ import com.platinum20.dashboard.ui.screens.glassSource
 import com.platinum20.dashboard.ui.screens.pageFloor
 import com.platinum20.dashboard.ui.screens.backdropSource
 
-/** Cosa aprire quando l'app parte da widget o notifica. */
+/** Cosa aprire quando l'app parte da una notifica o da una scorciatoia. */
 data class OpenRequest(
     val target: String,
     val url: String = "",
@@ -268,24 +266,17 @@ data class OpenRequest(
     companion object {
         const val HOME = "home"
         const val WEATHER = "weather"
-        const val RECAP = "recap"
-        const val ARTICLE = "article"
         const val NOTES = "notes"
         const val MEDIA = "media"
         /** Video, audio o link condiviso da un'altra app (url = indirizzo o content://). */
         const val PLAY = "play"
         const val UPDATES = "updates"
-        /** Dai widget: scheda di un promemoria (url = id, source = ItemKind), di un evento (url = "id/inizio/fine"). */
+        /** Scheda di un promemoria (url = id, source = ItemKind), di un evento (url = "id/inizio/fine"). */
         const val ITEM = "item"
         const val EVENT = "event"
         const val SIM = "sim"
-        /** Dal widget Da fare: la pagina intera di Da fare (come toccando la card della Home). */
-        const val LATER = "later"
-        /** Dal widget Nota: la nota nell'editor (url = id). */
+        /** La nota nell'editor (url = id). */
         const val NOTE = "note"
-        /** Widget Scrivi e "+" del Calendario: la barra si apre già pronta per scrivere, o in ascolto. */
-        const val WRITE = "write"
-        const val VOICE = "voice"
 
         private const val EXTRA_TARGET = "open_target"
         private const val EXTRA_URL = "open_url"
@@ -382,12 +373,13 @@ class MainActivity : ComponentActivity() {
             if (event == androidx.lifecycle.Lifecycle.Event.ON_START) com.platinum20.dashboard.media.spotify.SpotifyPlayer.setBackground(this, false)
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) com.platinum20.dashboard.media.spotify.SpotifyPlayer.setBackground(this, true)
         })
-        // Lavori in background: widget (solo se presente), notifica del mattino e controllo aggiornamenti.
+        // Lavori in background: notifica del mattino e controllo aggiornamenti.
         // Programmarli avvia WorkManager e il suo database: fuori dal thread principale, il primo frame arriva prima.
         val app = applicationContext
         lifecycleScope.launch(Dispatchers.Default) {
             runCatching {
-                if (Widgets.hasAny(app)) RefreshWorker.schedule(app)
+                // Il vecchio giro orario di aggiornamento non c'è più: via anche se era ancora programmato sul telefono.
+                androidx.work.WorkManager.getInstance(app).cancelUniqueWork("dashboard_refresh")
                 MorningWorker.schedule(app)
                 RainAlertWorker.schedule(app)
                 com.platinum20.dashboard.work.TripLiveWorker.schedule(app)
@@ -1221,18 +1213,10 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
         if (saved != null) SavedLinks.open(context, saved) { navController.navigate(it) }
         else navController.navigate(Routes.noteEdit(id))
     }
-    // Il microfono del widget Scrivi: si detta appena la barra c'è (startDictation è definito più sotto).
-    var voiceRequested by remember { mutableStateOf(false) }
     LaunchedEffect(openRequest) {
         val request = openRequest ?: return@LaunchedEffect
         runCatching {
-            navController.switchTab(
-                when (request.target) {
-                    // Il titolo delle notizie nel widget apre la scheda News (la pagina del punto del giorno non c'è più).
-                    OpenRequest.RECAP -> Routes.NEWS
-                    else -> Routes.HOME
-                }
-            )
+            navController.switchTab(Routes.HOME)
             when (request.target) {
                 OpenRequest.NOTES -> navController.navigate(Routes.NOTES) { launchSingleTop = true }
                 OpenRequest.UPDATES -> {
@@ -1249,14 +1233,7 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
                     navController.navigate(Routes.calendarEvent(id, begin, end))
                 }
                 OpenRequest.SIM -> navController.navigate(Routes.SIM)
-                OpenRequest.LATER -> navController.navigate(Routes.LATER_ARCHIVE)
                 OpenRequest.NOTE -> request.url.toLongOrNull()?.let { openNote(it) }
-                OpenRequest.WRITE -> CaptureComposer.open()
-                OpenRequest.VOICE -> voiceRequested = true
-                OpenRequest.RECAP -> Unit
-                OpenRequest.ARTICLE -> if (request.url.isNotBlank()) {
-                    navController.navigate(Routes.reader(request.url, request.source, request.title))
-                }
                 OpenRequest.MEDIA -> if (request.source == PlayerService.SOURCE_PLAYER || request.source == "RADIO") {
                     navController.navigate(Routes.PLAYER) { launchSingleTop = true }
                 } else {
@@ -1394,16 +1371,6 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
         }
         true
     }
-    // Dal widget Scrivi: si ascolta a mani libere (bloccato), si conferma con "Inserisci" come tenendo premuto.
-    LaunchedEffect(voiceRequested) {
-        if (!voiceRequested) return@LaunchedEffect
-        voiceRequested = false
-        delay(350)
-        if (startDictation()) {
-            delay(250)
-            dictation.lock()
-        }
-    }
 
     // Le pagine sono la sorgente del vetro: barra in basso e mini player le sfocano sotto di sé.
     val hazeState = remember { HazeState() }
@@ -1504,7 +1471,7 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
                 )
                 }
             }
-            // La pagina Media non c'è più (1.634): un vecchio collegamento (note, widget) torna in Home.
+            // La pagina Media non c'è più (1.634): un vecchio collegamento (note) torna in Home.
             composable(Routes.MEDIA) {
                 LaunchedEffect(Unit) { navController.popBackStack(Routes.HOME, inclusive = false) }
             }

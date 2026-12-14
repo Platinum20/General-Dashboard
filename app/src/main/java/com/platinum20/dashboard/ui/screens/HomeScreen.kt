@@ -113,8 +113,6 @@ import com.platinum20.dashboard.weather.WeatherCodes
 import com.platinum20.dashboard.weather.WeatherState
 import com.platinum20.dashboard.weather.WeatherStore
 import com.platinum20.dashboard.weather.asTemp
-import com.platinum20.dashboard.widget.NewsWidget
-import com.platinum20.dashboard.widget.Widgets
 import com.platinum20.dashboard.net.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -248,10 +246,6 @@ fun HomeScreen(
             onToggle = { haptic(Haptic.CONFIRM); NotesStore.toggleHabit(it.id, minute.toLocalDate()) },
             onDismiss = { habitIds = null },
         )
-    }
-    // I widget ricalcolano Adesso e il calendario da soli: qui solo il segnale che gli eventi sono cambiati.
-    LaunchedEffect(agenda.today, agenda.tomorrow) {
-        if (agenda.today != null) Widgets.refresh(context)
     }
     val agendaOff by CalendarAsk.off.collectAsStateWithLifecycle()
     AutoFill.init(context)
@@ -487,11 +481,6 @@ fun rememberNewsCardState(): NewsCardState {
     val readList by NewsHistory.read.collectAsStateWithLifecycle()
     val stories = rememberStories(result?.items.orEmpty(), verification.readable, hidden)
     val feed = remember(stories, since, readList) { NewsStories.split(stories, since, readList.toSet()) }
-    // Il widget mostra le stesse storie nuove della Home.
-    LaunchedEffect(feed) {
-        val forWidget = NewsStories.forWidget(feed)
-        if (forWidget.isNotEmpty()) NewsWidget.save(context, forWidget, feed.fresh.size)
-    }
     val readSet = remember(readList) { readList.toSet() }
     val unread = remember(stories, readSet) { NewsStories.unread(stories, readSet) }
     val home = remember(stories, readSet) { NewsStories.forHome(stories, readSet) }

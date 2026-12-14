@@ -198,7 +198,7 @@ internal fun BoxScope.CaptureFeedbackLayer(onNotes: Boolean) {
     }
 }
 
-/** Apre la cosa appena salvata, come un tocco su un widget (passa da [com.platinum20.dashboard.OpenRequest]). */
+/** Apre la cosa appena salvata, come un tocco su una notifica (passa da [com.platinum20.dashboard.OpenRequest]). */
 private fun openRequest(context: android.content.Context, request: com.platinum20.dashboard.OpenRequest) {
     val intent = android.content.Intent(context, com.platinum20.dashboard.MainActivity::class.java)
         .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)

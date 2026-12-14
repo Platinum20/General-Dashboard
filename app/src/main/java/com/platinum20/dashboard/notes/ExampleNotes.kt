@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v55"
+    private const val GUIDE_V2_KEY = "guide_v56"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -135,7 +135,8 @@ object ExampleNotes {
         MAIL("Posta, documenti e biglietti", NoteSymbols.MAIL),
         ACCOUNTS("SIM, turni e account", NoteSymbols.SIM),
         WEATHER("Meteo e notifiche", NoteSymbols.WEATHER),
-        WIDGETS("Widget e scorciatoie", NoteSymbols.WIDGET),
+        // I widget sono stati tolti dall'app (2026-12-14): la pagina resta per le scorciatoie, col nome nuovo.
+        SHORTCUTS("Scorciatoie", NoteSymbols.SHORTCUT, "Widget e scorciatoie"),
         SETTINGS("Impostazioni", NoteSymbols.SETTINGS),
     }
 
@@ -365,7 +366,7 @@ object ExampleNotes {
             4. Sotto una linea sottile: appunti e foto
             5. In fondo i salvati, in due gruppi col loro divisore: **Media** (video, brani, podcast, radio) e **News** (gli articoli)
             ## Le cose da fare
-            - Il quadratino si spunta con un tocco, anche dal widget
+            - Il quadratino si spunta con un tocco
             - Sotto il nome, quando serve: il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in {a:arancio}, «da 12 giorni»
             - Tieni premuto › **Importante**: sale in cima con un «!» arancione
             - Due cose uguali lo dicono («c'è due volte») e nel fumetto compare **Unisci**
@@ -483,7 +484,6 @@ object ExampleNotes {
             appendLine("| Vai a un titolo | salta a un titoletto |")
             appendLine("| Ascolta | te la legge la voce delle News |")
             appendLine("| Versioni | i testi di prima, da rimettere |")
-            appendLine("| Nel widget Nota | la nota sulla schermata del telefono |")
             appendLine("| Duplica, Archivia | una copia nuova, o fuori dalla card |")
             appendLine("| Condividi | PDF, copia, manda a qualcuno |")
             appendLine("| Togli le fatte | via le spunte già fatte |")
@@ -655,7 +655,6 @@ object ExampleNotes {
             ## La SIM
             La card SIM legge WindTre da sola: giga, minuti, credito, roaming UE e il giorno del rinnovo.
             - Dopo qualche giorno impara quanto usi e ti dice se **ti bastano** fino al rinnovo
-            - Il widget SIM mostra lo stesso anello sulla schermata
             ## I turni
             I turni di Creators Pro entrano in Agenda come «Turno su» e i nomi di chi lavora con te; il loro segno è la **valigetta** (nel mese, in Adesso, in Cerca, nella notifica).
             1. Nella pagina del turno: orari, colleghi, quanto hai venduto e guadagnato, il minimo garantito
@@ -696,24 +695,13 @@ object ExampleNotes {
             ${back(ids)}
             #guida
         """.trimIndent()
-        val widgets = """
-            ${GuidePage.WIDGETS.title}
-            ## I widget
-            Tieni premuto sulla schermata del telefono › Widget › Canvas.
-            | Widget | Cosa mostra |
-            | Adesso | il meteo delle prossime ore e la prossima cosa |
-            | Agenda | oggi e i prossimi giorni |
-            | Appunti | cose da fare e abitudini, da spuntare col dito |
-            | Nota | una nota scelta, con le spunte |
-            | News | le storie nuove dall'ultima visita |
-            | SIM | giga rimasti e rinnovo |
-            | Meteo | la temperatura adesso e le prossime ore |
-            | Scrivi | scrivi o detta al volo, come il + |
-            Ogni riga di un widget apre la cosa giusta dentro Canvas. Anche da **Scrivi** o da Condividi, dopo il salvataggio compare il fumetto di vetro di Canvas, con Annulla.
+        val shortcuts = """
+            ${GuidePage.SHORTCUTS.title}
             ## Le scorciatoie
             - Tieni premuta l'icona di Canvas: **Da fare** e **Nota**
             - Nella tendina in alto, le impostazioni rapide: «Da fare al volo» e «Nota Canvas»
             - Da qualsiasi app, Condividi › **Salva in Canvas**: un testo, un link o una foto finiscono dove servono
+            Dopo il salvataggio compare il fumetto di vetro di Canvas, con Annulla. Prova: condividi un link da un'altra app.
             ${back(ids)}
             #guida
         """.trimIndent()
@@ -746,7 +734,7 @@ object ExampleNotes {
             GuidePage.TODO to todo, GuidePage.NOTES to notes, GuidePage.NOTE_BLOCKS to noteBlocks,
             GuidePage.NOTE_MORE to noteMore, GuidePage.NOTE_LINKS to noteLinks, GuidePage.MEDIA to media, GuidePage.NEWS to news,
             GuidePage.SEARCH to search, GuidePage.MAIL to mail, GuidePage.ACCOUNTS to accounts, GuidePage.WEATHER to weather,
-            GuidePage.WIDGETS to widgets, GuidePage.SETTINGS to settings,
+            GuidePage.SHORTCUTS to shortcuts, GuidePage.SETTINGS to settings,
         )
     }
 

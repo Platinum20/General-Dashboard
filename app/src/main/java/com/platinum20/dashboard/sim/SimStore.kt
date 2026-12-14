@@ -152,7 +152,6 @@ object SimStore {
         // E utente e password scritti nell'accesso: erano giusti.
         WindTreAuto.confirm(app)
         saveCaptures()
-        runCatching { com.platinum20.dashboard.widget.Widgets.refresh(app, com.platinum20.dashboard.widget.SimWidget::class.java) }
     }
 
     private fun saveCaptures() {

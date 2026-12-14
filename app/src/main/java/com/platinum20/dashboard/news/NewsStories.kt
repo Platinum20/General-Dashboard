@@ -97,10 +97,6 @@ object NewsStories {
         else -> "$count da leggere"
     }
 
-    /** Le storie del widget e della notifica del mattino: le nuove, o se non ce ne sono le più riprese. */
-    fun forWidget(feed: NewsFeed): List<NewsStory> =
-        feed.fresh.ifEmpty { feed.all.sortedByDescending { it.sourceCount } }.take(3)
-
     /** La storia che contiene questo articolo, per "Le altre fonti" in fondo al lettore. */
     fun storyOf(stories: List<NewsStory>, link: String): NewsStory? = stories.firstOrNull { s -> s.items.any { it.link == link } }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.771.0
+**Via i widget**
+- Tutti i widget di Canvas sono stati tolti: Adesso, Agenda, Appunti, Nota, News, SIM, Meteo e Scrivi. Quelli già sulla schermata del telefono spariscono.
+- Niente più aggiornamento ogni ora in background per i widget: meno batteria.
+- Nell'Altro della nota non c'è più «Widget». La pagina della guida ora si chiama «Scorciatoie».
+
 ## 1.770.0
 **Note: editor rifatto da capo**
 - Ogni riga di testo e ogni blocco (tabella, colonne, bacheca, foto, blocchi dell'app) sono ora pezzi veri, non righe nascoste sotto un disegno: il cursore non finisce più dentro un blocco e i bordi stanno al loro posto.

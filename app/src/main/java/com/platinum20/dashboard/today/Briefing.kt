@@ -50,13 +50,13 @@ data class BriefLine(
 /**
  * "Adesso": le poche cose che servono in questo momento, ricavate da meteo, agenda,
  * promemoria e date. Nella card di Oggi parla solo di oggi (i giorni dopo li elenca [Upcoming]);
- * widget e notifica, che non hanno quella lista, la sera guardano anche a domani.
+ * la notifica, che non ha quella lista, la sera guardano anche a domani.
  * Niente rete qui dentro: è una funzione pura, facile da provare.
  */
 object Briefing {
     private val hour = DateTimeFormatter.ofPattern("HH:mm")
 
-    /** Da quest'ora in poi widget e notifica guardano anche a domani. */
+    /** Da quest'ora in poi la notifica guarda anche a domani. */
     const val EVENING_HOUR = 18
 
     /** Nella card di Oggi fino a quanti promemoria scaduti (o di oggi) si elencano uno per uno. */
@@ -77,7 +77,7 @@ object Briefing {
         tasks: List<TaskItem>,
         zone: ZoneId = ZoneId.systemDefault(),
         max: Int = 4,
-        /** false per il widget, che si aggiorna ogni ora: "alle 15:00" invece di "tra 25 min". */
+        /** false per la notifica, che resta lì ore: "alle 15:00" invece di "tra 25 min". */
         relative: Boolean = true,
         habits: List<Habit> = emptyList(),
         parcels: List<Parcel> = emptyList(),
@@ -101,7 +101,7 @@ object Briefing {
             lines += BriefLine(BriefKind.EVENT, "In corso: ${it.title}, fino alle ${it.end.at(zone)}", event = it)
         }
         if (wholeDay) today.orEmpty().filter { it.allDay }.forEach { lines += BriefLine(BriefKind.EVENT, "Oggi: ${it.title}", event = it) }
-        // Nella card tutti gli impegni che restano; nel widget solo il prossimo.
+        // Nella card tutti gli impegni che restano; nella notifica solo il prossimo.
         val coming = timed.filter { it.begin > nowMs }.let { if (wholeDay) it else it.take(1) }
         for (next in coming) {
             val minutes = Duration.ofMillis(next.begin - nowMs).toMinutes()
@@ -120,7 +120,7 @@ object Briefing {
         // Niente "scaduti": un promemoria passa da solo come un evento (Antonio, 1.376).
         val overdue = emptyList<TaskItem>()
         val dueToday = tasks.filter { !it.done && !it.allDay && it.dueAt != null && it.dueAt in nowMs until endOfDay }
-        // Fino a [EACH_TASKS] (o uno solo nel widget) si legge cos'è e si chiude da qui; oltre, il numero.
+        // Fino a [EACH_TASKS] (o uno solo nella notifica) si legge cos'è e si chiude da qui; oltre, il numero.
         val each = if (wholeDay) EACH_TASKS else 1
         when {
             overdue.isEmpty() -> Unit
@@ -240,7 +240,7 @@ object Briefing {
         }
     }
 
-    /** Lo stesso riepilogo letto dai dati salvati sul telefono, per widget e lavori in background. */
+    /** Lo stesso riepilogo letto dai dati salvati sul telefono, per i lavori in background. */
     suspend fun load(context: Context, relative: Boolean = false, max: Int = 4): List<BriefLine> {
         NotesStore.init(context)
         val notes = NotesStore.data.value
