@@ -133,13 +133,9 @@ internal fun LaterCard(
         val ids = lists.map { it.noteId }
         if (!keptLists.containsAll(ids)) keptLists = (keptLists + ids).distinct()
     }
-    val notesBelow = remember(jottings, lists) { jottings.withoutLists(lists.map { it.noteId }.toSet()) }
-    // Le abitudini di oggi ancora da fare contano come le altre cose da fare, e ogni lista aperta come una.
     val found by com.platinum20.dashboard.autofill.AutoFill.items.collectAsState()
     val waiting = remember(found) { com.platinum20.dashboard.autofill.AutoFillRules.waiting(found, now) }
-    val count = items.size + habits.count { !it.isDone(today) } + lists.count { it.open > 0 } + waiting.size
-    val shown = items.take(HOME_TODO_MAX)
-    val more = items.size - shown.size
+    val card = remember(items, jottings, habits, lists, waiting, today) { appuntiCard(items, jottings, habits, lists, waiting.size, today) }
     val haptic = rememberHaptic()
     val rowActions = rememberRowActions()
     val (savedOpen, savedLong) = rememberSavedTaps()
@@ -169,47 +165,43 @@ internal fun LaterCard(
         )
     }) {
         CardTitle(kind.title, opens = true, trailing = {
-            CardCount(count)
+            CardCount(card.count)
         })
         Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-            if (waiting.isEmpty() && items.isEmpty() && habits.isEmpty() && lists.isEmpty() && notesBelow.isEmpty()) {
+            if (card.empty) {
                 Text(kind.empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }
-            // 0. Le cose trovate da sole (notifiche, SMS, posta): entrano solo se tocchi Aggiungi.
-            if (waiting.isNotEmpty()) {
-                WaitingFound(waiting)
-                if (shown.isNotEmpty() || habits.isNotEmpty() || lists.isNotEmpty() || notesBelow.isNotEmpty()) RowDivider(Modifier.padding(vertical = 6.dp))
-            }
-            // 1. Le cose da fare.
-            shown.forEach { rowFor(it) }
-            CardMore(more, onOpen, start = 60.dp)
-            // 2. Le abitudini: tornano ogni giorno, spuntate si spengono fino a domani e non vanno in "Fatte".
-            if (shown.isNotEmpty() && habits.isNotEmpty()) Spacer(Modifier.size(6.dp))
-            habits.forEach { h ->
-                HabitTodoRow(
-                    h, now,
-                    onClick = { haptic(Haptic.TICK); openItem(ItemKind.HABIT, h.id) },
-                    onLongClick = { haptic(Haptic.LONG_PRESS); showHabit(h, today) { openItem(ItemKind.HABIT, it.id) } },
-                    onTick = { haptic(if (h.isDone(today)) Haptic.TICK else Haptic.CONFIRM); NotesStore.toggleHabit(h.id, today) },
-                )
-            }
-            // 3. Le liste delle note: una riga sola che si apre sotto, le spunte si mettono lì.
-            if ((shown.isNotEmpty() || habits.isNotEmpty()) && lists.isNotEmpty()) Spacer(Modifier.size(6.dp))
-            lists.forEach { row -> NoteListRow(row) }
-            // 4. Gli appunti, dopo una riga sottile e senza titolo; in fondo i salvati, Media e News, ognuno col suo divisore.
-            val parts = notesBelow.appuntiParts()
-            var above = shown.isNotEmpty() || habits.isNotEmpty() || lists.isNotEmpty()
-            if (parts.notes.isNotEmpty()) {
-                if (above) RowDivider(Modifier.padding(vertical = 6.dp))
-                parts.notes.forEach { rowFor(it) }
-                above = true
-            }
-            listOf("Media" to parts.media, "News" to parts.news).forEach { (label, rows) ->
-                if (rows.isNotEmpty()) {
-                    if (above) RowDivider(Modifier.padding(vertical = 6.dp))
-                    SavedGroupLabel(label)
-                    rows.forEach { rowFor(it) }
-                    above = true
+            // Le parti una sotto l'altra, divise da una riga sottile ([appuntiCard] dice quali ci sono e in che ordine).
+            card.parts.forEachIndexed { i, part ->
+                if (i > 0) when (part) {
+                    // Abitudini e liste seguono le cose da fare con poco spazio; le altre parti hanno il loro divisore.
+                    is AppuntiPart.Habits, is AppuntiPart.Lists ->
+                        if (card.parts[i - 1] is AppuntiPart.Found) RowDivider(Modifier.padding(vertical = 6.dp)) else Spacer(Modifier.size(6.dp))
+                    else -> RowDivider(Modifier.padding(vertical = 6.dp))
+                }
+                when (part) {
+                    // Le cose trovate da sole (notifiche, SMS, posta): entrano solo se tocchi Aggiungi.
+                    is AppuntiPart.Found -> WaitingFound(waiting)
+                    is AppuntiPart.Todos -> {
+                        part.items.forEach { rowFor(it) }
+                        CardMore(part.more, onOpen, start = 60.dp)
+                    }
+                    // Le abitudini: tornano ogni giorno, spuntate si spengono fino a domani e non vanno in "Fatte".
+                    is AppuntiPart.Habits -> part.habits.forEach { h ->
+                        HabitTodoRow(
+                            h, now,
+                            onClick = { haptic(Haptic.TICK); openItem(ItemKind.HABIT, h.id) },
+                            onLongClick = { haptic(Haptic.LONG_PRESS); showHabit(h, today) { openItem(ItemKind.HABIT, it.id) } },
+                            onTick = { haptic(if (h.isDone(today)) Haptic.TICK else Haptic.CONFIRM); NotesStore.toggleHabit(h.id, today) },
+                        )
+                    }
+                    // Le liste delle note: una riga sola che si apre sotto, le spunte si mettono lì.
+                    is AppuntiPart.Lists -> part.rows.forEach { row -> NoteListRow(row) }
+                    is AppuntiPart.Notes -> part.items.forEach { rowFor(it) }
+                    is AppuntiPart.Saved -> {
+                        SavedGroupLabel(part.label)
+                        part.items.forEach { rowFor(it) }
+                    }
                 }
             }
         }

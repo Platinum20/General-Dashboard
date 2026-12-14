@@ -250,3 +250,50 @@ internal fun archiveGroups(items: List<LooseItem>, byMonth: Boolean, today: Loca
 /** La card mostra solo le cose ancora da fare: le spuntate stanno nell'archivio. */
 internal fun List<LooseItem>.pending(): List<LooseItem> = filterNot { it.done }
 
+
+/** Una parte della card Appunti in Home, nell'ordine in cui si vede. */
+internal sealed interface AppuntiPart {
+    /** Le cose trovate da sole (notifiche, SMS, posta) che aspettano Aggiungi. */
+    data object Found : AppuntiPart
+    /** Le cose da fare, al massimo [HOME_TODO_MAX]; [more] = quante restano nella pagina. */
+    data class Todos(val items: List<LooseItem>, val more: Int) : AppuntiPart
+    data class Habits(val habits: List<com.platinum20.dashboard.notes.Habit>) : AppuntiPart
+    /** Le note con delle spunte, una riga ciascuna. */
+    data class Lists(val rows: List<com.platinum20.dashboard.notes.NoteLists.Row>) : AppuntiPart
+    data class Notes(val items: List<LooseItem>) : AppuntiPart
+    /** I salvati, «Media» o «News», ognuno col suo titoletto. */
+    data class Saved(val label: String, val items: List<LooseItem>) : AppuntiPart
+}
+
+/** La card Appunti in Home: le sue parti non vuote in ordine e il numero accanto al titolo. */
+internal data class AppuntiCard(val parts: List<AppuntiPart>, val count: Int) {
+    val empty: Boolean get() = parts.isEmpty()
+}
+
+/**
+ * Che cosa mostra la card Appunti (Antonio, 2026-11-24 A3): le cose trovate da sole, le cose da fare, le abitudini,
+ * le liste delle note, una riga sottile, le note e foto, in fondo i salvati Media e News. Una nota già mostrata come
+ * lista non torna fra le note. Il numero conta quello che c'è ancora da fare: cose da fare, abitudini di oggi, liste
+ * aperte, cose trovate.
+ */
+internal fun appuntiCard(
+    todos: List<LooseItem>,
+    jottings: List<LooseItem>,
+    habits: List<com.platinum20.dashboard.notes.Habit>,
+    lists: List<com.platinum20.dashboard.notes.NoteLists.Row>,
+    found: Int,
+    today: LocalDate,
+): AppuntiCard {
+    val below = jottings.withoutLists(lists.map { it.noteId }.toSet()).appuntiParts()
+    val shown = todos.take(HOME_TODO_MAX)
+    val parts = buildList {
+        if (found > 0) add(AppuntiPart.Found)
+        if (shown.isNotEmpty()) add(AppuntiPart.Todos(shown, todos.size - shown.size))
+        if (habits.isNotEmpty()) add(AppuntiPart.Habits(habits))
+        if (lists.isNotEmpty()) add(AppuntiPart.Lists(lists))
+        if (below.notes.isNotEmpty()) add(AppuntiPart.Notes(below.notes))
+        if (below.media.isNotEmpty()) add(AppuntiPart.Saved("Media", below.media))
+        if (below.news.isNotEmpty()) add(AppuntiPart.Saved("News", below.news))
+    }
+    return AppuntiCard(parts, todos.size + habits.count { !it.isDone(today) } + lists.count { it.open > 0 } + found)
+}
