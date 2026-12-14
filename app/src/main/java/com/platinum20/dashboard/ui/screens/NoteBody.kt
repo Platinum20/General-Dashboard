@@ -167,16 +167,30 @@ internal fun NoteBody(
      * sotto, e il campo che scriveva diventerebbe un altro pezzo con la tastiera ancora sul testo vecchio.
      */
     fun newLineAt(b: NotePieces.Piece, below: Boolean) {
-        val now = NotePieces.split(current.text).firstOrNull { it.block && it.start == b.start } ?: return
+        val first = NotePieces.split(current.text).firstOrNull { it.block && it.start == b.start } ?: return
         haptic(Haptic.TICK)
-        if (focusedOrd != null) focusManager.clearFocus()
-        val e = NotePieces.newLine(current.text, now, below)
-        setGlobal(TextFieldValue(e.text, TextRange(e.start)))
-        focus.request()
-        // Il fuoco tolto ha chiuso la tastiera: quando la riga nuova ha il fuoco, si riapre.
+        // Il numero che avrà la riga nuova fra i pezzi di testo: i pezzi da lì in giù cambiano numero.
+        val newOrd = NotePieces.newLine(current.text, first, below).let { e ->
+            NotePieces.split(e.text).let { ps -> ps.take(NotePieces.textAt(ps, e.start)).count { !it.block } }
+        }
+        val f = focusedOrd
         scope.launch {
-            repeat(3) { withFrameNanos { } }
-            keyboard?.show()
+            var closed = false
+            if (f != null && f >= newOrd) {
+                // Il campo che scrive sta sotto: prima il fuoco sale a un pezzo che non cambia, così la tastiera resta aperta.
+                val up = requesters[newOrd - 1]
+                if (up != null && runCatching { up.requestFocus() }.isSuccess) withFrameNanos { }
+                else { focusManager.clearFocus(); closed = true }
+            }
+            val now = NotePieces.split(current.text).firstOrNull { it.block && it.start == b.start } ?: return@launch
+            val e = NotePieces.newLine(current.text, now, below)
+            setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+            focus.request()
+            if (f == null || closed) {
+                // Tastiera chiusa: quando la riga nuova ha il fuoco, si apre.
+                repeat(4) { withFrameNanos { } }
+                keyboard?.show()
+            }
         }
     }
     val host = BlockHost(
