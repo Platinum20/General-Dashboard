@@ -1103,7 +1103,7 @@ class NoteEditorDeviceCheck {
             Thread.sleep(1000)
             val b = count()
             var state = ""
-            compose.runOnUiThread { state = androidx.compose.runtime.Recomposer.runningRecomposers.value.joinToString { it.state.value.toString() } }
+            compose.runOnUiThread { state = androidx.compose.runtime.Recomposer.runningRecomposers.value.joinToString { "pending=" + it.hasPendingWork } }
             note("[colonne_ferme] secondo $i: ${b - a} composizioni, stato $state, ime=${imeOpen()}")
         }
         shot("dopo")
