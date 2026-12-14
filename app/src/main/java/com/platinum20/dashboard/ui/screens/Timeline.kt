@@ -84,8 +84,6 @@ data class TimelineEntry(
     val dayLabel: String?,
     /** Colore del calendario per gli eventi, 0 = quello normale. */
     val color: Int = 0,
-    /** "Scaduti": il giorno in rosso. */
-    val late: Boolean = false,
     /** Già passato: tutto più tenue. */
     val past: Boolean = false,
     /** Sempre visibile dopo il nome, che si accorcia lui (le righe di una nota). */
@@ -98,8 +96,6 @@ data class TimelineEntry(
     val image: String? = null,
     /** La riga di Oggi: si disegna come il segno "OGGI", non come una voce (Antonio). */
     val todayHeader: Boolean = false,
-    /** La prima cosa dopo oggi nel mese in corso: sopra c'è il segno "PIÙ AVANTI" (Antonio). */
-    val later: Boolean = false,
     /** Un evento con inizio e fine (treni, turni, impegni): la riga mostra inizio e fine uniti da una linea. */
     val trip: TripStops? = null,
     /** La prima riga di un giorno dopo un altro giorno: sopra c'è un sottile divisore (Antonio). */
@@ -114,7 +110,7 @@ data class TimelineEntry(
     val dot: RowDot? = null,
     /** Il colore scelto toccando il pallino nella pagina della cosa ([com.platinum20.dashboard.notes.ItemColors]); 0 = quello del tipo. */
     val custom: Int = 0,
-    /** Un evento lungo ([isLong]): al posto del pallino un pezzetto di linea che sfuma ([LongSpan]). */
+    /** Un evento lungo ([com.platinum20.dashboard.agenda.isLong]): al posto del pallino un pezzetto di linea che sfuma ([LongSpan]). */
     val span: LongSpan? = null,
     /** La riga sotto in arancio: un evento annullato. Arancio = attenzione. */
     val detailUrgent: Boolean = false,
@@ -122,12 +118,8 @@ data class TimelineEntry(
     val finished: Boolean = false,
     /** Annullato: il nome barrato (idea 1). */
     val struck: Boolean = false,
-    /** «SETTIMANA DEL 7» sopra il giorno: comincia una settimana nuova (idea R2-8). */
-    val week: String? = null,
     /** Accanto al nome del giorno, più tenue: «libero» nelle settimane di turni (idea R3-3). */
     val dayNote: String? = null,
-    /** Sopra la riga, piccolo: il tempo libero dopo l'impegno prima, «2 h libere» (idea 7). */
-    val freeBefore: String? = null,
     /** La riga sotto è quella di una festività: davanti l'icona della festa. */
     val holiday: Boolean = false,
 ) {
@@ -251,33 +243,28 @@ fun TimelineRow(
     val line = MaterialTheme.colorScheme.outlineVariant
     val headed = entry.dayLabel != null && !entry.todayHeader
     val monthShown = showMonth && entry.month != null
-    val laterShown = entry.later && !monthShown
     // Sotto un segno (mese, PIÙ AVANTI) il giorno sta sulla riga del segno, non su una riga vuota sua (Antonio).
     // Dal 1.389 il giorno ha sempre la sua riga, col nome a sinistra e la linea fino al pallino (Antonio).
     val dayOnMarker = false
-    val dayColor = dayLabelColor(entry.late, entry.past)
+    val dayColor = dayLabelColor(entry.past)
     if (monthShown) entry.month?.let {
         TimelineMonthMarker(it, start = start, top = top, tick = monthTick,
             day = entry.dayLabel.takeIf { dayOnMarker }, dayColor = dayColor)
     }
-    if (laterShown) TimelineMonthMarker("PIÙ AVANTI", start = start, top = top, tick = monthTick,
-        day = entry.dayLabel.takeIf { dayOnMarker }, dayColor = dayColor)
     // Fra un giorno e l'altro un filo sottile: si capisce dove finisce un giorno. Dove c'è già un segno, no.
     // Il giorno su una riga sua, con il divisorio sulla stessa riga: "———— Ieri ●" (Antonio). Così la linea non
     // passa sopra il titolo della prima cosa del giorno. Dove c'è già un segno (mese, PIÙ AVANTI) niente filo.
     // La settimana nuova: più leggera del mese, col suo pallino medio. Dove c'è già il mese, no.
-    if (headed && !monthShown && !laterShown && entry.span != LongSpan.END_JOINED) entry.week?.let { TimelineWeekMarker(it, start = start, line = line, top = top) }
     if (headed && !dayOnMarker) TimelineDayHeader(
         entry.dayLabel!!, start, line, top,
         note = entry.dayNote,
         rule = true,
-        late = entry.late, past = entry.past,
+        past = entry.past,
         through = Color(entry.dotColor()).copy(alpha = if (entry.past) 0.55f else 1f).takeIf { entry.span == LongSpan.END_JOINED && entry.trip == null },
         onLongClick = onDayLongClick?.let { long -> { haptic(Haptic.LONG_PRESS); long() } },
         held = dayHeld,
     )
     // Il tempo libero dopo l'impegno prima: piccolo, sulla linea, senza pallino (idea 7).
-    if (!headed && !entry.todayHeader) entry.freeBefore?.let { TimelineFreeGap(it, start = start, line = line) }
     if (entry.todayHeader) {
         TimelineNowMarker(modifier.padding(start = start, end = start), total = entry.trailing, onClick = { haptic(Haptic.TICK); onClick() }, top = top)
         return
@@ -657,10 +644,9 @@ private val MONTH_RULE = 3.dp
 
 
 
-/** Il colore del nome del giorno: rosso se in ritardo, tenue se passato, altrimenti inchiostro (blu solo OGGI). */
+/** Il colore del nome del giorno: tenue se passato, altrimenti inchiostro (blu solo OGGI). */
 @Composable
-private fun dayLabelColor(late: Boolean, past: Boolean): Color = when {
-    late -> MaterialTheme.colorScheme.error
+private fun dayLabelColor(past: Boolean): Color = when {
     past -> MaterialTheme.colorScheme.onSurfaceVariant
     else -> MaterialTheme.colorScheme.onSurface
 }
@@ -670,19 +656,18 @@ private fun dayLabelColor(late: Boolean, past: Boolean): Color = when {
  * del tempo, come OGGI e i mesi: separa dal giorno prima.
  */
 @Composable
-private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, late: Boolean, past: Boolean,
+private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolean, rule: Boolean, past: Boolean,
     /** Più tenue accanto al nome: «libero». */
     note: String? = null,
     /** La linea di un evento lungo che passa di qui ([LongSpan.END_JOINED]): la linea piena sotto il pallino. */
     through: Color? = null,
     onLongClick: (() -> Unit)? = null,
     held: Boolean = false) {
-    val color = dayLabelColor(late, past)
+    val color = dayLabelColor(past)
     val glow = MaterialTheme.colorScheme.primary
     val press = if (onLongClick == null) Modifier else Modifier.pointerInput(onLongClick) { detectTapGestures(onLongPress = { onLongClick() }) }
     val dot = when {
         past -> MaterialTheme.colorScheme.outline
-        late -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurface
     }
     Row(
@@ -703,48 +688,6 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
         }
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f).height(1.dp).drawBehind { if (rule) drawRect(line) })
-    }
-}
-
-/**
- * Dove comincia una settimana (idea R2-8): come il segno del mese ma più leggero, scritta piccola e tenue, un
- * tratteggio al posto della riga e nessun pallino: la linea del tempo ci passa dritta.
- */
-@Composable
-private fun TimelineWeekMarker(label: String, start: Dp, line: Color, top: Boolean) {
-    val dim = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        Modifier.fillMaxWidth().height(24.dp).padding(start = start, end = start).semantics(mergeDescendants = true) { },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Un pallino fra quello del giorno e quello del mese (Antonio, 2026-12-02): si vede dove comincia la settimana.
-        TimelineGutter(Modifier.fillMaxHeight(), line, dot = dim to WEEK_DOT, top = top, bottom = true)
-        Spacer(Modifier.width(6.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, letterSpacing = 0.8.sp),
-            color = dim, maxLines = 1)
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.weight(1f).height(1.dp).drawBehind {
-            val dash = 4.dp.toPx()
-            var x = 0f
-            while (x < size.width) {
-                drawLine(line, Offset(x, size.height / 2), Offset(minOf(x + dash, size.width), size.height / 2), 1.dp.toPx())
-                x += dash * 2
-            }
-        })
-    }
-}
-
-/** Il tempo libero fra due impegni (idea 7): «2 h libere» piccolo e corsivo, sotto le ore, con la linea che passa. */
-@Composable
-private fun TimelineFreeGap(label: String, start: Dp, line: Color) {
-    Row(
-        Modifier.fillMaxWidth().height(20.dp).padding(start = start, end = start),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TimelineGutter(Modifier.fillMaxHeight(), line, dot = null, top = true, bottom = true)
-        Spacer(Modifier.width(6.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
-            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 

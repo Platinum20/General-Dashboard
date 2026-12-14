@@ -5,17 +5,12 @@ import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.notes.Habit
 import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.notes.NotesData
-import com.platinum20.dashboard.ui.screens.label
-import com.platinum20.dashboard.ui.screens.shortLabel
-import com.platinum20.dashboard.ui.screens.dueBadge
-import com.platinum20.dashboard.ui.screens.dueDays
-import com.platinum20.dashboard.ui.screens.DueDay
 import com.platinum20.dashboard.today.Upcoming
-import com.platinum20.dashboard.ui.screens.timelineEntries
-import com.platinum20.dashboard.ui.screens.pastDays
-import com.platinum20.dashboard.ui.screens.undatedEntries
 import com.platinum20.dashboard.ui.screens.noteTitleEnd
 import com.platinum20.dashboard.ui.screens.nowRoom
+import com.platinum20.dashboard.ui.screens.agendaEntries
+import com.platinum20.dashboard.agenda.Agenda
+import com.platinum20.dashboard.agenda.AgendaDay
 import com.platinum20.dashboard.ui.screens.timelineKeys
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -39,7 +34,7 @@ class NotesUiLogicTest {
     private fun ms(t: LocalDateTime) = t.atZone(zone).toInstant().toEpochMilli()
 
     @Test fun promemoriaEDateInUnaListaSolaPerGiorno() {
-        val groups = dueDays(
+        val book = Agenda.build(
             tasks = listOf(
                 TaskItem(1, "Bollette", dueAt = ms(oggi.minusDays(1).atTime(9, 0))),
                 // Ricorrente: resta nell'Agenda (le cose da fare con data e basta stanno in Da fare, 2026-12-01).
@@ -55,32 +50,25 @@ class NotesUiLogicTest {
             now = adesso,
             zone = zone,
         )
-        assertEquals(
-            listOf("Oggi", "Domani", "Lunedì 26 ottobre", "Lunedì 2 novembre"),
-            groups.map { it.label(oggi) },
-        )
-        assertEquals(listOf("Oggi", "Domani", "Lun 26", "Lun 2"), groups.map { it.shortLabel(oggi) })
+        val ahead = book.ahead()
+        assertEquals(listOf(oggi, oggi.plusDays(1), oggi.plusDays(3), oggi.plusDays(10)), ahead.map { it.day })
         assertEquals(
             listOf(listOf("task-2"), listOf("task-6"), listOf("event-12-${ms(oggi.plusDays(3).atTime(9, 0))}"), listOf("task-5")),
-            groups.map { g -> g.rows.map { it.key } },
+            ahead.map { g -> g.rows.filterNot { it.today }.map { it.key } },
         )
-    }
-
-    @Test fun quantoMancaADestra() {
-        assertEquals("Oggi" to null, dueBadge(oggi, oggi))
-        assertEquals("Domani" to null, dueBadge(oggi.plusDays(1), oggi))
-        assertEquals("5" to "giorni", dueBadge(oggi.plusDays(5), oggi))
-        assertEquals("Scaduto" to null, dueBadge(oggi.minusDays(1), oggi, late = true))
+        // La data passata resta nel suo giorno, sopra; le cose da spuntare (anche quella fatta oggi) negli Appunti.
+        assertEquals(listOf("task-7"), book.before().items().map { it.key })
+        assertEquals(setOf("task-1", "task-3", "task-4"), book.loose.map { it.key }.toSet())
     }
 
     @Test fun rinnovoSimFraIProssimiGiorni() {
         val day = adesso.toLocalDate().plusDays(5)
-        val groups = dueDays(emptyList(), emptyList(), now = adesso, zone = zone, simRenewal = day)
-        assertEquals(listOf(day), groups.map { it.day })
-        val entry = timelineEntries(groups, adesso.toLocalDate(), zone).single().first
+        val ahead = Agenda.build(simRenewal = day, now = adesso, zone = zone).ahead()
+        assertEquals(listOf(adesso.toLocalDate(), day), ahead.map { it.day })
+        val entry = agendaEntries(ahead, adesso.toLocalDate(), zone).last().first
         assertEquals(Upcoming.SIM_RENEWAL, entry.text)
-        // Già passato: non si mostra.
-        assertEquals(emptyList<Any>(), dueDays(emptyList(), emptyList(), now = adesso, zone = zone, simRenewal = adesso.toLocalDate().minusDays(1)))
+        // Già passato: non si mostra, resta solo OGGI.
+        assertEquals(emptyList<Any>(), Agenda.build(simRenewal = adesso.toLocalDate().minusDays(1), now = adesso, zone = zone).ahead().items())
     }
 
     @Test fun prossimiGiorniComeLineaDelTempo() {
@@ -88,19 +76,17 @@ class NotesUiLogicTest {
         val today = LocalDate.of(2026, 10, 26)
         fun ms(t: LocalDateTime) = t.atZone(zone).toInstant().toEpochMilli()
         val groups = listOf(
-            DueDay(null, true, listOf(DueRowFor.task(1, "Bolletta", ms(today.minusDays(2).atTime(9, 0)), today.minusDays(2)))),
-            DueDay(today.plusDays(1), false, listOf(
-                DueRowFor.task(2, "Dentista", ms(today.plusDays(1).atTime(9, 30)), today.plusDays(1)),
-                DueRowFor.task(3, "Spesa", ms(today.plusDays(1).atTime(18, 0)), today.plusDays(1)),
+            AgendaDay(today.plusDays(1), listOf(
+                taskRow(2, "Dentista", ms(today.plusDays(1).atTime(9, 30)), today.plusDays(1)),
+                taskRow(3, "Spesa", ms(today.plusDays(1).atTime(18, 0)), today.plusDays(1)),
             )),
-            DueDay(today.plusDays(5), false, listOf(DueRowFor.task(4, "Treno", ms(today.plusDays(5).atTime(7, 0)), today.plusDays(5)))),
+            AgendaDay(today.plusDays(5), listOf(taskRow(4, "Treno", ms(today.plusDays(5).atTime(7, 0)), today.plusDays(5)))),
         )
-        val entries = timelineEntries(groups, today, zone).map { it.first }
-        assertEquals(listOf("Scaduti", "Domani", null, "Sab 31"), entries.map { it.dayLabel })
-        assertEquals(listOf("Bolletta", "Dentista", "Spesa", "Treno"), entries.map { it.text })
-        // L'ora sulla riga sotto il nome; lo scaduto no.
-        assertEquals(listOf(null, "09:30", "18:00", "07:00"), entries.map { it.time })
-        assertEquals(listOf(true, false, false, false), entries.map { it.late })
+        val entries = agendaEntries(groups, today, zone).map { it.first }
+        assertEquals(listOf("Domani", null, "Sab 31"), entries.map { it.dayLabel })
+        assertEquals(listOf("Dentista", "Spesa", "Treno"), entries.map { it.text })
+        // L'ora sulla riga sotto il nome.
+        assertEquals(listOf("09:30", "18:00", "07:00"), entries.map { it.time })
         // Tutto in ottobre: nessun segno del mese.
         assertEquals(true, entries.all { it.month == null })
     }
@@ -111,15 +97,15 @@ class NotesUiLogicTest {
         fun ms(d: LocalDate) = d.atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
         val nov = LocalDate.of(2026, 11, 3)
         val groups = listOf(
-            DueDay(today.minusDays(40), false, listOf(DueRowFor.task(1, "Settembre", ms(today.minusDays(40)), today.minusDays(40))), past = true),
-            DueDay(today.minusDays(2), false, listOf(DueRowFor.task(2, "Ottobre", ms(today.minusDays(2)), today.minusDays(2))), past = true),
-            DueDay(today.plusDays(1), false, listOf(DueRowFor.task(3, "Domani", ms(today.plusDays(1)), today.plusDays(1)))),
-            DueDay(nov, false, listOf(
-                DueRowFor.task(4, "Novembre", ms(nov), nov),
-                DueRowFor.task(5, "Ancora", ms(nov), nov),
+            AgendaDay(today.minusDays(40), listOf(taskRow(1, "Settembre", ms(today.minusDays(40)), today.minusDays(40))), past = true),
+            AgendaDay(today.minusDays(2), listOf(taskRow(2, "Ottobre", ms(today.minusDays(2)), today.minusDays(2))), past = true),
+            AgendaDay(today.plusDays(1), listOf(taskRow(3, "Domani", ms(today.plusDays(1)), today.plusDays(1)))),
+            AgendaDay(nov, listOf(
+                taskRow(4, "Novembre", ms(nov), nov),
+                taskRow(5, "Ancora", ms(nov), nov),
             )),
         )
-        val entries = timelineEntries(groups, today, zone).map { it.first }
+        val entries = agendaEntries(groups, today, zone).map { it.first }
         assertEquals(listOf(null, "OTTOBRE", null, "NOVEMBRE", null), entries.map { it.month })
         // Il mese è già nel segno: "Mar 3", non "Mar 3 nov"; prima del primo segno il giorno resta intero.
         assertEquals(listOf("Mer 16 set", "Sab 24", "Domani", "Mar 3", null), entries.map { it.dayLabel })
@@ -130,11 +116,12 @@ class NotesUiLogicTest {
         val now = LocalDateTime.of(2026, 10, 26, 12, 0)
         val today = now.toLocalDate()
         fun ms(t: LocalDateTime) = t.atZone(zone).toInstant().toEpochMilli()
-        val past = pastDays(
+        val book = Agenda.build(
             tasks = listOf(
-                TaskItem(1, "Fatto ieri", done = true, dueAt = ms(today.minusDays(1).atTime(9, 0))),
+                TaskItem.date(1, "Data di ieri", today.minusDays(1), zone = zone),
+                // Una cosa da fare con data non ancora fatta sta negli Appunti, non nel passato (Antonio, 2026-12-01).
                 TaskItem(2, "Ancora da fare", dueAt = ms(today.minusDays(1).atTime(9, 0))),
-                TaskItem(3, "Fatto troppo tempo fa", done = true, dueAt = ms(today.minusDays(90).atTime(9, 0))),
+                TaskItem.date(3, "Data vecchia", today.minusDays(90), zone = zone),
             ),
             events = listOf(
                 CalendarEvent(5, "Cena", ms(today.minusDays(3).atTime(20, 0)), ms(today.minusDays(3).atTime(22, 0)), allDay = false, location = "", color = 0),
@@ -144,58 +131,15 @@ class NotesUiLogicTest {
             now = now,
             zone = zone,
         )
-        assertEquals(listOf(today.minusDays(90), today.minusDays(3), today.minusDays(1), today), past.map { it.day })
-        assertEquals(true, past.all { it.past })
-        val entries = timelineEntries(past, today, zone).map { it.first }
-        // I promemoria fatti restano nel passato anche se vecchi: non c'è più un limite.
-        // Una cosa da fare con data non ancora fatta sta in Da fare, non nel passato (Antonio, 2026-12-01).
-        assertEquals(listOf("Fatto troppo tempo fa", "Cena", "Fatto ieri", "Riunione"), entries.map { it.text })
+        val past = book.before()
+        assertEquals(listOf(today.minusDays(90), today.minusDays(3), today.minusDays(1)), past.map { it.day })
+        // La riunione di stamattina, finita, resta sotto OGGI (tenue), non nel passato.
+        assertEquals(listOf("Riunione", "Più tardi"), book.on(today)!!.rows.filterNot { it.today }.map { it.event!!.title })
+        val entries = agendaEntries(past, today, zone).map { it.first }
+        assertEquals(listOf("Data vecchia", "Cena", "Data di ieri"), entries.map { it.text })
         // Sotto il segno OTTOBRE il giorno è corto.
-        assertEquals(listOf("Mar 28 lug", "Ven 23", "Ieri", "Oggi"), entries.map { it.dayLabel })
-        assertEquals(listOf(null, "OTTOBRE", null, null), entries.map { it.month })
-    }
-
-    @Test fun noteSullaLineaDelTempo() {
-        val zone = ZoneId.of("Europe/Rome")
-        val today = LocalDate.of(2026, 10, 26)
-        fun at(d: LocalDate, h: Int) = d.atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
-        val entries = undatedEntries(
-            tasks = listOf(TaskItem(1, "Chiamare Luca", createdAt = at(today, 9)), TaskItem(2, "Comprare lampadine", createdAt = at(today.minusDays(5), 9))),
-            notes = listOf(
-                Note(3, "Idee regalo", createdAt = at(today, 11)),
-                Note(4, "Password wifi", pinned = true, createdAt = at(today.minusDays(40), 9)),
-            ),
-            today = today,
-            zone = zone,
-        ).map { it.first }
-        // Il passato sopra, le più nuove in fondo, poi le fissate (Antonio: stesso verso di Prossimi giorni).
-        assertEquals(listOf("Comprare lampadine", "Chiamare Luca", "Idee regalo", "Password wifi"), entries.map { it.text })
-        assertEquals(listOf("Mer 21", "Oggi", null, "Fissate"), entries.map { it.dayLabel })
-        // "OGGI" prima delle righe di oggi.
-        assertEquals(1, com.platinum20.dashboard.ui.screens.nowIndex(entries))
-        // Niente di oggi: "OGGI" in fondo.
-        assertEquals(1, com.platinum20.dashboard.ui.screens.nowIndex(entries.take(1)))
-    }
-
-    @Test fun fattiSullaLineaDelleNote() {
-        val zone = ZoneId.of("Europe/Rome")
-        val today = LocalDate.of(2026, 10, 26)
-        fun at(d: LocalDate, h: Int) = d.atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
-        val entries = undatedEntries(
-            tasks = listOf(TaskItem(1, "Prova", createdAt = at(today, 9))),
-            notes = emptyList(),
-            today = today,
-            zone = zone,
-            // Scritto tre giorni fa, spuntato oggi alle 10: sta a oggi, in fondo.
-            done = listOf(TaskItem(2, "Sessi", done = true, createdAt = at(today.minusDays(3), 9), doneAt = at(today, 10))),
-        ).map { it.first }
-        assertEquals(listOf("Prova", "Sessi"), entries.map { it.text })
-        assertEquals(listOf(false, true), entries.map { it.done })
-    }
-
-    private object DueRowFor {
-        fun task(id: Long, text: String, due: Long, day: LocalDate) =
-            com.platinum20.dashboard.ui.screens.DueRow("task-$id", day, due, task = TaskItem(id, text, dueAt = due))
+        assertEquals(listOf("Mar 28 lug", "Ven 23", "Ieri"), entries.map { it.dayLabel })
+        assertEquals(listOf(null, "OTTOBRE", null), entries.map { it.month })
     }
 
     /** Spese si chiudeva all'apertura: prima della misura il conto andava in overflow (1.231). */

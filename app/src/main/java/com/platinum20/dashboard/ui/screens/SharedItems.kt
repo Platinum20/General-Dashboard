@@ -21,7 +21,7 @@ val LocalSharedScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
 /** L'animazione della pagina in cui si trova chi chiede l'elemento condiviso. */
 val LocalRouteScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
-/** Le chiavi che legano una riga alla sua scheda: le stesse delle righe del calendario ([DueRow.key]). */
+/** Le chiavi che legano una riga alla sua scheda: le stesse delle righe del calendario ([com.platinum20.dashboard.agenda.AgendaItem.key]). */
 object SharedKeys {
     const val CALENDAR = "calendar"
     /** Le card della Home che si allargano nella loro pagina (1.357). */

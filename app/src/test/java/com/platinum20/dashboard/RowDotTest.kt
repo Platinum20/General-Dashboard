@@ -7,7 +7,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import com.platinum20.dashboard.notes.TaskItem
-import com.platinum20.dashboard.ui.screens.undatedEntries
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -45,10 +44,9 @@ class RowDotTest {
         val zone = ZoneId.of("Europe/Rome")
         val today = LocalDate.of(2026, 11, 11)
         fun at(d: LocalDate, h: Int) = d.atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
-        val entries = undatedEntries(
-            tasks = listOf(TaskItem(1, "A", createdAt = at(today.minusDays(3), 9)), TaskItem(2, "B", createdAt = at(today.minusDays(3), 10))),
-            notes = emptyList(), today = today, zone = zone,
-        ).map { it.first }
+        val day = today.minusDays(3)
+        val rows = listOf(taskRow(1, "A", at(day, 9), day), taskRow(2, "B", at(day, 10), day))
+        val entries = com.platinum20.dashboard.ui.screens.agendaEntries(listOf(com.platinum20.dashboard.agenda.AgendaDay(day, rows, past = true)), today, zone).map { it.first }
         assertEquals(listOf(8, null), entries.map { it.dayNumber })
     }
 }

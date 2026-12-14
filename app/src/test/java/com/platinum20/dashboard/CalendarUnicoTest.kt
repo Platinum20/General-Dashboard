@@ -4,9 +4,8 @@ import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.today.BriefKind
 import com.platinum20.dashboard.notes.TaskItem
-import com.platinum20.dashboard.ui.screens.dueDays
-import com.platinum20.dashboard.ui.screens.pastDays
-import com.platinum20.dashboard.ui.screens.timelineEntries
+import com.platinum20.dashboard.agenda.Agenda
+import com.platinum20.dashboard.ui.screens.agendaEntries
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
@@ -26,21 +25,21 @@ class CalendarUnicoTest {
     private fun calendario(
         tasks: List<TaskItem> = emptyList(),
         notes: List<Note> = emptyList(),
-    ) = dueDays(tasks, emptyList(), now = adesso, zone = zone, withToday = true, notes = notes)
+    ) = Agenda.build(tasks, notes = notes, now = adesso, zone = zone)
 
     @Test fun oggiCeSempreSenzaSoldi() {
-        val groups = calendario()
+        val groups = calendario().days
         assertEquals(1, groups.size)
         assertEquals(oggi, groups.single().day)
         assertTrue(groups.single().rows.single().today)
-        val entry = timelineEntries(groups, oggi, zone, months = true).single().first
+        val entry = agendaEntries(groups, oggi, zone, months = true).single().first
         assertTrue(entry.todayHeader)
         assertNull(entry.trailing)
         assertEquals("Oggi", entry.dayLabel)
     }
 
     @Test fun senzaDataEInRitardoStannoAOggi() {
-        val groups = calendario(
+        val book = calendario(
             tasks = listOf(
                 TaskItem(1, "Latte"),
                 TaskItem(2, "Bollette", dueAt = ms(oggi.minusDays(1).atTime(9, 0))),
@@ -49,42 +48,46 @@ class CalendarUnicoTest {
             ),
             notes = listOf(Note(5, "Vecchia", createdAt = 1), Note(6, "Nuova", createdAt = 2), Note(7, "Fissata", createdAt = 0, pinned = true)),
         )
-        val today = groups.first().rows.map { it.key }
-        // Le cose da fare con data stanno con quelle senza (in Da fare), per prime dalla più vicina (Antonio, 2026-12-01).
-        assertEquals(listOf("today", "task-2", "task-3", "task-1", "note-7", "note-6", "note-5"), today)
-        // Nessun altro giorno: niente "Scaduti" né "Senza data".
-        assertEquals(listOf(oggi), groups.map { it.day })
+        // Le cose da fare con data stanno con quelle senza (negli Appunti), per prime dalla più vicina (Antonio, 2026-12-01).
+        assertEquals(listOf("task-2", "task-3", "task-1", "note-7", "note-6", "note-5"), book.loose.map { it.key })
+        // Sulla linea solo OGGI: niente "Scaduti" né "Senza data".
+        assertEquals(listOf(oggi), book.days.map { it.day })
+        assertEquals(listOf("today"), book.days.single().rows.map { it.key })
     }
 
     @Test fun ilMeseDiOggiHaIlSegnoAncheSenzaPassato() {
-        val groups = calendario(tasks = listOf(TaskItem(1, "Dicembre", dueAt = ms(LocalDate.of(2026, 12, 2).atStartOfDay()), allDay = true)))
-        val entries = timelineEntries(groups, oggi, zone, months = true).map { it.first }
+        val groups = calendario(tasks = listOf(TaskItem(1, "Dicembre", dueAt = ms(LocalDate.of(2026, 12, 2).atStartOfDay()), allDay = true))).days
+        val entries = agendaEntries(groups, oggi, zone, months = true).map { it.first }
         assertEquals("NOVEMBRE", entries[0].month)
         assertEquals("DICEMBRE", entries[1].month)
         // Fra un giorno e l'altro il divisore; non sulla riga di oggi.
         assertEquals(listOf(false, true), entries.take(2).map { it.divider })
     }
 
-    @Test fun leCoseFatteStannoNelGiornoInCuiLeHaiSpuntate() {
+    @Test fun leCoseFatteOggiRestanoNegliAppunti() {
         val oggiFatto = TaskItem(1, "Latte", done = true, createdAt = 1, doneAt = ms(oggi.atTime(9, 0)))
         val ieriFatto = TaskItem(2, "Bollette", done = true, createdAt = 1, doneAt = ms(oggi.minusDays(1).atTime(20, 0)))
-        val groups = calendario(tasks = listOf(oggiFatto, ieriFatto))
-        assertEquals(listOf("today", "task-1"), groups.first().rows.map { it.key })
-        val entries = timelineEntries(groups, oggi, zone, months = true).map { it.first }
-        assertTrue(entries[1].done)
-        val past = pastDays(listOf(oggiFatto, ieriFatto), emptyList(), now = adesso, zone = zone, withToday = true)
-        assertEquals(listOf(oggi.minusDays(1)), past.map { it.day })
-        assertEquals("task-2", past.single().rows.single().key)
+        val book = calendario(tasks = listOf(oggiFatto, ieriFatto))
+        // Spuntata oggi: resta negli Appunti per poterla rimettere; quella di ieri sta nell'archivio.
+        assertEquals(listOf("task-1"), book.loose.map { it.key })
+        assertTrue(book.loose.single().task!!.done)
+        assertEquals(listOf("today"), book.days.single().rows.map { it.key })
+    }
+
+    @Test fun laDataSegnataFattaStaNelGiornoInCuiLHaiFatta() {
+        val ieri = TaskItem.date(3, "Bollo", oggi.minusDays(2), zone = zone).copy(done = true, doneAt = ms(oggi.minusDays(1).atTime(20, 0)))
+        val book = calendario(tasks = listOf(ieri))
+        assertEquals(listOf(oggi.minusDays(1)), book.before().map { it.day })
+        assertEquals("task-3", book.before().single().rows.single().key)
     }
 
     @Test fun eventoDiOggiFinitoStaSottoOggi() {
         // Il turno di stamattina, finito alle 12: resta sotto OGGI, non sparisce e non va nel passato.
         val turno = CalendarEvent(-5, "Turno", ms(oggi.atTime(7, 0)), ms(oggi.atTime(11, 0)), false, "", 0)
         val ieri = CalendarEvent(-6, "Turno", ms(oggi.minusDays(1).atTime(17, 0)), ms(oggi.minusDays(1).atTime(22, 0)), false, "", 0)
-        val groups = dueDays(emptyList(), listOf(turno, ieri), now = adesso, zone = zone, withToday = true)
-        assertEquals(listOf("today", "event--5-${turno.begin}"), groups.first().rows.map { it.key })
-        val past = pastDays(emptyList(), listOf(turno, ieri), now = adesso, zone = zone, withToday = true)
-        assertEquals(listOf(oggi.minusDays(1)), past.map { it.day })
+        val book = Agenda.build(events = listOf(turno, ieri), now = adesso, zone = zone)
+        assertEquals(listOf("today", "event--5-${turno.begin}"), book.on(oggi)!!.rows.map { it.key })
+        assertEquals(listOf(oggi.minusDays(1)), book.before().map { it.day })
     }
 
     @Test fun dopoOggiIGiorniSenzaPiuAvanti() {
@@ -92,17 +95,11 @@ class CalendarUnicoTest {
             TaskItem(1, "Sabato", createdAt = 1, dueAt = ms(oggi.plusDays(4).atStartOfDay()), allDay = true),
             TaskItem(2, "Domenica", createdAt = 1, dueAt = ms(oggi.plusDays(5).atStartOfDay()), allDay = true),
             TaskItem(3, "Dicembre", createdAt = 1, dueAt = ms(LocalDate.of(2026, 12, 2).atStartOfDay()), allDay = true),
-        ))
-        val entries = timelineEntries(groups, oggi, zone, months = true).map { it.first }
-        // Niente "PIÙ AVANTI": il primo giorno dopo oggi ha il suo divisorio.
-        assertEquals(listOf(false, false, false, false), entries.map { it.later })
+        )).days
+        val entries = agendaEntries(groups, oggi, zone, months = true).map { it.first }
+        // Il primo giorno dopo oggi ha il suo divisorio.
         assertTrue(entries[1].divider)
         assertTrue(entries[0].todayHeader)
         assertEquals("DICEMBRE", entries[3].month)
-    }
-
-    @Test fun senzaIlCalendarioUnicoTuttoComePrima() {
-        val groups = dueDays(listOf(TaskItem(1, "Latte")), emptyList(), now = adesso, zone = zone)
-        assertTrue(groups.isEmpty())
     }
 }

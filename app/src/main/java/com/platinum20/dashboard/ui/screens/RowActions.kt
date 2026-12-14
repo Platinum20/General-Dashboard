@@ -42,7 +42,7 @@ import java.time.ZoneId
  * della Home e nella pagina intera, così tenere premuto vuol dire sempre la stessa cosa.
  */
 @Composable
-internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null): (DueRow) -> Unit {
+internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null): (com.platinum20.dashboard.agenda.AgendaItem) -> Unit {
     val context = LocalContext.current
     val openItem = rememberOpenItem()
     val haptic = rememberHaptic()
@@ -134,17 +134,11 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
             ).toTypedArray(),
         )
     }
-    fun dueActions(row: DueRow) {
+    return { row ->
         when {
             row.task != null -> taskBubble(row.task)
             row.event != null -> eventBubble(row.event)
-        }
-    }
-    fun noteActions(n: Note) = showNoteBubble(context, n, openRoute = { r -> inApp?.openRoute?.invoke(r) })
-    return { row ->
-        when {
-            row.note != null -> noteActions(row.note)
-            else -> dueActions(row)
+            row.note != null -> showNoteBubble(context, row.note, openRoute = { r -> inApp?.openRoute?.invoke(r) })
         }
     }
 }

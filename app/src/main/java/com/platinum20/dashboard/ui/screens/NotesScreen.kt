@@ -262,14 +262,10 @@ fun NotesScreen(
     val simLinked by com.platinum20.dashboard.sim.SimStore.linked.collectAsStateWithLifecycle()
     // Calcolati una volta per dati e giorno, non a ogni ricomposizione (toccare un filtro rifaceva tutto).
     val day = LocalDate.now()
-    val timeline = remember(data, events, sim, simLinked, day) {
-        dueDays(
-            data.tasks, events, simRenewal = sim?.renewal?.takeIf { simLinked },
-            withToday = true, notes = data.notes, endRows = true,
-        )
+    // Tutta l'Agenda da tutte le fonti in un colpo: il passato sopra OGGI, poi i giorni dopo (il modello unico).
+    val book = remember(data, events, sim, simLinked, day) {
+        com.platinum20.dashboard.agenda.Agenda.build(data.tasks, events, data.notes, sim?.renewal?.takeIf { simLinked })
     }
-    // Sopra, scorrendo in su, il passato: cose fatte, eventi finiti.
-    val past = remember(data, events, day) { pastDays(data.tasks, events, withToday = true) }
     // Dove comincia "adesso" dentro la card della linea del tempo: la pagina si apre lì, non dal passato.
     val shiftsExpired by com.platinum20.dashboard.shifts.ShiftStore.expired.collectAsStateWithLifecycle()
     // La riga Abitudini dentro OGGI: chiusa dice quante ne hai fatte, aperta mostra le abitudini una per una.
@@ -292,7 +288,7 @@ fun NotesScreen(
     var only by remember { mutableStateOf<AgendaOnly?>(null) }
     LaunchedEffect(only) { BarPill.filter = only?.let { k -> BarPill.Pill(filterPill("Solo ${k.short}")) { only = null } } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { BarPill.filter = null } }
-    val onlyRow: (DueRow) -> BubbleAction? = { r ->
+    val onlyRow: (com.platinum20.dashboard.agenda.AgendaItem) -> BubbleAction? = { r ->
         agendaOnlyOf(r)?.let { k ->
             if (only == k) act(BubbleGroup.VAI, Icons.Outlined.FilterListOff, "Mostra tutto", "torna a tutta l'Agenda") { only = null }
             else act(BubbleGroup.VAI, Icons.Outlined.FilterList, "Solo ${k.many}", "nasconde il resto dell'Agenda") { only = k }
@@ -360,7 +356,7 @@ fun NotesScreen(
         val today = LocalDate.now()
         // Le cose senza scadenza (da fare, note, foto, cose salvate) non stanno qui: sono in fondo alla card
         // Calendario della Home (Antonio, 2026-11-12). Qui solo le cose con un giorno.
-        val all = remember(past, timeline) { (past + timeline).withoutLoose() }
+        val all = book.days
         val groups = remember(all, only) { all.onlyOf(only) }
         // Oggi c'è sempre (almeno la sua riga): vuoto = solo quella riga e niente altro.
         val empty = all.sumOf { it.rows.size } <= 1 && data.habits.isEmpty()
@@ -377,7 +373,7 @@ fun NotesScreen(
         }
         val itemColors by com.platinum20.dashboard.notes.ItemColors.colors.collectAsState()
         val entries = remember(groups, today, trains, data.notes, minute, itemColors) {
-            timelineEntries(groups, today, months = true, notes = data.notes, colors = itemColors, marks = true)
+            agendaEntries(groups, today, months = true, notes = data.notes, colors = itemColors, marks = true)
         }
         val entryKeys = remember(entries) { timelineKeys(entries.map { it.first.key }) }
         // Tenendo premuto il nome di un giorno: aggiungere qualcosa proprio lì, o mandare la giornata a qualcuno.
@@ -561,7 +557,7 @@ fun NotesScreen(
         // Arrivati dal mese («Apri» su un giorno): la lista parte da quel giorno, o dal primo dopo se è vuoto.
         LaunchedEffect(jumpTo, entries) {
             val day = jumpTo ?: return@LaunchedEffect
-            val at = entries.indexOfFirst { (_, r) -> r.day != null && !r.day.isBefore(day) }
+            val at = entries.indexOfFirst { (_, r) -> !r.day.isBefore(day) }
             if (at >= 0) listState.scrollToItem(timelineIndex + at)
             jumpTo = null
         }
@@ -647,15 +643,15 @@ fun NotesScreen(
                             }
                             TimelineNowMarker(Modifier.padding(horizontal = 16.dp))
                         }
-                        val dayKey = row.day?.let { "day:${it.toEpochDay()}" }
+                        val dayKey = "day:${row.day.toEpochDay()}"
                         TimelineRow(
                             entry,
                             top = index > 0,
                             bottom = index < entries.lastIndex,
                             onClick = { openRow(row) },
                             onLongClick = { ActionBubble.withExtra(listOfNotNull(onlyRow(row))) { rowActions(row) } },
-                            onDayLongClick = row.day?.takeIf { entry.dayLabel != null }?.let { day -> { showDay(day, entry.dayLabel!!) } },
-                            dayHeld = dayKey != null && ActionBubble.heldBy(dayKey),
+                            onDayLongClick = row.day.takeIf { entry.dayLabel != null }?.let { day -> { showDay(day, entry.dayLabel!!) } },
+                            dayHeld = ActionBubble.heldBy(dayKey),
                             showMonth = !monthAbove,
                             onIcon = row.task?.takeIf { it.tickable }?.let { task -> { NotesStore.toggleTask(task.id) } },
                         )
@@ -700,7 +696,7 @@ fun NotesScreen(
         val firstVisible by remember { derivedStateOf { listState.firstVisibleItemIndex } }
         LaunchedEffect(firstVisible, entries, timelineIndex) {
             listMonth = listMonthAt(entries.map { it.second.day }, firstVisible - timelineIndex)
-            listDay = entries.drop((firstVisible - timelineIndex).coerceAtLeast(0)).firstOrNull { it.second.day != null }?.second?.day
+            listDay = entries.drop((firstVisible - timelineIndex).coerceAtLeast(0)).firstOrNull()?.second?.day
         }
         val above = remember(arrived, entryKeys, firstVisible, timelineIndex) {
             AgendaPills.newAbove(arrived.mapNotNull { k -> entryKeys.indexOf(k).takeIf { it >= 0 }?.plus(timelineIndex) }, firstVisible)
@@ -1080,8 +1076,8 @@ internal object NotesEvents {
         if (last == null) runCatching { load(context) }
     }
 
-    /** Quanti giorni avanti: cresce di un anno alla volta scorrendo in fondo, così la linea non finisce mai. */
-    var days = EVENT_DAYS
+    /** Quanti giorni avanti: più di un anno all'apertura, poi cresce di un anno alla volta scorrendo in fondo. */
+    var days = com.platinum20.dashboard.today.Upcoming.DAYS
         private set
 
     /** Un anno in più, fino a [MAX_DAYS]: false quando non si può andare oltre. */
@@ -1098,8 +1094,8 @@ internal object NotesEvents {
         days = MAX_DAYS
     }
 
-    /** Quanti giorni indietro: parte da [PAST_DAYS] e cresce scorrendo in cima, a blocchi di sei mesi. */
-    var past = PAST_DAYS
+    /** Quanti giorni indietro: parte da due mesi e cresce scorrendo in cima, a blocchi di sei mesi. */
+    var past = 60
         private set
 
     fun growPast(): Boolean {

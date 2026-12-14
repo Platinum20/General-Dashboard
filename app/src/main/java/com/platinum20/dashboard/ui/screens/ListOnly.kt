@@ -1,5 +1,9 @@
 package com.platinum20.dashboard.ui.screens
 
+import com.platinum20.dashboard.agenda.AgendaDay
+import com.platinum20.dashboard.agenda.AgendaItem
+import com.platinum20.dashboard.agenda.AgendaKind
+
 /**
  * «Solo i turni», «Solo le note»: il filtro che nasce dal fumetto di una riga (Antonio, 2026-12-07, bozza B per Agenda
  * e Appunti). Niente chip fissi in cima (tolti nella 1.465): il filtro si accende tenendo premuta una cosa di quel tipo
@@ -12,18 +16,17 @@ internal enum class AgendaOnly(val many: String, val short: String) {
 }
 
 /** Il tipo di una riga dell'Agenda; null per la riga OGGI e per il rinnovo SIM, che non si filtrano. */
-internal fun agendaOnlyOf(r: DueRow): AgendaOnly? = when {
-    r.today -> null
-    r.event?.people != null -> AgendaOnly.TURNI
-    r.event?.trip != null -> AgendaOnly.VIAGGI
+internal fun agendaOnlyOf(r: AgendaItem): AgendaOnly? = when (r.kind) {
+    AgendaKind.TODAY, AgendaKind.SIM -> null
+    AgendaKind.SHIFT -> AgendaOnly.TURNI
+    AgendaKind.TRIP -> AgendaOnly.VIAGGI
     // Tutto eventi (Antonio, 2026-12-08): niente «Da fare» né «Note» nel filtro. Una data che non è ancora diventata
     // evento (calendario senza permesso) e una nota di una Raccolta con la data stanno con gli eventi.
-    r.event != null || r.task != null || r.note != null -> AgendaOnly.EVENTI
-    else -> null
+    else -> AgendaOnly.EVENTI
 }
 
 /** Solo le righe di quel tipo; i giorni rimasti vuoti spariscono, ma la riga OGGI resta (la linea sa dov'è oggi). */
-internal fun List<DueDay>.onlyOf(only: AgendaOnly?): List<DueDay> = if (only == null) this else mapNotNull { d ->
+internal fun List<AgendaDay>.onlyOf(only: AgendaOnly?): List<AgendaDay> = if (only == null) this else mapNotNull { d ->
     val rows = d.rows.filter { it.today || agendaOnlyOf(it) == only }
     if (rows.isEmpty()) null else d.copy(rows = rows)
 }

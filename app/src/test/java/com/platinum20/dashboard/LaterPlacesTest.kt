@@ -6,9 +6,11 @@ import com.platinum20.dashboard.capture.SavedLinks
 import com.platinum20.dashboard.media.ResumeItem
 import com.platinum20.dashboard.media.ResumeKind
 import com.platinum20.dashboard.notes.Note
-import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.photoLine
-import com.platinum20.dashboard.ui.screens.timelineEntries
+import com.platinum20.dashboard.ui.screens.agendaEntries
+import com.platinum20.dashboard.agenda.Agenda
+import com.platinum20.dashboard.agenda.AgendaDay
+import com.platinum20.dashboard.agenda.AgendaKind
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -51,9 +53,12 @@ class LaterPlacesTest {
 
     @Test fun ilCalendarioTieneSoloNoteEFoto() {
         val zone = ZoneId.of("Europe/Rome")
-        val groups = dueDays(emptyList(), emptyList(), now = LocalDateTime.of(2026, 11, 12, 9, 0), zone = zone, withToday = true, notes = notes)
-        assertEquals(listOf("today", "note-7", "note-5", "note-4"), groups.first().rows.map { it.key })
-        val photo = timelineEntries(groups, groups.first().day!!, zone).first { it.second.note?.id == 5L }.first
+        val book = Agenda.build(notes = notes, now = LocalDateTime.of(2026, 11, 12, 9, 0), zone = zone)
+        // Le note stanno negli Appunti; video e articoli salvati no (stanno in Media e News, poi negli Appunti coi loro).
+        assertEquals(listOf("note-7", "note-5", "note-4"), book.loose.map { it.key })
+        // Una foto con la data (Raccolta) sulla linea: la miniatura e la riga «Foto · …».
+        val day = AgendaDay(book.days.first().day, listOf(book.loose[1].copy(kind = AgendaKind.NOTE_DUE)))
+        val photo = agendaEntries(listOf(day), day.day, zone).single().first
         assertEquals("/foto.jpg", photo.image)
         assertEquals("Foto · scade a marzo 2028", photo.detail)
     }

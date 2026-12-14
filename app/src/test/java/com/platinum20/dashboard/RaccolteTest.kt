@@ -1,5 +1,6 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.Agenda
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.platinum20.dashboard.notes.CollectionSetup
 import com.platinum20.dashboard.notes.CollectionSort
@@ -9,8 +10,6 @@ import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.notes.NoteLines
 import com.platinum20.dashboard.notes.NotesData
 import com.platinum20.dashboard.notes.NotesStore
-import com.platinum20.dashboard.ui.screens.dueDays
-import com.platinum20.dashboard.ui.screens.isLoose
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -110,12 +109,12 @@ class RaccolteTest {
     @Test
     fun conLaData_vaInAgendaQuelGiorno() {
         val now = LocalDateTime.of(2026, 12, 8, 9, 0)
-        val days = dueDays(emptyList(), emptyList(), now = now, withToday = true, notes = notes)
+        val days = Agenda.build(notes = notes, now = now).days
         val row = days.flatMap { it.rows }.single { it.key == "notedue-3" }
         assertEquals(LocalDate.of(2026, 12, 20), row.day)
-        assertFalse(isLoose(row))
+        assertFalse(row.loose)
         // Una data passata non va in Agenda.
-        val old = dueDays(emptyList(), emptyList(), now = now, withToday = true, notes = listOf(note(5, "Vecchio", due = LocalDate.of(2026, 12, 1))))
+        val old = Agenda.build(notes = listOf(note(5, "Vecchio", due = LocalDate.of(2026, 12, 1))), now = now).days
         assertTrue(old.flatMap { it.rows }.none { it.key == "notedue-5" })
     }
 }

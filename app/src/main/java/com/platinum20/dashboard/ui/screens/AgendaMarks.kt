@@ -1,5 +1,6 @@
 package com.platinum20.dashboard.ui.screens
 
+import com.platinum20.dashboard.agenda.isLong
 import com.platinum20.dashboard.calendar.CalendarEvent
 import java.time.DayOfWeek
 import java.time.Instant
@@ -17,28 +18,6 @@ internal object AgendaMarks {
 
     /** Il lunedì della settimana di [day]. */
     fun weekOf(day: LocalDate): LocalDate = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-
-    /**
-     * «SETTIMANA 49» sopra il primo giorno di una settimana nuova (idea R2-8): il numero della settimana dell'anno
-     * (ISO, da lunedì, Antonio 2026-12-02). Null se [previous] è della stessa settimana o non c'è.
-     */
-    fun weekLabel(day: LocalDate, previous: LocalDate?): String? {
-        if (previous == null || weekOf(day) == weekOf(previous)) return null
-        return "SETTIMANA " + day.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)
-    }
-
-    /** Da quanto tempo libero in su vale la pena dirlo, fra due impegni (idea 7). */
-    const val FREE_MIN = 60L
-
-    /** "1 h libera", "2 h libere", "1 h 30 min libere". */
-    fun freeLabel(minutes: Long): String {
-        val h = minutes / 60
-        val m = minutes % 60
-        // Mezz'ora in giù non conta: si arrotonda ai 30 minuti, "1 h 30 min" e non "1 h 37 min".
-        val half = if (m >= 30) 30 else 0
-        val text = if (half == 0) "$h h" else "$h h $half min"
-        return if (h == 1L && half == 0) "$text libera" else "$text libere"
-    }
 
     /** Un impegno con un orario che conta per le ore libere e gli accavallamenti: non annullato, non di tutto il giorno, non lungo. */
     fun counts(e: CalendarEvent): Boolean = !e.allDay && !e.cancelled && !e.isLong() && e.end > e.begin

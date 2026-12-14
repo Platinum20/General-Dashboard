@@ -20,11 +20,9 @@ import com.platinum20.dashboard.shifts.Shift
 import com.platinum20.dashboard.ui.screens.TimelineCard
 import com.platinum20.dashboard.ui.screens.TimelineRow
 import com.platinum20.dashboard.ui.screens.calendarCardCut
-import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.keepJoinsWhole
-import com.platinum20.dashboard.ui.screens.pastDays
-import com.platinum20.dashboard.ui.screens.timelineEntries
-import com.platinum20.dashboard.ui.screens.withoutLoose
+import com.platinum20.dashboard.ui.screens.agendaEntries
+import com.platinum20.dashboard.agenda.Agenda
 import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -41,7 +39,7 @@ import java.util.TimeZone
 
 /**
  * Foto dell'Agenda con un esempio di ogni tipo di voce (2026-12-01, revisione richiesta da Antonio): la pagina
- * intera (passato e futuro) e la card in Home, con le funzioni vere ([dueDays], [timelineEntries], [TimelineRow]).
+ * intera (passato e futuro) e la card in Home, con le funzioni vere ([Agenda.build], [agendaEntries], [TimelineRow]).
  * Parte solo con `-Ptour=true` (workflow "Screenshot").
  */
 @RunWith(AndroidJUnit4::class)
@@ -94,12 +92,11 @@ class AgendaTour {
         File(outDir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun due() = dueDays(tasks, events, now = now, zone = zone, simRenewal = today.plusDays(1), withToday = true, endRows = true)
+    private fun book() = Agenda.build(tasks, events, simRenewal = today.plusDays(1), now = now, zone = zone)
 
     @Test
     fun paginaIntera() {
-        val past = pastDays(tasks, events, now = now, zone = zone, withToday = true)
-        val entries = timelineEntries((past + due()).withoutLoose(), today, zone, months = true)
+        val entries = agendaEntries(book().days, today, zone, months = true)
         compose.setContent {
             GeneralDashboardTheme(AppTheme.CANVAS) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -117,7 +114,7 @@ class AgendaTour {
 
     @Test
     fun cardInHome() {
-        val all = timelineEntries(due().withoutLoose(), today, zone)
+        val all = agendaEntries(book().ahead(), today, zone)
         val todayCount = all.count { it.second.day == today && !it.first.past }
         val (later, _) = calendarCardCut(all.drop(todayCount).map { it.second.day }, today)
         val shown = all.take(todayCount + later).map { it.first }.keepJoinsWhole()

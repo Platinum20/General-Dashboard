@@ -1,5 +1,6 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.Agenda
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -9,8 +10,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.ui.screens.AgendaMonthView
-import com.platinum20.dashboard.ui.screens.dueDays
-import com.platinum20.dashboard.ui.screens.timelineEntries
+import com.platinum20.dashboard.ui.screens.agendaEntries
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,7 +47,7 @@ class AgendaMonthSwipeTest {
                 add(CalendarEvent(id++, "Notte", ms(d.plusDays(2).atTime(23, 30)), ms(d.plusDays(3).atTime(6, 0)), false, "", 0))
             }
         }
-        val entries = timelineEntries(dueDays(emptyList(), events, now = now, zone = zone, withToday = true, endRows = true), today, months = true)
+        val entries = agendaEntries(Agenda.build(events = events, now = now, zone = zone).ahead(), today, months = true)
         compose.setContent { AgendaMonthView(entries, today, PaddingValues()) { _, _ -> } }
         compose.waitForIdle()
         repeat(15) {

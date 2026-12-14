@@ -1,8 +1,9 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.AgendaKind
+import com.platinum20.dashboard.agenda.AgendaItem
 import com.platinum20.dashboard.notes.ItemColors
 import com.platinum20.dashboard.notes.TaskItem
-import com.platinum20.dashboard.ui.screens.DueRow
 import com.platinum20.dashboard.ui.screens.itemColorKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,9 +24,9 @@ class ItemColorsTest {
 
     @Test
     fun unDaFareHaLaSuaChiave() {
-        val row = DueRow("k", null, 0L, task = TaskItem(7, "Pane"))
+        val row = AgendaItem("k", AgendaKind.REMINDER, java.time.LocalDate.EPOCH, 0L, task = TaskItem(7, "Pane"))
         assertEquals("task:7", itemColorKey(row))
-        assertNull(itemColorKey(DueRow("k", null, 0L)))
-        assertEquals("note:3", itemColorKey(DueRow("k", null, 0L, note = com.platinum20.dashboard.notes.Note(3, "Foto"))))
+        assertNull(itemColorKey(AgendaItem("k", AgendaKind.EVENT, java.time.LocalDate.EPOCH, 0L)))
+        assertEquals("note:3", itemColorKey(AgendaItem("k", AgendaKind.NOTE, java.time.LocalDate.EPOCH, 0L, note = com.platinum20.dashboard.notes.Note(3, "Foto"))))
     }
 }
