@@ -1,0 +1,49 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:.
+Error in writeBetweenTwoBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck):
+org.junit.ComparisonFailure: expected:<sopra
+‖ a ‖ b ‖
+[ciao]
+---
+fine> but was:<sopra
+‖ a ‖ b ‖
+[]
+---
+fine>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.writeBetweenTwoBlocks(NoteEditorDeviceCheck.kt:1034)
+
+
+Time: 69.138
+There was 1 failure:
+1) writeBetweenTwoBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck)
+org.junit.ComparisonFailure: expected:<sopra
+‖ a ‖ b ‖
+[ciao]
+---
+fine> but was:<sopra
+‖ a ‖ b ‖
+[]
+---
+fine>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.writeBetweenTwoBlocks(NoteEditorDeviceCheck.kt:1034)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+
+---- log
+--------- beginning of main
+12-14 17:51:06.956  3386  3741 I NoteCheck: [blocchi/piu_Colonne] ime=false body=
+12-14 17:51:13.670  3386  3741 I NoteCheck: [blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
+12-14 17:51:21.069  3386  3741 I NoteCheck: [blocchi/piu_Bacheca] ime=false body=‖  ‖  ‖⏎
+12-14 17:51:23.365  3386  3741 I NoteCheck: [blocchi/Bacheca] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 17:51:28.312  3386  3741 I NoteCheck: [blocchi/piu_Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 17:51:30.924  3386  3741 I NoteCheck: [blocchi/Tabella] ime=true body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+12-14 17:51:30.956  3386  3741 I NoteCheck: blocchi: [COLUMNS, BOARD, TABLE, TABLE, TEXT]
+12-14 17:51:55.222  3386  3741 I NoteCheck: [fra_blocchi/scritto] ime=false body=sopra⏎‖ a ‖ b ‖⏎⏎---⏎fine
+12-14 17:51:55.223  3386  3741 I NoteCheck: [fra_blocchi] sopra⏎‖ a ‖ b ‖⏎⏎---⏎fine

@@ -1,0 +1,8 @@
+[blocchi/piu_Colonne] ime=false body=
+[blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
+[blocchi/piu_Bacheca] ime=false body=‖  ‖  ‖⏎
+[blocchi/Bacheca] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+[blocchi/piu_Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+[blocchi/Tabella] ime=true body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+[fra_blocchi/scritto] ime=false body=sopra⏎‖ a ‖ b ‖⏎⏎---⏎fine
+[fra_blocchi] sopra⏎‖ a ‖ b ‖⏎⏎---⏎fine
