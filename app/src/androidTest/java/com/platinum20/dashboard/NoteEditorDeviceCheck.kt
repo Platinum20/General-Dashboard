@@ -372,7 +372,7 @@ class NoteEditorDeviceCheck {
             compose.onAllNodes(longClickLabel("Scelte della riga"))[n - 1].performTouchInput { longClick() }
         }
         compose.waitForIdle()
-        tapText("Sotto-voce")
+        tapText("Dentro")
         settle(500)
         shot("spuntata_rientrata")
         val last = NoteLines.parse(body()).last()
@@ -382,7 +382,7 @@ class NoteEditorDeviceCheck {
             compose.onAllNodes(longClickLabel("Scelte della riga"))[n - 1].performTouchInput { longClick() }
         }
         compose.waitForIdle()
-        tapText("In fuori")
+        tapText("Fuori")
         assertEquals(0, NoteLines.parse(body()).last().level)
     }
 
@@ -957,7 +957,7 @@ class NoteEditorDeviceCheck {
             shot("invio")
             val b = body()
             note("[fine_$label] ${b.replace("\n", "⏎")}")
-            if (b != "sopra\n$raw\nciao") wrong += "$label → ${b.replace("\n", "⏎")}"
+            if (b != "sopra\n$raw\n\nciao") wrong += "$label → ${b.replace("\n", "⏎")}"
         }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }

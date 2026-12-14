@@ -93,6 +93,7 @@ private fun ColumnText(
     val focus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
     var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    CompCount.hit("colcell")
     var local by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
     if (local.text.trim() != text.trim()) local = TextFieldValue(text, TextRange(text.length))
     LaunchedEffect(wanted) {

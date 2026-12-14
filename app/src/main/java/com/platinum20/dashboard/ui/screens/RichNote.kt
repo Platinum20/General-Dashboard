@@ -469,6 +469,7 @@ internal fun RichNoteField(
     val colors = MaterialTheme.colorScheme
     val inApp = LocalInAppNav.current
     val owner = remember { Any() }
+    CompCount.hit(if (piece != null) "piece" else "field")
     val current by rememberUpdatedState(value)
     val emit by rememberUpdatedState(onValueChange)
     var focused by remember { mutableStateOf(false) }
@@ -2225,6 +2226,16 @@ internal fun selectionToSync(context: android.content.Context, target: RichBar.T
     val e = SyncBlocks.wrap(now.text, now.selection.min, now.selection.max, System.currentTimeMillis())
     target.set(TextFieldValue(e.text, TextRange(e.start.coerceIn(0, e.text.length))))
     CaptureFeedback.tell(context, "In un'altra nota scrivi @ e scegli il blocco", Icons.Outlined.Sync)
+}
+
+/** DA TOGLIERE: conta le composizioni per le prove (2026-12-14). */
+internal object CompCount {
+    private val n = HashMap<String, Int>()
+    fun hit(tag: String) {
+        val k = (n[tag] ?: 0) + 1
+        n[tag] = k
+        if (k % 100 == 0) android.util.Log.i("NoteCheck", "[comp] $tag $k")
+    }
 }
 
 /** Quante cose mostra il pannello "@". */

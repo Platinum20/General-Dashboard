@@ -81,6 +81,7 @@ internal fun NoteBody(
     val context = LocalContext.current
     val current by rememberUpdatedState(value)
     val emit by rememberUpdatedState(onValueChange)
+    com.platinum20.dashboard.ui.screens.CompCount.hit("body")
     val pieces = remember(value.text) { NotePieces.split(value.text) }
     val history = remember { NoteHistory() }
     var tick by remember { mutableIntStateOf(0) }
