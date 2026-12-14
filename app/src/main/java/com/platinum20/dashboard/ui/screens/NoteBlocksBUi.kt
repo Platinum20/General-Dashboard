@@ -345,9 +345,9 @@ internal fun NoteFileViewer(path: String, name: String, onClose: () -> Unit) {
 @Composable
 internal fun NoteDayBlock(
     head: String,
-    rows: List<com.platinum20.dashboard.widget.AgendaRow.Item>?,
+    rows: List<com.platinum20.dashboard.today.DayAgenda.Item>?,
     modifier: Modifier,
-    onOpen: (com.platinum20.dashboard.widget.AgendaRow.Item) -> Unit,
+    onOpen: (com.platinum20.dashboard.today.DayAgenda.Item) -> Unit,
     onLongPress: (() -> Unit)?,
     onOpenDay: (() -> Unit)? = null,
 ) {

@@ -146,7 +146,7 @@ internal fun dueDays(
      */
     withToday: Boolean = false,
     notes: List<com.platinum20.dashboard.notes.Note> = emptyList(),
-    /** La riga «Fine» degli eventi lunghi (calendario e card in Home; i widget no). */
+    /** La riga «Fine» degli eventi lunghi (calendario e card in Home; il blocco del giorno e la notifica no). */
     endRows: Boolean = false,
 ): List<DueDay> {
     val today = now.toLocalDate()

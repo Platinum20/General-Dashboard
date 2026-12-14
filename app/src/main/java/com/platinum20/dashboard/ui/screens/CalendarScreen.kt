@@ -252,12 +252,10 @@ fun EventDetailScreen(
                 if (action()) {
                     haptic(Haptic.CONFIRM)
                     reload++
-                    runCatching { com.platinum20.dashboard.widget.Widgets.refresh(context) }
                     val back: (suspend () -> Unit)? = undo?.let { u ->
                         {
                             if (u()) {
                                 reload++
-                                runCatching { com.platinum20.dashboard.widget.Widgets.refresh(context) }
                             }
                         }
                     }

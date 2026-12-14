@@ -497,7 +497,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
         }
         NoteLines.Kind.DAY -> {
             val day = com.platinum20.dashboard.notes.NoteBlocks.day(raw) ?: java.time.LocalDate.now()
-            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.widget.AgendaRow.Item>?>(null, day, notesData) {
+            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.today.DayAgenda.Item>?>(null, day, notesData) {
                 this.value = dayAgenda(context, day, notesData)
             }
             var pickDay by remember { mutableStateOf(false) }

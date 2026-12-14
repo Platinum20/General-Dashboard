@@ -30,7 +30,7 @@ object MorningText {
         /** Fine di oggi (millisecondi): i promemoria entro stasera sono già in "Oggi". */
         endOfDay: Long,
         /**
-         * Lo stesso Oggi del calendario (righe del widget Calendario): se c'è sostituisce le righe di Adesso e
+         * Lo stesso Oggi del calendario (le righe di [com.platinum20.dashboard.today.DayAgenda]): se c'è sostituisce le righe di Adesso e
          * "Da fare", perché le cose senza data stanno già dentro Oggi (Antonio, 2026-11-10).
          */
         calendar: List<String>? = null,

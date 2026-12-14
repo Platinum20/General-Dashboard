@@ -115,22 +115,22 @@ class BriefingTest {
 
     @Test
     fun laCardDiOggiRestaSuOggi() {
-        // Nel widget la sera arriva anche domani; nella card no: lì c'è "Prossimi giorni".
+        // Nella notifica la sera arriva anche domani; nella card no: lì c'è "Prossimi giorni".
         val evening = LocalDateTime.of(2026, 10, 22, 19, 0)
         val tomorrow = evening.toLocalDate().plusDays(1).atTime(9, 30)
-        fun build(widget: Boolean) = Briefing.build(
+        fun build(notify: Boolean) = Briefing.build(
             now = evening,
             forecast = rainyTomorrow(evening.toLocalDate()),
             today = emptyList(),
             tomorrow = listOf(event("Treno", tomorrow, tomorrow.plusHours(2))),
             tasks = listOf(TaskItem.date(2, "Compleanno di Marta", LocalDate.of(2026, 10, 23), zone = zone)),
             zone = zone,
-            withTomorrow = widget,
+            withTomorrow = notify,
         )
-        val widget = build(widget = true)
-        assertTrue(widget.any { it.kind == BriefKind.WEATHER })
-        assertTrue(widget.any { it.text == "Domani alle 09:30: Treno" })
-        val card = build(widget = false)
+        val notify = build(notify = true)
+        assertTrue(notify.any { it.kind == BriefKind.WEATHER })
+        assertTrue(notify.any { it.text == "Domani alle 09:30: Treno" })
+        val card = build(notify = false)
         assertFalse(card.any { it.text.startsWith("Domani") })
         assertFalse(card.any { it.kind == BriefKind.WEATHER })
         assertEquals(listOf("Niente altro in programma oggi"), card.map { it.text })
@@ -213,7 +213,7 @@ class BriefingTest {
 
     @Test
     fun laCardElencaTuttaLaGiornata() {
-        // Nella card di Oggi ogni impegno e ogni promemoria ha la sua riga; nel widget solo il prossimo.
+        // Nella card di Oggi ogni impegno e ogni promemoria ha la sua riga; nella notifica solo il prossimo.
         val allDay = CalendarEvent(3, "Tutti i Santi", ms(morning.withHour(0)), ms(morning.withHour(0).plusDays(1)), allDay = true, location = "", color = 0)
         fun build(card: Boolean) = Briefing.build(
             now = morning,
@@ -234,9 +234,9 @@ class BriefingTest {
         assertTrue(card.contains("Alle 15:00: Latte"))
         // Niente righe di soldi.
         assertFalse(card.any { it.contains("Budget") || it.contains("Spese") })
-        val widget = build(card = false).map { it.text }
-        assertTrue(widget.contains("2 cose da fare entro stasera"))
-        assertFalse(widget.contains("Alle 18:00: Palestra"))
+        val notify = build(card = false).map { it.text }
+        assertTrue(notify.contains("2 cose da fare entro stasera"))
+        assertFalse(notify.contains("Alle 18:00: Palestra"))
     }
 
     @Test

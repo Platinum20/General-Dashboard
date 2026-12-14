@@ -147,7 +147,6 @@ object SimStore {
         // Lettura riuscita = sessione buona e e-mail giusta: si tengono per la prossima WebView.
         WindTreLink.gotData(app)
         saveCaptures()
-        runCatching { com.platinum20.dashboard.widget.Widgets.refresh(app, com.platinum20.dashboard.widget.SimWidget::class.java) }
     }
 
     private fun saveCaptures() {
