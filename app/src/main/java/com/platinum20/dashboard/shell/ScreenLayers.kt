@@ -1,5 +1,6 @@
 package com.platinum20.dashboard.shell
 
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +31,7 @@ import com.platinum20.dashboard.ui.screens.WhatsNewLayer
 
 /** Il mini player sopra tutte le pagine; [scaffoldPadding] = dove finisce la pagina (sopra la barra). */
 @Composable
-internal fun MiniPlayerLayer(currentRoute: String?, scaffoldPadding: PaddingValues, navController: NavHostController) {
+internal fun BoxScope.MiniPlayerLayer(currentRoute: String?, scaffoldPadding: PaddingValues, navController: NavHostController) {
     // Mini player sopra tutte le schermate e sopra la barra: portato giù per chiuderlo le passa davanti (1.517: fuori dallo Scaffold, che disegna la barra sopra il suo contenuto).
     // Fuori dallo Scaffold manca il suo colore del testo: senza, il titolo veniva scuro su scuro (1.521).
     CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
@@ -60,7 +61,7 @@ internal fun MiniPlayerLayer(currentRoute: String?, scaffoldPadding: PaddingValu
 
 /** I livelli col vetro, che sfocano tutto lo schermo ([screenBackdrop]): pagine, barra e mini player. */
 @Composable
-internal fun GlassLayers(currentRoute: String?, screenBackdrop: Backdrop) {
+internal fun BoxScope.GlassLayers(currentRoute: String?, screenBackdrop: Backdrop) {
     CompositionLocalProvider(LocalBackdrop provides screenBackdrop) {
     // La coda per prima: sul player della musica spunta sempre dal bordo, e i fumetti devono starle sopra.
     com.platinum20.dashboard.ui.screens.QueueLayer(
