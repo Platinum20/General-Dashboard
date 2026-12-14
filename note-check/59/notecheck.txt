@@ -1,0 +1,64 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in blocksEnterAtBlockEnd(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksEnterAtBlockEnd(NoteEditorDeviceCheck.kt:951)
+
+Error in tickChecklistAndNestedTicked(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody$default(NoteEditorDeviceCheck.kt:235)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tickChecklistAndNestedTicked(NoteEditorDeviceCheck.kt:364)
+.
+Error in blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blockArmsThenGoes(NoteEditorDeviceCheck.kt:1099)
+
+
+Time: 123.341
+There were 3 failures:
+1) blocksEnterAtBlockEnd(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksEnterAtBlockEnd(NoteEditorDeviceCheck.kt:951)
+2) tickChecklistAndNestedTicked(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody$default(NoteEditorDeviceCheck.kt:235)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tickChecklistAndNestedTicked(NoteEditorDeviceCheck.kt:364)
+3) blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blockArmsThenGoes(NoteEditorDeviceCheck.kt:1099)
+
+FAILURES!!!
+Tests run: 4,  Failures: 3
+
+
+
+---- log
+--------- beginning of main
+12-14 07:56:30.491  4062  4496 I NoteCheck: [spunte/prima] ime=false body=[ ] maglie⏎  [ ] calze⏎[ ] scarpe
+12-14 07:56:31.773  4062  4496 I NoteCheck: [spunte/sotto_voce_spuntata] ime=false body=[ ] maglie⏎  [x] calze⏎[ ] scarpe
+12-14 07:57:10.375  4062  4496 I NoteCheck: [tabella_dopo_bacheca] dopo Colonne: 0 misure in 1,5 s
+12-14 07:57:16.343  4062  4496 I NoteCheck: [tabella_dopo_bacheca] dopo Bacheca: 0 misure in 1,5 s
+12-14 07:57:22.646  4062  4496 I NoteCheck: [tabella_dopo_bacheca] dopo Tabella: 0 misure in 1,5 s
+12-14 07:57:22.647  4062  4496 I NoteCheck: [fit] ---- Colonne
+12-14 07:57:22.647  4062  4496 I NoteCheck: [fit] ---- Bacheca
+12-14 07:57:22.647  4062  4496 I NoteCheck: [fit] ---- Tabella
+12-14 07:57:22.683  4062  4062 I NoteCheck: [comp] piece 100
+12-14 07:57:23.405  4062  4496 I NoteCheck: [tabella_dopo_bacheca/fine] ime=false body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
