@@ -38,7 +38,6 @@ object SharedKeys {
 
     fun item(kind: ItemKind, id: Long): String? = when (kind) {
         ItemKind.TASK -> "task-$id"
-        ItemKind.PARCEL -> "parcel-$id"
         ItemKind.HABIT -> null
     }
 }

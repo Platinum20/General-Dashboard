@@ -78,8 +78,8 @@ class AgendaWeekYearTour {
         RuntimeEnvironment.setFontScale(scale)
         val now = today.atTime(9, 0)
         val evs = events()
-        val entries = timelineEntries((pastDays(emptyList(), emptyList(), evs, now = now, zone = zone, withToday = true) +
-            dueDays(emptyList(), emptyList(), evs, now = now, zone = zone, withToday = true, endRows = true)).withoutLoose(), today, zone, months = true)
+        val entries = timelineEntries((pastDays(emptyList(), evs, now = now, zone = zone, withToday = true) +
+            dueDays(emptyList(), evs, now = now, zone = zone, withToday = true, endRows = true)).withoutLoose(), today, zone, months = true)
         compose.setContent {
             GeneralDashboardTheme(AppTheme.CANVAS) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

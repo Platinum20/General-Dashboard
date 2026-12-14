@@ -47,7 +47,7 @@ class AgendaMonthSwipeTest {
                 add(CalendarEvent(id++, "Notte", ms(d.plusDays(2).atTime(23, 30)), ms(d.plusDays(3).atTime(6, 0)), false, "", 0))
             }
         }
-        val entries = timelineEntries(dueDays(emptyList(), emptyList(), events, now = now, zone = zone, withToday = true, endRows = true), today, months = true)
+        val entries = timelineEntries(dueDays(emptyList(), events, now = now, zone = zone, withToday = true, endRows = true), today, months = true)
         compose.setContent { AgendaMonthView(entries, today, PaddingValues()) { _, _ -> } }
         compose.waitForIdle()
         repeat(15) {

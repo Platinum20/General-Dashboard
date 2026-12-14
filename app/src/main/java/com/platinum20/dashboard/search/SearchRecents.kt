@@ -100,7 +100,7 @@ object SearchRecents {
         (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
             Opened(o.optString("t"), o.optString("l"), o.getString("r"), o.optString("i"), o.optLong("a"))
-        }
+        }.filter { it.icon != "parcel" } // i pacchi non ci sono più (2026-12-14)
     }.getOrDefault(emptyList())
 
     /**

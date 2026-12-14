@@ -99,7 +99,7 @@ object NoteLines {
         if (NoteBlocks.isCode(line)) return Triple(Kind.CODE, false, line.length)
         if (NoteBlocks.isFile(line)) return Triple(Kind.FILE, false, line.length)
         if (NoteBlocks.isDay(line)) return Triple(Kind.DAY, false, line.length)
-        // Pezzi dell'app dentro la nota (2026-12-08): pacco, abitudine, quanto manca ([AppBlocks]).
+        // Pezzi dell'app dentro la nota (2026-12-08): abitudine, quanto manca ([AppBlocks]).
         if (AppBlocks.isBlock(line)) return Triple(Kind.APP, false, line.length)
         // Una Raccolta dentro la nota (idee Notion, 2026-12-08): `[raccolta:film]`, le note con #film sempre aggiornate.
         if (Collections.isBlock(line)) return Triple(Kind.RACCOLTA, false, line.length)

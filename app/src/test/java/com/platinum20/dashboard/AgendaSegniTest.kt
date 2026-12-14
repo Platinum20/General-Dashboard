@@ -1,9 +1,5 @@
 package com.platinum20.dashboard
 
-import com.platinum20.dashboard.autofill.Extractor
-import com.platinum20.dashboard.autofill.Found
-import com.platinum20.dashboard.autofill.Incoming
-import com.platinum20.dashboard.autofill.SourceKind
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.EventFacts
 import com.platinum20.dashboard.calendar.Trip
@@ -11,13 +7,11 @@ import com.platinum20.dashboard.calendar.TripMode
 import com.platinum20.dashboard.calendar.Trips
 import com.platinum20.dashboard.notes.NotesData
 import com.platinum20.dashboard.notes.NotesStore
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.ui.screens.AgendaMarks
 import com.platinum20.dashboard.ui.screens.AgendaPills
 import com.platinum20.dashboard.ui.screens.allDayLine
 import com.platinum20.dashboard.ui.screens.changesLine
 import com.platinum20.dashboard.ui.screens.dueDays
-import com.platinum20.dashboard.ui.screens.parcelStatus
 import com.platinum20.dashboard.ui.screens.placeLine
 import com.platinum20.dashboard.ui.screens.timelineEntries
 import com.platinum20.dashboard.ui.screens.tripStops
@@ -34,7 +28,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** I segni dell'Agenda scelti il 1 dicembre 2026 (versione 1 di 5). Robolectric per org.json dei pacchi. */
+/** I segni dell'Agenda scelti il 1 dicembre 2026 (versione 1 di 5). Robolectric per org.json. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
 class AgendaSegniTest {
@@ -205,7 +199,7 @@ class AgendaSegniTest {
         val gym = CalendarEvent(10, "Palestra", at(today, 15), at(today, 16, 30), false, "", 0)
         val dentist = CalendarEvent(11, "Dentista", at(today, 16), at(today, 17), false, "", 0)
         val nextWeek = CalendarEvent(12, "Cena", at(LocalDate.of(2026, 12, 8), 20), at(LocalDate.of(2026, 12, 8), 22), false, "", 0)
-        val groups = dueDays(emptyList(), emptyList(), listOf(shift, gym, dentist, nextWeek), now = now, zone = zone, withToday = true)
+        val groups = dueDays(emptyList(), listOf(shift, gym, dentist, nextWeek), now = now, zone = zone, withToday = true)
         val entries = timelineEntries(groups, today, zone, months = true, marks = true, nowMs = nowMs).map { it.first }
         val byText = entries.associateBy { it.text }
         // Il turno di stamattina è finito: tenue, ma sotto OGGI.
@@ -229,7 +223,7 @@ class AgendaSegniTest {
         val day = today.plusDays(1)
         val shift = CalendarEvent(-5, "Turno · Debora", at(day, 7), at(day, 12), false, "", 0, people = 1)
         val gym = CalendarEvent(10, "Palestra", at(day, 14), at(day, 15, 30), false, "", 0)
-        val groups = dueDays(emptyList(), emptyList(), listOf(shift, gym), now = now, zone = zone, withToday = true)
+        val groups = dueDays(emptyList(), listOf(shift, gym), now = now, zone = zone, withToday = true)
         val entries = timelineEntries(groups, today, zone, months = true, marks = true, nowMs = ms(now)).map { it.first }
         // Tolte dall'Agenda (Antonio, 2026-12-07).
         assertNull(entries.first { it.text == "Palestra" }.freeBefore)
@@ -242,85 +236,10 @@ class AgendaSegniTest {
         assertNull(com.platinum20.dashboard.calendar.EventFacts.holiday("Portare il badge"))
         val day = today.plusDays(1)
         val feast = CalendarEvent(20, "Immacolata", at(day, 0), at(day.plusDays(1), 0), true, "", 0, description = "\nFestività pubblica")
-        val groups = dueDays(emptyList(), emptyList(), listOf(feast), now = today.atTime(9, 0), zone = zone, withToday = true)
+        val groups = dueDays(emptyList(), listOf(feast), now = today.atTime(9, 0), zone = zone, withToday = true)
         val row = timelineEntries(groups, today, zone, months = true, marks = true, nowMs = ms(today.atTime(9, 0))).map { it.first }.first { it.text == "Immacolata" }
         assertEquals("Festività pubblica", row.detail)
         assertTrue(row.holiday)
-    }
-
-    // --- Pacchi ---
-
-    @Test fun pacchi() {
-        assertEquals("In consegna oggi · Amazon", parcelStatus(Parcel(1, "Cuffie", "TBA123456789012", expected = today), false, today).line)
-        assertEquals("In consegna oggi · Amazon · fra le 14 e le 16",
-            parcelStatus(Parcel(1, "Cuffie", "TBA123456789012", expected = today, window = "fra le 14 e le 16"), false, today).line)
-        assertEquals("In viaggio · codice …4821", parcelStatus(Parcel(2, "Zalando", "BRT000004821", expected = today.plusDays(2)), false, today).line)
-        // Il corriere già nel nome non si ripete.
-        assertEquals("Problema · in ritardo da ieri", parcelStatus(Parcel(3, "Pacco Amazon", "TBA123456789012", expected = today.minusDays(1)), false, today).line)
-        val pick = parcelStatus(Parcel(4, "Scarpe", pickup = "Locker Via Roma"), false, today)
-        assertEquals("Da ritirare · Locker Via Roma", pick.line)
-        assertTrue(pick.urgent)
-        assertEquals("Da ritirare", parcelStatus(Parcel(4, "Scarpe", pickup = ""), false, today).line)
-        val still = parcelStatus(Parcel(5, "Libro", news = today.minusDays(6)), false, today)
-        assertEquals("Problema · fermo da 6 giorni", still.line)
-        assertTrue(still.urgent)
-        // Senza notizie mai (aggiunto a mano) non è fermo.
-        assertEquals("In viaggio · senza data di arrivo", parcelStatus(Parcel(6, "Libro"), false, today).line)
-        assertEquals("In viaggio · torna al venditore", parcelStatus(Parcel(7, "Giacca", returning = true, expected = today.plusDays(3)), false, today).line)
-        assertEquals("Consegnato", parcelStatus(Parcel(8, "Libro", deliveredOn = today.minusDays(1)), true, today).line)
-    }
-
-    @Test fun pacchiNellaRiga() {
-        val now = today.atTime(10, 0)
-        val parcels = listOf(Parcel(1, "Pacco Amazon", "TBA123456789012", expected = today.plusDays(1)), Parcel(2, "Giacca", returning = true, expected = today.plusDays(1)))
-        val groups = dueDays(emptyList(), parcels, emptyList(), now = now, zone = zone, withToday = true)
-        val texts = timelineEntries(groups, today, zone).map { it.first.text }
-        assertTrue(texts.toString(), "Pacco Amazon" in texts)
-        assertTrue(texts.toString(), "↩︎ Reso Giacca" in texts)
-    }
-
-    @Test fun notizieDelCorriere() {
-        val p = Parcel(1, "Pacco", "TBA1", expected = today, window = "fra le 9 e le 13", news = today.minusDays(2))
-        val n = p.withNews(null, "Locker Via Roma", null, false, today)
-        assertEquals("Locker Via Roma", n.pickup)
-        assertEquals("fra le 9 e le 13", n.window)
-        assertEquals(today, n.news)
-        // Una data nuova senza fascia toglie la fascia vecchia.
-        assertNull(p.withNews(today.plusDays(1), null, null, false, today).window)
-        // Una notifica più vecchia non cambia niente.
-        assertEquals(p, p.withNews(null, "X", null, true, today.minusDays(5)))
-    }
-
-    @Test fun ilPaccoSiSalvaETorna() {
-        val p = Parcel(1, "Scarpe", "TBA1", expected = today, pickup = "Locker", window = "fra le 9 e le 13", returning = true, news = today)
-        val back = NotesStore.parse(NotesStore.serialize(NotesData(parcels = listOf(p)))).parcels.single()
-        assertEquals(p, back)
-        // Un backup vecchio senza i campi nuovi si legge uguale.
-        val old = NotesStore.parse(NotesStore.serialize(NotesData(parcels = listOf(Parcel(2, "Libro"))))).parcels.single()
-        assertNull(old.pickup)
-        assertFalse(old.returning)
-    }
-
-    // --- Dalle notifiche ---
-
-    private val msgAt = LocalDateTime.of(2026, 12, 1, 10, 0)
-    private fun find(text: String) = Extractor.extract(Incoming("Gmail", SourceKind.MAIL, "Spedizione", text, msgAt))
-
-    @Test fun daRitirareNonEConsegnato() {
-        val f = find("Il tuo pacco TBA123456789012 è stato lasciato presso Amazon Locker Via Roma. Ritiralo entro 3 giorni.").single()
-        assertTrue(f.toString(), f is Found.NewParcel)
-        assertEquals("Amazon Locker Via Roma", (f as Found.NewParcel).pickup)
-        // Ritirato davvero: consegnato.
-        assertEquals(Found.Delivered("TBA123456789012"), find("Il pacco TBA123456789012 è stato ritirato dal punto di ritiro").single())
-    }
-
-    @Test fun fasciaEReso() {
-        val f = find("Il pacco TBA123456789012 è in consegna oggi tra le 14 e le 16").single() as Found.NewParcel
-        assertEquals("fra le 14 e le 16", f.window)
-        assertFalse(f.returning)
-        assertEquals("fra le 9 e le 13:30", Extractor.window("arriva dalle 9 alle 13:30"))
-        val r = find("Il tuo reso TBA123456789012 è stato spedito").single() as Found.NewParcel
-        assertTrue(r.returning)
     }
 
     // --- Pillole ---

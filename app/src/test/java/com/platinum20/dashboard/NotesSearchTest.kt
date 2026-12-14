@@ -5,7 +5,6 @@ import com.platinum20.dashboard.notes.Habit
 import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.notes.NotesData
 import com.platinum20.dashboard.notes.NotesSearch
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.SearchKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,7 +21,6 @@ class NotesSearchTest {
             TaskItem.date(8, "Compleanno di Nicolò", day),
         ),
         notes = listOf(Note(3, "Idee\nportare l'auto dal Meccanico", updatedAt = 10)),
-        parcels = listOf(Parcel(7, "Cuffie", code = "1Z999AA10345678")),
         habits = listOf(Habit(9, "Caffè senza zucchero")),
     )
 
@@ -43,8 +41,6 @@ class NotesSearchTest {
         val d = data.copy(tasks = listOf(TaskItem(1, "Pane fatto", done = true), TaskItem(2, "Pane da prendere")))
         assertEquals(listOf(2L, 1L), NotesSearch.search(d, "pane").map { it.id })
     }
-
-    @Test fun codiceDelPacco() = assertEquals(listOf(7L), ids("1z999"))
 
     @Test fun vuotoNonTrovaNulla() {
         assertEquals(emptyList<Long>(), ids("   "))

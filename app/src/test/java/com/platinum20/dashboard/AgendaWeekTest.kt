@@ -36,7 +36,7 @@ class AgendaWeekTest {
         CalendarEvent(id, title, ms(from), ms(to), allDay, "", 0xFF336699.toInt())
 
     private fun entries(vararg events: CalendarEvent) =
-        timelineEntries(dueDays(emptyList(), emptyList(), events.toList(), now = now, zone = zone, withToday = true, endRows = true), now.toLocalDate(), zone = zone, months = true, nowMs = ms(now))
+        timelineEntries(dueDays(emptyList(), events.toList(), now = now, zone = zone, withToday = true, endRows = true), now.toLocalDate(), zone = zone, months = true, nowMs = ms(now))
 
     @Test
     fun blocchiNelleOreETurnoDopoMezzanotte() {

@@ -38,7 +38,7 @@ sealed interface AgendaRow {
     /** Testo grigio: "Niente in programma oggi", "+ altre 2 oggi". */
     data class Note(val text: String) : AgendaRow
 
-    enum class Kind { TASK, DATE, EVENT, PARCEL, NOTE, SIM }
+    enum class Kind { TASK, DATE, EVENT, NOTE, SIM }
 }
 
 /**
@@ -140,13 +140,12 @@ object AgendaRows {
         timelineEntries(listOf(group), today, zone).mapNotNull { (entry, row) ->
             // La riga di OGGI è il titolo del widget, non una voce.
             if (row.today) return@mapNotNull null
-            // Le cose senza data (da fare, note, foto, pacchi senza data) stanno solo in "Per dopo", come nell'app
+            // Le cose senza data (da fare, note, foto) stanno solo in "Per dopo", come nell'app
             // (Antonio, 2026-11-13: nei widget e nella notifica del mattino c'erano ancora).
             if (com.platinum20.dashboard.ui.screens.isLoose(row)) return@mapNotNull null
             val (kind, id) = when {
                 row.event != null -> AgendaRow.Kind.EVENT to row.event.eventId
                 row.task != null -> (if (row.task.allDay) AgendaRow.Kind.DATE else AgendaRow.Kind.TASK) to row.task.id
-                row.parcel != null -> AgendaRow.Kind.PARCEL to row.parcel.id
                 row.note != null -> AgendaRow.Kind.NOTE to row.note.id
                 row.simRenewal -> AgendaRow.Kind.SIM to 0L
                 else -> return@mapNotNull null

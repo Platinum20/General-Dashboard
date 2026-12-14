@@ -2,7 +2,6 @@ package com.platinum20.dashboard
 
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.notes.NotesData
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.Repeat
 import com.platinum20.dashboard.ui.screens.ItemKind
 import com.platinum20.dashboard.ui.screens.LineKind
@@ -61,15 +60,6 @@ class ItemDetailTest {
         val d = itemDetail(data, ItemKind.TASK, 3, now)!!
         assertEquals("Mercoledì", d.lines.first().text)
         assertEquals("Tra 2 giorni · compie 30 anni", d.lines.last().text)
-    }
-
-    @Test
-    fun parcelShowsCodeAndState() {
-        val data = NotesData(parcels = listOf(Parcel(3, "Cuffie", code = "ABC123", deliveredOn = LocalDate.of(2026, 10, 20))))
-        val d = itemDetail(data, ItemKind.PARCEL, 3, now)!!
-        assertEquals("Consegnato martedì", d.lines.first().text)
-        assertTrue(d.lines.any { it.kind == LineKind.CODE && it.text.startsWith("ABC123") })
-        assertEquals("Consegnato", d.lines.last().text)
     }
 
     @Test

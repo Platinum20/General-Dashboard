@@ -27,7 +27,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.Trip
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.settings.AppTheme
 import com.platinum20.dashboard.ui.screens.AgendaPill
 import com.platinum20.dashboard.ui.screens.TimelineRow
@@ -99,13 +98,7 @@ class AgendaSegniCheck {
             CalendarEvent(-6, "Turno · Chiara", at(week, 9), at(week, 14), false, "", 0, people = 1),
             CalendarEvent(18, "Cinema", at(week.plusDays(1), 21), at(week.plusDays(1), 23), false, "", 0xFF4A90D9.toInt()),
         )
-        val parcels = listOf(
-            Parcel(1, "Cuffie", "TBA123456789012", expected = today, window = "fra le 14 e le 16"),
-            Parcel(2, "Scarpe", "JJD0001234567", pickup = "Locker Via Roma"),
-            Parcel(3, "Libro", news = today.minusDays(6)),
-            Parcel(4, "Giacca", returning = true, expected = d2),
-        )
-        val groups = dueDays(emptyList(), parcels, events, now = now, zone = zone, withToday = true, endRows = true)
+        val groups = dueDays(emptyList(), events, now = now, zone = zone, withToday = true, endRows = true)
         return timelineEntries(groups, today, zone, months = true, marks = true, nowMs = now.atZone(zone).toInstant().toEpochMilli()).map { it.first }
     }
 

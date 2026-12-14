@@ -80,7 +80,7 @@ class WidgetGiro2Test {
         val past = ev(1, "Commercialista", ms(9))
         val later = ev(2, "Dentista", ms(15))
         val tomorrow = ev(3, "Turno", ms(7, day = 22))
-        fun days(vararg e: com.platinum20.dashboard.calendar.CalendarEvent) = dueDays(emptyList(), emptyList(), e.toList(), now = LocalDateTime.of(2026, 11, 21, 12, 0), zone = zone, withToday = true)
+        fun days(vararg e: com.platinum20.dashboard.calendar.CalendarEvent) = dueDays(emptyList(), e.toList(), now = LocalDateTime.of(2026, 11, 21, 12, 0), zone = zone, withToday = true)
         // Oggi: la prima con un orario non ancora passata.
         assertEquals("15:00 · Dentista", AgendaRows.next(days(past, later, tomorrow), now, zone))
         // Finito oggi: la prima di domani, col giorno davanti.
@@ -107,9 +107,9 @@ class WidgetGiro2Test {
         )
         // Le cose da fare, con o senza data, stanno in Da fare: non contano.
         val todos = listOf(TaskItem(4, "Latte", createdAt = 0), TaskItem(5, "Bolletta", createdAt = 0, dueAt = ms(16)))
-        val days = dueDays(todos, emptyList(), events, now = now, zone = zone, withToday = true)
+        val days = dueDays(todos, events, now = now, zone = zone, withToday = true)
         assertEquals(2, AgendaRows.monthCount(days, today))
-        assertNull(AgendaRows.monthCount(dueDays(emptyList(), emptyList(), emptyList(), now = now, zone = zone, withToday = true), today))
+        assertNull(AgendaRows.monthCount(dueDays(emptyList(), emptyList(), now = now, zone = zone, withToday = true), today))
     }
 }
 

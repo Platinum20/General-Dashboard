@@ -126,7 +126,7 @@ object Routes {
         "notes/edit?id=${id ?: -1L}" + (if (find.isEmpty()) "" else "&find=${android.net.Uri.encode(find)}") +
             (if (at.isEmpty()) "" else "&at=${android.net.Uri.encode(at)}")
 
-    /** La pagina a schermo intero di un promemoria, una data, un pacco, o un'abitudine. */
+    /** La pagina a schermo intero di un promemoria, una data o un'abitudine. */
     const val NOTE_ITEM = "notes/item/{kind}/{id}"
 
     fun noteItem(kind: ItemKind, id: Long) = "notes/item/${kind.name}/$id"

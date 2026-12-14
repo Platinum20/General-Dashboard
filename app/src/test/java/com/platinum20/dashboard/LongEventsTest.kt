@@ -28,7 +28,7 @@ class LongEventsTest {
     }
 
     @Test fun futureHasStartAndEndRows() {
-        val days = dueDays(emptyList(), emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true, endRows = true)
+        val days = dueDays(emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true, endRows = true)
         val entries = timelineEntries(days, LocalDate.of(2026, 7, 19), zone).map { it.first }.filter { it.text == "Reunion" }
         assertEquals(2, entries.size)
         val (start, end) = entries
@@ -47,7 +47,7 @@ class LongEventsTest {
     /** Con qualcosa in mezzo: lineetta e tratteggio, non unite. */
     @Test fun somethingInBetweenNotJoined() {
         val dinner = CalendarEvent(9, "Cena", ms(LocalDateTime.of(2026, 7, 22, 21, 0)), ms(LocalDateTime.of(2026, 7, 22, 23, 0)), false, "", 0)
-        val days = dueDays(emptyList(), emptyList(), listOf(reunion, dinner), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true, endRows = true)
+        val days = dueDays(emptyList(), listOf(reunion, dinner), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true, endRows = true)
         val spans = timelineEntries(days, LocalDate.of(2026, 7, 19), zone).mapNotNull { it.first.span }
         assertEquals(listOf(LongSpan.START, LongSpan.END), spans)
     }
@@ -55,20 +55,20 @@ class LongEventsTest {
     /** In corso: sotto OGGI non compare, l'inizio resta nel suo giorno (passato), la fine nel suo. */
     @Test fun inProgressNotUnderToday() {
         val now = LocalDateTime.of(2026, 7, 22, 12, 0)
-        val days = dueDays(emptyList(), emptyList(), listOf(reunion), now = now, zone = zone, withToday = true, endRows = true)
+        val days = dueDays(emptyList(), listOf(reunion), now = now, zone = zone, withToday = true, endRows = true)
         assertEquals(0, days.first().rows.count { it.event != null })
         assertEquals(1, days.sumOf { d -> d.rows.count { it.endOf } })
-        val past = pastDays(emptyList(), emptyList(), listOf(reunion), now = now, zone = zone, withToday = true)
+        val past = pastDays(emptyList(), listOf(reunion), now = now, zone = zone, withToday = true)
         assertEquals(LocalDate.of(2026, 7, 20), past.single().day)
     }
 
     @Test fun endedTodayKeepsEndRow() {
-        val days = dueDays(emptyList(), emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 27, 12, 0), zone = zone, withToday = true, endRows = true)
+        val days = dueDays(emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 27, 12, 0), zone = zone, withToday = true, endRows = true)
         assertEquals(1, days.first().rows.count { it.endOf })
     }
 
     @Test fun widgetsWithoutEndRows() {
-        val days = dueDays(emptyList(), emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true)
+        val days = dueDays(emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true)
         assertEquals(0, days.sumOf { d -> d.rows.count { it.endOf } })
     }
 

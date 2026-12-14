@@ -107,7 +107,7 @@ class TodoWidget : CanvasWidget(Renderer, WidgetSize(250, 250)) {
         internal fun todos(context: Context, now: LocalDateTime): List<LooseItem> {
             NotesStore.init(context)
             val data = NotesStore.data.value
-            val days = dueDays(data.tasks, data.parcels, emptyList(), now = now, withToday = true, notes = data.notes)
+            val days = dueDays(data.tasks, emptyList(), now = now, withToday = true, notes = data.notes)
             return looseItems(days, data.notes, now.toLocalDate()).pending().todos()
         }
 

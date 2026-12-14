@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.Bolt
@@ -72,7 +71,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private fun Found.icon(): ImageVector = when (this) {
-    is Found.NewParcel, is Found.Delivered -> Icons.Outlined.Inventory2
     is Found.Deadline -> Icons.Outlined.Event
 }
 
@@ -97,7 +95,7 @@ internal fun WaitingFound(rows: List<Suggestion>) {
                 haptic(Haptic.LONG_PRESS)
                 ActionBubble.show(
                     BubbleHead("Trovato", SuggestionText.title(s.found)),
-                    act(BubbleGroup.CREA, Icons.Outlined.Check, "Aggiungi", if (s.found is Found.Deadline) "va in Agenda come data" else "va in Agenda tra i pacchi") { AutoFill.accept(s.id) },
+                    act(BubbleGroup.CREA, Icons.Outlined.Check, "Aggiungi", "va in Agenda come data") { AutoFill.accept(s.id) },
                     act(BubbleGroup.METTI, Icons.Outlined.Close, "Ignora", "non lo aggiunge e non lo ripropone") { AutoFill.dismiss(s.id) },
                 )
             },
@@ -225,7 +223,7 @@ fun AutoFillScreen(onBack: () -> Unit) {
         ) {
             item {
                 Text(
-                    "Canvas legge le notifiche che arrivano sul telefono e ci trova pacchi in arrivo (Amazon, Poste, BRT, GLS, DHL), " +
+                    "Canvas legge le notifiche che arrivano sul telefono e ci trova " +
                         "scadenze, prenotazioni e rinnovi. Con Gmail collegato (Impostazioni › Account) legge le mail intere. " +
                         "Chat, banche e app di pagamento non vengono lette. Niente lascia il telefono.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -279,7 +277,7 @@ fun AutoFillScreen(onBack: () -> Unit) {
                     SettingsItem(
                         icon = Icons.Outlined.Sms,
                         title = "Cerca negli SMS",
-                        subtitle = smsResult ?: "Pagamenti con carta, corrieri e appuntamenti degli ultimi ${SmsScanner.DAYS} giorni",
+                        subtitle = smsResult ?: "Scadenze e appuntamenti degli ultimi ${SmsScanner.DAYS} giorni",
                         onClick = {
                             if (!scanning) {
                                 if (smsAllowed) scanSms() else smsPermission.launch(Manifest.permission.READ_SMS)

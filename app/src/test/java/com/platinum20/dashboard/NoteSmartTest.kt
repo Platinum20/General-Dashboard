@@ -41,11 +41,6 @@ class NoteSmartTest {
         assertEquals(listOf(Kind.CODE to "mare2024"), kinds("La rete è wifi: mare2024."))
     }
 
-    @Test fun parcelCode() {
-        val k = kinds("Cuffie Marco, tracking RR123456789IT")
-        assertEquals(listOf(Kind.PARCEL to "RR123456789IT"), k)
-    }
-
     @Test fun nothingInsideLinks() {
         val text = "[Casa #mare](nota:3) e https://x.it/#ancora giovedì"
         val links = com.platinum20.dashboard.notes.NoteFormat.linkRanges(text)

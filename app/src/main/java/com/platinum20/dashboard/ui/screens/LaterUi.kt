@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.automirrored.outlined.Article
@@ -77,7 +76,7 @@ import com.platinum20.dashboard.notes.NoteLists
 import com.platinum20.dashboard.notes.NotesStore
 
 /**
- * Le cose senza scadenza (Antonio, 2026-11-12; 1.532 divise in "Da fare" e "Appunti", i pacchi senza data in OGGI) stanno
+ * Le cose senza scadenza (Antonio, 2026-11-12; 1.532 divise in "Da fare" e "Appunti") stanno
  * nelle card della Home (1.490: prima erano in fondo al Calendario e sembravano un pezzo staccato), non nei giorni.
  * Quello salvato per dopo sta nella sua sezione: video, brani, radio e podcast in Media (e da 2026-11-21 anche in Appunti),
  * articoli in News ("Salvati"). Le cose salvate restano note: la sincronia con "Guarda più tardi" e i download le leggono da lì.
@@ -517,7 +516,6 @@ private fun SavedGroupLabel(label: String) {
 }
 
 private fun looseIcon(item: LooseItem) = when (item.kind) {
-    LooseKind.PARCEL -> Icons.Outlined.Inventory2
     LooseKind.SAVED -> Icons.Rounded.PlayArrow
     // Un foglio con l'angolo piegato: è una nota, non si spunta (1.616).
     else -> Icons.Outlined.Description
@@ -553,7 +551,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     val archived = remember(data, only) { (archivedItems(data.tasks) + archivedNotes(data.notes)).filter { only.keeps(it) } }
     val groups = remember(archived, today) { archiveGroups(archived, byMonth = false, today = today) }
     val loose = remember(data, today) {
-        looseItems(dueDays(data.tasks, data.parcels, emptyList(), withToday = true, notes = data.notes), data.notes, today).pending()
+        looseItems(dueDays(data.tasks, emptyList(), withToday = true, notes = data.notes), data.notes, today).pending()
     }
     val lists = remember(data) { NoteLists.rows(data.notes) }
     val active = remember(loose) { loose.todos() }

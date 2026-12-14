@@ -72,7 +72,7 @@ import java.time.ZoneId
 
 /**
  * Le pagine di dettaglio e le bolle (versione 2 delle scelte del 1 dicembre) su un emulatore vero, in ogni tema:
- * la freccia col nome, il pacco da ritirare, il treno senza posto e senza biglietto, il pallino nella bolla,
+ * la freccia col nome, un promemoria, il treno senza posto e senza biglietto, il pallino nella bolla,
  * Elimina che dice cosa porta via, l'anello di Annulla. Foto in agenda-check/<run> (stesso flusso dell'Agenda).
  */
 @RunWith(AndroidJUnit4::class)
@@ -97,10 +97,10 @@ class DettagliCheck {
     @Test
     fun dettagliInOgniTema() {
         NotesStore.init(context)
-        NotesStore.data.value.parcels.forEach { NotesStore.deleteParcel(it.id) }
         val today = LocalDate.now()
-        val shoes = NotesStore.addParcel("Scarpe", "JJD0001234567", null, pickup = "Locker Via Roma 12, Bari", news = today)
-        val phones = NotesStore.addParcel("Cuffie", "TBA123456789012", today.plusDays(2), window = "fra le 14 e le 16", news = today)
+        val zone = ZoneId.systemDefault()
+        val shoes = NotesStore.addTaskAt("Ritirare le scarpe", today.plusDays(1).atTime(17, 0).atZone(zone).toInstant().toEpochMilli()).id
+        val phones = NotesStore.addTaskAt("Chiamare Luca", today.plusDays(2).atTime(10, 0).atZone(zone).toInstant().toEpochMilli()).id
         lateinit var nav: NavHostController
         var theme by mutableStateOf(AppTheme.DYNAMIC)
         compose.setContent {
@@ -113,7 +113,7 @@ class DettagliCheck {
                             composable(Routes.SEARCH_PATTERN) { Box(Modifier.fillMaxSize()) }
                             composable(Routes.NOTE_ITEM) { e ->
                                 val id = e.arguments?.getString("id")?.toLongOrNull() ?: 0L
-                                ItemDetailScreen(ItemKind.PARCEL, id) {}
+                                ItemDetailScreen(ItemKind.TASK, id) {}
                             }
                             composable(Routes.CALENDAR_EVENT) { TrainSample() }
                         }
@@ -140,11 +140,11 @@ class DettagliCheck {
             val n = "${t.name.lowercase()}-$mode"
             compose.runOnUiThread { theme = t }
             home()
-            go(Routes.noteItem(ItemKind.PARCEL, shoes))
-            shot("$n-1-pacco-ritiro")
+            go(Routes.noteItem(ItemKind.TASK, shoes))
+            shot("$n-1-promemoria")
             home()
-            go(Routes.noteItem(ItemKind.PARCEL, phones))
-            shot("$n-2-pacco-fascia")
+            go(Routes.noteItem(ItemKind.TASK, phones))
+            shot("$n-2-promemoria")
             home()
             go(Routes.search(null))
             go(Routes.calendarEvent(42))

@@ -161,11 +161,9 @@ fun FromMailCard(onOpenMail: (String) -> Unit) {
                 },
             )
             // Una conversazione è una riga sola, con quante mail sono (idea 26).
-            val notesData by com.platinum20.dashboard.notes.NotesStore.data.collectAsState()
-            val codes = remember(notesData) { notesData.parcels.map { it.code.trim() }.filter { it.isNotEmpty() } }
             com.platinum20.dashboard.mail.MailMarks.threads(mail).take(MAX_HOME_MAIL).forEachIndexed { index, (m, count) ->
                 if (index > 0 || consent) RowDivider()
-                MailRow(m, count, com.platinum20.dashboard.mail.MailMarks.parcel(m, codes), onClick = { haptic(Haptic.TICK); onOpenMail(m.id) }, onLongClick = {
+                MailRow(m, count, onClick = { haptic(Haptic.TICK); onOpenMail(m.id) }, onLongClick = {
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
                         BubbleHead("Mail", m.subject.ifBlank { m.from }),
@@ -226,7 +224,7 @@ private fun SenderDot(from: String) {
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun MailRow(m: MailMessage, count: Int, parcel: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun MailRow(m: MailMessage, count: Int, onClick: () -> Unit, onLongClick: () -> Unit) {
     val due = remember(m.id) { com.platinum20.dashboard.mail.MailMarks.due(m.subject + "\n" + m.snippet + "\n" + m.body, java.time.LocalDate.now()) }
     val first = remember(m.id) { com.platinum20.dashboard.mail.MailMarks.firstLine(m) }
     Row(
@@ -261,9 +259,8 @@ private fun MailRow(m: MailMessage, count: Int, parcel: Boolean, onClick: () -> 
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            // «scade il 15» in arancio (idea 64); «pacco in Agenda» se il codice è già lì (idea 95).
+            // «scade il 15» in arancio (idea 64).
             due?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Urgent.current, maxLines = 1) }
-                ?: if (parcel) Text("pacco in Agenda", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) else Unit
         }
     }
 }
@@ -412,7 +409,7 @@ internal fun GmailAccountRow(tile: AccountTile) {
             BubbleHead("Account", "Gmail"),
             *listOfNotNull(
                 if (!connected || broken) BubbleAction(Icons.Outlined.Mail, if (connected) "Ricollega" else "Collega", slot = BubbleSlot.MAIN) { fix() } else null,
-                if (connected && !broken) act(BubbleGroup.CAMBIA, Icons.Outlined.Refresh, "Leggi adesso", "pacchi e prenotazioni") { if (!syncing) syncNow() } else null,
+                if (connected && !broken) act(BubbleGroup.CAMBIA, Icons.Outlined.Refresh, "Leggi adesso", "scadenze e prenotazioni") { if (!syncing) syncNow() } else null,
                 if (oauth && !imap) act(BubbleGroup.CAMBIA, Icons.Outlined.Key, "Usa la password per app", "mai più da ricollegare") { askPassword = true } else null,
                 if (connected) {
                     Slot.logout(confirm = "Tocca ancora: Canvas smette di leggere le mail") {

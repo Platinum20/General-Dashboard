@@ -24,12 +24,12 @@ internal enum class CaptureDestination(val label: String) {
             // Una cosa da fare con l'ora che non si ripete (il timer "tra 20 minuti") sta in Appunti; quelle che si
             // ripetono in Agenda.
             CaptureMode.TASK -> if (QuickParse.parse(text.trim(), now).repeat == null) TODO else CALENDAR
-            CaptureMode.EVENT, CaptureMode.DATE, CaptureMode.PARCEL -> CALENDAR
+            CaptureMode.EVENT, CaptureMode.DATE -> CALENDAR
         }
 
         /**
          * Il tipo con cui salvare, se la chip scelta a mano è diversa da quella automatica. Nel Calendario resta il tipo
-         * indovinato se era già lì (evento, data, pacco, promemoria con l'ora); altrimenti diventa un evento, e se manca
+         * indovinato se era già lì (evento, data, promemoria con l'ora); altrimenti diventa un evento, e se manca
          * il quando si apre la finestra per dirlo.
          */
         fun modeFor(chosen: CaptureDestination, guessed: CaptureMode, text: String, now: LocalDateTime = LocalDateTime.now()): CaptureMode = when (chosen) {
