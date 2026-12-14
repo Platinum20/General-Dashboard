@@ -114,6 +114,16 @@ abstract class SiteLogin(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     @Volatile private var running: Deferred<Boolean>? = null
 
+    @Volatile private var noMailTold = false
+
+    /** Il codice per mail si può leggere? (Il sito non lo chiede, o c'è Gmail con la password per app che va.) */
+    private fun mailReady(): Boolean {
+        if (mailCode == null) return true
+        val app = appContext ?: return false
+        com.platinum20.dashboard.mail.GmailImap.init(app)
+        return gmailReady(com.platinum20.dashboard.mail.GmailImap.linked.value, com.platinum20.dashboard.mail.GmailImap.rejected.value)
+    }
+
     /** Il ponte dell'accesso, uguale per tutti i siti: sessione, dati scritti, modulo, codice per mail. */
     private val loginBridge = LoginBridge()
 
@@ -131,7 +141,17 @@ abstract class SiteLogin(
         }
 
         @JavascriptInterface
-        fun mayFill(): Boolean = auto.mayFill().also {
+        fun mayFill(): Boolean {
+            // Senza Gmail il codice non si legge: inviare il modulo farebbe solo arrivare una mail in più.
+            if (!visibleLogin && !auto.submitted && !mailReady()) {
+                if (!noMailTold) log("Gmail non collegato: il codice non si può leggere, niente accesso da solo (niente mail)")
+                noMailTold = true
+                return false
+            }
+            return fillNow()
+        }
+
+        private fun fillNow(): Boolean = auto.mayFill().also {
             log(if (it) "compilato e inviato il modulo" else if (auto.heldBack) "accesso da solo già fatto da poco: niente nuovo accesso" else "basta tentativi")
         }
 
@@ -290,7 +310,9 @@ abstract class SiteLogin(
         val now = System.currentTimeMillis()
         if (dataAt() >= now - within) return false
         if (!autoAllowed(lastAutoRead(app), blockedUntil(app), now, autoGapMs)) return false
-        return !expired() || auto.mayRetryExpired(app)
+        appContext = app
+        // Scaduto e senza Gmail: riaprire la pagina non basterebbe a rientrare (il codice non si legge).
+        return !expired() || (mailReady() && auto.mayRetryExpired(app))
     }
 
     /**
@@ -321,6 +343,7 @@ abstract class SiteLogin(
         val before = dataAt()
         val asked = System.currentTimeMillis()
         auto.begin(app)
+        noMailTold = false
         beforeRead()
         var lastUrl: String? = null
         try {
@@ -443,6 +466,9 @@ abstract class SiteLogin(
         fun isBotCheck(url: String?) = url != null && Regex("(?i)^https?://[^/]*perfdrive\\.com").containsMatchIn(url)
 
         /** Una lettura da sola adesso? Non durante il blocco e non a meno di [gap] dall'ultima. */
+        /** Gmail legge il codice solo se collegato con la password per app e non rifiutato. */
+        fun gmailReady(linked: Boolean, rejected: Boolean) = linked && !rejected
+
         fun autoAllowed(lastAuto: Long, blockedUntil: Long, now: Long, gap: Long) =
             now >= blockedUntil && (lastAuto <= 0L || now - lastAuto >= gap || now < lastAuto)
 

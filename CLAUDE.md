@@ -10,7 +10,7 @@ no history ("since 1.x", "removed in"). Add a line only when you create or move 
 
 ## Code map (`app/src/main/java/com/platinum20/dashboard/`)
 
-**Shell**: `MainActivity.kt` = only the Activity (startup, theme); `Routes.kt` (`object Routes`, `hasBar`), `OpenRequest.kt` (widget/notification deep links). The rest in `shell/`:
+**Shell**: `MainActivity.kt` = only the Activity (startup, theme); `Routes.kt` (`object Routes`, `hasBar`), `OpenRequest.kt` (notification deep links). The rest in `shell/`:
 `AppShell.kt` `AppContent` (Scaffold + NavHost + bar + layers, how they stack), `AppGraph.kt` `canvasPages` (every `composable(route)`), `Navigation.kt` (`AppRoot`/`InAppNav`, `switchTab`, `openCalendar`), `OpenRequests.kt` `openFrom`,
 `PlusBar.kt` `CanvasNavBar` (only a round "+" bottom-right, no tabs; ONE key does everything (opened it turns into the send arrow), gestures read by the bar's pointerInput: tap = Claude-style box `CaptureComposerInput` (open: tap sends), hold = voice, up = lock, left = cancel (`VoiceSlide`); keys `COMPOSER_KEY_DP`), `VoiceBox.kt` (the voice box), `PlusVoice.kt` (`PlusVoice` = what happens after: dictation, song id, save/dialog; voice text always lands in the box, never sent), `ScreenLayers.kt` (`MiniPlayerLayer` inside the `screenBackdrop` box, `GlassLayers` = queue, bubbles, dialogs, What's new OUTSIDE it). News and Media
 are pages pushed over Home (`switchTab`), predictive back, PullToSearch. Agenda page (UI name "Agenda"; code keeps Calendar*/NOTES names) = `Routes.NOTES`, pushed over Home; top-right `AgendaViewSwitch` = 4 icons Lista/Settimana/Mese/Anno (enum order = icon order) (`AppSettings.agendaView`, `anchor` day kept across views; month `AgendaMonthUi.kt` pager + `showDayBubble`, pure `AgendaMonth.kt`; week hours + year circles `AgendaWeekUi.kt`, pure `AgendaWeek.kt`). Bar + "+" rule = `Routes.hasBar` (list pages yes; detail/editor/player/settings/search no); list pages pad their bottom with `listBottom(min)` (Common.kt, reads `LocalBarSpace`).
@@ -67,7 +67,7 @@ Notes from elsewhere: `notes/NoteInbox.kt` (append to a note / "Dalle news"), `n
 timestamps, "Annota" in SaveToNotesLayer), `notes/NoteSpoken.kt` (Ascolta script, song lines → Spotify), `mail/MailFacts.kt`,
 `ExtraTextToolbar.kt` `WithTextExtras` (extra items in the long-press text menu: reader). Share/tiles: `QuickCaptureActivity`.
 `notes/ExampleNotes.kt` = example notes seeded once (MainActivity) + the "Guida di Canvas" (#guida, one note per `GuidePage`, rewritten in place on the phone when `GUIDE_V2_KEY` is bumped: keep it in step with the app). `notes/NotePhotoText.kt` = OCR text of note photos (own file, scanned from AppShell) for search; `NotesSearch` gives the matching line.
-Note lifecycle (pure `notes/NoteLife.kt` + UI `NoteLifeUi.kt`): manual delete = `NotesStore.trashNote` → `NotesData.trash`, 30 days, page `NoteTrashScreen` (`Routes.NOTE_TRASH`, row at the bottom of Appunti); `deleteNote` = permanent (Canvas's own cleanups). `Note.locked` (editor `readOnly` + `tapParts`), `Note.remake`/`madeFrom` (Rifalla: copy each day/week/month, `NotesStore.daily()` at start/ON_START/RefreshWorker), Info bubble, `NoteProgressLine` under the title, `NoteTemplates` (ready + notes with #modello, strip in an empty new note), `NoteAutoSymbols` (-> →, `AppSettings.noteSymbols`, Impostazioni › Note).
+Note lifecycle (pure `notes/NoteLife.kt` + UI `NoteLifeUi.kt`): manual delete = `NotesStore.trashNote` → `NotesData.trash`, 30 days, page `NoteTrashScreen` (`Routes.NOTE_TRASH`, row at the bottom of Appunti); `deleteNote` = permanent (Canvas's own cleanups). `Note.locked` (editor `readOnly` + `tapParts`), `Note.remake`/`madeFrom` (Rifalla: copy each day/week/month, `NotesStore.daily()` at start/ON_START), Info bubble, `NoteProgressLine` under the title, `NoteTemplates` (ready + notes with #modello, strip in an empty new note), `NoteAutoSymbols` (-> →, `AppSettings.noteSymbols`, Impostazioni › Note).
 Keyboard bar `RichToolbar` = 8 fixed keys (+ · undo · redo | bullets · numbers · check | Aa · hide keyboard); Aa/selection = ONE row (B I S highlight color title | quote callout), "@" hits and date/link chips float ABOVE it in a Popup (`FloatPanel`). `KeyboardBarSwap` = bottom buttons ↔ bar crossfade. Tick/line-glide animations live in RichNoteField (`sweepEnd`, pure `NoteLines.moved`). `RichBar.Target.add` = the "+" bubble (no "/" menu: `slashEntries` only feeds the + bubbles). Line drag (`lineDrag`, pure `lineDragStep`): up/down moves, sideways indents; `lineHandle` ⋮⋮ on the cursor text line. NoteEditor saves after `SAVE_PAUSE_MS` (typing) and on ON_STOP/exit.
 `richText`: one ParagraphStyle (TextIndent = hanging indent) per line, the `\n` between them drawn as ZWSP (a `\n` inside
 a paragraph = blank line). Page scroll while typing = `keepLineDelta` in NoteEditor (`keepInView`), not bringIntoView.
@@ -99,16 +99,13 @@ Gmail read-only (IMAP app password preferred), `tickets/` QR from ticket mails, 
 notification (`TrainLive` ViaggiaTreno, `LiveTrip`, `ShiftLive`, RemoteViews in `work/TripLiveWorker`), `docs/`
 documents scan. `security/Vault.kt` = Keystore for tokens.
 
-**Widgets** (`widget/`): `WidgetKit.kt` `CanvasWidget` + `Widgets.refresh` (call when data changes), deep links
-`Widgets.open` → `OpenRequest`. `DashboardWidget` "Oggi" (weather + hours + one "PROSSIMO" line, `AgendaRows.next`),
-colors `widget_*` = phone Material You from v31 (values-v31, values-night-v31). `TodoWidget` "Da fare" (habits + to-dos, tick in place, pure `TodoWidgetRows`), `SimWidget` (ring), `TasksWidget`
-"Calendario" (`AgendaRows.build`), `NoteWidget` "Nota" (chosen note via "Mostra nel widget", ticks, `NoteWidgetRows`), `MoreWidgets.kt` News/Meteo/Scrivi. Never rename widget classes (placed ones vanish).
+`today/DayAgenda.kt` = one day's Agenda rows outside the Agenda page (note block «Agenda del giorno», morning notification).
 
 **Other**: Cerca = `SearchScreen.kt` (groups, best result, filters in one row, `SearchCache` keeps results on back) +
 `SearchResults.kt` (`Found` row model, `Finder` builds rows from every source, `FoundRow`) + pure `search/` (`SearchMatch` words in any order + typos + highlight ranges,
 `SearchWhen` "domani/venerdì/marzo", `SearchSources` settings index/mail/docs/tags/tickets, `SearchRecents` queries + opened items, `CaptureMatch`);
 `CaptureMatchesUi.kt` = matches above the "+" box while typing,
-`work/` (Morning, Refresh, RainAlert, UpdateCheck), `update/` (self-update, `UpdateTrust`, `WhatsNew` from
+`work/` (Morning, RainAlert, UpdateCheck), `update/` (self-update, `UpdateTrust`, `WhatsNew` from
 CHANGELOG), `SettingsScreen.kt` (`SettingsPageScreen(SettingsPage)`: main page = theme + menu rows Le sezioni / L'app),
 `AccountsUi.kt` + pure `AccountTiles.kt` (Account page: one row per account, bubble actions; rows live in SimUi/ShiftsUi/MailUi),
 `UpdatesScreen.kt`, `adblock/`, `backup/`. `diag/` = registro per il debug, OFF by default (`AppSettings.diagLog`, `DiagLog.on`; `DiagLog` events + 15 s samples: battery temp, thermal, CPU per thread, UI fps, `pesante` = app stack of busy DefaultDispatcher/main threads; `DiagExo` player decoder/format; export in Impostazioni › Informazioni with own logcat): log new heavy things with `DiagLog.event`.
@@ -132,7 +129,7 @@ unique. Tours (`ScreenshotTour`, `YouTubeTour`, …) and `LiveChecks` run only w
 - Nav pill animation stays exactly as it is. Only the three springs.
 - No tab bar: only Home + the "+"; Settings = gear on Home.
 - Rejected, don't re-add: calendar fast scroll / day scrubber, hold+drag on the Calendar card, filter chips,
-  stories row in Media, auto diary ("La linea che ricorda"), YouTube Music, One UI ProgressStyle notification.
+  home-screen widgets (all removed 2026-12-14), stories row in Media, auto diary ("La linea che ricorda"), YouTube Music, One UI ProgressStyle notification.
 - GUIDE RULE: any change to something the Guida di Canvas explains (names, gestures, bubbles, signs) updates `notes/ExampleNotes.kt` in the SAME version and bumps `GUIDE_V2_KEY` (rename a page via `GuidePage.old`).
 - Salva = bookmark (lands in Appunti); Mi piace = heart (stays in its section). The "Da fare" card/page is named "Appunti".
 - Mockups for him: PRIMA vs DOPO side by side, rows stacked vertically, readable on a phone, in

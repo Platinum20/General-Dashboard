@@ -81,4 +81,12 @@ class SiteLoginTest {
         WindTreLink.auto.begin(ctx)
         assertTrue(WindTreLink.auto.mayFill(now = 6 * h12))
     }
+
+    /** Senza Gmail (o con la password per app rifiutata) WindTre non rientra da solo: il codice per mail non si legge. */
+    @Test
+    fun noGmailNoAutoLogin() {
+        assertTrue(SiteLogin.gmailReady(linked = true, rejected = false))
+        assertFalse(SiteLogin.gmailReady(linked = false, rejected = false))
+        assertFalse(SiteLogin.gmailReady(linked = true, rejected = true))
+    }
 }

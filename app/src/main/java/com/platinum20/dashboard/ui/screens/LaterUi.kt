@@ -40,7 +40,6 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.FileCopy
 import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.FilterListOff
@@ -285,7 +284,7 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
 /**
  * Una lista di una nota in "Da fare" (Antonio, 2026-11-23, idea 4): "Spesa · 3 da fare su 5 · dalla nota". Toccando si
  * apre sotto con le voci da spuntare (quelle spuntate adesso restano, sbiadite); tenendo premuto il fumetto con Apri la
- * nota, Ricomincia, Duplica e Mostra nel widget.
+ * nota, Ricomincia, Duplica.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -368,7 +367,7 @@ private fun NoteListRow(row: NoteLists.Row, likeTrash: Boolean = true, extra: ()
 }
 
 /**
- * Le azioni di una lista (tenendo premuto, in Da fare e nell'editor): apri, Ricomincia, Duplica, Mostra nel widget.
+ * Le azioni di una lista (tenendo premuto, in Da fare e nell'editor): apri, Ricomincia, Duplica.
  * Stesse parole ovunque (regola della pressione lunga).
  */
 internal fun noteListActions(context: android.content.Context, row: NoteLists.Row, openRoute: (String) -> Unit) {

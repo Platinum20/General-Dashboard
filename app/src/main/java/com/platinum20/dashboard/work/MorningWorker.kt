@@ -27,9 +27,7 @@ import com.platinum20.dashboard.MainActivity
 import com.platinum20.dashboard.OpenRequest
 import com.platinum20.dashboard.R
 import com.platinum20.dashboard.calendar.CalendarRepository
-import com.platinum20.dashboard.news.NewsRecap
 import com.platinum20.dashboard.net.DiskCache
-import com.platinum20.dashboard.news.NewsStore
 import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.settings.AppSettings
 import com.platinum20.dashboard.today.BriefKind
@@ -37,7 +35,6 @@ import com.platinum20.dashboard.today.Briefing
 import com.platinum20.dashboard.weather.WeatherCodes
 import com.platinum20.dashboard.weather.WeatherStore
 import com.platinum20.dashboard.weather.asTemp
-import com.platinum20.dashboard.widget.NewsWidget
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -68,11 +65,6 @@ class MorningWorker(context: Context, params: WorkerParameters) : CoroutineWorke
     private suspend fun post(context: Context) {
         val forecast = runCatching { WeatherStore.fetch(context, freshLocation = false) }.getOrNull()
             ?: WeatherStore.cached(context)
-        // Le notizie servono solo al widget News: senza widget non si scaricano (1.532).
-        val hasNewsWidget = com.platinum20.dashboard.widget.Widgets.ids(context, NewsWidget::class.java).isNotEmpty()
-        val themes = if (!hasNewsWidget) emptyList()
-        else runCatching { NewsStore.widgetStories(context, NewsStore.load(force = true).items) }.getOrDefault(emptyList())
-        if (themes.isNotEmpty()) NewsWidget.save(context, themes)
         NotesStore.init(context)
         val notes = NotesStore.data.value
         val zone = ZoneId.systemDefault()
@@ -112,7 +104,7 @@ class MorningWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             tasks = notes.openTasks,
             endOfDay = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(),
             calendar = runCatching {
-                com.platinum20.dashboard.widget.AgendaRows.todayItems(com.platinum20.dashboard.widget.TasksWidget.loadDays(context, zone), day, zone)
+                com.platinum20.dashboard.today.DayAgenda.todayItems(com.platinum20.dashboard.today.DayAgenda.loadDays(context, zone), day, zone)
                     .map { listOfNotNull(it.time, (if (it.done) "✓ " else "") + it.title).joinToString("  ") }
             }.getOrNull(),
         ), memo)

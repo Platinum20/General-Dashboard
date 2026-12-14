@@ -67,7 +67,7 @@ class LongEventsTest {
         assertEquals(1, days.first().rows.count { it.endOf })
     }
 
-    @Test fun widgetsWithoutEndRows() {
+    @Test fun withoutEndRowsByDefault() {
         val days = dueDays(emptyList(), listOf(reunion), now = LocalDateTime.of(2026, 7, 19, 12, 0), zone = zone, withToday = true)
         assertEquals(0, days.sumOf { d -> d.rows.count { it.endOf } })
     }

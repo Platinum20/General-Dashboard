@@ -3,7 +3,6 @@ package com.platinum20.dashboard.weather
 import android.content.Context
 import com.platinum20.dashboard.net.Http
 import com.platinum20.dashboard.net.userMessage
-import com.platinum20.dashboard.widget.Widgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,7 +22,7 @@ data class WeatherState(
 )
 
 /**
- * Meteo condiviso tra Dashboard, dettaglio, widget e notifica.
+ * Meteo condiviso tra Home, dettaglio e notifica.
  * L'ultima previsione resta salvata, così all'avvio si vede subito qualcosa anche offline.
  */
 object WeatherStore {
@@ -113,7 +112,6 @@ object WeatherStore {
             .putLong(KEY_TIME, now)
             .apply()
         _state.value = WeatherState(forecast = forecast)
-        Widgets.refresh(app)
         return forecast
     }
 
