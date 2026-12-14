@@ -1,0 +1,40 @@
+[ime_commit_poi_a_capo] prima riga⏎xiao⏎dopo
+[ime_commit_poi_tasto] prima riga⏎xiao⏎dopo
+[ime_finisci_poi_tasto] prima riga⏎xiao⏎dopo
+[ime_tasto_in_composizione] prima riga⏎xiao⏎dopo
+[ime_batch_samsung] prima riga⏎xiao⏎dopo
+[ime_lista] [ ] uno⏎[ ] xiao⏎[ ] 
+[ime_sotto_blocco] ‖ a ‖ b ‖⏎xiao⏎dopo
+[fine_linea/invio] ime=true body=sopra⏎---⏎⏎ciao
+[fine_linea] sopra⏎---⏎⏎ciao
+[fine_tabella/invio] ime=true body=sopra⏎| a | b |⏎| 1 | 2 |⏎⏎ciao
+[fine_tabella] sopra⏎| a | b |⏎| 1 | 2 |⏎⏎ciao
+[fine_colonne/invio] ime=true body=sopra⏎‖ uno ‖ due ‖⏎⏎ciao
+[fine_colonne] sopra⏎‖ uno ‖ due ‖⏎⏎ciao
+[fine_bacheca/invio] ime=true body=sopra⏎[bacheca]⏎[ ] scheda⏎⏎ciao
+[fine_bacheca] sopra⏎[bacheca]⏎[ ] scheda⏎⏎ciao
+[fine_pulsante/invio] ime=true body=sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎⏎ciao
+[fine_pulsante] sopra⏎[Aggiungi oggi](tasto:data,sotto:%5B%20%5D%20)⏎⏎ciao
+[fine_codice/invio] ime=true body=sopra⏎```print(1)```⏎⏎ciao
+[fine_codice] sopra⏎```print(1)```⏎⏎ciao
+[fine_agenda/invio] ime=true body=sopra⏎[Agenda del giorno](giorno:2026-12-14)⏎⏎ciao
+[fine_agenda] sopra⏎[Agenda del giorno](giorno:2026-12-14)⏎⏎ciao
+[fine_pacco/invio] ime=true body=sopra⏎[Pacco](pacco:0)⏎⏎ciao
+[fine_pacco] sopra⏎[Pacco](pacco:0)⏎⏎ciao
+[fine_abitudine/invio] ime=true body=sopra⏎[Abitudine](abitudine:0)⏎⏎ciao
+[fine_abitudine] sopra⏎[Abitudine](abitudine:0)⏎⏎ciao
+[fine_manca/invio] ime=true body=sopra⏎[Quanto manca](manca:2026-12-24)⏎⏎ciao
+[fine_manca] sopra⏎[Quanto manca](manca:2026-12-24)⏎⏎ciao
+[fine_sottonota/invio] ime=true body=sopra⏎[📄 Altra nota](nota:151776278026)⏎⏎ciao
+[fine_sottonota] sopra⏎[📄 Altra nota](nota:151776278026)⏎⏎ciao
+[fine_raccolta/invio] ime=true body=sopra⏎[raccolta:film]⏎⏎ciao
+[fine_raccolta] sopra⏎[raccolta:film]⏎⏎ciao
+[spunte/prima] ime=false body=[ ] maglie⏎  [ ] calze⏎[ ] scarpe
+[spunte/sotto_voce_spuntata] ime=false body=[ ] maglie⏎  [x] calze⏎[ ] scarpe
+spunte: prima di Sotto-voce -> [ ] maglie
+  [ ] calze
+[x] scarpe
+[spunte/spuntata_rientrata] ime=true body=[ ] maglie⏎  [ ] calze⏎  [x] scarpe
+[blocchi/piu_Colonne] ime=false body=
+[blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
+[acceso/acceso] ime=true body=sopra⏎‖ a ‖ b ‖⏎sotto
