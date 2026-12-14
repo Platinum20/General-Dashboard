@@ -1500,27 +1500,6 @@ internal fun RichNoteField(
                   }
                 }
             }
-            // Il pezzo pronto ad andarsene (Antonio 2026-12-09, "non si capisce niente"): una regola sola per tutti i blocchi.
-            // Indietro dalla riga sotto lo accende (bordo blu), un altro Indietro lo toglie. Scrivere o spostarsi lo spegne.
-            if (focused && !readOnly && value.selection.collapsed) {
-                NoteLines.armedBlock(text, value.selection.start)?.let { r ->
-                    val rows = shown.lines.filter { it.start >= r.first && it.start <= r.last && !hiddenLine(it) && shown.toShown(it.start) < drawn }
-                    if (rows.isNotEmpty()) {
-                        val top = rows.minOf { l.getLineTop(l.getLineForOffset(shown.toShown(it.start))) }
-                        val bottom = rows.maxOf { l.getLineBottom(l.getLineForOffset(shown.toShown(it.start))) }
-                        val pad = with(density) { 4.dp.toPx() }
-                        androidx.compose.runtime.key("armed") {
-                            Box(
-                                Modifier
-                                    .offset { IntOffset(-pad.toInt(), (top - pad).toInt()) }
-                                    .size(with(density) { (l.size.width + pad * 2).toDp() }, with(density) { (bottom - top + pad * 2).coerceAtLeast(1f).toDp() })
-                                    .border(2.dp, colors.primary, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
-                                    .semantics { contentDescription = "Pezzo scelto: Indietro lo toglie" },
-                            )
-                        }
-                    }
-                }
-            }
             // Il blocco sincronizzato (2026-12-08): una linea sottile a sinistra, dal segno in cima a quello in fondo.
             SyncBlocks.blocks(text).forEach { b ->
                 val first = shown.lines.getOrNull(b.start) ?: return@forEach
