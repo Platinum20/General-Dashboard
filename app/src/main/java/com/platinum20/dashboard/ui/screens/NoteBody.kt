@@ -1,7 +1,9 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -81,6 +83,7 @@ internal fun NoteBody(
 ) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val haptic = rememberHaptic()
     val current by rememberUpdatedState(value)
     val emit by rememberUpdatedState(onValueChange)
     val pieces = remember(value.text) { NotePieces.split(value.text) }
@@ -163,6 +166,12 @@ internal fun NoteBody(
         onPhotoToTop = onPhotoToTop,
     )
     val lastText = pieces.indexOfLast { !it.block }
+    fun newLineAt(b: NotePieces.Piece, below: Boolean) {
+        val e = NotePieces.newLine(current.text, b, below)
+        haptic(Haptic.TICK)
+        setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+        focus.request()
+    }
     val colors = MaterialTheme.colorScheme
 
     // Il testo scelto (2026-12-09): «Sotto-nota» e «In più note» stanno nel menu del testo, non più in chip sopra la barra.
@@ -200,6 +209,8 @@ internal fun NoteBody(
                 val kind = NoteLines.lineAt(value.text, p.start).kind
                 key("b$ord:$kind") {
                     if (globalFolds.none { p.start in it }) {
+                        // Lo spazio fra due blocchi attaccati (e sopra un blocco in cima): un tocco = una riga vuota lì.
+                        if (i == 0 && !readOnly) LineGap { newLineAt(p, below = false) }
                         val on = armed == p.start
                         Box(
                             Modifier
@@ -215,6 +226,7 @@ internal fun NoteBody(
                         ) {
                             NoteBlockPiece(value.text, p.start, host)
                         }
+                        if (pieces.getOrNull(i + 1)?.block == true && !readOnly) LineGap { newLineAt(p, below = true) }
                     }
                 }
             } else key("t$ord") {
@@ -317,6 +329,18 @@ internal fun NoteBody(
 private fun snapBack(history: NoteHistory, now: TextFieldValue): TextFieldValue {
     val s = history.undo(NoteHistory.Snap(now.text, now.selection.start, now.selection.end)) ?: return now
     return TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length)))
+}
+
+/** Lo spazio toccabile fra due blocchi: il tocco fa una riga vuota per scriverci. */
+@Composable
+private fun LineGap(onTap: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(18.dp)
+            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onTap)
+            .semantics { contentDescription = "Scrivi qui" },
+    )
 }
 
 /** Lo spazio sopra e sotto ogni blocco. */

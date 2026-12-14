@@ -1017,6 +1017,23 @@ class NoteEditorDeviceCheck {
         assertTrue(b.replace("\n", "⏎"), b.endsWith("---\nciao"))
     }
 
+    /** Fra due blocchi attaccati (2026-12-14): un tocco nello spazio fa una riga e ci si scrive. */
+    @Test
+    fun writeBetweenTwoBlocks() {
+        open("Fra\n‖ a ‖ b ‖\n---\nfine", "fra_blocchi")
+        focusBody(top = false)
+        settle(1500)
+        compose.onAllNodes(hasContentDescription("Scrivi qui"), useUnmergedTree = true).onFirst().performClick()
+        settle(800)
+        runCatching { compose.waitUntil(8_000) { imeOpen() } }
+        shell("input text ciao")
+        settle(600)
+        shot("scritto")
+        val b = body()
+        note("[fra_blocchi] ${b.replace("\n", "⏎")}")
+        assertEquals("‖ a ‖ b ‖\nciao\n---\nfine", b)
+    }
+
     /** Tabella subito sotto una bacheca (e colonne sopra): l'editor non deve ridisegnarsi senza fine. */
     @Test
     fun tableAfterBoardSettles() {

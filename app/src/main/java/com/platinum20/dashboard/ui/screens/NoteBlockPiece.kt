@@ -267,7 +267,20 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
             if (me.start > 0) BubbleChip("Su", icon = Icons.Outlined.ArrowUpward) { go(true) } else null,
             if (me.end < now.length) BubbleChip("Giù", icon = Icons.Outlined.ArrowDownward) { go(false) } else null,
         )
-        return if (chips.isEmpty()) emptyArray() else arrayOf(choice("Sposta", *chips.toTypedArray()))
+        // Una riga vuota sopra o sotto (2026-12-14): per scrivere fra due blocchi attaccati.
+        fun line(below: Boolean) {
+            val e = NotePieces.newLine(host.value().text, me, below)
+            haptic(Haptic.TICK)
+            host.set(TextFieldValue(e.text, TextRange(e.start)))
+            ActionBubble.dismiss()
+            host.focusText()
+        }
+        val lines = choice(
+            "Riga vuota",
+            BubbleChip("Sopra", icon = Icons.Outlined.VerticalAlignTop) { line(false) },
+            BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) { line(true) },
+        )
+        return if (chips.isEmpty()) arrayOf(lines) else arrayOf(choice("Sposta", *chips.toTypedArray()), lines)
     }
     when (line.kind) {
         NoteLines.Kind.COLUMNS -> {

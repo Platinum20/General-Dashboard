@@ -77,4 +77,20 @@ class NotePiecesTest {
         val tp = NotePieces.split(t)
         assertEquals("$cols\n| a |\n| b |", NotePieces.moveBlock(t, tp[1], up = true)!!.text)
     }
+
+    @Test
+    fun emptyLineBetweenTwoBlocks() {
+        val t = "‖ a ‖ b ‖\n---\nfine"
+        val ps = NotePieces.split(t)
+        val first = ps.first { it.block }
+        val below = NotePieces.newLine(t, first, below = true)
+        assertEquals("‖ a ‖ b ‖\n\n---\nfine", below.text)
+        assertEquals(first.end + 1, below.start)
+        val above = NotePieces.newLine(t, first, below = false)
+        assertEquals("\n‖ a ‖ b ‖\n---\nfine", above.text)
+        assertEquals(0, above.start)
+        // La riga nuova è un pezzo di testo vero fra i due blocchi.
+        val after = NotePieces.split(below.text)
+        assertEquals(listOf(true, false, true, false), after.map { it.block })
+    }
 }

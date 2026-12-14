@@ -70,6 +70,14 @@ object NotePieces {
     }
 
     /**
+     * Una riga vuota sopra o sotto il blocco [b] (2026-12-14, Antonio: fra due blocchi non si poteva scrivere): il
+     * cursore va nella riga nuova.
+     */
+    fun newLine(text: String, b: Piece, below: Boolean): NoteLines.Edit =
+        if (below) NoteLines.Edit(text.substring(0, b.end) + "\n" + text.substring(b.end), b.end + 1)
+        else NoteLines.Edit(text.substring(0, b.start) + "\n" + text.substring(b.start), b.start)
+
+    /**
      * Sposta il blocco [b] su o giù di un posto: scambia il blocco con la riga (o il blocco intero) accanto. Null = è già
      * in cima o in fondo.
      */
