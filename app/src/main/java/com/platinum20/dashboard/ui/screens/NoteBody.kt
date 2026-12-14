@@ -172,112 +172,114 @@ internal fun NoteBody(
         TextToolbarExtra("In più note", needsSelection = true) { RichBar.target?.let { t -> selectionToSync(context, t) } },
     )
     WithTextExtras(extras) { Column(modifier) {
+        // Ogni pezzo nel suo gruppo con chiave, senza uscite a metà giro (2026-12-14): con i "return" dentro il giro
+        // i ricordi dei pezzi si scambiavano quando un blocco entrava o usciva, e l'editor si ridisegnava all'infinito.
         pieces.forEachIndexed { i, p ->
             val ord = ords[i]
             if (p.block) {
-                if (globalFolds.any { p.start in it }) return@forEachIndexed
                 val kind = NoteLines.lineAt(value.text, p.start).kind
                 key("b$ord:$kind") {
-                    val on = armed == p.start
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = BLOCK_GAP)
-                            .then(
-                                if (on) Modifier
-                                    .border(2.dp, colors.primary, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
-                                    .padding(4.dp)
-                                    .semantics { contentDescription = "Blocco scelto: Indietro lo toglie" }
-                                else Modifier,
-                            ),
-                    ) {
-                        NoteBlockPiece(value.text, p.start, host)
+                    if (globalFolds.none { p.start in it }) {
+                        val on = armed == p.start
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = BLOCK_GAP)
+                                .then(
+                                    if (on) Modifier
+                                        .border(2.dp, colors.primary, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
+                                        .padding(4.dp)
+                                        .semantics { contentDescription = "Blocco scelto: Indietro lo toglie" }
+                                    else Modifier,
+                                ),
+                        ) {
+                            NoteBlockPiece(value.text, p.start, host)
+                        }
                     }
                 }
-                return@forEachIndexed
-            }
-            // Tutto il pezzo dentro un titolo chiuso: non si vede.
-            if (p.length > 0 && globalFolds.any { p.start >= it.first && p.end <= it.last + 1 }) return@forEachIndexed
-            val localText = NotePieces.textOf(value.text, p)
-            fun loc(g: Int) = NotePieces.toLocal(p, g)
-            val sel = value.selection
-            val ls = loc(sel.start)
-            val le = loc(sel.end)
-            val localSel = if (ls != null && le != null) TextRange(ls, le) else TextRange(if (le != null) le else 0)
-            val comp = value.composition?.let { c -> val a = loc(c.start); val b = loc(c.end); if (a != null && b != null) TextRange(a, b) else null }
-            val local = TextFieldValue(localText, localSel, comp)
-            val hidden = globalFolds.mapNotNull { r ->
-                val a = maxOf(r.first, p.start)
-                val b = minOf(r.last, p.end - 1)
-                if (a <= b && !p.virtual) (a - p.start)..(b - p.start) else null
-            }
-            val before = if (find.isNullOrBlank()) 0 else NoteLines.matches(value.text, find).count { it.first < p.start }
-            val reveal = revealAt?.let { (at, n) -> loc(at)?.let { it to n } }
-            val pieceNow by rememberUpdatedState(p)
-            val above = NotePieces.blockAbove(pieces, i)
-            val link = PieceLink(
-                history = history,
-                tick = { tick },
-                bump = { tick++ },
-                global = { lv ->
-                    val pp = pieceNow
-                    NoteHistory.Snap(NotePieces.replace(current.text, pp, lv.text), NotePieces.toGlobal(pp, lv.selection.start), NotePieces.toGlobal(pp, lv.selection.end))
-                },
-                globalValue = { current },
-                globalSet = { setGlobal(it) },
-                restore = { s ->
-                    armed = null
-                    emit(TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length))))
-                },
-                backAtStart = above?.let { b ->
-                    {
-                        if (armed == b.start) {
-                            val e = NotePieces.removeBlock(current.text, b)
-                            setGlobal(TextFieldValue(e.text, TextRange(e.start)))
-                            CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
-                        } else armed = b.start
+            } else key("t$ord") {
+                // Tutto il pezzo dentro un titolo chiuso: non si vede.
+                if (!(p.length > 0 && globalFolds.any { p.start >= it.first && p.end <= it.last + 1 })) {
+                    val localText = NotePieces.textOf(value.text, p)
+                    fun loc(g: Int) = NotePieces.toLocal(p, g)
+                    val sel = value.selection
+                    val ls = loc(sel.start)
+                    val le = loc(sel.end)
+                    val localSel = if (ls != null && le != null) TextRange(ls, le) else TextRange(if (le != null) le else 0)
+                    val comp = value.composition?.let { c -> val a = loc(c.start); val b = loc(c.end); if (a != null && b != null) TextRange(a, b) else null }
+                    val local = TextFieldValue(localText, localSel, comp)
+                    val hidden = globalFolds.mapNotNull { r ->
+                        val a = maxOf(r.first, p.start)
+                        val b = minOf(r.last, p.end - 1)
+                        if (a <= b && !p.virtual) (a - p.start)..(b - p.start) else null
                     }
-                },
-                hidden = hidden,
-            )
-            key("t$ord") {
-                val req = remember { FocusRequester() }
-                requesters[ord] = req
-                RichNoteField(
-                    value = local,
-                    onValueChange = { lv ->
-                        val pp = pieceNow
-                        val g = NotePieces.replace(current.text, pp, lv.text)
-                        fun G(x: Int) = NotePieces.toGlobal(pp, x).coerceIn(0, g.length)
-                        val gv = TextFieldValue(g, TextRange(G(lv.selection.start), G(lv.selection.end)), lv.composition?.let { TextRange(G(it.start), G(it.end)) })
-                        if (gv.text != current.text || gv.selection != current.selection) armed = null
-                        CompCount.say("piece $ord local=${lv.selection}/${lv.composition} len=${lv.text.length} -> g=${gv.selection} was=${current.selection} same=${gv.text == current.text}")
-                        emit(gv)
-                    },
-                    readOnly = readOnly,
-                    tapParts = tapParts,
-                    textStyle = textStyle,
-                    placeholder = if (pieces.size == 1) placeholder else "",
-                    focusRequester = req,
-                    onFocusChange = { f -> CompCount.say("focus piece $ord $f"); if (f) focusedOrd = ord else if (focusedOrd == ord) focusedOrd = null },
-                    keepInView = keepInView,
-                    tappedBelow = if (i == lastText) tappedBelow else 0,
-                    sendToTodo = sendToTodo,
-                    noteId = noteId,
-                    lineMore = lineMore,
-                    onAdd = onAdd,
-                    onPhotoToTop = onPhotoToTop,
-                    lineHandle = lineHandle,
-                    onAllDone = onAllDone,
-                    find = find,
-                    findAt = findAt - before,
-                    revealAt = reveal,
-                    foldedStart = folded,
-                    onFolded = { f -> folded = f },
-                    slashExtras = slashExtras,
-                    piece = link,
-                    modifier = Modifier.fillMaxWidth().testTag("notePiece$ord"),
-                )
+                    val before = if (find.isNullOrBlank()) 0 else NoteLines.matches(value.text, find).count { it.first < p.start }
+                    val reveal = revealAt?.let { (at, n) -> loc(at)?.let { it to n } }
+                    val pieceNow by rememberUpdatedState(p)
+                    val above = NotePieces.blockAbove(pieces, i)
+                    val link = PieceLink(
+                        history = history,
+                        tick = { tick },
+                        bump = { tick++ },
+                        global = { lv ->
+                            val pp = pieceNow
+                            NoteHistory.Snap(NotePieces.replace(current.text, pp, lv.text), NotePieces.toGlobal(pp, lv.selection.start), NotePieces.toGlobal(pp, lv.selection.end))
+                        },
+                        globalValue = { current },
+                        globalSet = { setGlobal(it) },
+                        restore = { s ->
+                            armed = null
+                            emit(TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length))))
+                        },
+                        backAtStart = above?.let { b ->
+                            {
+                                if (armed == b.start) {
+                                    val e = NotePieces.removeBlock(current.text, b)
+                                    setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+                                    CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
+                                } else armed = b.start
+                            }
+                        },
+                        hidden = hidden,
+                    )
+                    val req = remember { FocusRequester() }
+                    requesters[ord] = req
+                    RichNoteField(
+                        value = local,
+                        onValueChange = { lv ->
+                            val pp = pieceNow
+                            val g = NotePieces.replace(current.text, pp, lv.text)
+                            fun G(x: Int) = NotePieces.toGlobal(pp, x).coerceIn(0, g.length)
+                            val gv = TextFieldValue(g, TextRange(G(lv.selection.start), G(lv.selection.end)), lv.composition?.let { TextRange(G(it.start), G(it.end)) })
+                            if (gv.text != current.text || gv.selection != current.selection) armed = null
+                            CompCount.say("piece $ord local=${lv.selection}/${lv.composition} len=${lv.text.length} -> g=${gv.selection} was=${current.selection} same=${gv.text == current.text}")
+                            emit(gv)
+                        },
+                        readOnly = readOnly,
+                        tapParts = tapParts,
+                        textStyle = textStyle,
+                        placeholder = if (pieces.size == 1) placeholder else "",
+                        focusRequester = req,
+                        onFocusChange = { f -> CompCount.say("focus piece $ord $f"); if (f) focusedOrd = ord else if (focusedOrd == ord) focusedOrd = null },
+                        keepInView = keepInView,
+                        tappedBelow = if (i == lastText) tappedBelow else 0,
+                        sendToTodo = sendToTodo,
+                        noteId = noteId,
+                        lineMore = lineMore,
+                        onAdd = onAdd,
+                        onPhotoToTop = onPhotoToTop,
+                        lineHandle = lineHandle,
+                        onAllDone = onAllDone,
+                        find = find,
+                        findAt = findAt - before,
+                        revealAt = reveal,
+                        foldedStart = folded,
+                        onFolded = { f -> folded = f },
+                        slashExtras = slashExtras,
+                        piece = link,
+                        modifier = Modifier.fillMaxWidth().testTag("notePiece$ord"),
+                    )
+                }
             }
         }
     } }
