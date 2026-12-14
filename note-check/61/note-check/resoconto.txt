@@ -1,0 +1,9 @@
+[spunte/prima] ime=false body=[ ] maglie⏎  [ ] calze⏎[ ] scarpe
+[spunte/sotto_voce_spuntata] ime=false body=[ ] maglie⏎  [x] calze⏎[ ] scarpe
+spunte: prima di Sotto-voce -> [ ] maglie
+  [ ] calze
+[x] scarpe
+[spunte/spuntata_rientrata] ime=true body=[ ] maglie⏎  [ ] calze⏎  [x] scarpe
+[blocchi/piu_Colonne] ime=false body=
+[blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
+[acceso/acceso] ime=true body=sopra⏎‖ a ‖ b ‖⏎sotto
