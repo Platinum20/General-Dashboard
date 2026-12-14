@@ -49,10 +49,6 @@ object Motion {
     /** Di quanto scivola una pagina: un accenno, non tutta la larghezza. */
     private const val SHIFT = 10
 
-            fadeIn(tween(TAB_MS - 60, delayMillis = 40, easing = Decelerate))
-
-            fadeOut(tween(EXIT_MS - 20, easing = Accelerate))
-
     /** Pagina di dettaglio: arriva da destra e si ingrandisce appena; sotto, la sezione arretra. */
     val pushEnter: EnterTransition =
         slideInHorizontally(tween(ENTER_MS, easing = Decelerate)) { it / SHIFT } +

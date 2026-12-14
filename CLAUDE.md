@@ -89,7 +89,7 @@ Playback SDK in a hidden WebView = audio only, `MadeStore` own mixes, playlists 
 (NewPipe `YtResolver`, `YtPlayer`, `YtSync` two-way with the web login, `SponsorBlock`, `YtOriginals` = always the
 original-language titles). Also `media/radio/` (`RadioHero`), `media/podcast/` (`PodcastHero`), `media/lyrics/`,
 `media/SavedDownloads.kt`. Radio page `ListenScreen` and `PodcastPage` use `MediaHero` + flat `mediaGroup` rows too.
-Screens: `MediaScreen` (hero/queue, rows Musica `PerTeRow` + Video), `MediaPageKit.kt` (`MediaHero`, `mediaGroup`,
+Screens: no Media page (`Routes.MEDIA` goes back Home); `MediaScreen.kt` = shared bits (`MediaNowCard`, tiles, `openResumeItem`), `MusicScreen` (`PerTeRow`), `MediaPageKit.kt` (`MediaHero`, `mediaGroup`,
 `mediaShelf`, `MediaRow`: pages on the background, no cards), `MediaMarks.kt` (`MediaTile`, `MediaLine`),
 `PlayerScreen` (audio = tinted full page; YouTube = `YouTubeWatchScreen` page + `WatchDetails.kt` below the video), `QueueScreen` (popup).
 ONE video surface: `VideoStage.kt` `VideoStageLayer` = the only PlayerView (SurfaceView) drawn over the pages at the rect of its host
