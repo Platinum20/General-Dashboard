@@ -5,7 +5,6 @@ import com.platinum20.dashboard.autofill.Found
 import com.platinum20.dashboard.autofill.Suggestion
 import com.platinum20.dashboard.autofill.SuggestionState
 import com.platinum20.dashboard.notes.NotesData
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.TaskItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,17 +18,12 @@ class AutoFillRulesTest {
     private val nowMs = 1_800_000_000_000L
     private val day = 24 * 3600_000L
     private val visita = Found.Deadline("Visita dal dentista", now.plusDays(3))
-    private val pacco = Found.NewParcel("Pacco Poste", "RR123456789IT", null)
+    private val bolletta = Found.Deadline("Bolletta luce", now.plusDays(10))
 
     @Test fun giaVistaNonTorna() {
         val seen = listOf(Suggestion(1, visita, "Gmail", nowMs, SuggestionState.DISMISSED))
         assertFalse(AutoFillRules.isNew(visita, seen, NotesData()))
         assertTrue(AutoFillRules.isNew(visita.copy(due = now.plusDays(4)), seen, NotesData()))
-    }
-
-    @Test fun pacchoGiaInNote() {
-        val notes = NotesData(parcels = listOf(Parcel(1, "Scarpe", "rr123456789it")))
-        assertFalse(AutoFillRules.isNew(pacco, emptyList(), notes))
     }
 
     @Test fun promemoriaGiaPresente() {
@@ -41,17 +35,14 @@ class AutoFillRulesTest {
     @Test fun cosePassateNo() {
         assertFalse(AutoFillRules.isFresh(Found.Deadline("Visita", now.minusDays(1)), now.minusDays(20), now))
         assertTrue(AutoFillRules.isFresh(Found.Deadline("Visita", now.plusDays(1)), now.minusDays(20), now))
-        assertFalse(AutoFillRules.isFresh(pacco, now.minusDays(20), now))
-        assertFalse(AutoFillRules.isFresh(pacco.copy(expected = LocalDate.of(2026, 10, 20)), now.minusDays(3), now))
-        assertTrue(AutoFillRules.isFresh(pacco, now.minusDays(3), now))
     }
 
     @Test fun inOggi() {
         val list = listOf(
             Suggestion(1, visita, "Gmail", nowMs - 2 * day, SuggestionState.PENDING),
-            Suggestion(2, pacco, "Poste", nowMs - 1000, SuggestionState.ADDED, ref = 9, auto = true),
-            Suggestion(3, pacco.copy(code = "X1"), "Poste", nowMs - 2 * day, SuggestionState.ADDED, ref = 9, auto = true),
-            Suggestion(4, pacco.copy(code = "X2"), "Poste", nowMs, SuggestionState.DISMISSED),
+            Suggestion(2, bolletta, "Enel", nowMs - 1000, SuggestionState.ADDED, ref = 9, auto = true),
+            Suggestion(3, bolletta.copy(title = "X1"), "Enel", nowMs - 2 * day, SuggestionState.ADDED, ref = 9, auto = true),
+            Suggestion(4, bolletta.copy(title = "X2"), "Enel", nowMs, SuggestionState.DISMISSED),
         )
         assertEquals(listOf(2L, 1L), AutoFillRules.visible(list, nowMs).map { it.id })
     }
@@ -59,7 +50,7 @@ class AutoFillRulesTest {
     @Test fun pulizia() {
         val list = listOf(
             Suggestion(1, visita, "Gmail", nowMs - 90 * day, SuggestionState.DISMISSED),
-            Suggestion(2, pacco, "Poste", nowMs - 90 * day, SuggestionState.PENDING),
+            Suggestion(2, bolletta, "Enel", nowMs - 90 * day, SuggestionState.PENDING),
         )
         assertEquals(listOf(2L), AutoFillRules.prune(list, nowMs).map { it.id })
     }

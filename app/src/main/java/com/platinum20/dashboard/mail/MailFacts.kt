@@ -1,10 +1,8 @@
 package com.platinum20.dashboard.mail
 
-import com.platinum20.dashboard.notes.Carrier
-
 /**
  * "Salva in nota" da una mail (1.606, idea 12): della mail restano solo le cose utili (codici, orari e date,
- * indirizzi, numero di spedizione), una per riga. Pure, provate nei test.
+ * indirizzi), una per riga. Pure, provate nei test.
  */
 object MailFacts {
     /** Al massimo tante righe: è un promemoria della mail, non la sua copia. */
@@ -22,7 +20,7 @@ object MailFacts {
         """(?i)\b((?:via|viale|piazza|piazzale|corso|largo|vicolo|strada|lungomare|lungotevere|contrada)\s+[A-ZÀ-Ýa-zà-ý'.\s]{2,40}?,?\s*\d{1,4}[a-zA-Z]?(?:\s*,\s*\d{5})?(?:\s*,?\s*[A-ZÀ-Ý][a-zà-ý]+(?:\s[A-ZÀ-Ý][a-zà-ý]+)?)?)""",
     )
 
-    /** Le righe utili della mail, senza doppioni e in ordine: codici, quando, dove, spedizione. */
+    /** Le righe utili della mail, senza doppioni e in ordine: codici, quando, dove. */
     fun facts(subject: String, body: String): List<String> {
         val text = "$subject\n$body"
         val out = linkedSetOf<String>()
@@ -31,7 +29,6 @@ object MailFacts {
             // Un codice vero ha almeno una cifra (non "CONFERMATA" o "GRAZIE").
             if (code.any { it.isDigit() } && code.length >= 4) out += "Codice: $code"
         }
-        Carrier.findCode(text)?.let { out += "Spedizione: $it" }
         text.lineSequence().map { it.replace(Regex("\\s+"), " ").trim() }
             .filter { it.length in 6..120 && (timeRx.containsMatchIn(it) || dateRx.containsMatchIn(it)) && whenWordRx.containsMatchIn(it) }
             .take(2)

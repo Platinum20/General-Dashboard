@@ -6,7 +6,6 @@ import com.platinum20.dashboard.capture.SavedLinks
 import com.platinum20.dashboard.media.ResumeItem
 import com.platinum20.dashboard.media.ResumeKind
 import com.platinum20.dashboard.notes.Note
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.ui.screens.DueDay
 import com.platinum20.dashboard.ui.screens.DueRow
@@ -45,12 +44,10 @@ class LooseItemsTest {
                 DueRow("task-1", today, Long.MAX_VALUE, task = TaskItem(1, "Comprare il latte")),
                 DueRow("task-2", today, 5L, task = TaskItem(2, "Dentista", dueAt = 5L)),
                 DueRow("note-3", today, Long.MAX_VALUE, note = Note(3, "Idea")),
-                DueRow("parcel-4", today, Long.MAX_VALUE, parcel = Parcel(4, "Scarpe")),
-                DueRow("parcel-5", today, 6L, parcel = Parcel(5, "Libro", expected = today)),
             )),
         )
-        // 1.532: i pacchi senza data restano nel Calendario, sotto OGGI. La cosa da fare con l'ora sta in Da fare (2026-12-01).
-        assertEquals(listOf("today", "parcel-4", "parcel-5"), groups.withoutLoose().single().rows.map { it.key })
+        // La cosa da fare con l'ora sta in Da fare (2026-12-01): nel giorno resta solo OGGI.
+        assertEquals(listOf("today"), groups.withoutLoose().single().rows.map { it.key })
     }
 
     @Test fun tuttoInsiemeNellOrdineGiusto() {
@@ -67,7 +64,7 @@ class LooseItemsTest {
             TaskItem(1, "Comprare il latte", createdAt = 1),
             TaskItem(2, "Chiamare Luca", createdAt = 2, done = true, doneAt = now.atZone(zone).toInstant().toEpochMilli() - 1000),
         )
-        val groups = dueDays(tasks, emptyList(), emptyList(), now = now, zone = zone, withToday = true, notes = notes)
+        val groups = dueDays(tasks, emptyList(), now = now, zone = zone, withToday = true, notes = notes)
         val items = looseItems(groups, notes, today)
         assertEquals(
             // La nota fissata va in cima a tutto, sopra anche le cose da fare (2026-11-13).
@@ -114,9 +111,8 @@ class LooseItemsTest {
             TaskItem(3, "Banca", createdAt = 3, done = true, doneAt = 200),
             TaskItem(4, "Posta", createdAt = 4, done = true, doneAt = 100, pinned = true),
         )
-        val parcels = listOf(Parcel(5, "Cuffie"), Parcel(6, "Libro", pinned = true))
         val notes = listOf(Note(7, "Idea", createdAt = 10))
-        val groups = dueDays(tasks.take(2), parcels, emptyList(), now = now, zone = zone, withToday = true, notes = notes)
+        val groups = dueDays(tasks.take(2), emptyList(), now = now, zone = zone, withToday = true, notes = notes)
         val items = looseItems(groups, notes, today)
         assertEquals(listOf("task-2", "task-1", "note-7"), items.map { it.key })
         assertTrue(items[0].pinned && !items[1].pinned)
@@ -124,10 +120,9 @@ class LooseItemsTest {
         assertEquals(listOf("task-4", "task-3"), archivedItems(tasks).map { it.key })
         // E resta fissata dopo il salvataggio.
         val data = com.platinum20.dashboard.notes.NotesStore.parse(
-            com.platinum20.dashboard.notes.NotesStore.serialize(com.platinum20.dashboard.notes.NotesData(tasks = tasks, parcels = parcels)),
+            com.platinum20.dashboard.notes.NotesStore.serialize(com.platinum20.dashboard.notes.NotesData(tasks = tasks)),
         )
         assertEquals(listOf(false, true, false, true), data.tasks.map { it.pinned })
-        assertEquals(listOf(false, true), data.parcels.map { it.pinned })
     }
 
     @Test fun ilNumeroDelCalendarioContaFinoAFineMese() {

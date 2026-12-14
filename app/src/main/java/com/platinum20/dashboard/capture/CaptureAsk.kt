@@ -10,7 +10,6 @@ import com.platinum20.dashboard.docs.DocKind
 import com.platinum20.dashboard.docs.Document
 import com.platinum20.dashboard.docs.DocumentsStore
 import com.platinum20.dashboard.notes.NotesStore
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.shifts.Shift
 import com.platinum20.dashboard.shifts.ShiftParse
@@ -32,7 +31,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** Di che cosa chiede la domanda. */
-enum class AskKind { NEXT_SHIFT, MONTH_SHIFTS, NEXT_TRAIN, SIM, WEATHER, DOCUMENT, PARCEL, AGENDA, WHEN }
+enum class AskKind { NEXT_SHIFT, MONTH_SHIFTS, NEXT_TRAIN, SIM, WEATHER, DOCUMENT, AGENDA, WHEN }
 
 /** La domanda capita: il tipo, il giorno se lo dice ("domani", "sabato"), un nome ("con Marco"), le parole da cercare. */
 data class Question(val kind: AskKind, val day: LocalDate? = null, val name: String? = null, val words: String = "")
@@ -48,7 +47,6 @@ data class AskData(
     /** Eventi dei prossimi giorni (treni e turni compresi), come li mostra il Calendario. */
     val events: List<CalendarEvent> = emptyList(),
     val tasks: List<TaskItem> = emptyList(),
-    val parcels: List<Parcel> = emptyList(),
     val sim: SimStatus? = null,
     val forecast: Forecast? = null,
     val docs: List<Document> = emptyList(),
@@ -99,7 +97,6 @@ object Ask {
             Regex("""\b(tempo|meteo|piove|pioggia|piovera|ombrello|caldo|freddo|gradi|temperatura|sole)\b""").containsMatchIn(t) ->
                 Question(AskKind.WEATHER, day ?: today)
             Regex("""\b(scade|scadono|scadenza)\b""").containsMatchIn(t) && docKind(t) != null -> Question(AskKind.DOCUMENT, words = docKind(t)!!.name)
-            Regex("""\b(pacc[oh]i?|spedizione|corriere|amazon)\b""").containsMatchIn(t) -> Question(AskKind.PARCEL)
             Regex("""\b(cosa ho|che ho|impegni|cosa devo|che devo|programma)\b""").containsMatchIn(t) -> Question(AskKind.AGENDA, day ?: today)
             t.startsWith("quando") || t.startsWith("quanti anni") || t.startsWith("a che ora") ->
                 Question(AskKind.WHEN, words = subject(t)).takeIf { it.words.isNotBlank() }
@@ -197,16 +194,6 @@ object Ask {
                         OpenRequest(OpenRequest.EVENT, url = "$it/$begin/${begin + 86_400_000L}")
                     } ?: doc.countdownId?.let { OpenRequest(OpenRequest.ITEM, url = it.toString(), source = "TASK") },
                 )
-            }
-            AskKind.PARCEL -> {
-                val open = d.parcels.filter { !it.delivered }.sortedBy { it.expected ?: LocalDate.MAX }
-                when {
-                    open.isEmpty() -> Answer("Niente pacchi in arrivo")
-                    open.size == 1 -> open[0].let { p ->
-                        Answer(p.title + (p.expected?.let { " · arriva ${dayWord(it, today)}" } ?: " · in viaggio"), OpenRequest(OpenRequest.ITEM, url = p.id.toString(), source = "PARCEL"))
-                    }
-                    else -> Answer("${open.size} pacchi in arrivo: " + open.take(3).joinToString(", ") { p -> p.title + (p.expected?.let { " ${dayWord(it, today)}" }.orEmpty()) }, OpenRequest(OpenRequest.NOTES))
-                }
             }
             AskKind.AGENDA -> {
                 val day = q.day ?: today
@@ -340,7 +327,6 @@ internal object CaptureAsk {
                 CalendarRepository.eventsFrom(context, now.toLocalDate(), days = 60).values.flatten().distinctBy { it.eventId to it.begin }
             }.getOrDefault(emptyList()) else emptyList(),
             tasks = NotesStore.data.value.tasks,
-            parcels = NotesStore.data.value.parcels,
             sim = if (q.kind == AskKind.SIM) { SimStore.init(context); SimStore.status.value } else null,
             forecast = if (q.kind == AskKind.WEATHER) WeatherStore.cached(context) else null,
             docs = if (q.kind == AskKind.DOCUMENT) { DocumentsStore.init(context); DocumentsStore.docs.value } else emptyList(),

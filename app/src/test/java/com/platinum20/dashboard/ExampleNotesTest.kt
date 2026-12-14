@@ -154,7 +154,6 @@ class ExampleNotesTest {
             "quanti giga mi restano?" to com.platinum20.dashboard.capture.AskKind.SIM,
             "piove domani?" to com.platinum20.dashboard.capture.AskKind.WEATHER,
             "quando scade la patente?" to com.platinum20.dashboard.capture.AskKind.DOCUMENT,
-            "dov'è il pacco?" to com.platinum20.dashboard.capture.AskKind.PARCEL,
             "cosa ho sabato?" to com.platinum20.dashboard.capture.AskKind.AGENDA,
         ).forEach { (q, kind) -> assertEquals(q, kind, ask.parse(q, java.time.LocalDate.of(2026, 12, 2))?.kind) }
         assertTrue(page(ExampleNotes.GuidePage.PLUS).text.contains("quante ore ho lavorato questo mese?"))

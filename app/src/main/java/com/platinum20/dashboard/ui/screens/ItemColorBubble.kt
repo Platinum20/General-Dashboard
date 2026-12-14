@@ -5,7 +5,7 @@ import com.platinum20.dashboard.calendar.EventColors
 import com.platinum20.dashboard.notes.ItemColors
 
 /**
- * Il fumetto dei colori per le cose che non stanno nel calendario del telefono (Da fare, pacchi, abitudini, turni,
+ * Il fumetto dei colori per le cose che non stanno nel calendario del telefono (Da fare, abitudini, turni,
  * viaggi): gli stessi 11 colori degli eventi su una fila, salvati in [ItemColors]. Ritoccare quello acceso torna al
  * colore del tipo.
  */
@@ -18,9 +18,8 @@ internal fun showItemColorBubble(context: Context, key: String, kind: String, ti
     )
 }
 
-/** La chiave del colore di una scheda Da fare/pacco/abitudine. */
+/** La chiave del colore di una scheda Da fare/abitudine. */
 internal fun ItemKind.colorKey(id: Long): String = when (this) {
     ItemKind.TASK -> ItemColors.task(id)
-    ItemKind.PARCEL -> ItemColors.parcel(id)
     ItemKind.HABIT -> ItemColors.habit(id)
 }

@@ -26,16 +26,12 @@ object SuggestionText {
     private val day = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN)
 
     fun title(found: Found): String = when (found) {
-        is Found.NewParcel -> found.title
         is Found.Deadline -> found.title
-        is Found.Delivered -> "Consegnato ${found.code}"
     }
 
     fun detail(s: Suggestion): String {
         val what = when (val f = s.found) {
-            is Found.NewParcel -> listOfNotNull("Pacco", f.code.ifEmpty { null }, f.expected?.let { "atteso " + day.format(it) }).joinToString(" · ")
             is Found.Deadline -> "Data · " + day.format(f.due)
-            is Found.Delivered -> "Pacco"
         }
         return "$what · da ${s.app}"
     }
@@ -58,7 +54,7 @@ object AutoFillNotifier {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Trovati da soli", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Pacchi e scadenze che Canvas ha letto nelle notifiche"
+                description = "Scadenze e prenotazioni che Canvas ha letto nelle notifiche"
             }
         )
         items.forEach { s ->
@@ -107,7 +103,7 @@ class AutoFillReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = AutoFillNotifier.handle(context, intent)
 }
 
-/** Rilegge gli SMS degli ultimi giorni: pagamenti con carta, corrieri, appuntamenti. */
+/** Rilegge gli SMS degli ultimi giorni: scadenze e appuntamenti. */
 object SmsScanner {
     const val DAYS = 30L
 

@@ -8,7 +8,6 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.platinum20.dashboard.docs.DocReader
 import com.platinum20.dashboard.docs.DocScan
 import com.platinum20.dashboard.docs.DocSide
-import com.platinum20.dashboard.notes.Carrier
 import com.platinum20.dashboard.notes.OcrLine
 import com.platinum20.dashboard.notes.QuickParse
 import com.platinum20.dashboard.notes.OcrRows
@@ -20,8 +19,8 @@ import java.time.LocalDateTime
 
 /**
  * La graffetta della barra: una foto qualsiasi viene letta sul telefono (senza rete) e Canvas
- * capisce cosa farne. Un biglietto con la data o un codice di
- * spedizione finiscono nella barra come testo, un documento (fronte e poi retro) va in Documenti;
+ * capisce cosa farne. Un biglietto con la data
+ * finisce nella barra come testo, un documento (fronte e poi retro) va in Documenti;
  * tutto il resto si salva come nota con la foto.
  */
 object PhotoAttach {
@@ -67,7 +66,7 @@ object PhotoAttach {
         if (doc != null) return Found.Document(doc)
         val clean = rows.map { it.replace(Regex("""\s+"""), " ").trim() }.filter { it.isNotEmpty() }
         val line = clean.joinToString(" ")
-        if (Carrier.findCode(line) != null || QuickParse.parse(line, now).due != null) return Found.Text(cut(line, LINE_CHARS))
+        if (QuickParse.parse(line, now).due != null) return Found.Text(cut(line, LINE_CHARS))
         return Found.Photo(cut(clean.joinToString("\n"), NOTE_CHARS))
     }
 

@@ -17,7 +17,6 @@ class SearchFilterSplitTest {
         assertEquals(SearchFilter.AGENDA, SearchFilter.ofKind(SearchKind.TASK, dated = true))
         assertEquals(SearchFilter.NOTES, SearchFilter.ofKind(SearchKind.TASK, dated = false))
         assertEquals(SearchFilter.AGENDA, SearchFilter.ofKind(SearchKind.DATE, dated = false))
-        assertEquals(SearchFilter.AGENDA, SearchFilter.ofKind(SearchKind.PARCEL, dated = false))
         assertEquals(SearchFilter.NOTES, SearchFilter.ofKind(SearchKind.NOTE, dated = false))
         assertEquals(SearchFilter.NOTES, SearchFilter.ofKind(SearchKind.HABIT, dated = false))
     }

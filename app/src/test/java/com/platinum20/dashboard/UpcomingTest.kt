@@ -2,7 +2,6 @@ package com.platinum20.dashboard
 
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.notes.TaskItem
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.today.Upcoming
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,16 +37,14 @@ class UpcomingTest {
                 TaskItem(3, "Oggi", dueAt = ms(today.atTime(20, 0))),
                 TaskItem.date(11, "Compleanno Marta", d3, zone = zone),
             ),
-            parcels = listOf(Parcel(1, "Cuffie", expected = d1)),
             zone = zone,
             days = 7,
         )
         assertEquals(
-            listOf("Arriva: Cuffie", "Bolletta", "Treno", "Compleanno Marta", "Vacanza"),
+            listOf("Bolletta", "Treno", "Compleanno Marta", "Vacanza"),
             items.map { it.text },
         )
-        assertEquals("08:00", items[1].time)
-        assertEquals(null, items[0].time)
+        assertEquals("08:00", items[0].time)
     }
 
     @Test
@@ -58,7 +55,6 @@ class UpcomingTest {
             today,
             events = mapOf(d1 to listOf(event(2, "Treno", d1, 9))),
             tasks = listOf(TaskItem(4, "Bolletta", dueAt = ms(d1.atTime(8, 0))), TaskItem.date(6, "Compleanno Marta", d1, zone = zone)),
-            parcels = listOf(Parcel(8, "Cuffie", expected = d1)),
             zone = zone,
             days = 3,
             simRenewal = d1,
@@ -66,7 +62,6 @@ class UpcomingTest {
         assertEquals(2L, items.first { it.text == "Treno" }.event?.eventId)
         assertEquals(4L, items.first { it.text == "Bolletta" }.task?.id)
         assertEquals(6L, items.first { it.text == "Compleanno Marta" }.task?.id)
-        assertEquals(8L, items.first { it.text == "Arriva: Cuffie" }.parcelId)
         assertTrue(items.any { it.simRenewal })
     }
 

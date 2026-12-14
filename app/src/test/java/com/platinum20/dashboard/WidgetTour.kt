@@ -61,7 +61,6 @@ class WidgetTour {
             NotesStore.addTask("Comprare il latte")
             NotesStore.addTask("domani alle 9 dentista")
             NotesStore.saveDate(null, "Compleanno di Marco", LocalDate.now().plusDays(2), yearly = true)
-            NotesStore.saveParcel(null, "Cuffie", "TBA123456789012", LocalDate.now())
         }
         // Le abitudini in cima al widget Da fare: una da fare, una già fatta oggi con la sua serie.
         if (NotesStore.data.value.habits.isEmpty()) {

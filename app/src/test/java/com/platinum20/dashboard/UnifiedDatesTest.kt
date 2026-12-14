@@ -56,11 +56,11 @@ class UnifiedDatesTest {
     @Test fun ilPassatoNonVaFraGliScaduti() {
         val now = today.atTime(12, 0)
         val groups = com.platinum20.dashboard.ui.screens.dueDays(
-            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), emptyList(), emptyList(), now = now, zone = zone,
+            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), emptyList(), now = now, zone = zone,
         )
         assertTrue(groups.none { it.late })
         val past = com.platinum20.dashboard.ui.screens.pastDays(
-            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), emptyList(), emptyList(), now = now, zone = zone, withToday = true,
+            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), emptyList(), now = now, zone = zone, withToday = true,
         )
         assertEquals(listOf("task-1"), past.flatMap { it.rows }.map { it.key })
     }

@@ -72,16 +72,6 @@ class MailParseTest {
     }
 
     @Test
-    fun mailAmazonDiventaPacco() {
-        val m = MailMessage("m1", "Amazon.it", "", "Il tuo pacco è stato spedito", "", nowMs, emptySet(),
-            "Ciao Antonio,\nSpedito: Cuffie Sony\nConsegna prevista: domani")
-        val found = Extractor.extract(MailParse.incoming(m, ZoneOffset.UTC))
-        val p = found.single() as Found.NewParcel
-        assertEquals("Cuffie Sony", p.title)
-        assertEquals(LocalDate.of(2026, 10, 23), p.expected)
-    }
-
-    @Test
     fun rinnovoAbbonamento() {
         val d = Extractor.extract(
             Incoming("Spotify", SourceKind.MAIL, "Spotify Premium", "Spotify Premium\nIl tuo abbonamento si rinnoverà il 3 novembre.", now)

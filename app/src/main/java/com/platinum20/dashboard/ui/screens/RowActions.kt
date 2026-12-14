@@ -11,10 +11,8 @@ import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Update
@@ -141,7 +139,6 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
         when {
             row.task != null -> taskBubble(row.task)
             row.event != null -> eventBubble(row.event)
-            row.parcel != null -> parcelBubble(row.parcel, openItem = { openItem(ItemKind.PARCEL, row.parcel.id) }, openWeb = { u, t -> inApp?.openWeb?.invoke(u, t) }, shareFrom = context) { msg, restore -> offerUndo(msg, restore) }
         }
     }
     fun noteActions(n: Note) = showNoteBubble(context, n, openRoute = { r -> inApp?.openRoute?.invoke(r) })
@@ -180,39 +177,6 @@ internal fun dayAndTime(ms: Long): String {
     val z = java.time.Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
     val day = z.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ITALIAN)
     return "$day ${z.dayOfMonth} alle ${clock(ms)}"
-}
-
-/**
- * Il fumetto del pacco, uguale ovunque (riga del calendario, scheda In arrivo, card Home): Segna consegnato,
- * Traccia, poi Apri · Fissa · Condividi · Elimina. Chi lo apre dalla pagina del pacco passa [openItem] = null.
- */
-internal fun parcelBubble(
-    p: com.platinum20.dashboard.notes.Parcel,
-    openItem: (() -> Unit)?,
-    openWeb: (String, String) -> Unit,
-    /** Con un context il fumetto ha Condividi (Copia · Manda a…). */
-    shareFrom: android.content.Context? = null,
-    offerUndo: (String, () -> Unit) -> Unit,
-) {
-    ActionBubble.show(
-        BubbleHead("Pacco", p.title + " · " + p.carrier.label),
-        *listOfNotNull(
-            if (p.delivered) null else act(BubbleGroup.SEGNA, Icons.Outlined.Inventory2, "Segna consegnato", "esce da In arrivo") {
-                NotesStore.toggleDelivered(p.id)
-                offerUndo("Consegnato") { NotesStore.toggleDelivered(p.id) }
-            },
-            p.takeIf { !it.delivered }?.trackingUrl()?.let { url ->
-                act(BubbleGroup.VAI, Icons.Outlined.LocalShipping, "Traccia la spedizione", "dove si trova adesso, in Canvas") { openWeb(url, p.carrier.label) }
-            },
-            openItem?.let { Slot.open(it) },
-            Slot.pin(p.pinned) { NotesStore.toggleParcelPin(p.id) },
-            shareFrom?.let { parcelShare(it, p) },
-            Slot.delete {
-                NotesStore.deleteParcel(p.id)
-                offerUndo("Pacco eliminato") { NotesStore.restoreParcel(p) }
-            },
-        ).toTypedArray(),
-    )
 }
 
 /**

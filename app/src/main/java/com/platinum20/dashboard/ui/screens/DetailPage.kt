@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 internal data class DetailAction(val icon: ImageVector, val label: String, val onClick: () -> Unit)
 
 /**
- * La pagina a schermo intero di una cosa sola, uguale per eventi, promemoria, date, pacchi, abitudini.
+ * La pagina a schermo intero di una cosa sola, uguale per eventi, promemoria, date, abitudini.
  * Dalla 1.315 ha la forma dell'editor delle note (Antonio): in alto solo Indietro e una riga piccola, in fondo
  * a sinistra l'azione principale ([primary], o Modifica) e a destra "Altro", che apre il fumetto di vetro
  * con il resto ([more], Modifica se non sta già a sinistra, Elimina).
@@ -395,7 +395,7 @@ fun openDirections(context: android.content.Context, place: String) {
         .onFailure { com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Niente app di mappe sul telefono") }
 }
 
-/** Una riga in cui si scrive (importo, codice del pacco): si salva da sola quando smetti di scrivere. */
+/** Una riga in cui si scrive (importo, luogo): si salva da sola quando smetti di scrivere. */
 @Composable
 fun DetailFieldRow(
     key: Any, icon: ImageVector, value: String, placeholder: String, number: Boolean = false,
