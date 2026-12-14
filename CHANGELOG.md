@@ -1,13 +1,5 @@
 # Changelog
 
-## 1.771.0
-
-**Pacco tolto da tutta l'app**
-- I pacchi non ci sono più: né in Agenda, né in Home, né in Cerca, né nei widget.
-- Nelle note sparisce il blocco Pacco dal + e dal menu @; i vecchi blocchi pacco spariscono da soli.
-- Compila da solo e la posta non cercano più spedizioni o codici di tracciamento.
-- La Guida di Canvas è aggiornata.
-
 ## 1.770.0
 **Note: editor rifatto da capo**
 - Ogni riga di testo e ogni blocco (tabella, colonne, bacheca, foto, blocchi dell'app) sono ora pezzi veri, non righe nascoste sotto un disegno: il cursore non finisce più dentro un blocco e i bordi stanno al loro posto.
