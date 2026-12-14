@@ -1,0 +1,148 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in blocksFromBarPlus(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.junit4.android.ComposeNotIdleException: Idling resource timed out: possibly due to compose being busy.
+IdlingResourceRegistry has the following idling resources registered:
+- [busy] ComposeIdlingResource is busy due to pending recompositions.
+         - Note: Timeout on pending recomposition means that there are most likely infinite re-compositions happening in the tested code.
+         - Debug: hadRecomposerChanges = true, hadSnapshotChanges = false, hadAwaitersOnMainClock = false 
+All registered idling resources: Compose-Espresso link
+	at androidx.compose.ui.test.EspressoLink_androidKt.rethrowWithMoreInfo(EspressoLink.android.kt:136)
+	at androidx.compose.ui.test.EspressoLink_androidKt.runEspressoOnIdle(EspressoLink.android.kt:110)
+	at androidx.compose.ui.test.EspressoLink.runUntilIdle(EspressoLink.android.kt:79)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.waitForIdle(ComposeUiTest.android.kt:346)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$waitForIdle(ComposeUiTest.android.kt:219)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitForIdle(ComposeUiTest.android.kt:416)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitForIdle(AndroidComposeTestRule.android.kt:301)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.settle(NoteEditorDeviceCheck.kt:247)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.toEnd(NoteEditorDeviceCheck.kt:168)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blocksFromBarPlus(NoteEditorDeviceCheck.kt:504)
+	... 55 trimmed
+Caused by: androidx.test.espresso.IdlingResourceTimeoutException: Wait for [Compose-Espresso link] to become idle timed out
+	at androidx.test.espresso.IdlingPolicy.handleTimeout(IdlingPolicy.java:4)
+	at androidx.test.espresso.base.UiControllerImpl$5.resourcesHaveTimedOut(UiControllerImpl.java:1)
+	at androidx.test.espresso.base.IdlingResourceRegistry$Dispatcher.handleTimeout(IdlingResourceRegistry.java:4)
+	at androidx.test.espresso.base.IdlingResourceRegistry$Dispatcher.handleMessage(IdlingResourceRegistry.java:6)
+	at android.os.Handler.dispatchMessage(Handler.java:102)
+	at androidx.test.espresso.base.Interrogator.loopAndInterrogate(Interrogator.java:14)
+	at androidx.test.espresso.base.UiControllerImpl.loopUntil(UiControllerImpl.java:8)
+	at androidx.test.espresso.base.UiControllerImpl.loopMainThreadUntilIdle(UiControllerImpl.java:16)
+	at androidx.test.espresso.Espresso$1.run(Espresso.java:1)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+
+Process crashed while executing blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.IllegalStateException: Must run runDetachLifecycle() once after runAttachLifecycle() and before markAsDetached()
+	at androidx.compose.ui.internal.InlineClassHelperKt.throwIllegalStateException(InlineClassHelper.kt:26)
+	at androidx.compose.ui.Modifier$Node.runDetachLifecycle$ui_release(Modifier.kt:461)
+	at androidx.compose.ui.node.NodeChain.runDetachLifecycle$ui_release(NodeChain.kt:359)
+	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:542)
+	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+	at androidx.compose.ui.node.LayoutNode.onChildRemoved(LayoutNode.kt:368)
+	at androidx.compose.ui.node.LayoutNode.removeAll$ui_release(LayoutNode.kt:354)
+	at androidx.compose.ui.node.UiApplier.onClear(UiApplier.android.kt:43)
+	at androidx.compose.runtime.AbstractApplier.clear(Applier.kt:213)
+	at androidx.compose.runtime.CompositionImpl.dispose(Composition.kt:785)
+	at androidx.compose.ui.platform.WrappedComposition.dispose(Wrapper.android.kt:169)
+	at androidx.compose.ui.platform.WrappedComposition.onStateChanged(Wrapper.android.kt:177)
+	at androidx.lifecycle.LifecycleRegistry$ObserverWithState.dispatchEvent(LifecycleRegistry.jvm.kt:320)
+	at androidx.lifecycle.LifecycleRegistry.backwardPass(LifecycleRegistry.jvm.kt:272)
+	at androidx.lifecycle.LifecycleRegistry.sync(LifecycleRegistry.jvm.kt:289)
+	at androidx.lifecycle.LifecycleRegistry.moveToState(LifecycleRegistry.jvm.kt:142)
+	at androidx.lifecycle.LifecycleRegistry.handleLifecycleEvent(LifecycleRegistry.jvm.kt:124)
+	at androidx.lifecycle.ReportFragment$Companion.dispatch$lifecycle_runtime_release(ReportFragment.android.kt:190)
+	at androidx.lifecycle.ReportFragment$LifecycleCallbacks.onActivityPreDestroyed(ReportFragment.android.kt:146)
+	at android.app.Activity.dispatchActivityPreDestroyed(Activity.java:1602)
+	at android.app.Activity.performDestroy(Activity.java:8871)
+	at android.app.Instrumentation.callActivityOnDestroy(Instrumentation.java:1491)
+	at androidx.test.runner.MonitoringInstrumentation.callActivityOnDestroy(MonitoringInstrumentation.java:753)
+	at android.app.ActivityThread.performDestroyActivity(ActivityThread.java:5600)
+	at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5645)
+	at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+	at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+	at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:180)
+	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:98)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+	at android.os.Handler.dispatchMessage(Handler.java:106)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+
+---- log
+--------- beginning of main
+12-14 08:48:57.432  3414  3751 I NoteCheck: [blocchi/piu_Colonne] ime=true body=
+12-14 08:49:06.275  3414  3751 I NoteCheck: [blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
+12-14 08:49:06.725  3414  3414 I NoteCheck: [comp] colcell 50
+12-14 08:49:39.803  3414  3414 I NoteCheck: [comp] piece 50
+12-14 08:49:41.088  3414  3414 I NoteCheck: [comp] body 50
+12-14 08:49:45.427  3414  3414 I NoteCheck: [comp] block 50
+12-14 08:49:47.040  3414  3751 I NoteCheck: [acceso/acceso] ime=true body=sopra⏎‖ a ‖ b ‖⏎sotto
+--------- beginning of crash
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: FATAL EXCEPTION: main
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: Process: com.platinum20.dashboard, PID: 3414
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: java.lang.RuntimeException: Unable to destroy activity {com.platinum20.dashboard/androidx.activity.ComponentActivity}: java.lang.IllegalStateException: Must run runDetachLifecycle() once after runAttachLifecycle() and before markAsDetached()
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.ActivityThread.performDestroyActivity(ActivityThread.java:5613)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5645)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:180)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:98)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: Caused by: java.lang.IllegalStateException: Must run runDetachLifecycle() once after runAttachLifecycle() and before markAsDetached()
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.internal.InlineClassHelperKt.throwIllegalStateException(InlineClassHelper.kt:26)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.Modifier$Node.runDetachLifecycle$ui_release(Modifier.kt:461)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.NodeChain.runDetachLifecycle$ui_release(NodeChain.kt:359)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:542)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.detach$ui_release(LayoutNode.kt:545)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.onChildRemoved(LayoutNode.kt:368)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNode.removeAll$ui_release(LayoutNode.kt:354)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.node.UiApplier.onClear(UiApplier.android.kt:43)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.runtime.AbstractApplier.clear(Applier.kt:213)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.runtime.CompositionImpl.dispose(Composition.kt:785)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.platform.WrappedComposition.dispose(Wrapper.android.kt:169)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.compose.ui.platform.WrappedComposition.onStateChanged(Wrapper.android.kt:177)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.lifecycle.LifecycleRegistry$ObserverWithState.dispatchEvent(LifecycleRegistry.jvm.kt:320)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.lifecycle.LifecycleRegistry.backwardPass(LifecycleRegistry.jvm.kt:272)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.lifecycle.LifecycleRegistry.sync(LifecycleRegistry.jvm.kt:289)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.lifecycle.LifecycleRegistry.moveToState(LifecycleRegistry.jvm.kt:142)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.lifecycle.LifecycleRegistry.handleLifecycleEvent(LifecycleRegistry.jvm.kt:124)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.lifecycle.ReportFragment$Companion.dispatch$lifecycle_runtime_release(ReportFragment.android.kt:190)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.lifecycle.ReportFragment$LifecycleCallbacks.onActivityPreDestroyed(ReportFragment.android.kt:146)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.Activity.dispatchActivityPreDestroyed(Activity.java:1602)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.Activity.performDestroy(Activity.java:8871)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnDestroy(Instrumentation.java:1491)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnDestroy(MonitoringInstrumentation.java:753)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	at android.app.ActivityThread.performDestroyActivity(ActivityThread.java:5600)
+12-14 08:49:50.396  3414  3414 E AndroidRuntime: 	... 13 more

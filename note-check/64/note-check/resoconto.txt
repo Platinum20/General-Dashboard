@@ -1,0 +1,3 @@
+[blocchi/piu_Colonne] ime=true body=
+[blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
+[acceso/acceso] ime=true body=sopra⏎‖ a ‖ b ‖⏎sotto
