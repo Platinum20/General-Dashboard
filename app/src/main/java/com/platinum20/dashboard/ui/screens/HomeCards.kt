@@ -194,7 +194,7 @@ internal fun CalendarCard(
         onOpenAll,
         empty = "Niente in programma · aggiungilo col +",
         // La card si allarga fino a diventare la pagina Calendario (e ci torna chiudendola).
-        modifier = Modifier.sharedItem(SharedKeys.CALENDAR, rounded = true).captureTarget(CaptureMode.TASK).captureTarget(CaptureMode.DATE).captureTarget(CaptureMode.PARCEL)
+        modifier = Modifier.sharedItem(SharedKeys.CALENDAR, rounded = true).captureTarget(CaptureMode.TASK).captureTarget(CaptureMode.DATE)
             .captureTarget(CaptureMode.EVENT).captureTarget(CaptureMode.NOTE),
         // Anche le cose fatte: toccando di nuovo la spunta tornano da fare.
         // Si spuntano solo le cose senza data: promemoria e date passano da soli, come gli eventi (1.376).
@@ -224,7 +224,6 @@ internal fun rememberDueOpen(): (DueRow) -> Unit {
         when {
             row.event != null -> inApp?.openEvent?.invoke(row.event)
             row.task != null -> openItem(ItemKind.TASK, row.task.id)
-            row.parcel != null -> openItem(ItemKind.PARCEL, row.parcel.id)
             row.note != null -> {
                 val saved = com.platinum20.dashboard.capture.SavedLinks.find(row.note.text)
                 if (saved != null) com.platinum20.dashboard.capture.SavedLinks.open(context, saved) { inApp?.openRoute?.invoke(it) }

@@ -8,31 +8,27 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
- * Pezzi dell'app dentro la nota (Antonio 2026-12-08, /mnt/project-files/note-richiami/, scelte 2, 6, 9): blocchi vivi
+ * Pezzi dell'app dentro la nota (Antonio 2026-12-08, /mnt/project-files/note-richiami/, scelte 6, 9): blocchi vivi
  * che mostrano una cosa di Canvas e si aggiornano da soli, diversi dalla @ che è solo un collegamento.
  * Ognuno è una riga sola del testo, nascosta; l'editor ci disegna sopra. Pure, provate nei test.
- *  - `[Pacco](pacco:12)`: lo stato della spedizione; `pacco:0` = ancora da scegliere.
  *  - `[Abitudine](abitudine:3)`: gli ultimi 30 giorni, la serie e «Fatta oggi»; `abitudine:0` = da scegliere.
  *  - `[Quanto manca](manca:2026-12-20)` o `manca:2026-12-20T09:00`: i giorni che mancano.
  */
 object AppBlocks {
-    enum class Type { PARCEL, HABIT, COUNT }
+    enum class Type { HABIT, COUNT }
 
-    private val rx = Regex("""^\[[^\]\n]*]\((pacco|abitudine|manca):([0-9T:\-]*)\)\s*$""")
+    private val rx = Regex("""^\[[^\]\n]*]\((abitudine|manca):([0-9T:\-]*)\)\s*$""")
 
     fun isBlock(line: String): Boolean = rx.matches(line)
 
     fun type(line: String): Type? = when (rx.find(line)?.groupValues?.get(1)) {
-        "pacco" -> Type.PARCEL
         "abitudine" -> Type.HABIT
         "manca" -> Type.COUNT
         else -> null
     }
 
-    /** L'id del pacco o dell'abitudine; 0 = il blocco chiede quale. */
+    /** L'id dell'abitudine; 0 = il blocco chiede quale. */
     fun id(line: String): Long = rx.find(line)?.groupValues?.get(2)?.toLongOrNull() ?: 0L
-
-    fun parcelLine(id: Long = 0): String = "[Pacco](pacco:$id)"
 
     fun habitLine(id: Long = 0): String = "[Abitudine](abitudine:$id)"
 
@@ -76,30 +72,6 @@ object AppBlocks {
         return if (target.toLocalTime() == LocalTime.MIDNIGHT) day else "$day, %d:%02d".format(target.hour, target.minute)
     }
 
-    // ---- Il pacco ----
-
-    /** Quanti dei 4 passi (Spedito, In viaggio, In consegna, Arrivato) sono fatti. */
-    fun parcelSteps(word: ParcelWord): Int = when (word) {
-        ParcelWord.IN_VIAGGIO, ParcelWord.PROBLEMA -> 2
-        ParcelWord.IN_CONSEGNA, ParcelWord.DA_RITIRARE -> 3
-        ParcelWord.CONSEGNATO -> 4
-    }
-
-    const val PARCEL_STEPS = 4
-
-    /** Per quanti giorni dopo la consegna il blocco spunta da solo la riga sopra (poi la si può togliere in pace). */
-    const val TICK_DAYS = 2L
-
-    /**
-     * Arrivato il pacco, la spunta subito sopra il blocco si mette da sola (proposta 2: «Cuffie per Luca» ☐ › ☑).
-     * Null = niente da cambiare (sopra non c'è una spunta, o è già fatta).
-     */
-    fun tickAbove(text: String, index: Int): String? {
-        val above = NoteLines.parse(text).getOrNull(index - 1) ?: return null
-        if (above.kind != NoteLines.Kind.CHECK || above.done) return null
-        return NoteLines.toggle(text, above.index)
-    }
-
     // ---- L'abitudine ----
 
     /** Quanti giorni mostra il blocco dell'abitudine. */
@@ -118,7 +90,6 @@ object AppBlocks {
 
     /** Il testo leggibile fuori dall'editor (PDF, Cerca, Condividi, Ascolta). */
     fun readable(line: String, data: NotesData? = runCatching { NotesStore.data.value }.getOrNull(), today: LocalDate = LocalDate.now()): String? = when (type(line)) {
-        Type.PARCEL -> data?.parcels?.firstOrNull { it.id == id(line) }?.let { p -> "Pacco: ${p.title}" } ?: "Pacco"
         Type.HABIT -> data?.habits?.firstOrNull { it.id == id(line) }?.let { h -> "Abitudine: ${h.title}" } ?: "Abitudine"
         Type.COUNT -> target(line)?.let { t ->
             val c = count(t, today)
@@ -126,4 +97,9 @@ object AppBlocks {
         } ?: "Quanto manca"
         null -> null
     }
+
+    /** I vecchi blocchi del pacco (`[Pacco](pacco:12)`), tolti dall'app il 2026-12-14: spariscono dalle note. */
+    private val oldParcel = Regex("""(?m)^\[[^\]\n]*]\(pacco:[0-9]*\)[ \t]*\n?""")
+
+    fun withoutOldParcels(text: String): String = if ("](pacco:" in text) oldParcel.replace(text, "") else text
 }

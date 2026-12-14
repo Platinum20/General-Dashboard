@@ -56,11 +56,6 @@ object BriefActions {
                     NotesStore.restoreTask(task)
                 }
             }
-            BriefAction.PARCEL_ARRIVED -> {
-                val parcel = data.parcels.firstOrNull { it.id == id && !it.delivered } ?: return null
-                NotesStore.toggleDelivered(id)
-                BriefUndo("Consegnato: ${parcel.title}") { NotesStore.toggleDelivered(id) }
-            }
             BriefAction.HABIT_DONE -> {
                 val habit = data.habits.firstOrNull { it.id == id && !it.isDone(today) } ?: return null
                 NotesStore.toggleHabit(id, today)
@@ -72,7 +67,6 @@ object BriefActions {
 
     fun label(action: BriefAction): String = when (action) {
         BriefAction.TASK_DONE -> "Segna fatto"
-        BriefAction.PARCEL_ARRIVED -> "Consegnato"
         BriefAction.HABIT_DONE -> "Abitudine fatta"
         BriefAction.HABITS -> "Spunta le abitudini"
     }

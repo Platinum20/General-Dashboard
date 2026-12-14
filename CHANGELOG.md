@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.771.0
+**Account: WindTre, Creators Pro e Gmail rifatti con un accesso solo**
+- WindTre e Creators Pro ora entrano, restano dentro e rientrano da soli nello stesso identico modo: quello che era stato sistemato per uno vale anche per l'altro.
+- Creators Pro, se l'accesso scade e hai salvato email e password, riprova da solo ogni 6 ore invece di restare fermo su «Rientra».
+- Creators Pro non rilegge più a raffica quando riapri la Home: tra due letture da sole passano almeno 4 minuti (WindTre resta a 20).
+- WindTre rientra da solo al massimo ogni 12 ore, come prima: niente mail col codice in più.
+- Gmail: la password per app sta nella stessa cassaforte cifrata degli altri accessi; non serve reinserirla.
+- Uscendo da un account si cancella tutto quello che il sito aveva salvato sul telefono, anche per WindTre.
+
 ## 1.770.0
 **Note: editor rifatto da capo**
 - Ogni riga di testo e ogni blocco (tabella, colonne, bacheca, foto, blocchi dell'app) sono ora pezzi veri, non righe nascoste sotto un disegno: il cursore non finisce più dentro un blocco e i bordi stanno al loro posto.

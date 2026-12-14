@@ -10,7 +10,6 @@ import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Cake
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Row
@@ -57,7 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.rememberCoroutineScope
 import com.platinum20.dashboard.calendar.CalendarRepository
 import com.platinum20.dashboard.calendar.QuickEventDraft
-import com.platinum20.dashboard.notes.Carrier
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -112,8 +110,6 @@ class QuickCaptureActivity : ComponentActivity() {
         val image = sharedImage(intent)
         val mode = when {
             intent.action == ACTION_NEW_NOTE -> CaptureMode.NOTE
-            // Una mail di spedizione condivisa: c'è un codice di tracciamento.
-            shared != null && Carrier.findCode(shared) != null -> CaptureMode.PARCEL
             // Un testo lungo o su più righe è più una nota che un promemoria.
             shared != null && (shared.contains('\n') || shared.length > 120) -> CaptureMode.NOTE
             else -> CaptureMode.TASK
@@ -201,7 +197,6 @@ internal enum class CaptureMode(val label: String, val title: String, val hint: 
     NOTE("Nota", "Nuova nota", "Scrivi… la prima riga fa da titolo"),
     HABIT("Abitudine", "Nuova abitudine", "Es. ogni giorno leggere 20 pagine"),
     DATE("Data", "Data da ricordare", "Es. compleanno di Marta 12 marzo"),
-    PARCEL("Pacco", "Pacco in arrivo", "Cosa arriva e il codice di tracciamento"),
     EVENT("Evento", "Nuovo evento", "Es. venerdì alle 20 cena da Luca"),
 }
 
@@ -255,7 +250,7 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
     val save = save@{
         if (text.isBlank()) return@save onClose()
         when (mode) {
-            CaptureMode.NOTE, CaptureMode.PARCEL, CaptureMode.HABIT, CaptureMode.DATE -> {
+            CaptureMode.NOTE, CaptureMode.HABIT, CaptureMode.DATE -> {
                 val result = CaptureSave.save(mode, text)
                 if (!result.ok) return@save toast(result.message)
                 saved(mode, result.message, result.undo, result.open)
@@ -322,7 +317,6 @@ internal val CaptureMode.icon: ImageVector
         CaptureMode.NOTE -> Icons.AutoMirrored.Outlined.StickyNote2
         CaptureMode.HABIT -> Icons.Outlined.Autorenew
         CaptureMode.DATE -> Icons.Outlined.Cake
-        CaptureMode.PARCEL -> Icons.Outlined.LocalShipping
         CaptureMode.EVENT -> Icons.Outlined.Event
     }
 
@@ -331,7 +325,7 @@ internal val CaptureMode.icon: ImageVector
 internal fun CapturePreview(mode: CaptureMode, text: String) {
     when (mode) {
         CaptureMode.TASK -> QuickPreview(text)
-        CaptureMode.PARCEL, CaptureMode.HABIT, CaptureMode.DATE -> CaptureSave.preview(mode, text)?.let {
+        CaptureMode.HABIT, CaptureMode.DATE -> CaptureSave.preview(mode, text)?.let {
             Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
         CaptureMode.EVENT -> if (text.isNotBlank()) {

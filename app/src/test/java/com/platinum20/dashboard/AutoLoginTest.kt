@@ -5,7 +5,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import android.content.Context
 import com.platinum20.dashboard.net.AutoLogin
 import com.platinum20.dashboard.sim.WindTreCode
-import com.platinum20.dashboard.sim.WindTreLink
 import com.platinum20.dashboard.today.Invite
 import com.platinum20.dashboard.today.Invites
 import com.platinum20.dashboard.ui.screens.AccountState
@@ -127,28 +126,6 @@ class AutoLoginTest {
         assertEquals("981707", WindTreCode.fromText("981707 è il tuo codice di verifica."))
         assertEquals("505988", WindTreCode.fromText("Nuovo accesso all'App WINDTRE. Il tuo codice di verifica è 505988. Vale 5 minuti"))
         assertNull(WindTreCode.fromText("La tua offerta si rinnova il 12/12"))
-    }
-
-    @Test
-    fun sessionGoneOnlyWhenTheSiteSaysSo() {
-        assertTrue(WindTreLink.sessionGone(true, "https://ac.windtre.it/"))
-        assertTrue(WindTreLink.sessionGone(false, "https://login.windtre.it/x"))
-        assertFalse(WindTreLink.sessionGone(false, "https://ac.windtre.it/"))
-        assertFalse(WindTreLink.sessionGone(false, null))
-    }
-
-    @Test
-    fun hiddenReadsAreSpacedAndStopAtTheBotCheck() {
-        val min = 60 * 1000L
-        assertTrue(WindTreLink.autoAllowed(0L, 0L, 100 * min))
-        // La Home riaperta un minuto dopo non riparte.
-        assertFalse(WindTreLink.autoAllowed(100 * min, 0L, 101 * min))
-        assertTrue(WindTreLink.autoAllowed(100 * min, 0L, 120 * min))
-        // Durante il blocco anti-robot niente, anche se è passato tanto.
-        assertFalse(WindTreLink.autoAllowed(0L, 500 * min, 400 * min))
-        assertTrue(WindTreLink.isBotCheck("https://validate.perfdrive.com/?ssa=1"))
-        assertFalse(WindTreLink.isBotCheck("https://ac.windtre.it/"))
-        assertFalse(WindTreLink.isBotCheck(null))
     }
 
     @Test

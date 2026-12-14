@@ -12,9 +12,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
@@ -55,10 +53,10 @@ import java.util.Locale
  * Le cose delle Note che si aprono a schermo intero, con la stessa pagina degli eventi del calendario.
  * Promemoria e date da ricordare sono la stessa cosa dalla 1.361 ([TASK], anche tutto il giorno).
  */
-enum class ItemKind { TASK, PARCEL, HABIT }
+enum class ItemKind { TASK, HABIT }
 
 /** Che cosa dice una riga della scheda: decide l'icona. */
-enum class LineKind { WHEN, ALL_DAY, REPEAT, ALERT, PLACE, NOTES, STATUS, CODE }
+enum class LineKind { WHEN, ALL_DAY, REPEAT, ALERT, PLACE, NOTES, STATUS }
 
 data class DetailLine(val kind: LineKind, val text: String)
 
@@ -101,41 +99,11 @@ internal fun taskLines(t: TaskItem, now: LocalDateTime, zone: ZoneId = ZoneId.sy
 
 private val hourFormat = DateTimeFormatter.ofPattern("HH:mm")
 
-/** La riga piccola sopra la data nella pagina di un pacco: «In viaggio · Amazon», «Problema · in ritardo da 2 giorni», «Consegnato». */
-internal fun parcelPageStatus(p: com.platinum20.dashboard.notes.Parcel, today: LocalDate): String {
-    val carrier = p.carrier.takeIf { it != com.platinum20.dashboard.notes.Carrier.OTHER }?.label
-    parcelStatus(p.copy(window = null, pickup = null), past = p.delivered, today = today).takeIf { it.urgent }?.line?.let { return it }
-    return (listOf(com.platinum20.dashboard.notes.ParcelWord.of(p, p.delivered, today).label) + listOfNotNull(carrier.takeIf { !p.delivered }, "reso".takeIf { p.returning && !p.delivered })).joinToString(" · ")
-}
-
 /** Le righe della scheda per ogni tipo; null se la cosa non c'è più. Pura, per i test. */
 fun itemDetail(data: NotesData, kind: ItemKind, id: Long, now: LocalDateTime = LocalDateTime.now()): ItemDetail? {
     val today = now.toLocalDate()
     return when (kind) {
         ItemKind.TASK -> data.tasks.firstOrNull { it.id == id }?.let { t -> ItemDetail(t.text.ifBlank { "(Senza titolo)" }, taskLines(t, now)) }
-        ItemKind.PARCEL -> data.parcels.firstOrNull { it.id == id }?.let { p ->
-            ItemDetail(
-                p.title.ifBlank { "Pacco" },
-                listOfNotNull(
-                    DetailLine(
-                        LineKind.WHEN,
-                        when {
-                            p.deliveredOn != null -> "Consegnato " + com.platinum20.dashboard.today.DayWords.day(p.deliveredOn, today)
-                            // Dove ritirarlo al posto di un secondo «Da ritirare» (giro 2, 4).
-                            p.pickup != null -> p.pickup.ifBlank { "Da ritirare" }
-                            // Il reso "torna", il pacco "arriva"; con la fascia della notifica (idea 23).
-                            p.expected != null -> (if (p.returning) "Torna " else "Arriva ") +
-                                com.platinum20.dashboard.today.DayWords.day(p.expected, today) + (p.window?.let { ", $it" } ?: "")
-                            else -> "Data di arrivo non nota"
-                        },
-                    ),
-                    DetailLine(LineKind.CODE, p.code.takeIf { it.isNotBlank() }?.let { "$it · ${p.carrier.label}" } ?: "Niente codice · aggiungilo"),
-                    // Sopra la data: chi lo porta e com'è messo, senza ripetere fascia, punto di ritiro e codice che
-                    // stanno già sotto (in ritardo e fermo in arancio come in Agenda).
-                    DetailLine(LineKind.STATUS, parcelPageStatus(p, today)),
-                ),
-            )
-        }
         ItemKind.HABIT -> data.habits.firstOrNull { it.id == id }?.let { h ->
             ItemDetail(
                 h.title,
@@ -157,21 +125,16 @@ private fun LineKind.icon(): ImageVector = when (this) {
     LineKind.PLACE -> Icons.Outlined.Place
     LineKind.NOTES -> Icons.AutoMirrored.Outlined.Notes
     LineKind.STATUS -> Icons.Outlined.Info
-    LineKind.CODE -> Icons.Outlined.QrCode2
 }
 
 /** Il colore del pallino accanto al titolo, come quello del calendario per gli eventi. */
 @Composable
-private fun ItemKind.dot(): Color = when (this) {
-    ItemKind.TASK, ItemKind.HABIT -> MaterialTheme.colorScheme.primary
-    ItemKind.PARCEL -> MaterialTheme.colorScheme.secondary
-}
+private fun ItemKind.dot(): Color = MaterialTheme.colorScheme.primary
 
 /** La riga piccola in alto nella scheda: che cosa è. */
 private fun ItemKind.metaLabel(task: TaskItem? = null): String = when (this) {
     // Una data che non si spunta è un evento (promemoria ed eventi sono una cosa sola, 1.739): mai «Da fare».
     ItemKind.TASK -> if (task != null && !task.tickable) "Evento" else "Da fare"
-    ItemKind.PARCEL -> "Pacco"
     ItemKind.HABIT -> "Abitudine"
 }
 
@@ -180,7 +143,7 @@ private fun undo(message: String, restore: () -> Unit) {
 }
 
 /**
- * La pagina a schermo intero di promemoria, date, pacchi e abitudini: la stessa dell'evento
+ * La pagina a schermo intero di promemoria, date e abitudini: la stessa dell'evento
  * (titolo col pallino, una scheda di righe; in basso l'azione principale e "Altro" con Elimina). Si modifica qui dentro: il titolo si scrive, le righe si toccano.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -203,7 +166,6 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
     }
     val delete: (() -> Unit)? = if (detail == null) null else when (kind) {
         ItemKind.TASK -> data.tasks.firstOrNull { it.id == id }?.let { t -> { NotesStore.deleteTask(id); gone("Eliminata") { NotesStore.restoreTask(t) } } }
-        ItemKind.PARCEL -> data.parcels.firstOrNull { it.id == id }?.let { p -> { NotesStore.deleteParcel(id); gone("Pacco eliminato") { NotesStore.restoreParcel(p) } } }
         ItemKind.HABIT -> data.habits.firstOrNull { it.id == id }?.let { h -> { NotesStore.deleteHabit(id); gone("Abitudine eliminata") { NotesStore.restoreHabit(h) } } }
     }
     // L'azione di tutti i giorni in basso a sinistra, come la lista nell'editor delle note (Antonio).
@@ -221,21 +183,11 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
                 NotesStore.toggleHabit(id)
             }
         }
-        ItemKind.PARCEL -> data.parcels.firstOrNull { it.id == id }?.let { p ->
-            Triple(if (p.delivered) Icons.Outlined.CheckBoxOutlineBlank else Icons.Outlined.CheckBox, if (p.delivered) "Non ancora arrivato" else "È arrivato") {
-                haptic(if (p.delivered) Haptic.TICK else Haptic.CONFIRM)
-                NotesStore.toggleDelivered(id)
-            }
-        }
         else -> null
     }
-    val tracking = if (kind == ItemKind.PARCEL) data.parcels.firstOrNull { it.id == id }?.takeIf { !it.delivered }?.let { p ->
-        p.trackingUrl()?.let { url -> { inApp?.openWeb?.invoke(url, p.carrier.label); Unit } }
-    } else null
     val task = if (kind == ItemKind.TASK) data.tasks.firstOrNull { it.id == id } else null
     val share = when (kind) {
         ItemKind.TASK -> task?.let { taskShare(context, it) }
-        ItemKind.PARCEL -> data.parcels.firstOrNull { it.id == id }?.let { parcelShare(context, it) }
         ItemKind.HABIT -> null
     }
     DetailPage(
@@ -244,12 +196,10 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         onDelete = delete,
         meta = if (detail == null) null else kind.metaLabel(task),
         primary = action?.let { (icon, text, onClick) -> DetailAction(icon, text, onClick) },
-        // La pagina del corriere si apre dentro Canvas, non nel browser.
         // Le azioni che prima stavano tenendo premuta la riga (Antonio, 2026-11-11): qui, con un tocco.
         // "Altro" = il fumetto del tieni premuto, senza Apri (ci sei già).
         head = detail?.let { BubbleHead(kind.metaLabel(task), it.title, dotColor.toArgb()) },
         more = listOfNotNull(
-            tracking?.let { open -> act(BubbleGroup.VAI, Icons.Outlined.LocalShipping, "Traccia la spedizione", "dove si trova adesso, in Canvas", onClick = open) },
             task?.let { snoozeAction(it) },
             share,
         ),
@@ -285,9 +235,9 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
             rest.forEachIndexed { i, line ->
                 if (i > 0) RowDivider()
                 when (val edit = lineEdit(kind, id, data, line.kind)) {
-                    // Il punto di ritiro del pacco porta in Maps (idea R2-5).
+                    // Il luogo porta in Maps (idea R2-5).
                     null -> if (line.kind == LineKind.PLACE) {
-                        val place = line.text.removePrefix("Da ritirare · ")
+                        val place = line.text
                         DetailLinkRow(line.kind.icon(), line.text) { openDirections(context, place) }
                     } else DetailRow(line.kind.icon(), line.text)
                     is LineEdit.Tap -> DetailTapRow(line.kind.icon(), line.text, onClick = { picker = edit.picker ?: run { edit.onClick(); null } }, onClear = edit.onClear)
@@ -358,7 +308,6 @@ private sealed interface LineEdit {
 private fun rename(kind: ItemKind, id: Long, data: NotesData, title: String) {
     when (kind) {
         ItemKind.TASK -> NotesStore.editTask(id, title)
-        ItemKind.PARCEL -> data.parcels.firstOrNull { it.id == id }?.let { NotesStore.saveParcel(id, title, it.code, it.expected) }
         ItemKind.HABIT -> data.habits.firstOrNull { it.id == id }?.let { NotesStore.saveHabit(id, title, it.perWeek, it.remindAt) }
     }
 }
@@ -405,16 +354,6 @@ private fun lineEdit(kind: ItemKind, id: Long, data: NotesData, line: LineKind):
                 })
                 LineKind.PLACE -> LineEdit.Field(t.place, "Luogo", number = false, prose = true) { NotesStore.setTaskPlace(id, it) }
                 LineKind.NOTES -> LineEdit.Field(t.notes, "Note", number = false, prose = true) { NotesStore.setTaskNotes(id, it) }
-                else -> null
-            }
-        }
-        ItemKind.PARCEL -> data.parcels.firstOrNull { it.id == id }?.let { p ->
-            when (line) {
-                LineKind.WHEN -> if (p.delivered) null else LineEdit.Tap(
-                    Picker.Date(p.expected ?: LocalDate.now()) { NotesStore.saveParcel(id, p.title, p.code, it) },
-                    onClear = p.expected?.let { { NotesStore.saveParcel(id, p.title, p.code, null) } },
-                )
-                LineKind.CODE -> LineEdit.Field(p.code, "Codice di tracciamento", number = false) { NotesStore.saveParcel(id, p.title, it, p.expected) }
                 else -> null
             }
         }

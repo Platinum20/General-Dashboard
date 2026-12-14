@@ -79,7 +79,7 @@ fun dueLabel(dueAt: Long): String {
 
 fun longDate(date: LocalDate): String = date.format(longDayFormat).replaceFirstChar { it.uppercase() }
 
-/** Il giorno da solo (scadenza di un documento, arrivo di un pacco, inizio di un evento di tutto il giorno). */
+/** Il giorno da solo (scadenza di un documento, inizio di un evento di tutto il giorno). */
 @Composable
 fun DatePickDialog(initial: LocalDate, onDismiss: () -> Unit, onConfirm: (LocalDate) -> Unit) {
     var date by remember { mutableStateOf(initial) }

@@ -25,7 +25,7 @@ data class BackupContent(
 )
 
 /**
- * Backup ed esportazione: promemoria, abitudini, note, pacchi e date in un solo file JSON,
+ * Backup ed esportazione: promemoria, abitudini, note e date in un solo file JSON,
  * con le impostazioni utili. Le funzioni di [encode]/[decode] sono pure, così si provano senza telefono.
  */
 object Backup {
@@ -77,7 +77,6 @@ object Backup {
             count(d.tasks.count { !it.allDay }, "cosa da fare", "cose da fare"),
             count(d.habits.size, "abitudine", "abitudini"),
             count(d.notes.size, "nota", "note"),
-            count(d.parcels.size, "pacco", "pacchi"),
             count(d.dates.size, "data", "date"),
         ).joinToString(", ").ifEmpty { "Niente dati" }
     }

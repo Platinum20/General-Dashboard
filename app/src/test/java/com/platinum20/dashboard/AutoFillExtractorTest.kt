@@ -54,35 +54,6 @@ class AutoFillExtractorTest {
         assertTrue(!Extractor.isPaymentSender("Enel Energia", "noreply@enel.it"))
     }
 
-    // --- Pacchi ---
-
-    @Test fun pacoPosteConData() {
-        val p = find("Poste Italiane", SourceKind.SHOP, "La tua spedizione", "La spedizione RR123456789IT è in arrivo. Consegna prevista il 24 ottobre")
-            .single() as Found.NewParcel
-        assertEquals("RR123456789IT", p.code)
-        assertEquals("Pacco Poste", p.title)
-        assertEquals(LocalDate.of(2026, 10, 24), p.expected)
-    }
-
-    @Test fun codiceDopoEtichetta() {
-        val p = find("SMS", SourceKind.SMS, "BRT", "BRT: il tuo pacco con numero di spedizione 084512345678 sarà consegnato domani")
-            .single() as Found.NewParcel
-        assertEquals("084512345678", p.code)
-        assertEquals(LocalDate.of(2026, 10, 23), p.expected)
-    }
-
-    @Test fun amazonSenzaCodice() {
-        val p = find("Amazon Shopping", SourceKind.SHOP, "Amazon", "Spedito: Cuffie Bluetooth Sony WH-1000XM5")
-            .single() as Found.NewParcel
-        assertEquals("Cuffie Bluetooth", p.title)
-        assertEquals("", p.code)
-    }
-
-    @Test fun consegnato() {
-        val d = find("Gmail", SourceKind.MAIL, "Amazon.it", "Il pacco TBA123456789012 è stato consegnato").single()
-        assertEquals(Found.Delivered("TBA123456789012"), d)
-    }
-
     @Test fun codiceSenzaContestoNo() = nothing("Gmail", SourceKind.MAIL, "Ufficio", "Riferimento pratica RR123456789IT allegato")
 
     // --- Scadenze ---
@@ -114,13 +85,6 @@ class AutoFillExtractorTest {
         assertEquals("Bolletta Enel", Extractor.shortTitle("Nuova bolletta disponibile", from = "Enel"))
         assertEquals("Volo per Londra", Extractor.shortTitle("Il tuo volo per Londra di domenica, check-in aperto"))
         assertTrue(Extractor.shortTitle("Conferma della prenotazione numero 1234 presso la struttura alberghiera").length <= 32)
-    }
-
-    @Test fun nomiDegliArticoli() {
-        assertEquals("Tazza regalo", Extractor.itemName("STAMPATEK Tazza Regalo…“"))
-        assertEquals("Tazza regalo", Extractor.itemName("“STAMPATEK Tazza Regalo Personalizzata con Foto”"))
-        assertEquals("Lampada da tavolo", Extractor.itemName("Lampada da Tavolo LED, 3 colori"))
-        assertEquals("Cover iPhone", Extractor.itemName("Cover iPhone 15 Pro trasparente"))
     }
 
     @Test fun dataPassataNo() = nothing("Gmail", SourceKind.MAIL, "Trenitalia", "Il tuo biglietto per il 10/10 è stato utilizzato")

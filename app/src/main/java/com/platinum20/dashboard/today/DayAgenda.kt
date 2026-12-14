@@ -38,7 +38,7 @@ object DayAgenda {
         val key: String get() = "${kind.name}:$id:$begin"
     }
 
-    enum class Kind { TASK, DATE, EVENT, PARCEL, NOTE, SIM }
+    enum class Kind { TASK, DATE, EVENT, NOTE, SIM }
 
     /** Quanti giorni di calendario si leggono da oggi. */
     const val DAYS = 7
@@ -51,7 +51,7 @@ object DayAgenda {
         val today = LocalDate.now(zone)
         val events = runCatching { CalendarRepository.eventsFrom(context, today, DAYS) }.getOrDefault(emptyMap())
         return dueDays(
-            data.tasks, data.parcels, events.values.flatten(),
+            data.tasks, events.values.flatten(),
             now = LocalDateTime.now(zone), zone = zone,
             simRenewal = SimStore.status.value?.renewal?.takeIf { SimStore.linked.value },
             withToday = true, notes = data.notes,
@@ -71,7 +71,6 @@ object DayAgenda {
             val (kind, id) = when {
                 row.event != null -> Kind.EVENT to row.event.eventId
                 row.task != null -> (if (row.task.allDay) Kind.DATE else Kind.TASK) to row.task.id
-                row.parcel != null -> Kind.PARCEL to row.parcel.id
                 row.note != null -> Kind.NOTE to row.note.id
                 row.simRenewal -> Kind.SIM to 0L
                 else -> return@mapNotNull null

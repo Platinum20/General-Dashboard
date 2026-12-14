@@ -110,12 +110,12 @@ class RaccolteTest {
     @Test
     fun conLaData_vaInAgendaQuelGiorno() {
         val now = LocalDateTime.of(2026, 12, 8, 9, 0)
-        val days = dueDays(emptyList(), emptyList(), emptyList(), now = now, withToday = true, notes = notes)
+        val days = dueDays(emptyList(), emptyList(), now = now, withToday = true, notes = notes)
         val row = days.flatMap { it.rows }.single { it.key == "notedue-3" }
         assertEquals(LocalDate.of(2026, 12, 20), row.day)
         assertFalse(isLoose(row))
         // Una data passata non va in Agenda.
-        val old = dueDays(emptyList(), emptyList(), emptyList(), now = now, withToday = true, notes = listOf(note(5, "Vecchio", due = LocalDate.of(2026, 12, 1))))
+        val old = dueDays(emptyList(), emptyList(), now = now, withToday = true, notes = listOf(note(5, "Vecchio", due = LocalDate.of(2026, 12, 1))))
         assertTrue(old.flatMap { it.rows }.none { it.key == "notedue-5" })
     }
 }

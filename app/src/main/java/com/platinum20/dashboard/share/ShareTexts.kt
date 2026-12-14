@@ -103,10 +103,6 @@ object ShareTexts {
         return lines(text, whenText, place(place))
     }
 
-    /** Un pacco: nome, corriere · codice, il link per seguirlo. */
-    fun parcel(title: String, carrier: String, code: String, url: String?): String =
-        lines(title, listOf(carrier, code).filter { it.isNotBlank() }.joinToString(" · "), url)
-
     /** Brano, video, episodio: titolo, chi, link. */
     fun media(title: String, by: String, url: String?): String = lines(title, by, url)
 

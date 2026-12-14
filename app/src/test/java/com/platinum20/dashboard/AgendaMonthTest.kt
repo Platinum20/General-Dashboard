@@ -38,7 +38,7 @@ class AgendaMonthTest {
         CalendarEvent(id, title, ms(from), ms(to), false, "", 0xFF336699.toInt())
 
     private fun entries(vararg events: CalendarEvent) =
-        timelineEntries(dueDays(emptyList(), emptyList(), events.toList(), now = now, zone = zone, withToday = true, endRows = true), today, zone = zone, months = true, nowMs = ms(now))
+        timelineEntries(dueDays(emptyList(), events.toList(), now = now, zone = zone, withToday = true, endRows = true), today, zone = zone, months = true, nowMs = ms(now))
 
     @Test
     fun cosePerGiornoEBarrePerGliEventiLunghi() {

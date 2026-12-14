@@ -289,16 +289,11 @@ data class NotesData(
     val tasks: List<TaskItem> = emptyList(),
     val notes: List<Note> = emptyList(),
     val habits: List<Habit> = emptyList(),
-    val parcels: List<Parcel> = emptyList(),
     /** Le note eliminate (idea Notion 1): restano 30 giorni e si rimettono ([NoteLife]). */
     val trash: List<Note> = emptyList(),
     /** Le Raccolte (pagine delle #etichette viste come bacheca, galleria, tabella), una per etichetta toccata. */
     val collections: List<CollectionSetup> = emptyList(),
 ) {
-    /** Pacchi ancora in viaggio, prima quelli attesi prima; quelli senza data in fondo. */
-    val incoming: List<Parcel>
-        get() = parcels.filter { !it.delivered }.sortedBy { it.expected ?: LocalDate.MAX }
-
     /**
      * Le cose da fare aperte, prima quelle con scadenza (dal più vicino): contatori, notifica del mattino.
      * Le date di tutto il giorno (compleanni) no: non si "fanno" e non scadono.
@@ -586,48 +581,6 @@ object NotesStore {
         else HabitReminderWorker.cancel(appContext, id)
     }
 
-    fun saveParcel(id: Long?, title: String, code: String, expected: LocalDate?) {
-        val clean = title.trim().ifEmpty { code.trim() }.ifEmpty { return }
-        update { d ->
-            val old = d.parcels.firstOrNull { it.id == id }
-            val item = old?.copy(title = clean, code = code.trim().uppercase(), expected = expected)
-                ?: Parcel(id ?: newId(), clean, code.trim().uppercase(), expected)
-            d.copy(parcels = d.parcels.filter { it.id != item.id } + item)
-        }
-    }
-
-    /** Un pacco trovato da solo (notifiche, SMS): restituisce l'id per poterlo annullare. */
-    fun addParcel(
-        title: String, code: String, expected: LocalDate?,
-        pickup: String? = null, window: String? = null, returning: Boolean = false, news: LocalDate? = null,
-    ): Long {
-        val item = Parcel(newId(), title.trim().ifEmpty { code }, code.trim().uppercase(), expected,
-            pickup = pickup, window = window, returning = returning, news = news)
-        update { d -> d.copy(parcels = d.parcels + item) }
-        return item.id
-    }
-
-    /**
-     * Una notizia nuova su un pacco già in lista (stesso codice): da quando non è fermo, e se ora è da ritirare,
-     * ha la fascia oraria, è un reso o ha una data. True se c'era il pacco.
-     */
-    fun parcelNews(code: String, expected: LocalDate?, pickup: String?, window: String?, returning: Boolean, on: LocalDate = LocalDate.now()): Boolean {
-        val target = _data.value.parcels.firstOrNull { !it.delivered && code.isNotEmpty() && it.code.equals(code, ignoreCase = true) } ?: return false
-        update { d ->
-            d.copy(parcels = d.parcels.map {
-                if (it.id == target.id) it.withNews(expected, pickup, window, returning, on) else it
-            })
-        }
-        return true
-    }
-
-    /** Segna consegnato il pacco con questo codice; true se ce n'era uno in viaggio. */
-    fun markDelivered(code: String): Boolean {
-        val target = _data.value.parcels.firstOrNull { !it.delivered && it.code.equals(code, ignoreCase = true) } ?: return false
-        update { d -> d.copy(parcels = d.parcels.map { if (it.id == target.id) it.copy(deliveredOn = LocalDate.now()) else it }) }
-        return true
-    }
-
     /** Un promemoria con scadenza già nota, senza interpretare il testo. */
     /** Una cosa da fare senza data, col testo così com'è (scelta "Da fare" a mano nel "+", anche se c'era un giorno). */
     fun addTodo(text: String): TaskItem? {
@@ -642,20 +595,6 @@ object NotesStore {
         update { it.copy(tasks = listOf(task) + it.tasks) }
         syncReminder(task.id)
         return task
-    }
-
-    fun toggleDelivered(id: Long) = update { d ->
-        d.copy(parcels = d.parcels.map { if (it.id == id) it.copy(deliveredOn = if (it.delivered) null else LocalDate.now()) else it })
-    }
-
-    fun renameParcel(id: Long, title: String) = update { d ->
-        d.copy(parcels = d.parcels.map { if (it.id == id && title.isNotBlank()) it.copy(title = title.trim()) else it })
-    }
-
-    fun deleteParcel(id: Long) = update { d -> d.copy(parcels = d.parcels.filter { it.id != id }) }
-
-    fun restoreParcel(item: Parcel) = update { d ->
-        if (d.parcels.any { it.id == item.id }) d else d.copy(parcels = d.parcels + item)
     }
 
     /** Aggiunge le date scelte dalla rubrica come date "ogni anno"; restituisce le nuove, per "Annulla". */
@@ -792,11 +731,6 @@ object NotesStore {
     /** Fissa in cima a Per dopo una cosa da fare (anche spuntata, nell'archivio). */
     fun toggleTaskPin(id: Long) = update { d ->
         d.copy(tasks = d.tasks.map { if (it.id == id) it.copy(pinned = !it.pinned) else it })
-    }
-
-    /** Fissa in cima a Per dopo un pacco senza data. */
-    fun toggleParcelPin(id: Long) = update { d ->
-        d.copy(parcels = d.parcels.map { if (it.id == id) it.copy(pinned = !it.pinned) else it })
     }
 
     /** Archivia una nota (o la rimette in Appunti): la card della Home mostra solo quelle attive. */
@@ -999,22 +933,6 @@ object NotesStore {
                 )
             }
         })
-        .put("parcels", JSONArray().apply {
-            // I pacchi consegnati da più di un mese non servono più.
-            val since = LocalDate.now().minusDays(30)
-            d.parcels.filter { it.deliveredOn?.isBefore(since) != true }.forEach {
-                put(
-                    JSONObject().put("id", it.id).put("title", it.title).put("code", it.code)
-                        .apply { it.expected?.let { e -> put("expected", e.toString()) } }
-                        .apply { it.deliveredOn?.let { e -> put("deliveredOn", e.toString()) } }
-                        .apply { if (it.pinned) put("pinned", true) }
-                        .apply { it.pickup?.let { e -> put("pickup", e) } }
-                        .apply { it.window?.let { e -> put("window", e) } }
-                        .apply { if (it.returning) put("returning", true) }
-                        .apply { it.news?.let { e -> put("news", e.toString()) } }
-                )
-            }
-        })
         .toString()
 
     /** Blocco, regola e modello di una nota (idee Notion 2 e 3): scritti solo se ci sono. */
@@ -1036,7 +954,6 @@ object NotesStore {
         val notes = json.optJSONArray("notes") ?: JSONArray()
         val countdowns = json.optJSONArray("countdowns") ?: JSONArray()
         val habits = json.optJSONArray("habits") ?: JSONArray()
-        val parcels = json.optJSONArray("parcels") ?: JSONArray()
         val trash = json.optJSONArray("trash") ?: JSONArray()
         fun JSONObject.date(key: String): LocalDate? =
             if (has(key)) runCatching { LocalDate.parse(optString(key)) }.getOrNull() else null
@@ -1073,7 +990,7 @@ object NotesStore {
             notes = (0 until notes.length()).map { i ->
                 val o = notes.getJSONObject(i)
                 o.optLong("updatedAt").let { updated ->
-                    Note(o.getLong("id"), o.optString("text"), updated, o.optBoolean("pinned"), o.optLong("createdAt", updated), notePhotos(o),
+                    Note(o.getLong("id"), AppBlocks.withoutOldParcels(o.optString("text")), updated, o.optBoolean("pinned"), o.optLong("createdAt", updated), notePhotos(o),
                         o.optLong("archivedAt", 0L).takeIf { it > 0L }, o.optString("emoji").takeIf { it.isNotBlank() },
                         o.optString("cover").takeIf { it.isNotBlank() }, o.optString("about").takeIf { it.isNotBlank() },
                         status = o.optString("status").takeIf { it.isNotBlank() }, due = o.date("due"))
@@ -1102,12 +1019,6 @@ object NotesStore {
                     // Prima della 1.104 le abitudini non avevano l'ora del promemoria.
                     remindAt = o.optString("remindAt").takeIf { it.isNotEmpty() }?.let { runCatching { LocalTime.parse(it) }.getOrNull() },
                 )
-            },
-            parcels = (0 until parcels.length()).map { i ->
-                val o = parcels.getJSONObject(i)
-                Parcel(o.getLong("id"), o.optString("title"), o.optString("code"), o.date("expected"), o.date("deliveredOn"), o.optBoolean("pinned"),
-                    pickup = o.optString("pickup").ifEmpty { null }, window = o.optString("window").ifEmpty { null },
-                    returning = o.optBoolean("returning"), news = o.date("news"))
             },
             collections = (json.optJSONArray("collections") ?: JSONArray()).let { arr ->
                 (0 until arr.length()).mapNotNull { i ->

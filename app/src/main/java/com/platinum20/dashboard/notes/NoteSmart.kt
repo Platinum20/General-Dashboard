@@ -4,11 +4,11 @@ import java.time.LocalDateTime
 
 /**
  * Le parti "intelligenti" del testo di una nota (2026-11-23, Antonio: le note legate al resto dell'app):
- * #etichette, date scritte a parole, codici e password, codici di spedizione. Funzioni pure: l'editor
+ * #etichette, date scritte a parole, codici e password. Funzioni pure: l'editor
  * le colora e ci mette sopra un tocco con il fumetto delle scelte.
  */
 object NoteSmart {
-    enum class Kind { TAG, DATE, CODE, PARCEL }
+    enum class Kind { TAG, DATE, CODE }
 
     /** [range] = i caratteri nel testo grezzo della nota; [value] = l'etichetta, il codice o la data scritta. */
     data class Smart(val range: IntRange, val kind: Kind, val value: String)
@@ -39,10 +39,6 @@ object NoteSmart {
     fun find(text: String, links: List<IntRange> = emptyList()): List<Smart> {
         val out = mutableListOf<Smart>()
         fun free(r: IntRange) = links.none { it.first <= r.last && r.first <= it.last } && out.none { it.range.first <= r.last && r.first <= it.range.last }
-        Carrier.findCode(text)?.let { code ->
-            val at = text.uppercase().indexOf(code)
-            if (at >= 0) (at until at + code.length).takeIf(::free)?.let { out += Smart(it, Kind.PARCEL, code) }
-        }
         // Una parola scartata ("cancello (pin 4821)": "(pin" non è un codice) non deve mangiarsi quella dopo: si riparte
         // dal valore scartato, non dalla fine del pezzo trovato (2026-11-26).
         var at = 0

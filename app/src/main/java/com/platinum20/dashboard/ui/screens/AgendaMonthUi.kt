@@ -27,7 +27,6 @@ import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.HorizontalDivider
@@ -318,9 +317,8 @@ private fun SpanBar(ws: WeekSpan, cellW: Dp) {
     }
 }
 
-/** L'icona di una riga nella bolla del giorno: il mezzo per i viaggi, la valigetta per i turni, il pacco, la SIM, il resto evento o promemoria. */
+/** L'icona di una riga nella bolla del giorno: il mezzo per i viaggi, la valigetta per i turni, la SIM, il resto evento o promemoria. */
 internal fun monthRowIcon(row: DueRow): ImageVector = row.event?.let { eventIcon(it) } ?: when {
-    row.parcel != null -> Icons.Outlined.LocalShipping
     row.simRenewal -> Icons.Outlined.SimCard
     row.task != null && !row.task.allDay -> Icons.Outlined.TaskAlt
     row.task != null -> Icons.Outlined.CalendarMonth
