@@ -37,69 +37,93 @@ class VideoStageCheck {
         instr.uiAutomation.executeShellCommand(cmd).close()
     }
 
+    /** Il clip di prova (nelle risorse delle prove) copiato in un file: fotogrammi veri senza rete. */
+    private fun clip(): String {
+        val file = File(instr.targetContext.cacheDir, "prova.mp4")
+        instr.context.assets.open("prova.mp4").use { input -> file.outputStream().use { input.copyTo(it) } }
+        return android.net.Uri.fromFile(file).toString()
+    }
+
+    private fun play(kind: ResumeKind, key: String, title: String) {
+        instr.runOnMainSync {
+            CanvasPlayer.init(instr.targetContext)
+            CanvasPlayer.play(instr.targetContext, ResumeItem(kind, key, title, "", "", at = System.currentTimeMillis()), true)
+        }
+    }
+
+    /** Un video del telefono nel mini player: fotogrammi veri sullo schermo unico, angoli tondi, tasti sopra. */
+    @Test
+    fun localVideoInMini() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            Thread.sleep(6000)
+            play(ResumeKind.VIDEO, clip(), "Clip di prova")
+            Thread.sleep(5000)
+            shot("01-mini-locale")
+            VideoStage.mini?.let { b ->
+                // Spostato nell'angolo in alto a sinistra: il video segue il riquadro.
+                sh("input swipe ${b.center.x.toInt()} ${b.center.y.toInt()} 200 500 500")
+                Thread.sleep(1500)
+                shot("02-mini-in-alto")
+            }
+            instr.runOnMainSync { Playback.stop() }
+            Thread.sleep(1000)
+        }
+    }
+
+    /** Un video di YouTube: dal mini player alla pagina e ritorno (anche se YouTube sull'emulatore non va, il riquadro sì). */
     @Test
     fun videoFliesBetweenPageAndMini() {
         ActivityScenario.launch(MainActivity::class.java).use {
             Thread.sleep(6000)
             instr.runOnMainSync {
-                CanvasPlayer.init(instr.targetContext)
-                CanvasPlayer.play(
-                    instr.targetContext,
-                    ResumeItem(
-                        ResumeKind.VIDEO,
-                        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-                        "Video di prova", "", "", at = System.currentTimeMillis(),
-                    ),
-                    true,
-                )
+                com.platinum20.dashboard.media.youtube.player.YtPlayer.play(instr.targetContext, "https://www.youtube.com/watch?v=jNQXAC9IVRw")
             }
-            Thread.sleep(9000)
-            shot("01-mini")
+            Thread.sleep(12000)
+            shot("11-mini")
             val box = VideoStage.mini
             Log.i("VideoCheck", "mini rect $box frame=${MiniDock.frame}")
             if (box != null) {
-                // Tocco: compaiono i tasti; secondo tocco: si apre la pagina del video.
-                sh("input tap ${box.center.x.toInt()} ${box.center.y.toInt()}")
-                Thread.sleep(600)
-                shot("02-mini-tasti")
+                // Tocco: compaiono i tasti (se il video va); il tocco in alto apre la pagina del video.
                 sh("input tap ${box.center.x.toInt()} ${(box.top + box.height * 0.3f).toInt()}")
+                Thread.sleep(400)
+                if (VideoStage.slot == null) sh("input tap ${box.center.x.toInt()} ${(box.top + box.height * 0.3f).toInt()}")
                 for (i in 0 until 4) {
-                    Thread.sleep(90)
-                    shot("03-apre-$i")
+                    Thread.sleep(80)
+                    shot("13-apre-$i")
                 }
                 Thread.sleep(2500)
-                shot("04-pagina")
+                shot("14-pagina")
             }
             val slot = VideoStage.slot
             Log.i("VideoCheck", "slot rect $slot")
             if (slot != null) {
-                // Trascinato giù piano e lasciato a metà strada: torna su.
+                // Trascinato giù poco e lasciato: torna su.
                 sh("input swipe ${slot.center.x.toInt()} ${slot.center.y.toInt()} ${slot.center.x.toInt()} ${(slot.center.y + 150).toInt()} 600")
                 Thread.sleep(1500)
-                shot("05-tornato-su")
+                shot("15-tornato-su")
                 // Trascinato giù deciso: va nel mini player.
                 sh("input swipe ${slot.center.x.toInt()} ${slot.center.y.toInt()} ${slot.center.x.toInt()} ${(slot.center.y + 900).toInt()} 400")
                 for (i in 0 until 4) {
                     Thread.sleep(80)
-                    shot("06-vola-$i")
+                    shot("16-vola-$i")
                 }
                 Thread.sleep(2500)
-                shot("07-nel-mini")
+                shot("17-nel-mini")
             }
             // Di nuovo nella pagina e indietro col tasto Indietro.
             VideoStage.mini?.let { b ->
-                sh("input tap ${b.center.x.toInt()} ${b.center.y.toInt()}")
-                Thread.sleep(500)
                 sh("input tap ${b.center.x.toInt()} ${(b.top + b.height * 0.3f).toInt()}")
+                Thread.sleep(400)
+                if (VideoStage.slot == null) sh("input tap ${b.center.x.toInt()} ${(b.top + b.height * 0.3f).toInt()}")
                 Thread.sleep(2500)
-                shot("08-pagina-2")
+                shot("18-pagina-2")
                 sh("input keyevent KEYCODE_BACK")
                 for (i in 0 until 3) {
                     Thread.sleep(100)
-                    shot("09-indietro-$i")
+                    shot("19-indietro-$i")
                 }
                 Thread.sleep(2500)
-                shot("10-mini-2")
+                shot("20-mini-2")
             }
             Log.i("VideoCheck", "done")
         }
