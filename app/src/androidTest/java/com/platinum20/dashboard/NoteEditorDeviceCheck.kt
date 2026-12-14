@@ -899,11 +899,7 @@ class NoteEditorDeviceCheck {
             open("Blocco\nsopra\n$raw\n", "indietro_$label")
             focusBody(top = true)
             settle(2800)
-<<<<<<< HEAD
             toEnd()
-=======
-            field().performTextInputSelection(TextRange(body().length))
->>>>>>> origin/main
             settle(300)
             key(Key.Backspace)
             shot("uno")
@@ -924,11 +920,7 @@ class NoteEditorDeviceCheck {
             open("Blocco\nsopra\n$raw\n", "sotto_$label")
             focusBody(top = true)
             settle(2800)
-<<<<<<< HEAD
             toEnd()
-=======
-            field().performTextInputSelection(TextRange(body().length))
->>>>>>> origin/main
             settle(300)
             shell("input text ciao")
             val (turns, ys) = bounces(2500)
@@ -955,22 +947,14 @@ class NoteEditorDeviceCheck {
             open("Blocco\nsopra\n$raw", "fine_$label")
             focusBody(top = true)
             settle(2800)
-<<<<<<< HEAD
             toEnd()
-=======
-            field().performTextInputSelection(TextRange(body().length))
->>>>>>> origin/main
             settle(300)
             key(Key.Enter)
             type("ciao")
             shot("invio")
             val b = body()
             note("[fine_$label] ${b.replace("\n", "⏎")}")
-<<<<<<< HEAD
             if (b != "sopra\n$raw\n\nciao") wrong += "$label → ${b.replace("\n", "⏎")}"
-=======
-            if (b != "sopra\n$raw\nciao") wrong += "$label → ${b.replace("\n", "⏎")}"
->>>>>>> origin/main
         }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
@@ -983,11 +967,7 @@ class NoteEditorDeviceCheck {
             open("Blocco\nsopra", "piu_$chip")
             focusBody(top = true)
             settle(2800)
-<<<<<<< HEAD
             toEnd()
-=======
-            field().performTextInputSelection(TextRange(body().length))
->>>>>>> origin/main
             settle(300)
             compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
             compose.waitForIdle()
@@ -1022,11 +1002,7 @@ class NoteEditorDeviceCheck {
         try {
             open("Blocchi\n", "tabella_dopo_bacheca")
             for (entry in listOf("Colonne", "Bacheca", "Tabella")) {
-<<<<<<< HEAD
                 toEnd()
-=======
-                field().performTextInputSelection(TextRange(body().length))
->>>>>>> origin/main
                 compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
                 compose.waitForIdle()
                 log += "---- $entry"
@@ -1046,7 +1022,6 @@ class NoteEditorDeviceCheck {
         assertTrue(kinds().toString(), NoteLines.Kind.TABLE in kinds())
     }
 
-<<<<<<< HEAD
     /**
      * La tastiera Samsung/Gboard (2026-12-09, Antonio: «xiao» e Invio ripete la parola): la parola resta in composizione
      * (sottolineata) finché non si conferma. Qui si parla al campo come fa la tastiera vera, con la sua InputConnection.
@@ -1137,8 +1112,6 @@ class NoteEditorDeviceCheck {
         assertTrue("la tastiera resta", imeOpen())
     }
 
-=======
->>>>>>> origin/main
     /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera; con la barra su e la tastiera giù la riapre. */
     @Test
     fun keyboardKeyToggles() {
