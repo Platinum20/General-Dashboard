@@ -223,7 +223,6 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     var bodyFocused by remember { mutableStateOf(false) }
     // La pagina che scorre e cosa se ne vede sullo schermo (1.594): la riga in cui si scrive resta sopra la tastiera.
     val pageScroll = rememberScrollState()
-    CompCount.hit("editor")
     var viewTop by remember { mutableFloatStateOf(0f) }
     var tappedBelow by remember { mutableIntStateOf(0) }
     var viewBottom by remember { mutableFloatStateOf(Float.MAX_VALUE) }

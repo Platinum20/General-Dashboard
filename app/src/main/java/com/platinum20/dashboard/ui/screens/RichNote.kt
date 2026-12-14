@@ -469,7 +469,6 @@ internal fun RichNoteField(
     val colors = MaterialTheme.colorScheme
     val inApp = LocalInAppNav.current
     val owner = remember { Any() }
-    CompCount.hit(if (piece != null) "piece" else "field")
     val current by rememberUpdatedState(value)
     val emit by rememberUpdatedState(onValueChange)
     var focused by remember { mutableStateOf(false) }
@@ -2229,17 +2228,6 @@ internal fun selectionToSync(context: android.content.Context, target: RichBar.T
 }
 
 /** DA TOGLIERE: conta le composizioni per le prove (2026-12-14). */
-internal object CompCount {
-    private val n = HashMap<String, Int>()
-    fun hit(tag: String) {
-        val k = (n[tag] ?: 0) + 1
-        n[tag] = k
-        if (k % 50 == 0) android.util.Log.i("NoteCheck", "[comp] $tag $k")
-    }
-    private var said = 0
-    fun say(m: String) { if (said++ < 400) android.util.Log.i("NoteCheck", "[say] $m") }
-}
-
 /** Quante cose mostra il pannello "@". */
 internal const val MENTION_SHOWN = 4
 
@@ -2675,7 +2663,6 @@ private fun listActions(context: android.content.Context, line: NoteLines.Line, 
  */
 @Composable
 internal fun KeyboardBarSwap(modifier: Modifier, writing: Boolean, buttons: @Composable () -> Unit) {
-    CompCount.hit("swap")
     androidx.compose.animation.AnimatedContent(
         targetState = writing,
         modifier = modifier,
@@ -2692,7 +2679,6 @@ internal fun KeyboardBarSwap(modifier: Modifier, writing: Boolean, buttons: @Com
 
 @Composable
 internal fun RichToolbar(modifier: Modifier = Modifier) {
-    CompCount.hit("toolbar")
     val target = RichBar.target ?: return
     val haptic = rememberHaptic()
     val v = target.value()

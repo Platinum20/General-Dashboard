@@ -222,7 +222,6 @@ internal class BlockHost(
 internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier: Modifier = Modifier) {
     val line = NoteLines.lineAt(text, start.coerceIn(0, text.length))
     val raw = text.substring(line.start, line.end)
-    com.platinum20.dashboard.ui.screens.CompCount.hit("block")
     val context = LocalContext.current
     val haptic = rememberHaptic()
     val inApp = LocalInAppNav.current

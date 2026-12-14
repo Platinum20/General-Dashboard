@@ -164,9 +164,7 @@ class NoteEditorDeviceCheck {
         val last = compose.onAllNodes(pieceField).onLast()
         val len = last.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text?.length ?: 0
         if (compose.onAllNodes(pieceField and isFocused()).fetchSemanticsNodes().none { it.id == last.fetchSemanticsNode().id }) {
-            Log.i(TAG, "[say] toEnd click")
             last.performClick()
-            Log.i(TAG, "[say] toEnd clicked")
             settle(400)
         }
         last.performTextInputSelection(TextRange(len))
@@ -1091,47 +1089,6 @@ class NoteEditorDeviceCheck {
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
-    /** Prova (2026-12-14): dopo Colonne dal + e un tocco sotto, che cosa cambia a ogni fotogramma? */
-    @Test
-    fun columnsThenIdle() {
-        open("Blocchi\n", "colonne_ferme")
-        toEnd()
-        compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
-        compose.waitForIdle()
-        tapText("Colonne")
-        compose.waitForIdle()
-        compose.mainClock.autoAdvance = false
-        val seen = java.util.concurrent.ConcurrentLinkedQueue<String>()
-        val h = androidx.compose.runtime.snapshots.Snapshot.registerApplyObserver { changed, _ ->
-            changed.forEach { o -> seen += (o::class.java.name + " " + runCatching { o.toString() }.getOrDefault("?")).take(140) }
-        }
-        val last = compose.onAllNodes(pieceField).onLast()
-        runCatching { last.performClick() }.onFailure { note("[colonne_ferme] click: $it") }
-        val stacks = java.util.concurrent.ConcurrentHashMap<String, Int>()
-        val w = androidx.compose.runtime.snapshots.Snapshot.registerGlobalWriteObserver { o ->
-            val n = o::class.java.simpleName
-            val v = runCatching { o.toString() }.getOrDefault("")
-            val kind = if (n.contains("IntState")) "int" else if (v.contains(" x ")) "size" else null
-            if (kind != null && (stacks[kind] ?: 0) < 2) {
-                stacks[kind] = (stacks[kind] ?: 0) + 1
-                val st = Thread.currentThread().stackTrace.drop(3).take(40).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }
-                Log.i(TAG, "[colonne_ferme] write $kind ${v.take(60)} :: $st")
-            }
-        }
-        repeat(40) { i ->
-            if (i == 10) stacks.clear()
-            compose.mainClock.advanceTimeByFrame()
-            Thread.sleep(30)
-            var pending = false
-            compose.runOnUiThread { pending = androidx.compose.runtime.Recomposer.runningRecomposers.value.any { it.hasPendingWork } }
-            val got = generateSequence { seen.poll() }.toList()
-            note("[colonne_ferme] f$i pending=$pending " + got.distinct().take(8).joinToString(" | "))
-        }
-        h.dispose()
-        w.dispose()
-        compose.mainClock.autoAdvance = true
-    }
-
     /** Indietro sotto un blocco (2026-12-09): il primo lo accende col bordo, il secondo lo toglie. */
     @Test
     fun blockArmsThenGoes() {
@@ -1151,13 +1108,8 @@ class NoteEditorDeviceCheck {
         key(Key.Backspace)
         settle(600)
         shot("tolto")
-        note("[acceso] dopo: ${body().replace("\n", "⏎")} ime=${imeOpen()}")
         assertEquals("sopra\nsotto", body())
         assertTrue("la tastiera resta", imeOpen())
-        note("[acceso] fine ok, aspetto")
-        compose.mainClock.advanceTimeBy(8000)
-        settle(1000)
-        note("[acceso] fine attesa")
     }
 
     /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera; con la barra su e la tastiera giù la riapre. */
