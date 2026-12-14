@@ -23,7 +23,7 @@ import com.platinum20.dashboard.ui.screens.LocalInAppNav
 
 /*
  * Come ci si muove nell'app: la Home è il fondo, tutto il resto si apre sopra (News e Media comprese), i link restano
- * dentro l'app. Le pagine sono in AppGraph.kt, i collegamenti da widget e notifiche in OpenRequests.kt.
+ * dentro l'app. Le pagine sono in AppGraph.kt, i collegamenti dalle notifiche in OpenRequests.kt.
  */
 
 /** La barra in basso entra con questa molla. */

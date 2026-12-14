@@ -70,7 +70,7 @@ internal fun NavGraphBuilder.canvasPages(
         )
         }
     }
-    // La pagina Media non c'è più (1.634): un vecchio collegamento (note, widget) torna in Home.
+    // La pagina Media non c'è più (1.634): un vecchio collegamento (note) torna in Home.
     composable(Routes.MEDIA) {
         LaunchedEffect(Unit) { navController.popBackStack(Routes.HOME, inclusive = false) }
     }
