@@ -994,6 +994,29 @@ class NoteEditorDeviceCheck {
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
+    /** La Linea dal + (2026-12-14, Antonio: "la riga divisoria come si fa?"): si mette e sotto si scrive. */
+    @Test
+    fun lineFromPlus() {
+        open("Linea\nsopra", "linea")
+        focusBody(top = true)
+        settle(2800)
+        toEnd()
+        settle(300)
+        compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
+        compose.waitForIdle()
+        tapText("Linea")
+        settle(800)
+        shot("messa")
+        compose.onNode(hasTestTag("noteBody")).performTouchInput { click(Offset(centerX, bottom - 4f)) }
+        settle(800)
+        shell("input text ciao")
+        settle(600)
+        shot("scritto")
+        val b = body()
+        note("[linea] ${b.replace("\n", "⏎")}")
+        assertTrue(b.replace("\n", "⏎"), b.endsWith("---\nciao"))
+    }
+
     /** Tabella subito sotto una bacheca (e colonne sopra): l'editor non deve ridisegnarsi senza fine. */
     @Test
     fun tableAfterBoardSettles() {
