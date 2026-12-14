@@ -1,0 +1,59 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in lineFromPlus(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.lineFromPlus(NoteEditorDeviceCheck.kt:1001)
+.
+Error in writeBetweenTwoBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.writeBetweenTwoBlocks(NoteEditorDeviceCheck.kt:1024)
+
+Error in blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blockArmsThenGoes(NoteEditorDeviceCheck.kt:1136)
+
+
+Time: 116.65
+There were 3 failures:
+1) lineFromPlus(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.lineFromPlus(NoteEditorDeviceCheck.kt:1001)
+2) writeBetweenTwoBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.writeBetweenTwoBlocks(NoteEditorDeviceCheck.kt:1024)
+3) blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blockArmsThenGoes(NoteEditorDeviceCheck.kt:1136)
+
+FAILURES!!!
+Tests run: 4,  Failures: 3
+
+
+
+---- log
+--------- beginning of main
+12-14 17:29:23.501  3890  4210 I NoteCheck: [blocchi/piu_Colonne] ime=false body=
+12-14 17:29:25.668  3890  4210 I NoteCheck: [blocchi/Colonne] ime=false body=‖  ‖  ‖⏎
+12-14 17:29:28.647  3890  4210 I NoteCheck: [blocchi/piu_Bacheca] ime=false body=‖  ‖  ‖⏎
+12-14 17:29:30.356  3890  4210 I NoteCheck: [blocchi/Bacheca] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 17:29:32.700  3890  4210 I NoteCheck: [blocchi/piu_Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 17:29:34.885  3890  4210 I NoteCheck: [blocchi/Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+12-14 17:29:34.886  3890  4210 I NoteCheck: blocchi: [COLUMNS, BOARD, TABLE, TABLE, TEXT]
