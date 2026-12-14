@@ -26,11 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-<<<<<<< HEAD
     private const val GUIDE_V2_KEY = "guide_v55"
-=======
-    private const val GUIDE_V2_KEY = "guide_v54"
->>>>>>> origin/main
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -436,11 +432,7 @@ object ExampleNotes {
         val noteBlocks = buildString {
             appendLine(GuidePage.NOTE_BLOCKS.title)
             appendLine("I pezzi che si mettono dal **+** della barra: ognuno con qualcosa da provare qui.")
-<<<<<<< HEAD
             appendLine("!!✦ Ogni pezzo è un blocco vero, fra una riga e l'altra. Per toglierlo, uguale per tutti: all'inizio della riga sotto **Indietro** lo accende con un bordo blu, un altro **Indietro** lo toglie. Oppure tienilo premuto › **Togli**. Nello stesso fumetto **Su** e **Giù** lo spostano.")
-=======
-            appendLine("!!✦ Togliere un pezzo, uguale per tutti: dalla riga sotto **Indietro** lo accende con un bordo blu, un altro **Indietro** lo toglie. Oppure tienilo premuto › **Togli**. Dopo c'è sempre Annulla.")
->>>>>>> origin/main
             // Idee Notion, gruppo B (2026-12-08): ogni pezzo nuovo con qualcosa da provare qui.
             appendLine("## Il pulsante")
             appendLine(NoteBlocks.buttonLine(NoteBlocks.Button("Allenamento di oggi", listOf("[ ] Panca 3×10", "[ ] Trazioni 3×8", "[ ] Corsa 20 min"))))
