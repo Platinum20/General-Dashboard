@@ -94,6 +94,16 @@ object NoteFormat {
     }
 
     /**
+     * Un indirizzo scritto a mano (2026-12-14): "canvas.it" diventa "https://canvas.it". Null se non sembra un sito.
+     */
+    fun webUrl(input: String): String? {
+        val t = input.trim()
+        if (t.isEmpty() || t.any { it.isWhitespace() }) return null
+        if (Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://").containsMatchIn(t)) return t
+        return if ('.' in t && !t.startsWith('.') && !t.endsWith('.')) "https://$t" else null
+    }
+
+    /**
      * Il tasto Link della barra Aa: il testo scelto diventa un link a [url]. Senza testo scelto, l'indirizzo va dove
      * sta il cursore. Un link già lì si toglie (resta il testo).
      */

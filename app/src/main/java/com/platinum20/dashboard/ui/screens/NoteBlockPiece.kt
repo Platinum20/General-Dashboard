@@ -214,6 +214,8 @@ internal class BlockHost(
     val readOnly: Boolean,
     val noteId: Long?,
     val onPhotoToTop: ((String) -> Unit)?,
+    /** Una riga vuota sopra o sotto un blocco, con il cursore lì ([NotePieces.newLine]). */
+    val newLine: (NotePieces.Piece, Boolean) -> Unit = { _, _ -> },
 )
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -266,7 +268,17 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
             if (me.start > 0) BubbleChip("Su", icon = Icons.Outlined.ArrowUpward) { go(true) } else null,
             if (me.end < now.length) BubbleChip("Giù", icon = Icons.Outlined.ArrowDownward) { go(false) } else null,
         )
-        return if (chips.isEmpty()) emptyArray() else arrayOf(choice("Sposta", *chips.toTypedArray()))
+        // Una riga vuota sopra o sotto (2026-12-14): per scrivere fra due blocchi attaccati.
+        fun line(below: Boolean) {
+            ActionBubble.dismiss()
+            host.newLine(me, below)
+        }
+        val lines = choice(
+            "Riga vuota",
+            BubbleChip("Sopra", icon = Icons.Outlined.VerticalAlignTop) { line(false) },
+            BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) { line(true) },
+        )
+        return if (chips.isEmpty()) arrayOf(lines) else arrayOf(choice("Sposta", *chips.toTypedArray()), lines)
     }
     when (line.kind) {
         NoteLines.Kind.COLUMNS -> {

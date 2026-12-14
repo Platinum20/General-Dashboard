@@ -1,7 +1,9 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -81,6 +83,7 @@ internal fun NoteBody(
 ) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val haptic = rememberHaptic()
     val current by rememberUpdatedState(value)
     val emit by rememberUpdatedState(onValueChange)
     val pieces = remember(value.text) { NotePieces.split(value.text) }
@@ -142,9 +145,13 @@ internal fun NoteBody(
     }
     LaunchedEffect(focus.asked) {
         if (focus.asked == 0) return@LaunchedEffect
-        withFrameNanos { }
-        val want = textOrdAt(current.selection.end) ?: return@LaunchedEffect
-        runCatching { requesters[want]?.requestFocus() }
+        // Il pezzo giusto può nascere solo al disegno dopo (una riga nuova fra i blocchi): si riprova qualche fotogramma.
+        repeat(6) {
+            withFrameNanos { }
+            val want = textOrdAt(current.selection.end) ?: return@LaunchedEffect
+            if (focusedOrd == want) return@LaunchedEffect
+            runCatching { requesters[want]?.requestFocus() }
+        }
     }
     // Fra un pezzo e l'altro il fuoco passa in un attimo: fuori si dice solo quando resta davvero fuori.
     val focusOut by rememberUpdatedState(onFocusChange)
@@ -153,6 +160,39 @@ internal fun NoteBody(
         focusOut(focusedOrd != null)
     }
 
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    /**
+     * Una riga vuota fra i blocchi (2026-12-14). Prima il fuoco esce dal campo che scrive: la riga nuova sposta i pezzi
+     * sotto, e il campo che scriveva diventerebbe un altro pezzo con la tastiera ancora sul testo vecchio.
+     */
+    fun newLineAt(b: NotePieces.Piece, below: Boolean) {
+        val first = NotePieces.split(current.text).firstOrNull { it.block && it.start == b.start } ?: return
+        haptic(Haptic.TICK)
+        // Il numero che avrà la riga nuova fra i pezzi di testo: i pezzi da lì in giù cambiano numero.
+        val newOrd = NotePieces.newLine(current.text, first, below).let { e ->
+            NotePieces.split(e.text).let { ps -> ps.take(NotePieces.textAt(ps, e.start)).count { !it.block } }
+        }
+        val f = focusedOrd
+        scope.launch {
+            var closed = false
+            if (f != null && f >= newOrd) {
+                // Il campo che scrive sta sotto: prima il fuoco sale a un pezzo che non cambia, così la tastiera resta aperta.
+                val up = requesters[newOrd - 1]
+                if (up != null && runCatching { up.requestFocus() }.isSuccess) withFrameNanos { }
+                else { focusManager.clearFocus(); closed = true }
+            }
+            val now = NotePieces.split(current.text).firstOrNull { it.block && it.start == b.start } ?: return@launch
+            val e = NotePieces.newLine(current.text, now, below)
+            setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+            focus.request()
+            if (f == null || closed) {
+                // Tastiera chiusa: quando la riga nuova ha il fuoco, si apre.
+                repeat(4) { withFrameNanos { } }
+                keyboard?.show()
+            }
+        }
+    }
     val host = BlockHost(
         value = { current },
         set = { setGlobal(it) },
@@ -161,15 +201,38 @@ internal fun NoteBody(
         readOnly = readOnly,
         noteId = noteId,
         onPhotoToTop = onPhotoToTop,
+        newLine = { b, below -> newLineAt(b, below) },
     )
     val lastText = pieces.indexOfLast { !it.block }
+
     val colors = MaterialTheme.colorScheme
 
     // Il testo scelto (2026-12-09): «Sotto-nota» e «In più note» stanno nel menu del testo, non più in chip sopra la barra.
+    // «Link» (2026-12-14): il testo scelto diventa un link; prima solo scrivendo [testo](indirizzo) a mano.
+    var linkAsk by remember { mutableStateOf<TextRange?>(null) }
     val extras = if (readOnly || onAdd == null) emptyList() else listOf(
+        TextToolbarExtra("Link", needsSelection = true) { linkAsk = current.selection },
         TextToolbarExtra("Sotto-nota", needsSelection = true) { RichBar.target?.let { t -> selectionToSubNote(context, t) } },
         TextToolbarExtra("In più note", needsSelection = true) { RichBar.target?.let { t -> selectionToSync(context, t) } },
     )
+    linkAsk?.let { sel ->
+        BoardTextDialog(
+            title = "Link",
+            start = "",
+            hint = "L'indirizzo, per esempio canvas.it",
+            onDone = { t ->
+                linkAsk = null
+                NoteFormat.webUrl(t)?.let { url ->
+                    val now = current.text
+                    if (sel.max <= now.length) {
+                        val e = NoteFormat.link(now, sel.min, sel.max, url)
+                        setGlobal(TextFieldValue(e.text, TextRange(e.end)))
+                    }
+                }
+            },
+            onDismiss = { linkAsk = null },
+        )
+    }
     WithTextExtras(extras) { Column(modifier) {
         // Ogni pezzo nel suo gruppo con chiave, senza uscite a metà giro (2026-12-14): con i "return" dentro il giro
         // i ricordi dei pezzi si scambiavano quando un blocco entrava o usciva, e l'editor si ridisegnava all'infinito.
@@ -179,6 +242,8 @@ internal fun NoteBody(
                 val kind = NoteLines.lineAt(value.text, p.start).kind
                 key("b$ord:$kind") {
                     if (globalFolds.none { p.start in it }) {
+                        // Lo spazio fra due blocchi attaccati (e sopra un blocco in cima): un tocco = una riga vuota lì.
+                        if (i == 0 && !readOnly) LineGap { newLineAt(p, below = false) }
                         val on = armed == p.start
                         Box(
                             Modifier
@@ -194,6 +259,7 @@ internal fun NoteBody(
                         ) {
                             NoteBlockPiece(value.text, p.start, host)
                         }
+                        if (pieces.getOrNull(i + 1)?.block == true && !readOnly) LineGap { newLineAt(p, below = true) }
                     }
                 }
             } else key("t$ord") {
@@ -296,6 +362,18 @@ internal fun NoteBody(
 private fun snapBack(history: NoteHistory, now: TextFieldValue): TextFieldValue {
     val s = history.undo(NoteHistory.Snap(now.text, now.selection.start, now.selection.end)) ?: return now
     return TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length)))
+}
+
+/** Lo spazio toccabile fra due blocchi: il tocco fa una riga vuota per scriverci. */
+@Composable
+private fun LineGap(onTap: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(18.dp)
+            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onTap)
+            .semantics { contentDescription = "Scrivi qui" },
+    )
 }
 
 /** Lo spazio sopra e sotto ogni blocco. */
