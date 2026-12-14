@@ -157,6 +157,7 @@ internal fun NoteBody(
     }
 
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     /**
      * Una riga vuota fra i blocchi (2026-12-14). Prima il fuoco esce dal campo che scrive: la riga nuova sposta i pezzi
      * sotto, e il campo che scriveva diventerebbe un altro pezzo con la tastiera ancora sul testo vecchio.
@@ -168,6 +169,11 @@ internal fun NoteBody(
         val e = NotePieces.newLine(current.text, now, below)
         setGlobal(TextFieldValue(e.text, TextRange(e.start)))
         focus.request()
+        // Il fuoco tolto ha chiuso la tastiera: quando la riga nuova ha il fuoco, si riapre.
+        scope.launch {
+            repeat(3) { withFrameNanos { } }
+            keyboard?.show()
+        }
     }
     val host = BlockHost(
         value = { current },
