@@ -145,9 +145,13 @@ internal fun NoteBody(
     }
     LaunchedEffect(focus.asked) {
         if (focus.asked == 0) return@LaunchedEffect
-        withFrameNanos { }
-        val want = textOrdAt(current.selection.end) ?: return@LaunchedEffect
-        runCatching { requesters[want]?.requestFocus() }
+        // Il pezzo giusto può nascere solo al disegno dopo (una riga nuova fra i blocchi): si riprova qualche fotogramma.
+        repeat(6) {
+            withFrameNanos { }
+            val want = textOrdAt(current.selection.end) ?: return@LaunchedEffect
+            if (focusedOrd == want) return@LaunchedEffect
+            runCatching { requesters[want]?.requestFocus() }
+        }
     }
     // Fra un pezzo e l'altro il fuoco passa in un attimo: fuori si dice solo quando resta davvero fuori.
     val focusOut by rememberUpdatedState(onFocusChange)
