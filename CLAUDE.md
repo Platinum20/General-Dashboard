@@ -92,7 +92,7 @@ Screens: `MediaScreen` (hero/queue, rows Musica `PerTeRow` + Video), `MediaPageK
 `FloatingPlayer.kt` + `MiniTuck.kt`/`MiniDock.kt` (box in 4 corners, edge tab, drag onto the + to close = `PlusMark`; bars that stay
 put mark `Modifier.miniPlayerFloor()`). Any WebView goes through `MediaWebViews.inFrame`.
 
-**Accounts / data from websites**: `net/WebSession.kt` (sealed cookies) + `work/KeepAliveWorker`. `net/AutoLogin.kt` = saved login (Vault) refilled by the hidden refresh (`WindTreAuto`, `CreatorsAuto`); WindTre mail code via IMAP `sim/WindTreCode.kt`; `SimStore.expired` → "Rientra". `sim/` WindTre
+**Accounts / data from websites**: ONE engine `net/SiteLogin.kt` (abstract; `WindTreLink` and `CreatorsLink` are objects that only say what they read): WebView setup, shared JS bridge `CanvasLogin`, hidden `refresh` (one at a time, joins a running read, NonCancellable, `autoGapMs`, anti-robot pause 6 h, pure `outcome` = when "Rientra"), `shouldRead(within)`, visible login `beginVisible/endVisible`, `gotData` (stores call it on commit), `forget`. Inside it `session` = `net/WebSession.kt` (sealed cookies + sessionStorage) and `auto` = `net/AutoLogin.kt` (saved login in Vault, fill/capture/code scripts; WindTre `loginEveryMs` 12 h = one code mail max). Mail codes via `mail/MailCode.kt` (Gmail IMAP; `sim/WindTreCode.kt` = query + parse). Workers `work/KeepAliveWorker` (SIM), `ShiftWorker`. `sim/` WindTre
 (SIM card + `SimScreen`), `shifts/` Creators Pro shifts + pay (`ShiftParse`, `ShiftPay`, `CreatorsLink`), `mail/`
 Gmail read-only (IMAP app password preferred), `tickets/` QR from ticket mails, `trips/` live train/shift
 notification (`TrainLive` ViaggiaTreno, `LiveTrip`, `ShiftLive`, RemoteViews in `work/TripLiveWorker`), `docs/`

@@ -255,8 +255,8 @@ fun NotesScreen(
     val workPay by com.platinum20.dashboard.shifts.ShiftStore.pay.collectAsStateWithLifecycle()
     LaunchedEffect(workShifts, workPay) { events = NotesEvents.load(context) }
     AutoRefresh(everyMs = com.platinum20.dashboard.shifts.ShiftStore.STALE_MS) {
-        val work = com.platinum20.dashboard.shifts.ShiftStore
-        if (work.linked.value && !work.expired.value && work.isStale()) com.platinum20.dashboard.shifts.CreatorsLink.refresh(context)
+        val link = com.platinum20.dashboard.shifts.CreatorsLink
+        if (link.shouldRead(context, within = com.platinum20.dashboard.shifts.ShiftStore.STALE_MS)) link.refresh(context)
     }
     val openRow = rememberDueOpen()
     remember { com.platinum20.dashboard.sim.SimStore.init(context) }
