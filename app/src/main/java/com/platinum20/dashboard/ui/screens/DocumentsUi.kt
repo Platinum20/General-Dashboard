@@ -79,20 +79,6 @@ import java.time.temporal.ChronoUnit
 
 private val docDate = java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ITALIAN)
 
-/** La riga piccola sotto il nome: numero e scadenza, o quanto manca se è vicina. */
-internal fun docLine(doc: Document, today: LocalDate = LocalDate.now()): String {
-    val expiry = doc.expiry?.let { date ->
-        val days = ChronoUnit.DAYS.between(today, date)
-        when {
-            days < 0 -> "scaduto"
-            days == 0L -> "scade oggi"
-            days <= 60 -> "scade tra $days giorni"
-            else -> "scade " + com.platinum20.dashboard.today.DayWords.short(date, today)
-        }
-    }
-    return listOfNotNull(doc.number, expiry).joinToString(" · ").ifEmpty { if (doc.back == null) "Solo fronte" else "Fronte e retro" }
-}
-
 /**
  * Tenendo premuto un documento nella Home: le azioni della sua scheda senza entrarci (Antonio, 2026-11-13).
  * Elimina chiede conferma: con il documento vanno via anche le foto.

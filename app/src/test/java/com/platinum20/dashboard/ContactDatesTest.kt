@@ -13,8 +13,6 @@ import com.platinum20.dashboard.notes.ContactCandidate
 import com.platinum20.dashboard.notes.ContactDate
 import com.platinum20.dashboard.notes.ContactDates
 import com.platinum20.dashboard.notes.TaskItem
-import com.platinum20.dashboard.ui.screens.contactDateLine
-import com.platinum20.dashboard.ui.screens.showContactImport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -125,19 +123,4 @@ class ContactDatesTest {
         )
     }
 
-    @Test fun rigaSottoIlNome() {
-        val marta = ContactDate("Marta", false, MonthDay.of(3, 12), 1990)
-        assertEquals("12 marzo · classe 1990", contactDateLine(ContactCandidate(marta, already = false)))
-        assertEquals("12 marzo · già in Date", contactDateLine(ContactCandidate(marta, already = true)))
-        val nozze = ContactDate("Luca e Sara", true, MonthDay.of(6, 1), 2015)
-        assertEquals("1 giugno · dal 2015", contactDateLine(ContactCandidate(nozze, already = false)))
-        assertEquals("1 giugno", contactDateLine(ContactCandidate(nozze.copy(year = null), already = false)))
-    }
-
-    @Test fun invitoSoloConPocheDateDiOgniAnno() {
-        fun yearly(n: Int) = List(n) { TaskItem.date(it.toLong(), "C$it", LocalDate.of(1990, 1, 1 + it), yearly = true) }
-        assertTrue(showContactImport(emptyList()))
-        assertTrue(showContactImport(yearly(2) + TaskItem.date(9, "Viaggio", today.plusDays(3))))
-        assertFalse(showContactImport(yearly(3)))
-    }
 }

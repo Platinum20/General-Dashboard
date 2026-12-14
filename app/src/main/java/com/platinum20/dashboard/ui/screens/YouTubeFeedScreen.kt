@@ -141,22 +141,6 @@ internal fun pickFeed(all: List<YtVideo>, hideShorts: Boolean, hideLive: Boolean
     )
 }
 
-/** Un canale nella scheda Canali, con il suo ultimo video (se è tra le Iscrizioni scaricate). */
-internal data class ChannelLine(val channel: YtChannel, val latest: Instant?, val avatar: String)
-
-/** Prima i canali che hanno pubblicato da poco, poi gli altri in ordine alfabetico. */
-internal fun channelLines(channels: List<YtChannel>, recent: List<YtVideo>): List<ChannelLine> {
-    val newest = recent.filter { it.channelId.isNotBlank() }.groupBy { it.channelId }
-    return channels.distinctBy { it.id }.map { c ->
-        val videos = newest[c.id].orEmpty()
-        ChannelLine(
-            channel = c,
-            latest = videos.mapNotNull { it.published }.maxOrNull(),
-            avatar = c.thumbnail.ifBlank { videos.firstOrNull { it.channelAvatar.isNotBlank() }?.channelAvatar.orEmpty() },
-        )
-    }.sortedWith(compareByDescending<ChannelLine> { it.latest ?: Instant.MIN }.thenBy { it.channel.title.lowercase() })
-}
-
 /**
  * La pagina di un canale (1.481 com'era su YouTube; dal 1.563 come il resto di Canvas, strada A): titolo grande,
  * la prima card con foto, iscritti, descrizione e Iscritto, poi una card per ogni cosa che il canale ha (Video, Shorts,

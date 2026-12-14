@@ -822,9 +822,6 @@ internal fun NotePhoto(path: String, modifier: Modifier, crop: Boolean = true) {
     )
 }
 
-/** Dove finisce il titolo di una nota: la prima riga, come nella lista delle Note. */
-internal fun noteTitleEnd(text: String): Int = text.indexOf('\n').let { if (it < 0) text.length else it }
-
 
 /** Gli ultimi eventi letti per la pagina Note: tornando sulla pagina ci sono già, senza comparire dopo. */
 internal object NotesEvents {

@@ -497,9 +497,6 @@ internal fun savedCountLine(count: Int, video: Boolean): String = when {
     else -> "$count salvati"
 }
 
-/** Quello che dei salvati entra nella coda così com'è (album, playlist e video del telefono no), nell'ordine dei salvati. */
-internal fun savedPlayable(items: List<ResumeItem>): List<ResumeItem> = items.filter { com.platinum20.dashboard.capture.SavedLinks.queueable(it) }
-
 /**
  * La pagina della playlist "Salvati" (1.490, come playlist dal 2026-11-22): in cima le copertine con Riproduci e
  * Casuale, sotto le cose salvate dalla più recente. Un tocco ne apre una ferma, tenendo premuto il fumetto dei media

@@ -2,7 +2,6 @@ package com.platinum20.dashboard
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.platinum20.dashboard.media.FeedEntry
-import com.platinum20.dashboard.media.MediaFeed
 import com.platinum20.dashboard.media.MediaStories
 import com.platinum20.dashboard.media.podcast.Episode
 import com.platinum20.dashboard.media.spotify.SpArtistLatest
@@ -61,38 +60,6 @@ class MediaOneFeedTest {
         assertEquals("3 g", MediaStories.age(now.minusSeconds(3 * 86_400), ms))
         assertEquals("2 sett", MediaStories.age(now.minusSeconds(15 * 86_400), ms))
         assertEquals("", MediaStories.age(null, ms))
-    }
-
-    @Test fun feedVideoEdEpisodiInsiemeConUltimaVisitaEConsigliatiSotto() {
-        val subs = listOf(
-            video("v1", "geo", now.minusSeconds(3600)),
-            video("v2", "kz", Instant.parse("2026-11-10T10:00:00Z")),
-            video("v3", "kz", Instant.parse("2026-11-09T10:00:00Z")),
-            video("v4", "kz", Instant.parse("2026-11-08T10:00:00Z")),
-        )
-        val eps = listOf(episode("e1", now.minusSeconds(7200)), episode("e2", Instant.parse("2026-11-09T12:00:00Z")))
-        val tips = listOf(video("v1", "geo", null), video("t1", "x", null), video("t2", "y", null))
-        val rows = MediaFeed.build(subs, eps, tips, since)
-        assertEquals(listOf("v-v1", "e-e1"), rows.fresh.map { it.key })
-        // Sotto: dal più nuovo, un consigliato ogni tre (mai uno già tra le iscrizioni).
-        assertEquals(listOf("v-v2", "e-e2", "v-v3", "v-t1", "v-v4"), rows.older.map { it.key })
-        assertTrue((rows.older[3] as FeedEntry.Video).recommended)
-    }
-
-    @Test fun episodioGiaAscoltatoNonENuovoEPrimaVisitaNienteENuovo() {
-        val eps = listOf(episode("e1", now.minusSeconds(7200)))
-        assertTrue(MediaFeed.build(emptyList(), eps, emptyList(), since, listened = setOf("e1")).fresh.isEmpty())
-        val first = MediaFeed.build(listOf(video("v1", "geo", now)), eps, emptyList(), since = 0L)
-        assertTrue(first.fresh.isEmpty())
-        assertEquals(2, first.older.size)
-    }
-
-    @Test fun ilFeedFinisceCosiLeRigheInFondoSiRaggiungono() {
-        val many = (1..80).map { video("v$it", "c", Instant.parse("2026-10-01T00:00:00Z").plusSeconds(it * 3600L)) }
-        val rows = MediaFeed.build(many, emptyList(), emptyList(), since, maxOlder = 30)
-        assertEquals(30, rows.older.size)
-        // Senza niente di vecchio, qualche consigliato da solo.
-        assertEquals(6, MediaFeed.build(emptyList(), emptyList(), (1..20).map { video("t$it", "x", null) }, since).older.size)
     }
 
     @Test fun rigaDellEpisodio() {

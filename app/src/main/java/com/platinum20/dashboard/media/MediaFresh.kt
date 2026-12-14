@@ -55,30 +55,3 @@ object MediaFresh {
     private fun videos(n: Int) = count(n, "video nuovo", "video nuovi")
     private fun count(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
 }
-
-/**
- * L'ultima visita alla pagina Video (1.475): quello uscito dopo è "nuovo" (pallino su Media, ULTIMA VISITA in Iscrizioni).
- * Aprire un video e tornare non è una visita nuova: entro [HOLD_MS] si tiene lo stesso segno, come in News.
- */
-class VisitClock(private var stored: Long = 0L) {
-    private var shown: Long? = null
-    private var leftAt = 0L
-
-    /** Entrando: il segno da mostrare in questa visita. */
-    fun enter(now: Long): Long {
-        shown?.let { if (now - leftAt < HOLD_MS) return it }
-        return stored.also { shown = it }
-    }
-
-    /** Uscendo: da qui in poi "nuovo" vuol dire dopo adesso. */
-    fun leave(now: Long) {
-        leftAt = now
-        stored = now
-    }
-
-    val last: Long get() = stored
-
-    companion object {
-        const val HOLD_MS = 30 * 60_000L
-    }
-}
