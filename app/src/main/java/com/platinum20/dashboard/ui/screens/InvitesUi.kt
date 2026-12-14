@@ -60,7 +60,7 @@ fun InvitesRow(
                     inApp?.openRoute?.invoke(Routes.SIM)
                 }
                 Invite.AGENDA -> act(BubbleGroup.CAMBIA, Icons.Outlined.CalendarMonth, "Consenti l'agenda", "gli impegni del telefono qui", onClick = onAllowCalendar)
-                Invite.AUTOFILL -> act(BubbleGroup.CAMBIA, Icons.Outlined.AutoAwesome, "Attiva Compila da solo", "pacchi e scadenze dalle notifiche", onClick = onOpenAutoFill)
+                Invite.AUTOFILL -> act(BubbleGroup.CAMBIA, Icons.Outlined.AutoAwesome, "Attiva Compila da solo", "scadenze e prenotazioni dalle notifiche", onClick = onOpenAutoFill)
             }
         }
         // "Non ora" toglie solo gli inviti: un accesso scaduto resta finché non rientri.

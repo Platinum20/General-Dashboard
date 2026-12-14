@@ -6,7 +6,6 @@ import com.platinum20.dashboard.calendar.Trip
 import com.platinum20.dashboard.capture.Ask
 import com.platinum20.dashboard.capture.AskData
 import com.platinum20.dashboard.capture.AskKind
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.shifts.Shift
 import com.platinum20.dashboard.sim.Allowance
@@ -36,9 +35,8 @@ class CaptureAskTest {
         shifts: List<Shift> = emptyList(),
         events: List<CalendarEvent> = emptyList(),
         tasks: List<TaskItem> = emptyList(),
-        parcels: List<Parcel> = emptyList(),
         sim: SimStatus? = null,
-    ) = AskData(now, zone, shifts, events, tasks, parcels, sim)
+    ) = AskData(now, zone, shifts, events, tasks, sim)
 
     @Test
     fun soloLeDomandeSonoDomande() {
@@ -58,7 +56,6 @@ class CaptureAskTest {
         assertEquals(AskKind.NEXT_TRAIN, Ask.parse("quando parte il treno?", today)!!.kind)
         assertEquals(AskKind.SIM, Ask.parse("quanti giga mi restano?", today)!!.kind)
         assertEquals(AskKind.DOCUMENT, Ask.parse("quando scade la patente?", today)!!.kind)
-        assertEquals(AskKind.PARCEL, Ask.parse("quando arriva il pacco?", today)!!.kind)
         assertEquals(AskKind.AGENDA, Ask.parse("cosa ho domani?", today)!!.kind)
         val weather = Ask.parse("che tempo fa sabato?", today)!!
         assertEquals(AskKind.WEATHER, weather.kind)
@@ -118,13 +115,6 @@ class CaptureAskTest {
         val old = Ask.answer(Ask.parse("quanti giga ho?", today)!!, data(sim = sim.copy(at = ms(10, 20))))!!
         assertTrue(old.text.endsWith("(letto ieri alle 20:00)"))
         assertEquals("La SIM non è collegata", Ask.answer(Ask.parse("quanti giga ho?", today)!!, data())!!.text)
-    }
-
-    @Test
-    fun pacchi() {
-        val parcels = listOf(Parcel(1, "Scarpe", "XYZ", expected = today.plusDays(1)))
-        assertEquals("Scarpe · arriva domani", Ask.answer(Ask.parse("dov'è il pacco?", today)!!, data(parcels = parcels))!!.text)
-        assertEquals("Niente pacchi in arrivo", Ask.answer(Ask.parse("quando arriva il pacco?", today)!!, data())!!.text)
     }
 
     @Test

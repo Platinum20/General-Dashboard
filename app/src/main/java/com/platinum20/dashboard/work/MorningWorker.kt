@@ -90,7 +90,6 @@ class MorningWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             max = Briefing.CARD_MAX,
             relative = false,
             habits = notes.habits,
-            parcels = notes.parcels,
             withTomorrow = false,
             wholeDay = true,
         )

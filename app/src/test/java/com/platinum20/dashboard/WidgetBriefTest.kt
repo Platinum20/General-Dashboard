@@ -33,7 +33,7 @@ class WidgetBriefTest {
     @Test fun ilBottoneFattoSoloSuUnaCosaSola() {
         val lines = listOf(
             BriefLine(BriefKind.TASK, "Bollette scadute", urgent = true, action = BriefAction.TASK_DONE, targetIds = listOf(1)),
-            BriefLine(BriefKind.PARCEL, "Cuffie arrivano oggi", action = BriefAction.PARCEL_ARRIVED, targetIds = listOf(7)),
+            BriefLine(BriefKind.HABIT, "Corsa da fare oggi", action = BriefAction.HABIT_DONE, targetIds = listOf(7)),
             BriefLine(BriefKind.HABIT, "Ancora da fare: 2 abitudini", action = BriefAction.HABITS, targetIds = listOf(3, 4)),
             BriefLine(BriefKind.WEATHER, "Pioggia dalle 17"),
         )
@@ -41,7 +41,7 @@ class WidgetBriefTest {
             listOf(
                 // I promemoria non si spuntano più: niente bottone.
                 WidgetBrief("Bollette scadute", urgent = true),
-                WidgetBrief("Cuffie arrivano oggi", action = BriefAction.PARCEL_ARRIVED, targetId = 7),
+                WidgetBrief("Corsa da fare oggi", action = BriefAction.HABIT_DONE, targetId = 7),
                 // Più abitudini insieme si spuntano nell'app: niente bottone.
                 WidgetBrief("Ancora da fare: 2 abitudini"),
             ),
@@ -68,15 +68,6 @@ class WidgetBriefTest {
             .putExtra(DashboardWidget.EXTRA_ACTION, action.name)
             .putExtra(DashboardWidget.EXTRA_TARGET, id),
     )
-
-    @Test fun ilBottoneSegnaArrivatoIlPaccoUnaVoltaSola() {
-        val id = NotesStore.addParcel("Cuffie widget", "", LocalDate.now())
-        tap(BriefAction.PARCEL_ARRIVED, id)
-        assertTrue(NotesStore.data.value.parcels.first { it.id == id }.delivered)
-        // Un secondo tocco (widget non ancora ridisegnato) non lo rimette "in arrivo".
-        tap(BriefAction.PARCEL_ARRIVED, id)
-        assertTrue(NotesStore.data.value.parcels.first { it.id == id }.delivered)
-    }
 
     @Test fun ilBottoneSegnaFattaLAbitudine() {
         NotesStore.saveHabit(null, "Stretching dal widget")

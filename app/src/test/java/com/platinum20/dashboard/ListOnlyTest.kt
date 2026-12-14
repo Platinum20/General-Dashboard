@@ -42,7 +42,7 @@ class ListOnlyTest {
     }
 
     @Test fun nelFiltroNienteNoteNeDaFare() {
-        assertEquals(listOf("turni", "viaggi", "eventi", "pacchi"), AgendaOnly.entries.map { it.short })
+        assertEquals(listOf("turni", "viaggi", "eventi"), AgendaOnly.entries.map { it.short })
     }
 
     @Test fun soloTurniTieneOggiETogliGiorniVuoti() {

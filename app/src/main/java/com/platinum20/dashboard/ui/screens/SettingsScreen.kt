@@ -310,7 +310,7 @@ fun SettingsScreen(
                     RowDivider()
                     // La sezione Note non c'è più dalla 1.314: la riga porta il nome del calendario unico (1.357).
                     MenuRow(Icons.Outlined.AutoAwesome, TileAccent.GREEN, "Agenda",
-                        if (autoFillOn) "Pacchi e scadenze da soli" else "Compilazione automatica spenta",
+                        if (autoFillOn) "Scadenze e prenotazioni da sole" else "Compilazione automatica spenta",
                         onClick = onOpenAutoFill)
                     RowDivider()
                     val symbolsOn = AppSettings.noteSymbols.collectAsState().value

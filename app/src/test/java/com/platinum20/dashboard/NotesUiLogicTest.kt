@@ -2,7 +2,6 @@ package com.platinum20.dashboard
 
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.notes.TaskItem
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.Habit
 import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.notes.NotesData
@@ -39,7 +38,7 @@ class NotesUiLogicTest {
     private val zone = ZoneId.of("Europe/Rome")
     private fun ms(t: LocalDateTime) = t.atZone(zone).toInstant().toEpochMilli()
 
-    @Test fun promemoriaDateEPacchiInUnaListaSolaPerGiorno() {
+    @Test fun promemoriaEDateInUnaListaSolaPerGiorno() {
         val groups = dueDays(
             tasks = listOf(
                 TaskItem(1, "Bollette", dueAt = ms(oggi.minusDays(1).atTime(9, 0))),
@@ -52,23 +51,17 @@ class NotesUiLogicTest {
                 TaskItem.date(6, "Compleanno Sara", LocalDate.of(1990, 10, 24), yearly = true, zone = zone),
                 TaskItem.date(7, "Passato", oggi.minusDays(3), zone = zone),
             ),
-            parcels = listOf(
-                Parcel(8, "Tazza", expected = oggi.plusDays(1)),
-                Parcel(9, "Libro", expected = oggi.minusDays(1)),
-                Parcel(10, "Senza data"),
-                Parcel(11, "Arrivato", expected = oggi, deliveredOn = oggi),
-            ),
             events = listOf(CalendarEvent(12, "Dentista", ms(oggi.plusDays(3).atTime(9, 0)), ms(oggi.plusDays(3).atTime(10, 0)), false, "", 0)),
             now = adesso,
             zone = zone,
         )
         assertEquals(
-            listOf("Scaduti", "Oggi", "Domani", "Lunedì 26 ottobre", "Lunedì 2 novembre", "Senza data"),
+            listOf("Oggi", "Domani", "Lunedì 26 ottobre", "Lunedì 2 novembre"),
             groups.map { it.label(oggi) },
         )
-        assertEquals(listOf("Scaduti", "Oggi", "Domani", "Lun 26", "Lun 2", "Senza data"), groups.map { it.shortLabel(oggi) })
+        assertEquals(listOf("Oggi", "Domani", "Lun 26", "Lun 2"), groups.map { it.shortLabel(oggi) })
         assertEquals(
-            listOf(listOf("parcel-9"), listOf("task-2"), listOf("task-6", "parcel-8"), listOf("event-12-${ms(oggi.plusDays(3).atTime(9, 0))}"), listOf("task-5"), listOf("parcel-10")),
+            listOf(listOf("task-2"), listOf("task-6"), listOf("event-12-${ms(oggi.plusDays(3).atTime(9, 0))}"), listOf("task-5")),
             groups.map { g -> g.rows.map { it.key } },
         )
     }
@@ -82,12 +75,12 @@ class NotesUiLogicTest {
 
     @Test fun rinnovoSimFraIProssimiGiorni() {
         val day = adesso.toLocalDate().plusDays(5)
-        val groups = dueDays(emptyList(), emptyList(), emptyList(), now = adesso, zone = zone, simRenewal = day)
+        val groups = dueDays(emptyList(), emptyList(), now = adesso, zone = zone, simRenewal = day)
         assertEquals(listOf(day), groups.map { it.day })
         val entry = timelineEntries(groups, adesso.toLocalDate(), zone).single().first
         assertEquals(Upcoming.SIM_RENEWAL, entry.text)
         // Già passato: non si mostra.
-        assertEquals(emptyList<Any>(), dueDays(emptyList(), emptyList(), emptyList(), now = adesso, zone = zone, simRenewal = adesso.toLocalDate().minusDays(1)))
+        assertEquals(emptyList<Any>(), dueDays(emptyList(), emptyList(), now = adesso, zone = zone, simRenewal = adesso.toLocalDate().minusDays(1)))
     }
 
     @Test fun prossimiGiorniComeLineaDelTempo() {
@@ -143,7 +136,6 @@ class NotesUiLogicTest {
                 TaskItem(2, "Ancora da fare", dueAt = ms(today.minusDays(1).atTime(9, 0))),
                 TaskItem(3, "Fatto troppo tempo fa", done = true, dueAt = ms(today.minusDays(90).atTime(9, 0))),
             ),
-            parcels = listOf(Parcel(1, "Cuffie", deliveredOn = today.minusDays(3)), Parcel(2, "In viaggio")),
             events = listOf(
                 CalendarEvent(5, "Cena", ms(today.minusDays(3).atTime(20, 0)), ms(today.minusDays(3).atTime(22, 0)), allDay = false, location = "", color = 0),
                 CalendarEvent(6, "Riunione", ms(today.atTime(9, 0)), ms(today.atTime(10, 0)), allDay = false, location = "", color = 0),
@@ -157,10 +149,10 @@ class NotesUiLogicTest {
         val entries = timelineEntries(past, today, zone).map { it.first }
         // I promemoria fatti restano nel passato anche se vecchi: non c'è più un limite.
         // Una cosa da fare con data non ancora fatta sta in Da fare, non nel passato (Antonio, 2026-12-01).
-        assertEquals(listOf("Fatto troppo tempo fa", "Pacco Cuffie", "Cena", "Fatto ieri", "Riunione"), entries.map { it.text })
+        assertEquals(listOf("Fatto troppo tempo fa", "Cena", "Fatto ieri", "Riunione"), entries.map { it.text })
         // Sotto il segno OTTOBRE il giorno è corto.
-        assertEquals(listOf("Mar 28 lug", "Ven 23", null, "Ieri", "Oggi"), entries.map { it.dayLabel })
-        assertEquals(listOf(null, "OTTOBRE", null, null, null), entries.map { it.month })
+        assertEquals(listOf("Mar 28 lug", "Ven 23", "Ieri", "Oggi"), entries.map { it.dayLabel })
+        assertEquals(listOf(null, "OTTOBRE", null, null), entries.map { it.month })
     }
 
     @Test fun noteSullaLineaDelTempo() {

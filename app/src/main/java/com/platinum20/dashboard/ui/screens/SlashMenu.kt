@@ -36,7 +36,6 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.SmartButton
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Today
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.HourglassBottom
 import androidx.compose.material3.Icon
@@ -184,11 +183,7 @@ internal fun slashEntries(target: RichBar.Target, openPage: (Long, String) -> Un
             val e = NoteLines.insertBlock(now.text, now.selection.end, com.platinum20.dashboard.notes.NoteBlocks.dayLine(java.time.LocalDate.now()))
             target.set(TextFieldValue(e.text, TextRange(e.start)))
         },
-        // Pezzi dell'app (2026-12-08): pacco e abitudine si scelgono dentro il blocco, il giorno del conto subito.
-        SlashEntry("pacco", "Dall'app", Icons.Outlined.LocalShipping, "Pacco", "", chip = "Pacco") { now ->
-            val e = NoteLines.insertBlock(now.text, now.selection.end, com.platinum20.dashboard.notes.AppBlocks.parcelLine())
-            target.set(TextFieldValue(e.text, TextRange(e.start)))
-        },
+        // Pezzi dell'app (2026-12-08): l'abitudine si sceglie dentro il blocco, il giorno del conto subito.
         SlashEntry("abitudine", "Dall'app", Icons.Outlined.LocalFireDepartment, "Abitudine", "", chip = "Abitudine") { now ->
             val e = NoteLines.insertBlock(now.text, now.selection.end, com.platinum20.dashboard.notes.AppBlocks.habitLine())
             target.set(TextFieldValue(e.text, TextRange(e.start)))

@@ -50,7 +50,7 @@ import java.util.Locale
 
 /*
  * Le pagine che legano le note al resto (2026-11-23): l'etichetta (#casa), la persona dei turni (@Marco)
- * e il blocco "Citato in" in fondo alle pagine di eventi, turni, treni, promemoria, pacchi e documenti.
+ * e il blocco "Citato in" in fondo alle pagine di eventi, turni, treni, promemoria e documenti.
  */
 
 private fun dayOf(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())

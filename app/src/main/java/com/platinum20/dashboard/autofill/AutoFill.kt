@@ -26,7 +26,7 @@ data class Suggestion(
     val app: String,
     val seenAt: Long,
     val state: SuggestionState = SuggestionState.PENDING,
-    /** L'id del pacco o del promemoria creato: serve ad "Annulla". */
+    /** L'id del promemoria creato: serve ad "Annulla". */
     val ref: Long? = null,
     /** Salvata senza chiedere (dalla 1.191 sempre). */
     val auto: Boolean = false,
@@ -40,20 +40,13 @@ object AutoFillRules {
     fun isNew(found: Found, seen: List<Suggestion>, notes: NotesData): Boolean {
         if (seen.any { it.found.key == found.key }) return false
         return when (found) {
-            is Found.NewParcel -> notes.parcels.none { p ->
-                (found.code.isNotEmpty() && p.code.equals(found.code, true)) ||
-                    (found.code.isEmpty() && p.title.equals(found.title, true))
-            }
             is Found.Deadline -> notes.tasks.none { it.text.equals(found.title, true) }
-            is Found.Delivered -> true
         }
     }
 
     /** Le cose lette in ritardo (SMS vecchi, notifiche rimaste in tendina) devono essere ancora attuali. */
     fun isFresh(found: Found, msgAt: LocalDateTime, now: LocalDateTime): Boolean = when (found) {
         is Found.Deadline -> found.due.isAfter(now)
-        is Found.NewParcel -> msgAt.isAfter(now.minusDays(10)) && found.expected?.isBefore(now.toLocalDate()) != true
-        is Found.Delivered -> true
     }
 
     fun prune(list: List<Suggestion>, nowMs: Long): List<Suggestion> {
@@ -64,9 +57,7 @@ object AutoFillRules {
     /** Una pubblicità o una cosa da un'app di banca: non si rileva più (Antonio, 1.690). */
     fun isAd(s: Suggestion): Boolean {
         val title = when (val f = s.found) {
-            is Found.NewParcel -> f.title
             is Found.Deadline -> f.title
-            is Found.Delivered -> ""
         }
         return Extractor.isPaymentSender(s.app) || (s.found is Found.Deadline && Extractor.isPromo(title))
     }
@@ -75,8 +66,6 @@ object AutoFillRules {
     fun waiting(list: List<Suggestion>, now: LocalDateTime): List<Suggestion> = list.filter {
         it.state == SuggestionState.PENDING && when (val f = it.found) {
             is Found.Deadline -> f.due.isAfter(now)
-            is Found.NewParcel -> f.expected?.isBefore(now.toLocalDate()) != true
-            is Found.Delivered -> false
         }
     }.sortedByDescending { it.seenAt }
 
@@ -145,12 +134,6 @@ object AutoFill {
                     }
                     s.copy(found = f.copy(title = title), ref = ref)
                 }
-                is Found.NewParcel -> if (f.code.isNotEmpty()) s else {
-                    val title = Extractor.itemName(f.title).ifEmpty { f.title }
-                    if (s.state == SuggestionState.ADDED) s.ref?.let { NotesStore.renameParcel(it, title) }
-                    s.copy(found = f.copy(title = title))
-                }
-                else -> s
             }
         }
         update { next }
@@ -186,24 +169,7 @@ object AutoFill {
         val now = System.currentTimeMillis()
         val added = mutableListOf<Suggestion>()
         for (found in Extractor.extract(msg)) {
-            if (found is Found.Delivered) {
-                // Un pacco consegnato non va proposto: si segna e basta.
-                NotesStore.markDelivered(found.code)
-                update { list ->
-                    list.map {
-                        val f = it.found
-                        if (it.state == SuggestionState.PENDING && f is Found.NewParcel && f.code.equals(found.code, true)) {
-                            it.copy(state = SuggestionState.DISMISSED)
-                        } else it
-                    }
-                }
-                continue
-            }
             if (!AutoFillRules.isFresh(found, msg.at, LocalDateTime.now())) continue
-            // Una notizia nuova su un pacco già in lista: non si propone di nuovo, si aggiorna (ritiro, fascia, reso,
-            // e che non è fermo, idee 21, 23, 63, 94).
-            if (found is Found.NewParcel && found.code.isNotEmpty() &&
-                NotesStore.parcelNews(found.code, found.expected, found.pickup, found.window, found.returning, msg.at.toLocalDate())) continue
             if (!AutoFillRules.isNew(found, _items.value, NotesStore.data.value)) continue
             // Si aggiunge solo quando lo confermi tu (1.690, Antonio): aspetta nella card Appunti della Home e nella notifica.
             val item = Suggestion(newId(), found, msg.app, now)
@@ -236,10 +202,8 @@ object AutoFill {
         val item = _items.value.firstOrNull { it.id == id && it.state == SuggestionState.ADDED } ?: return
         item.ref?.let { ref ->
             when (item.found) {
-                is Found.NewParcel -> NotesStore.deleteParcel(ref)
                 // Una data di tutto il giorno: dalla 1.361 è un promemoria come gli altri.
                 is Found.Deadline -> NotesStore.deleteTask(ref)
-                is Found.Delivered -> Unit
             }
         }
         update { list -> list.map { if (it.id == id) it.copy(state = SuggestionState.DISMISSED, ref = null) else it } }
@@ -252,11 +216,8 @@ object AutoFill {
     fun forgetAll() = update { emptyList() }
 
     private fun apply(found: Found): Long? = when (found) {
-        is Found.NewParcel -> NotesStore.addParcel(found.title, found.code, found.expected,
-            found.pickup, found.window, found.returning, news = java.time.LocalDate.now())
         // Una data da aspettare, non un promemoria da spuntare: la scadenza di un abbonamento non si "fa".
         is Found.Deadline -> NotesStore.saveDate(null, found.title, found.due.toLocalDate(), false)
-        is Found.Delivered -> null
     }
 
     private var lastId = 0L
@@ -281,10 +242,7 @@ object AutoFill {
                 .put("state", s.state.name).put("auto", s.auto)
             s.ref?.let { o.put("ref", it) }
             when (val f = s.found) {
-                is Found.NewParcel -> o.put("type", "parcel").put("title", f.title).put("code", f.code)
-                    .apply { f.expected?.let { put("expected", it.toString()) } }
                 is Found.Deadline -> o.put("type", "deadline").put("title", f.title).put("due", f.due.toString())
-                is Found.Delivered -> o.put("type", "delivered").put("code", f.code)
             }
             put(o)
         }
@@ -295,14 +253,9 @@ object AutoFill {
         return (0 until arr.length()).mapNotNull { i ->
             runCatching {
                 val o = arr.getJSONObject(i)
-                // Le spese lette dalle notifiche non ci sono più (1.447): quelle vecchie nel file si scartano.
+                // Le spese (1.447) e i pacchi (2026-12-14) non ci sono più: quelli vecchi nel file si scartano.
                 val found: Found = when (o.getString("type")) {
-                    "parcel" -> Found.NewParcel(
-                        o.optString("title"), o.optString("code"),
-                        if (o.has("expected")) LocalDate.parse(o.getString("expected")) else null,
-                    )
                     "deadline" -> Found.Deadline(o.optString("title"), LocalDateTime.parse(o.getString("due")))
-                    "delivered" -> Found.Delivered(o.optString("code"))
                     else -> return@mapNotNull null
                 }
                 Suggestion(
