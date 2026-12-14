@@ -44,7 +44,7 @@ object DayAgenda {
     const val DAYS = 7
 
     /** Gli stessi giorni dell'Agenda (Home e pagina): [dueDays] con Oggi. */
-    suspend fun loadDays(context: Context, zone: ZoneId): List<DueDay> {
+    internal suspend fun loadDays(context: Context, zone: ZoneId): List<DueDay> {
         NotesStore.init(context)
         SimStore.init(context)
         val data = NotesStore.data.value
@@ -59,7 +59,7 @@ object DayAgenda {
     }
 
     /** Tutte le cose di [today], come sotto OGGI nell'app. */
-    fun todayItems(days: List<DueDay>, today: LocalDate, zone: ZoneId): List<Item> =
+    internal fun todayItems(days: List<DueDay>, today: LocalDate, zone: ZoneId): List<Item> =
         days.firstOrNull { it.day == today && !it.past && !it.late }?.let { items(it, today, zone) }.orEmpty()
 
     private fun items(group: DueDay, today: LocalDate, zone: ZoneId): List<Item> =
