@@ -3086,7 +3086,7 @@ internal fun DetailRichRow(key: Any, icon: ImageVector, value: String, placehold
 /** La barra di un vocale nella nota (1.589): play/pausa all'inizio, l'avanzamento che si tocca, la durata in fondo. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun AudioPill(path: String, label: String, modifier: Modifier, onLongPress: (() -> Unit)?) {
+internal fun AudioPill(path: String, label: String, modifier: Modifier, onLongPress: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     val playing by NoteAudio.playing.collectAsStateWithLifecycle()
     val paused by NoteAudio.paused.collectAsStateWithLifecycle()

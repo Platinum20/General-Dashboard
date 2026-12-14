@@ -1,0 +1,286 @@
+package com.platinum20.dashboard.ui.screens
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import com.platinum20.dashboard.notes.NoteFormat
+import com.platinum20.dashboard.notes.NoteHistory
+import com.platinum20.dashboard.notes.NoteLines
+import com.platinum20.dashboard.notes.NotePieces
+
+/**
+ * Chi fa scrivere nella nota a pezzi da fuori (titolo con Invio, tocco sotto l'ultima riga, modello): il campo giusto
+ * è quello in cui sta il cursore, e lo si sa solo dopo che il testo nuovo è arrivato.
+ */
+class NoteBodyFocus {
+    internal var asked by mutableIntStateOf(0)
+    fun request() { asked++ }
+}
+
+/**
+ * La nota a pezzi (2026-12-09, editor rifatto da capo, [NotePieces]): un campo di testo per ogni tratto di righe e un
+ * blocco vero ([NoteBlockPiece]) per tabelle, colonne, bacheche, foto e blocchi dell'app. Il testo intero resta uno
+ * solo ([value]): annulla, barra e + lavorano su quello. Indietro in cima al testo sotto un blocco lo accende (bordo
+ * blu), il secondo lo toglie; tieni premuto un blocco = le sue scelte, con Su, Giù e Togli.
+ */
+@Composable
+internal fun NoteBody(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    focus: NoteBodyFocus,
+    modifier: Modifier = Modifier,
+    textStyle: TextStyle,
+    placeholder: String = "",
+    readOnly: Boolean = false,
+    tapParts: Boolean = false,
+    onFocusChange: (Boolean) -> Unit = {},
+    keepInView: ((top: Float, bottom: Float, mode: LineFollow) -> Unit)? = null,
+    tappedBelow: Int = 0,
+    sendToTodo: Boolean = false,
+    noteId: Long? = null,
+    lineMore: ((text: String, cursor: Int) -> List<BubbleAction>)? = null,
+    onAdd: (() -> Unit)? = null,
+    onPhotoToTop: ((String) -> Unit)? = null,
+    lineHandle: Boolean = false,
+    onAllDone: (() -> Unit)? = null,
+    find: String? = null,
+    findAt: Int = 0,
+    revealAt: Pair<Int, Int>? = null,
+    foldedStart: Set<String> = emptySet(),
+    onFolded: ((Set<String>) -> Unit)? = null,
+    foldAll: Pair<Boolean, Int>? = null,
+    slashExtras: List<SlashItem> = emptyList(),
+) {
+    val context = LocalContext.current
+    val current by rememberUpdatedState(value)
+    val emit by rememberUpdatedState(onValueChange)
+    val pieces = remember(value.text) { NotePieces.split(value.text) }
+    val history = remember { NoteHistory() }
+    var tick by remember { mutableIntStateOf(0) }
+    var armed by remember { mutableStateOf<Int?>(null) }
+    var folded by remember { mutableStateOf(foldedStart) }
+    val foldedSaver by rememberUpdatedState(onFolded)
+    LaunchedEffect(folded) { foldedSaver?.invoke(folded) }
+    LaunchedEffect(foldAll) {
+        val (close, _) = foldAll ?: return@LaunchedEffect
+        folded = if (close) NoteLines.foldKeys(current.text) else emptySet()
+    }
+    val globalFolds = remember(value.text, folded) { NoteLines.foldRanges(value.text, folded) }
+    // Il numero di ogni pezzo fra quelli dello stesso tipo: la chiave che resta mentre si scrive sopra.
+    val ords = remember(pieces) {
+        var t = 0
+        var b = 0
+        pieces.map { if (it.block) b++ else t++ }
+    }
+    val requesters = remember { HashMap<Int, FocusRequester>() }
+    var focusedOrd by remember { mutableStateOf<Int?>(null) }
+
+    fun snap(v: TextFieldValue) = NoteHistory.Snap(v.text, v.selection.start, v.selection.end)
+
+    /** Una modifica che non viene dalla tastiera (barra, +, blocchi): le regole di sempre, e Annulla la conosce. */
+    fun setGlobal(v: TextFieldValue) {
+        val old = current
+        var next = TextFieldValue(v.text, v.selection)
+        NoteFormat.tidy(next.text, next.selection.start, next.selection.end)?.let { next = TextFieldValue(it.text, TextRange(it.start, it.end)) }
+        if (next.text != old.text) {
+            val r = NoteLines.renumber(NoteLines.Edit(next.text, next.selection.start, next.selection.end))
+            if (r.text != next.text) next = TextFieldValue(r.text, TextRange(r.start, r.end))
+            history.record(snap(old), snap(next), System.currentTimeMillis())
+            tick++
+        }
+        if (next.selection.collapsed) {
+            val at = NoteLines.outOfPrefix(next.text, next.selection.start)
+            if (at != next.selection.start) next = next.copy(selection = TextRange(at))
+        }
+        armed = null
+        emit(next)
+    }
+
+    fun textOrdAt(global: Int): Int? {
+        val ps = NotePieces.split(current.text)
+        val i = NotePieces.textAt(ps, global)
+        if (i < 0) return null
+        return ps.take(i).count { !it.block }
+    }
+
+    // Il cursore finito in un altro pezzo (un blocco messo a metà del testo, un blocco tolto, Annulla): la tastiera lo segue.
+    LaunchedEffect(value.text) {
+        val f = focusedOrd ?: return@LaunchedEffect
+        val want = textOrdAt(current.selection.end) ?: return@LaunchedEffect
+        if (want == f) return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { requesters[want]?.requestFocus() }
+    }
+    LaunchedEffect(focus.asked) {
+        if (focus.asked == 0) return@LaunchedEffect
+        withFrameNanos { }
+        val want = textOrdAt(current.selection.end) ?: return@LaunchedEffect
+        runCatching { requesters[want]?.requestFocus() }
+    }
+    // Fra un pezzo e l'altro il fuoco passa in un attimo: fuori si dice solo quando resta davvero fuori.
+    val focusOut by rememberUpdatedState(onFocusChange)
+    LaunchedEffect(focusedOrd) {
+        if (focusedOrd == null) kotlinx.coroutines.delay(FOCUS_GAP_MS)
+        focusOut(focusedOrd != null)
+    }
+
+    val host = BlockHost(
+        value = { current },
+        set = { setGlobal(it) },
+        emit = { armed = null; emit(it) },
+        focusText = { focus.request() },
+        readOnly = readOnly,
+        noteId = noteId,
+        onPhotoToTop = onPhotoToTop,
+    )
+    val lastText = pieces.indexOfLast { !it.block }
+    val colors = MaterialTheme.colorScheme
+
+    Column(modifier) {
+        pieces.forEachIndexed { i, p ->
+            val ord = ords[i]
+            if (p.block) {
+                if (globalFolds.any { p.start in it }) return@forEachIndexed
+                val kind = NoteLines.lineAt(value.text, p.start).kind
+                key("b$ord:$kind") {
+                    val on = armed == p.start
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = BLOCK_GAP)
+                            .then(
+                                if (on) Modifier
+                                    .border(2.dp, colors.primary, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
+                                    .padding(4.dp)
+                                    .semantics { contentDescription = "Blocco scelto: Indietro lo toglie" }
+                                else Modifier,
+                            ),
+                    ) {
+                        NoteBlockPiece(value.text, p.start, host)
+                    }
+                }
+                return@forEachIndexed
+            }
+            // Tutto il pezzo dentro un titolo chiuso: non si vede.
+            if (p.length > 0 && globalFolds.any { p.start >= it.first && p.end <= it.last + 1 }) return@forEachIndexed
+            val localText = NotePieces.textOf(value.text, p)
+            fun loc(g: Int) = NotePieces.toLocal(p, g)
+            val sel = value.selection
+            val ls = loc(sel.start)
+            val le = loc(sel.end)
+            val localSel = if (ls != null && le != null) TextRange(ls, le) else TextRange(if (le != null) le else 0)
+            val comp = value.composition?.let { c -> val a = loc(c.start); val b = loc(c.end); if (a != null && b != null) TextRange(a, b) else null }
+            val local = TextFieldValue(localText, localSel, comp)
+            val hidden = globalFolds.mapNotNull { r ->
+                val a = maxOf(r.first, p.start)
+                val b = minOf(r.last, p.end - 1)
+                if (a <= b && !p.virtual) (a - p.start)..(b - p.start) else null
+            }
+            val before = if (find.isNullOrBlank()) 0 else NoteLines.matches(value.text, find).count { it.first < p.start }
+            val reveal = revealAt?.let { (at, n) -> loc(at)?.let { it to n } }
+            val pieceNow by rememberUpdatedState(p)
+            val above = NotePieces.blockAbove(pieces, i)
+            val link = PieceLink(
+                history = history,
+                tick = { tick },
+                bump = { tick++ },
+                global = { lv ->
+                    val pp = pieceNow
+                    NoteHistory.Snap(NotePieces.replace(current.text, pp, lv.text), NotePieces.toGlobal(pp, lv.selection.start), NotePieces.toGlobal(pp, lv.selection.end))
+                },
+                globalValue = { current },
+                globalSet = { setGlobal(it) },
+                restore = { s ->
+                    armed = null
+                    emit(TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length))))
+                },
+                backAtStart = above?.let { b ->
+                    {
+                        if (armed == b.start) {
+                            val e = NotePieces.removeBlock(current.text, b)
+                            setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+                            CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
+                        } else armed = b.start
+                    }
+                },
+                hidden = hidden,
+            )
+            key("t$ord") {
+                val req = remember { FocusRequester() }
+                requesters[ord] = req
+                RichNoteField(
+                    value = local,
+                    onValueChange = { lv ->
+                        val pp = pieceNow
+                        val g = NotePieces.replace(current.text, pp, lv.text)
+                        fun G(x: Int) = NotePieces.toGlobal(pp, x).coerceIn(0, g.length)
+                        val gv = TextFieldValue(g, TextRange(G(lv.selection.start), G(lv.selection.end)), lv.composition?.let { TextRange(G(it.start), G(it.end)) })
+                        if (gv.text != current.text || gv.selection != current.selection) armed = null
+                        emit(gv)
+                    },
+                    readOnly = readOnly,
+                    tapParts = tapParts,
+                    textStyle = textStyle,
+                    placeholder = if (pieces.size == 1) placeholder else "",
+                    focusRequester = req,
+                    onFocusChange = { f -> if (f) focusedOrd = ord else if (focusedOrd == ord) focusedOrd = null },
+                    keepInView = keepInView,
+                    tappedBelow = if (i == lastText) tappedBelow else 0,
+                    sendToTodo = sendToTodo,
+                    noteId = noteId,
+                    lineMore = lineMore,
+                    onAdd = onAdd,
+                    onPhotoToTop = onPhotoToTop,
+                    lineHandle = lineHandle,
+                    onAllDone = onAllDone,
+                    find = find,
+                    findAt = findAt - before,
+                    revealAt = reveal,
+                    foldedStart = folded,
+                    onFolded = { f -> folded = f },
+                    slashExtras = slashExtras,
+                    piece = link,
+                    modifier = Modifier.fillMaxWidth().testTag("notePiece$ord"),
+                )
+            }
+        }
+    }
+}
+
+/** Annulla dopo un blocco tolto con Indietro: il passo prima, se c'è. */
+private fun snapBack(history: NoteHistory, now: TextFieldValue): TextFieldValue {
+    val s = history.undo(NoteHistory.Snap(now.text, now.selection.start, now.selection.end)) ?: return now
+    return TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length)))
+}
+
+/** Lo spazio sopra e sotto ogni blocco. */
+private val BLOCK_GAP = 8.dp
+
+/** Quanto aspetta prima di dire che nessun pezzo scrive più (il fuoco che passa da un pezzo all'altro). */
+private const val FOCUS_GAP_MS = 120L
