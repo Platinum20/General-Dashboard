@@ -160,6 +160,7 @@ separate functions so it can be unit-tested; new logic ships with a test. `TopLe
   `<branch>/<run>/`. In tours never use `performScrollToNode` (hangs), use `performScrollToIndex`.
 - Other dispatch-only workflows: `verifica.yml`, `ytcheck.yml`, `logincheck.yml`, `bubblecheck.yml` (androidTest `BubbleShotsCheck`: real bubbles on an emulator, PNGs in `screenshots` under `bubble-check/<n>/`), `agendacheck.yml` (androidTest on real CalendarContract events, e.g. `ModificaEventoCheck`; PNGs under `agenda-check/<run>/`).
 - Glass on a real emulator: `glasscheck.yml` (`GlassListCheck` list pages, `GlassDeviceCheck` MainActivity; PNGs in `screenshots` under `glass-check/<run>/`). Compose test rule freezes animations: `mainClock.advanceTimeBy` before a shot.
+- The "+" bar with real touches (tap, hold, up, left): `plusbarcheck.yml` (androidTest `PlusBarCheck`, PNGs + log under `plus-check/<run>/`).
 - Notes editor on a real emulator + real keyboard: `notecheck.yml` (androidTest `NoteEditorDeviceCheck`, type with `input text`,
   never `performTextInput`; inputs `only` = comma list of methods, `night` = dark mode); log + screenshots on branch `screenshots` under `note-check/<run>/`. If every test times out on
   `imeOpen`, the emulator keyboard didn't start: rerun.
