@@ -211,7 +211,6 @@ import com.platinum20.dashboard.net.WebFetcher
 import com.platinum20.dashboard.settings.AppSettings
 import com.platinum20.dashboard.ui.screens.LoginScreen
 import com.platinum20.dashboard.ui.screens.MediaScreen
-import com.platinum20.dashboard.ui.screens.FloatingPlayer
 import com.platinum20.dashboard.ui.screens.ListenScreen
 import com.platinum20.dashboard.ui.screens.PlayerScreen
 import com.platinum20.dashboard.media.PlayerService
@@ -1544,8 +1543,7 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
                 // Come il video: il player sale dal basso (dal mini player) e chiudendolo ci ridiscende.
                 enterTransition = { slideInVertically(Motion.settle()) { it / 3 } + fadeIn(tween(Motion.ENTER_MS - 140)) },
                 popExitTransition = {
-                    if (com.platinum20.dashboard.ui.screens.MiniDock.docking) com.platinum20.dashboard.ui.screens.MiniDock.holdExit
-                    else slideOutVertically(tween(Motion.ENTER_MS - 120, easing = Motion.Accelerate)) { it / 2 } + fadeOut(tween(Motion.ENTER_MS - 140))
+                    slideOutVertically(tween(Motion.ENTER_MS - 120, easing = Motion.Accelerate)) { it / 2 } + fadeOut(tween(Motion.ENTER_MS - 140))
                 },
             ) {
                 PlayerScreen(
@@ -1579,8 +1577,7 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
                 // Il video sale dal basso; chiuso (trascinandolo giù o col tasto) vola nel mini player, col gesto indietro scende.
                 enterTransition = { slideInVertically(Motion.settle()) { it / 3 } + fadeIn(tween(Motion.ENTER_MS - 140)) },
                 popExitTransition = {
-                    if (com.platinum20.dashboard.ui.screens.MiniDock.docking) com.platinum20.dashboard.ui.screens.MiniDock.holdExit
-                    else slideOutVertically(tween(Motion.ENTER_MS - 120, easing = Motion.Accelerate)) { it / 2 } + fadeOut(tween(Motion.ENTER_MS - 140))
+                    slideOutVertically(tween(Motion.ENTER_MS - 120, easing = Motion.Accelerate)) { it / 2 } + fadeOut(tween(Motion.ENTER_MS - 140))
                 },
             ) { entry ->
                 // Lo stesso player unico: con un video mostra la pagina del video.
@@ -1922,7 +1919,7 @@ private fun AppContent(navController: NavHostController, openRequest: OpenReques
         com.platinum20.dashboard.ui.screens.Motion.settle(),
         label = "miniLift",
     )
-    FloatingPlayer(
+    com.platinum20.dashboard.ui.screens.PlayerLayers(
         currentRoute = currentRoute,
         onExpand = { playing ->
             // Quello che suona al momento del tocco, non quello di quando la barra è comparsa.
