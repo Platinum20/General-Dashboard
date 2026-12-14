@@ -1,0 +1,62 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:.
+Error in blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:242)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blockArmsThenGoes(NoteEditorDeviceCheck.kt:1139)
+
+
+Time: 72.808
+There was 1 failure:
+1) blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:242)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blockArmsThenGoes(NoteEditorDeviceCheck.kt:1139)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+
+---- log
+--------- beginning of main
+12-14 10:14:58.311  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:00.239  4073  4324 I NoteCheck: [say] toEnd click
+12-14 10:15:00.585  4073  4073 I NoteCheck: [say] focus piece 0 true
+12-14 10:15:00.600  4073  4324 I NoteCheck: [say] toEnd clicked
+12-14 10:15:07.484  4073  4324 I NoteCheck: [blocchi/piu_Colonne] ime=false body=
+12-14 10:15:08.557  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:08.596  4073  4073 I NoteCheck: [say] cell focus false
+12-14 10:15:08.596  4073  4073 I NoteCheck: [say] cell focus false
+12-14 10:15:08.597  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:10.163  4073  4073 I NoteCheck: [say] cell wanted
+12-14 10:15:10.226  4073  4073 I NoteCheck: [say] cell focus true
+12-14 10:15:12.953  4073  4324 I NoteCheck: [blocchi/Colonne] ime=false body=‖  ‖  ‖⏎
+12-14 10:15:12.968  4073  4324 I NoteCheck: [say] toEnd click
+12-14 10:15:13.033  4073  4073 I NoteCheck: [say] cell focus false
+12-14 10:15:13.048  4073  4073 I NoteCheck: [say] focus piece 0 true
+12-14 10:15:13.056  4073  4324 I NoteCheck: [say] toEnd clicked
+12-14 10:15:19.505  4073  4324 I NoteCheck: [blocchi/piu_Bacheca] ime=false body=‖  ‖  ‖⏎
+12-14 10:15:20.203  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:20.218  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:22.445  4073  4324 I NoteCheck: [blocchi/Bacheca] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 10:15:22.458  4073  4324 I NoteCheck: [say] toEnd click
+12-14 10:15:22.511  4073  4073 I NoteCheck: [say] focus piece 0 true
+12-14 10:15:22.516  4073  4324 I NoteCheck: [say] toEnd clicked
+12-14 10:15:27.407  4073  4324 I NoteCheck: [blocchi/piu_Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 10:15:28.582  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:28.652  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:31.217  4073  4324 I NoteCheck: [blocchi/Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+12-14 10:15:31.218  4073  4324 I NoteCheck: blocchi: [COLUMNS, BOARD, TABLE, TABLE, TEXT]
+12-14 10:15:35.496  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:35.497  4073  4073 I NoteCheck: [say] focus piece 1 false
+12-14 10:15:35.497  4073  4073 I NoteCheck: [say] cell focus false
+12-14 10:15:35.498  4073  4073 I NoteCheck: [say] cell focus false
+12-14 10:15:35.782  4073  4073 I NoteCheck: [say] focus piece 0 true
+12-14 10:15:35.787  4073  4073 I NoteCheck: [say] piece 0 local=TextRange(2, 2)/null len=5 -> g=TextRange(2, 2) was=TextRange(0, 0) same=true
+12-14 10:15:36.049  4073  4073 I NoteCheck: [say] focus piece 0 false
+12-14 10:15:43.883  4073  4073 I NoteCheck: [say] focus piece 0 true
