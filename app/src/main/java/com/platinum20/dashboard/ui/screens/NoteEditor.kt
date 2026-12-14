@@ -51,6 +51,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -498,6 +499,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
 
     // ---- Disegno a mano (1.588) ----
     var drawing by remember { mutableStateOf(false) }
+    var askPreview by remember { mutableStateOf(false) }
     fun draw() { haptic(Haptic.TICK); drawing = true }
 
     // ---- Audio nella nota (1.588): la riga-link va sotto la riga del cursore ----
@@ -627,10 +629,12 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     BubbleChip("Vocale", icon = Icons.Outlined.GraphicEq) { record() },
                     BubbleChip("Detta", icon = Icons.Outlined.Mic) { dictate() },
                 ),
-                choice("Blocchi", *listOfNotNull(entry("tabella", "Tabella"), entry("colonne", "Colonne"), entry("bacheca", "Bacheca"), entry("codice", "Codice")).toTypedArray()),
+                choice("Blocchi", *listOfNotNull(entry("tabella", "Tabella"), entry("colonne", "Colonne"), entry("bacheca", "Bacheca"), entry("codice", "Codice"), entry("linea", "Linea")).toTypedArray()),
                 choice(
                     "Altri pezzi",
-                    *listOfNotNull(BubbleChip("File", icon = Icons.Outlined.AttachFile) { pickFile() }, BubbleChip("Disegno", icon = Icons.Outlined.Draw) { draw() }, entry("pulsante", "Pulsante")).toTypedArray(),
+                    *listOfNotNull(BubbleChip("File", icon = Icons.Outlined.AttachFile) { pickFile() }, BubbleChip("Disegno", icon = Icons.Outlined.Draw) { draw() }, entry("pulsante", "Pulsante"),
+                        // L'anteprima di un sito (2026-12-14): prima solo incollando un indirizzo da solo e Invio.
+                        BubbleChip("Anteprima", icon = Icons.Outlined.Link) { haptic(Haptic.TICK); askPreview = true }).toTypedArray(),
                 ),
                 // Pezzi dell'app dentro la nota: blocchi vivi.
                 choice("Dall'app", *listOfNotNull(entry("agenda", "Agenda"), entry("pacco", "Pacco"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca")).toTypedArray()),
@@ -1072,6 +1076,22 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
             }
         }
 
+        if (askPreview) {
+            BoardTextDialog(
+                title = "Anteprima di un sito",
+                start = "",
+                hint = "L'indirizzo, per esempio canvas.it",
+                onDone = { t ->
+                    askPreview = false
+                    NoteFormat.webUrl(t)?.let { url ->
+                        val e = NoteLines.insertBlock(body.text, body.selection.end, NoteLines.bookmarkLine(url))
+                        body = TextFieldValue(e.text, TextRange(e.start))
+                        save()
+                    }
+                },
+                onDismiss = { askPreview = false },
+            )
+        }
         // Le foto a tutto schermo, sopra l'editor: di lato fra le foto, giù per chiudere.
         if (drawing) {
             NoteDrawingLayer(

@@ -166,10 +166,31 @@ internal fun NoteBody(
     val colors = MaterialTheme.colorScheme
 
     // Il testo scelto (2026-12-09): «Sotto-nota» e «In più note» stanno nel menu del testo, non più in chip sopra la barra.
+    // «Link» (2026-12-14): il testo scelto diventa un link; prima solo scrivendo [testo](indirizzo) a mano.
+    var linkAsk by remember { mutableStateOf<TextRange?>(null) }
     val extras = if (readOnly || onAdd == null) emptyList() else listOf(
+        TextToolbarExtra("Link", needsSelection = true) { linkAsk = current.selection },
         TextToolbarExtra("Sotto-nota", needsSelection = true) { RichBar.target?.let { t -> selectionToSubNote(context, t) } },
         TextToolbarExtra("In più note", needsSelection = true) { RichBar.target?.let { t -> selectionToSync(context, t) } },
     )
+    linkAsk?.let { sel ->
+        BoardTextDialog(
+            title = "Link",
+            start = "",
+            hint = "L'indirizzo, per esempio canvas.it",
+            onDone = { t ->
+                linkAsk = null
+                NoteFormat.webUrl(t)?.let { url ->
+                    val now = current.text
+                    if (sel.max <= now.length) {
+                        val e = NoteFormat.link(now, sel.min, sel.max, url)
+                        setGlobal(TextFieldValue(e.text, TextRange(e.end)))
+                    }
+                }
+            },
+            onDismiss = { linkAsk = null },
+        )
+    }
     WithTextExtras(extras) { Column(modifier) {
         // Ogni pezzo nel suo gruppo con chiave, senza uscite a metà giro (2026-12-14): con i "return" dentro il giro
         // i ricordi dei pezzi si scambiavano quando un blocco entrava o usciva, e l'editor si ridisegnava all'infinito.

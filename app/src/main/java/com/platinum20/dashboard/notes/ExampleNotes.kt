@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v55"
+    private const val GUIDE_V2_KEY = "guide_v56"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -409,9 +409,11 @@ object ExampleNotes {
             appendLine("> La citazione, per una frase da tenere a mente.")
             appendLine("!!✦ Il riquadro: un simbolo davanti e il testo in evidenza.")
             appendLine("---")
+            appendLine("Questa è una **Linea**: si mette dal **+** › Blocchi › Linea.")
             appendLine("## Le righe si spostano")
             appendLine("Tieni la maniglia ⋮⋮ accanto alla riga: su e giù la sposti, di lato la rientri. Un tocco sulla maniglia: Su, Giù, Fuori e Dentro in una fila sola.")
-            appendLine("Scegli del testo: nel menu ci sono anche **Sotto-nota** (diventa una nota sua) e **In più note**.")
+            appendLine("Scegli del testo: nel menu ci sono anche **Link** (scrivi l'indirizzo e il testo diventa un link), **Sotto-nota** (diventa una nota sua) e **In più note**.")
+            appendLine("Un sito con la sua anteprima: **+** › Altri pezzi › **Anteprima**.")
             appendLine("## Le parti che si toccano")
             appendLine("- Una data a parole, come domani alle 9: un tocco e va in Agenda")
             appendLine("- Un codice come wifi: CanvasCasa24 si copia con un tocco")
