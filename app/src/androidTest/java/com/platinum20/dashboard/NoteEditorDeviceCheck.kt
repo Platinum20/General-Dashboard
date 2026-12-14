@@ -1107,7 +1107,19 @@ class NoteEditorDeviceCheck {
         }
         val last = compose.onAllNodes(pieceField).onLast()
         runCatching { last.performClick() }.onFailure { note("[colonne_ferme] click: $it") }
+        val stacks = java.util.concurrent.ConcurrentHashMap<String, Int>()
+        val w = androidx.compose.runtime.snapshots.Snapshot.registerGlobalWriteObserver { o ->
+            val n = o::class.java.simpleName
+            val v = runCatching { o.toString() }.getOrDefault("")
+            val kind = if (n.contains("IntState")) "int" else if (v.contains(" x ")) "size" else null
+            if (kind != null && (stacks[kind] ?: 0) < 2) {
+                stacks[kind] = (stacks[kind] ?: 0) + 1
+                val st = Thread.currentThread().stackTrace.drop(3).take(40).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }
+                Log.i(TAG, "[colonne_ferme] write $kind ${v.take(60)} :: $st")
+            }
+        }
         repeat(40) { i ->
+            if (i == 10) stacks.clear()
             compose.mainClock.advanceTimeByFrame()
             Thread.sleep(30)
             var pending = false
@@ -1116,6 +1128,7 @@ class NoteEditorDeviceCheck {
             note("[colonne_ferme] f$i pending=$pending " + got.distinct().take(8).joinToString(" | "))
         }
         h.dispose()
+        w.dispose()
         compose.mainClock.autoAdvance = true
     }
 
