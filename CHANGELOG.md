@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.770.0
+**Note: editor rifatto da capo**
+- Ogni riga di testo e ogni blocco (tabella, colonne, bacheca, foto, blocchi dell'app) sono ora pezzi veri, non righe nascoste sotto un disegno: il cursore non finisce più dentro un blocco e i bordi stanno al loro posto.
+- Scrivere e andare a capo è affidabile: niente più riga ripetuta (come «xiao» e Invio) e le liste continuano sempre con Invio.
+- Dopo aver messo un blocco dal + la pagina resta ferma: prima l'editor si ridisegnava senza fine e diventava lento.
+- Togliere un blocco: dalla riga sotto, Indietro lo accende con il bordo blu, un altro Indietro lo toglie (con Annulla). Tieni premuto un blocco per Su, Giù e Togli.
+- Meno cose che galleggiano: il pannello «@» mostra al massimo 4 risultati, senza simboli strani; «Apri il link» non compare sui blocchi; «Sotto-nota» e «In più note» stanno nel menu del testo scelto.
+- Il fumetto della riga ha una sola fila «Sposta»: Su, Giù, Fuori, Dentro.
+
 ## 1.769.0
 **Note: i blocchi si tolgono tutti allo stesso modo**
 - Togliere un blocco ora è uguale per tutti: dalla riga sotto Indietro lo accende con un bordo blu, un altro Indietro lo toglie. Tenendolo premuto c'è sempre «Togli»

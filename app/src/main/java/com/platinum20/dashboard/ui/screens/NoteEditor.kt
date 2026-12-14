@@ -228,7 +228,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     var viewBottom by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     var barTop by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     val lineRoom = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
-    val bodyFocus = remember { FocusRequester() }
+    val bodyFocus = remember { NoteBodyFocus() }
     // "Cerca nella nota" (1.579): null = chiuso.
     // Aperta da Cerca ovunque (2026-11-23, idea 9): la ricerca nella nota parte già con la parola trovata.
     var finding by remember { mutableStateOf(find.takeIf { it.isNotBlank() }) }
@@ -611,7 +611,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         fun entry(entryId: String, label: String): BubbleChip? = entries.firstOrNull { it.id == entryId }?.let { x ->
             BubbleChip(label, icon = x.icon) {
                 x.run(body)
-                if (entryId == "collega") scope.launch { kotlinx.coroutines.delay(150); runCatching { bodyFocus.requestFocus() } }
+                if (entryId == "collega") scope.launch { kotlinx.coroutines.delay(150); bodyFocus.request() }
             }
         }
         ActionBubble.show(
@@ -952,7 +952,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                                 title = TextFieldValue(v.text.substring(0, cut))
                                 val joined = if (body.text.isEmpty()) rest else rest + "\n" + body.text
                                 body = TextFieldValue(joined, TextRange(rest.length))
-                                bodyFocus.requestFocus()
+                                bodyFocus.request()
                             }
                             // Salva alla prima pausa: niente perso se l'app viene chiusa (si salva anche uscendo).
                             if (cut < 0) typed() else save()
@@ -994,8 +994,10 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                 }
                 Spacer(Modifier.size(12.dp))
                 // "Detta qui" nel menu del testo tolto (Antonio 2026-11-24): "Detta" del + scrive già dove sta il cursore.
-                RichNoteField(
+                // L'editor a pezzi (2026-12-09): testo e blocchi separati, ognuno disegnato per davvero.
+                NoteBody(
                     value = body,
+                    focus = bodyFocus,
                     onValueChange = { typedValue ->
                         val v = withSymbols(body, typedValue)
                         val changed = v.text != body.text
@@ -1006,10 +1008,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     tapParts = locked,
                     textStyle = bodyStyle,
                     placeholder = "Scrivi qui…",
-                    focusRequester = bodyFocus,
                     onFocusChange = { bodyFocused = it },
                     keepInView = { top, bottom, mode ->
-                        pageScroll.keepLine(scope, top, bottom, mode, viewTop, minOf(viewBottom, barTop), lineRoom)
+                        pageScroll.keepLine(scope, top, bottom, mode, viewTop, minOf(viewBottom, barTop - RichBar.floatPx), lineRoom)
                     },
                     tappedBelow = tappedBelow,
                     sendToTodo = true,
@@ -1065,7 +1066,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             body = TextFieldValue(e.text, TextRange(e.start))
                             if (changed) save()
                             tappedBelow++
-                            bodyFocus.requestFocus()
+                            bodyFocus.request()
                         },
                 )
             }
