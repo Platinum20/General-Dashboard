@@ -217,36 +217,3 @@ fun ProgressLine(
         )
     }
 }
-
-/**
- * Il segnetto Canvas (revisione congrua 21) per «nuovo», la fonte, i conteggi: 11 punti, angolo 6, fondo tenue.
- * [accent] = blu, solo per ciò che è nuovo o adesso.
- */
-@Composable
-fun CanvasMark(
-    text: String,
-    modifier: Modifier = Modifier,
-    accent: Boolean = false,
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-) {
-    val colors = MaterialTheme.colorScheme
-    val ink = if (accent) colors.primary else colors.onSurfaceVariant
-    Row(
-        modifier
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.MARK))
-            .background(if (accent) colors.primary.copy(alpha = 0.14f) else colors.onSurface.copy(alpha = 0.08f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        icon?.let {
-            androidx.compose.material3.Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(12.dp))
-            Spacer(Modifier.width(4.dp))
-        }
-        Text(
-            text,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-            color = ink,
-            maxLines = 1,
-        )
-    }
-}

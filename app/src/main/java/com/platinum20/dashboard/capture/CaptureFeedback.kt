@@ -90,7 +90,6 @@ internal object CaptureTargets {
     /** Quante volte è atterrato un pallino su ogni chiave: chi si registra può fare un piccolo sobbalzo. */
     val arrivals = mutableStateMapOf<String, Int>()
 
-    const val NOTES_TAB = "tab:notes"
     const val HOME_TAB = "tab:home"
     const val MEDIA_TAB = "tab:media"
     const val NEWS_TAB = "tab:news"

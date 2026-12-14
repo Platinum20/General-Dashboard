@@ -860,19 +860,6 @@ internal fun SettingsHeader(text: String) {
     SectionHeader(text, Modifier.padding(top = 14.dp, bottom = 2.dp))
 }
 
-/** Riga che apre un'altra pagina: titolo, descrizione e freccia. */
-@Composable
-internal fun SettingsRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    showChevron: Boolean = false,
-    onClick: (() -> Unit)? = null,
-    accent: TileAccent = TileAccent.BLUE,
-) {
-    SettingsItem(icon = icon, title = title, subtitle = subtitle, showChevron = showChevron, onClick = onClick, accent = accent)
-}
-
 /** Un gruppo di righe in una card, separate da linee sottili. */
 @Composable
 internal fun SettingsGroup(content: @Composable () -> Unit) {
@@ -1529,13 +1516,6 @@ private fun SponsorCategoryRow(category: SbCategory, action: SbAction) {
         )
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
     }
-}
-
-private fun sponsorIcon(action: SbAction): ImageVector = when (action) {
-    SbAction.AUTO -> Icons.Outlined.FastForward
-    SbAction.MANUAL -> Icons.Outlined.TouchApp
-    SbAction.SHOW -> Icons.Outlined.LinearScale
-    SbAction.OFF -> Icons.Outlined.Block
 }
 
 /** Tempo risparmiato: "40 s", "12 min", "3 h 5 min". */

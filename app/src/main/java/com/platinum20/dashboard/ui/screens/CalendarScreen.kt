@@ -137,35 +137,11 @@ internal fun eventColorActions(
     if (removable && now != null) Slot.remove { apply(null) } else null,
 )
 
-@Composable
-private fun ColorDot(color: Int, alpha: Float = 1f) {
-    Box(
-        Modifier
-            .size(10.dp)
-            .clip(CircleShape)
-            .background(if (color != 0) Color(color).copy(alpha = alpha) else MaterialTheme.colorScheme.primary)
-    )
-}
-
 /** Lo stato del permesso dopo una risposta, chiedendo ad Android se mostrerebbe ancora il dialog. */
 private fun statusAfter(context: Context, granted: Boolean, permission: String): PermissionStatus {
     val activity = context.findActivity()
     val rationale = activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)
     return CalendarPermission.afterRequest(granted, rationale)
-}
-
-@Composable
-private fun CalendarMessage(text: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(8.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(12.dp))
-        GlassButton(onClick = onAction) { Text(action) }
-    }
 }
 
 /** Orario di una scheda evento: "Giovedì 22 ottobre · 10:00 – 11:30" o i due giorni se cambia data. */

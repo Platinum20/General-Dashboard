@@ -81,7 +81,6 @@ internal fun BoxScope.CaptureFeedbackLayer(onNotes: Boolean) {
     var flight by remember { mutableStateOf<Flight?>(null) }
     val scope = rememberCoroutineScope()
     val haptic = rememberHaptic()
-    val inNotes by rememberUpdatedState(onNotes)
     // Portato di lato si chiude come il mini player: la cosa resta salvata, solo senza volo.
     val swipe = rememberSwipeAwayState()
 

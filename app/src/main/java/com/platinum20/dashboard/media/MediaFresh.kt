@@ -82,29 +82,3 @@ class VisitClock(private var stored: Long = 0L) {
         const val HOLD_MS = 30 * 60_000L
     }
 }
-
-object VideoVisit {
-    private const val PREFS = "video_visit"
-    private const val KEY_AT = "at"
-    private lateinit var prefs: SharedPreferences
-    private var clock = VisitClock()
-    private val _since = MutableStateFlow(0L)
-
-    /** L'ultima volta che sei uscito da Video (0 = mai). */
-    val since: StateFlow<Long> = _since.asStateFlow()
-
-    fun init(context: Context) {
-        if (::prefs.isInitialized) return
-        prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        clock = VisitClock(prefs.getLong(KEY_AT, 0L))
-        _since.value = clock.last
-    }
-
-    fun enter(now: Long = System.currentTimeMillis()): Long = clock.enter(now)
-
-    fun leave(now: Long = System.currentTimeMillis()) {
-        clock.leave(now)
-        _since.value = now
-        if (::prefs.isInitialized) prefs.edit().putLong(KEY_AT, now).apply()
-    }
-}

@@ -313,9 +313,6 @@ object YouTubeStore {
     fun refreshLiked(context: Context, force: Boolean = false) =
         load(context, _liked, force, FeedCache.videos("yt-mi-piace.json"), web = { YouTubeWeb.liked(it) }) { token -> YouTubeApi.liked(token) }
 
-    fun refreshWatchLater(context: Context, force: Boolean = false) =
-        load(context, _watchLater, force, FeedCache.videos("yt-dopo.json"), web = { YouTubeWeb.watchLater(it) }, api = null)
-
     fun loadPlaylist(context: Context, playlistId: String, force: Boolean = false) {
         val state = _playlistItems.value[playlistId]
         if (!force && state != null && (state.loading || fresh(state))) return

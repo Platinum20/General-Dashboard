@@ -636,8 +636,6 @@ private val TRIP_STROKE = 4.dp
  */
 private val DAY_DOT = 8.dp
 private val MONTH_DOT = 12.dp
-/** La settimana: più grande del giorno, più piccolo del mese. */
-private val WEEK_DOT = 10.dp
 
 /** La linea del mese: più spessa di quella dei giorni (1 dp). */
 private val MONTH_RULE = 3.dp

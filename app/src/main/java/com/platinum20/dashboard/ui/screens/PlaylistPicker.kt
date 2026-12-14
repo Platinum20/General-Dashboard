@@ -74,11 +74,6 @@ internal object PlaylistPicker {
         }
     }
 
-    /** Solo il nome: una playlist vuota, da riempire poi tenendo premuti i brani. */
-    fun createEmpty() {
-        naming = Naming(null)
-    }
-
     fun close() {
         naming = null
     }

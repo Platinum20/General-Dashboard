@@ -171,11 +171,6 @@ object PodcastStore {
 
     fun isFollowed(podcast: Podcast) = _followed.value.any { it.feedUrl == podcast.feedUrl }
 
-    /** Seguito qui o salvato su Spotify. */
-    fun isInLibrary(podcast: Podcast) = allFollowed().any {
-        it.feedUrl == podcast.feedUrl || PodcastFeed.normalizeTitle(it.title) == PodcastFeed.normalizeTitle(podcast.title)
-    }
-
     fun toggleFollow(podcast: Podcast) {
         val list = if (isFollowed(podcast)) _followed.value.filter { it.feedUrl != podcast.feedUrl } else _followed.value + podcast
         _followed.value = list
@@ -216,17 +211,6 @@ object PodcastStore {
                 error = if (lists.all { it == null }) "Feed dei podcast non raggiungibili" else null,
             )
         }
-    }
-
-    /**
-     * Gli episodi nuovi dei podcast seguiti, letti adesso (lo zaino del treno, in sottofondo). Solo i feed veri:
-     * gli episodi che stanno solo su Spotify sono protetti e non si scaricano.
-     */
-    internal suspend fun latestNow(): List<Episode> = kotlinx.coroutines.coroutineScope {
-        val lists = _followed.value.filterNot { it.feedUrl.startsWith("spotify:") }
-            .map { podcast -> async { runCatching { fetchEpisodes(podcast) }.getOrNull() } }
-            .awaitAll()
-        latestOf(lists.filterNotNull()).filterNot { it.audioUrl.startsWith("spotify:") }
     }
 
     /** I più nuovi tra gli episodi di tutti i podcast, al massimo [perPodcast] per podcast e [max] in tutto. */

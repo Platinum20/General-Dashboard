@@ -141,98 +141,6 @@ internal fun pickFeed(all: List<YtVideo>, hideShorts: Boolean, hideLive: Boolean
     )
 }
 
-/**
- * Feed di video con i filtri (Shorts, live): gli Short in una fila orizzontale (se non sono esclusi)
- * e i video con le anteprime grandi. Cosa stai guardando lo mostra già il mini player.
- */
-@Composable
-fun VideoFeed(
-    state: Loadable<List<YtVideo>>, empty: String, hideShorts: Boolean, hideLive: Boolean, onPlay: (String) -> Unit,
-    onNearEnd: (() -> Unit)? = null,
-    /** L'ultima visita (Iscrizioni): sotto i video usciti dopo va il segno ULTIMA VISITA, come in News. 0 = niente segno. */
-    since: Long = 0L,
-) {
-    val hideMembers by AppSettings.hideMembers.collectAsState()
-    val pick = pickFeed(state.data.orEmpty(), hideShorts, hideLive, hideMembers)
-    val marker = com.platinum20.dashboard.media.MediaFresh.markerIndex(pick.videos, since)
-    val count = state.data.orEmpty().size
-    FeedList(state, empty = empty) {
-        if (pick.shorts.isNotEmpty()) {
-            item(key = "shorts") { ShortsShelf(pick.shorts, onPlay) }
-        }
-        itemsIndexed(pick.videos, key = { _, v -> v.id }) { i, video ->
-            // Qualche video prima del fondo parte già la pagina dopo: scorrendo non ci si ferma ad aspettare.
-            if (onNearEnd != null && i >= pick.videos.size - NEAR_END) LaunchedEffect(count) { onNearEnd() }
-            if (i == marker) NewsVisitMarker("Ultima visita", Modifier.padding(bottom = 8.dp))
-            VideoCard(video, onClick = { onPlay(video.watchUrl) }, first = i == 0)
-        }
-        if (onNearEnd != null && count > 0) {
-            item(key = "more") {
-                LaunchedEffect(count) { onNearEnd() }
-                PlaceholderList(Modifier.padding(vertical = 8.dp), rows = 2)
-            }
-        }
-    }
-}
-
-/** Quanti video prima del fondo si chiedono i consigliati dopo. */
-private const val NEAR_END = 6
-
-@Composable
-private fun SimpleVideos(state: Loadable<List<YtVideo>>, empty: String, onPlay: (String) -> Unit, list: String? = null, load: () -> Unit) {
-    LaunchedEffect(Unit) { load() }
-    FeedList(state, empty = empty) {
-        itemsIndexed(state.data.orEmpty(), key = { _, v -> v.id }) { i, video ->
-            VideoCard(video, onClick = { onPlay(video.watchUrl + (list?.let { "&list=$it" } ?: "")) }, first = i == 0)
-        }
-    }
-}
-
-@Composable
-private fun ShortsShelf(shorts: List<YtVideo>, onPlay: (String) -> Unit) {
-    Column {
-        SectionHeader("Shorts · ${shorts.size}")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            itemsIndexed(shorts.take(20), key = { _, v -> v.id }) { i, short ->
-                Column(
-                    Modifier
-                        .width(120.dp)
-                        .bouncyPress(0.96f)
-                        .tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(short) }) { onPlay(short.watchUrl) }
-                ) {
-                    CaptionedCover(short.title, null) {
-                        AsyncImage(
-                            model = "https://i.ytimg.com/vi/${short.id}/hqdefault.jpg",
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(9f / 16f)
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Una riga fissa in cima a Cronologia (Mi piace). */
-@Composable
-internal fun ListRow(icon: ImageVector, accent: TileAccent, title: String, subtitle: String, onClick: () -> Unit) {
-    CanvasCard(Modifier.fillMaxWidth().bouncyPress(0.97f), onClick = onClick) {
-        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconTile(icon, accent, size = 40.dp, iconSize = 22.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            }
-        }
-    }
-}
-
 /** Un canale nella scheda Canali, con il suo ultimo video (se è tra le Iscrizioni scaricate). */
 internal data class ChannelLine(val channel: YtChannel, val latest: Instant?, val avatar: String)
 
@@ -393,12 +301,6 @@ fun YouTubeChannelScreen(
 /** Quante voci mostrano le card del canale prima di "Altri" (1.563). */
 private const val CHANNEL_CARD_ROWS = 5
 
-/** "3 giorni fa · 412.000 visualizzazioni": la riga sotto un video del canale (il canale lo dice già il titolo). */
-internal fun channelVideoLine(v: YtVideo): String = listOf(
-    v.published?.let(::relativeTime) ?: v.uploadedText,
-    if (v.views >= 0) "${compactCount(v.views)} visualizzazioni" else "",
-).filter { it.isNotBlank() }.joinToString(" · ")
-
 /** Le schede del canale, nell'ordine di YouTube; Video c'è sempre. */
 internal fun channelTabs(available: Set<String>?): List<Pair<String, String>> {
     val tabs = org.schabi.newpipe.extractor.channel.tabs.ChannelTabs.VIDEOS
@@ -420,60 +322,6 @@ internal fun channelLine(subscribers: Long, verified: Boolean): String =
 @Composable
 private fun ChannelNote(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
-}
-
-/** Una playlist di YouTube nelle liste miste (1.488): la stessa riga [MediaLine] di album e playlist di Spotify. */
-@Composable
-internal fun PlaylistMediaLine(p: YtPlaylist, onClick: () -> Unit) = MediaLine(
-    wide = true, image = p.thumbnail, title = p.title, author = if (p.count > 0) "YouTube · ${p.count} video" else "YouTube",
-    mark = MediaMark(MediaType.VIDEO), click = Modifier.clickable(onClick = onClick),
-)
-
-/** Una playlist del canale: miniatura, titolo, quanti video. */
-@Composable
-internal fun PlaylistLine(p: YtPlaylist, onClick: () -> Unit, padded: Boolean = true) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = if (padded) 16.dp else 0.dp).bouncyPress(0.97f).clip(MaterialTheme.shapes.medium).clickable(onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.width(140.dp)) {
-            Thumbnail(p.thumbnail, Modifier.fillMaxWidth(), large = false)
-            MediaMarkOverlay(MediaMark(MediaType.VIDEO, if (p.count > 0) "${p.count}" else null), compact = true, inset = 4.dp)
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(p.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (p.count > 0) Text("${p.count} video", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-/**
- * Tutti i video di un canale in ordine cronologico, dal più recente: arrivando in fondo si carica la
- * pagina dopo, finché il canale non ne ha più. Stessi filtri (Shorts, live) delle altre schede.
- */
-@Composable
-private fun ChannelVideos(channel: YtChannel, hideShorts: Boolean, hideLive: Boolean, onPlay: (String) -> Unit) {
-    val all by YouTubeStore.channelVideos.collectAsState()
-    val more by YouTubeStore.channelHasMore.collectAsState()
-    val state = all[channel.id] ?: Loadable(loading = true)
-    LaunchedEffect(channel.id) { YouTubeStore.loadChannel(channel) }
-    val hideMembers by AppSettings.hideMembers.collectAsState()
-    val pick = pickFeed(state.data.orEmpty(), hideShorts, hideLive, hideMembers)
-    val count = state.data.orEmpty().size
-    FeedList(state, empty = "Niente video in questo canale", emptyIcon = Icons.Outlined.VideoLibrary) {
-        if (pick.shorts.isNotEmpty()) {
-            item(key = "shorts") { ShortsShelf(pick.shorts, onPlay) }
-        }
-        itemsIndexed(pick.videos, key = { _, v -> v.id }) { i, v -> VideoCard(v, onClick = { onPlay(v.watchUrl) }, first = i == 0) }
-        if (channel.id in more) {
-            // Composto solo quando si arriva vicino al fondo della lista: lì parte la pagina dopo.
-            item(key = "more") {
-                LaunchedEffect(count) { YouTubeStore.loadMoreChannel(channel) }
-                PlaceholderList(Modifier.padding(vertical = 8.dp), rows = 2)
-            }
-        }
-    }
 }
 
 @Composable
@@ -600,32 +448,6 @@ fun VideoCard(video: YtVideo, onClick: () -> Unit, first: Boolean = true) {
             VideoCardText(video.title, videoMeta(video, withDate = false), video.channelAvatar, video.channel, fixed = false, onChannel = onChannel, date = videoDate(video))
         }
     }
-}
-
-/**
- * Un video in una fila orizzontale (1.485, Antonio: le liste lunghe scorrono di lato): l'anteprima con simbolo e durata,
- * sotto il titolo su due righe e il canale con quando è uscito.
- */
-@Composable
-internal fun VideoTile(video: YtVideo, height: Dp, onClick: () -> Unit) {
-    val v = video.withKnownDuration()
-    MediaTile(
-        height = height, wide = true, image = v.thumbnail.replace("/mqdefault.jpg", "/hqdefault.jpg"),
-        title = v.title, author = v.channel, date = videoDate(v),
-        mark = videoMark(v),
-        click = Modifier.tapOrSave({ SavedLinks.youtube(v) }, onClick),
-    )
-}
-
-/** Un video in una lista che mescola musica e video (1.488): la stessa riga [MediaLine] dei brani. */
-@Composable
-internal fun VideoLine(video: YtVideo, onClick: () -> Unit, author: String? = null) {
-    val v = video.withKnownDuration()
-    MediaLine(
-        wide = true, image = v.thumbnail, title = v.title, author = author ?: listOfNotNull(v.channel.takeIf { it.isNotBlank() }, videoDate(v)).joinToString(" · "),
-        mark = videoMark(v),
-        click = Modifier.tapOrSave({ SavedLinks.youtube(v) }, onClick),
-    )
 }
 
 /** Quando è uscito: "3 ore fa", o il testo di YouTube se la data precisa manca; null se non si sa. */

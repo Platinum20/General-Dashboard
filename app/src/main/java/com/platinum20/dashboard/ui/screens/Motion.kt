@@ -49,16 +49,8 @@ object Motion {
     /** Di quanto scivola una pagina: un accenno, non tutta la larghezza. */
     private const val SHIFT = 10
 
-    /**
-     * Tra le sezioni della barra la pagina nuova arriva dal lato della sua scheda
-     * (Note sta a destra di Home: entra da destra), quella vecchia scivola dall'altra parte.
-     */
-    fun tabEnter(forward: Boolean): EnterTransition =
-        slideInHorizontally(tween(TAB_MS, easing = Decelerate)) { w -> (if (forward) w else -w) / SHIFT } +
             fadeIn(tween(TAB_MS - 60, delayMillis = 40, easing = Decelerate))
 
-    fun tabExit(forward: Boolean): ExitTransition =
-        slideOutHorizontally(tween(TAB_MS, easing = Decelerate)) { w -> (if (forward) -w else w) / SHIFT } +
             fadeOut(tween(EXIT_MS - 20, easing = Accelerate))
 
     /** Pagina di dettaglio: arriva da destra e si ingrandisce appena; sotto, la sezione arretra. */

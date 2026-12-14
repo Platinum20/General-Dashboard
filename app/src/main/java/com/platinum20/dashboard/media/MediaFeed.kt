@@ -77,8 +77,6 @@ data class MediaFeedRows(val fresh: List<FeedEntry>, val older: List<FeedEntry>)
  */
 object MediaFeed {
     const val MAX_OLDER = 30
-    /** Nella fila di Media, dopo ULTIMA VISITA, solo le prime vecchie: il resto è in "Tutte le novità" (1.486). */
-    const val ROW_OLDER = 8
     const val EVERY = 3
 
     fun build(
@@ -139,15 +137,4 @@ object MediaMerge {
         return out
     }
 
-}
-
-/**
- * Le Novità che Media ha appena costruito, per la pagina "Tutte le novità" (1.486): la si apre da Media, quindi sono
- * sempre quelle che hai appena visto nella fila.
- */
-object MediaFeedNow {
-    var rows by androidx.compose.runtime.mutableStateOf(MediaFeedRows(emptyList(), emptyList()))
-    /** L'inizio della visita e gli episodi già ascoltati: la pagina ricostruisce tutte le novità con gli stessi. */
-    var since by androidx.compose.runtime.mutableStateOf(0L)
-    var listened by androidx.compose.runtime.mutableStateOf(emptySet<String>())
 }

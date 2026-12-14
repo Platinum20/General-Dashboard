@@ -33,12 +33,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.ceil
 
-/**
- * Vetro liquido (Android 13+): la pagina sotto la barra e il mini player viene sfocata e, vicino ai bordi,
- * piegata come da una lente, con un filo di luce sul bordo. Sotto Android 13 resta il vetro di Haze.
- */
-val liquidGlassSupported: Boolean get() = Build.VERSION.SDK_INT >= 33
-
 /** Le pagine registrate in un livello grafico, da cui il vetro legge cosa c'è sotto di sé. */
 class Backdrop {
     internal var layer: GraphicsLayer? = null
