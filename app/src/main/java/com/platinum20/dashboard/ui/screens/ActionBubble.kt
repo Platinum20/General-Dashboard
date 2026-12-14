@@ -329,6 +329,7 @@ internal object ActionBubble {
 
 @Composable
 internal fun BoxScope.ActionBubbleLayer() {
+    CompCount.hit("bubble")
     val actions = ActionBubble.actions
     val haptic = rememberHaptic()
     // Le ultime azioni restano disegnate mentre il fumetto si chiude.

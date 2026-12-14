@@ -2234,7 +2234,7 @@ internal object CompCount {
     fun hit(tag: String) {
         val k = (n[tag] ?: 0) + 1
         n[tag] = k
-        if (k % 100 == 0) android.util.Log.i("NoteCheck", "[comp] $tag $k")
+        if (k % 50 == 0) android.util.Log.i("NoteCheck", "[comp] $tag $k")
     }
 }
 
@@ -2673,6 +2673,7 @@ private fun listActions(context: android.content.Context, line: NoteLines.Line, 
  */
 @Composable
 internal fun KeyboardBarSwap(modifier: Modifier, writing: Boolean, buttons: @Composable () -> Unit) {
+    CompCount.hit("swap")
     androidx.compose.animation.AnimatedContent(
         targetState = writing,
         modifier = modifier,
@@ -2689,6 +2690,7 @@ internal fun KeyboardBarSwap(modifier: Modifier, writing: Boolean, buttons: @Com
 
 @Composable
 internal fun RichToolbar(modifier: Modifier = Modifier) {
+    CompCount.hit("toolbar")
     val target = RichBar.target ?: return
     val haptic = rememberHaptic()
     val v = target.value()

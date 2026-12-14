@@ -378,10 +378,7 @@ class NoteEditorDeviceCheck {
         val last = NoteLines.parse(body()).last()
         assertEquals(1, last.level)
         assertTrue(body(), last.done)
-        compose.onAllNodes(longClickLabel("Scelte della riga")).fetchSemanticsNodes().size.let { n ->
-            compose.onAllNodes(longClickLabel("Scelte della riga"))[n - 1].performTouchInput { longClick() }
-        }
-        compose.waitForIdle()
+        // Il fumetto resta aperto sulla stessa riga (2026-11-26): Fuori è già lì.
         tapText("Fuori")
         assertEquals(0, NoteLines.parse(body()).last().level)
     }
