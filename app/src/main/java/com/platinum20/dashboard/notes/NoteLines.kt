@@ -29,7 +29,7 @@ object NoteLines {
     }
 
     /** Il risultato di una modifica: testo nuovo e cursore (o selezione) nuovo. */
-    data class Edit(val text: String, val start: Int, val end: Int = start)
+    data class Edit(val text: String, val start: Int, val end: Int = start, val arm: Int? = null)
 
     const val CHECK = "[ ] "
     /** Una voce cominciata (1.590): "In corso" nella bacheca. */
@@ -731,7 +731,8 @@ object NoteLines {
      * vocale) va in fondo a tutto il pezzo: da lì Invio apre una riga sotto, scrivere va nella riga sotto.
      */
     fun outOfPrefix(text: String, offset: Int): Int {
-        blocks(text).firstOrNull { offset >= it.first && offset <= it.last }?.let { return it.last }
+        // Mai dentro un pezzo (2026-12-09): all'inizio della riga sotto, se c'è; in fondo al pezzo solo se è l'ultima riga.
+        blocks(text).firstOrNull { offset >= it.first && offset <= it.last }?.let { return if (it.last < text.length) it.last + 1 else it.last }
         val line = lineAt(text, offset)
         return if (line.hasMark && offset >= line.start && offset < line.contentStart) line.contentStart else offset
     }
@@ -774,19 +775,42 @@ object NoteLines {
     const val KEY_SEP = '\u0001'
 
     /**
-     * Il pezzo acceso (2026-12-09): il cursore sta in fondo a un pezzo (ci arriva con Indietro dalla riga sotto), e il
-     * prossimo Indietro lo toglie. L'editor ci disegna un bordo. Null = nessuno.
+     * Il pezzo acceso (2026-12-09): Indietro all'inizio della riga sotto un pezzo lo accende ([Edit.arm] = dove comincia),
+     * il cursore resta dov'è; il prossimo Indietro lo toglie. Null = nessuno (o non c'è più).
      */
-    fun armedBlock(text: String, cursor: Int): IntRange? = blocks(text).firstOrNull { it.last == cursor }
+    fun armedBlock(text: String, armed: Int?): IntRange? = armed?.let { a -> blocks(text).firstOrNull { it.first == a } }
 
     /**
      * La tastiera non rompe i pezzi unici (1.589). Scrivere attaccato a una tabella, una linea o un vocale va in una
      * riga nuova sotto; cancellare anche un solo carattere (o Indietro a inizio della riga sotto) toglie tutto il pezzo;
      * Indietro all'inizio del pezzo non lo incolla alla riga sopra. Null = la modifica non li tocca.
      */
-    fun guardBlocks(old: String, new: String): Edit? {
+    fun guardBlocks(old: String, new: String, cursor: Int = -1, armed: Int? = null): Edit? {
         val blocks = blocks(old)
         if (blocks.isEmpty() || old == new) return null
+        // Indietro all'inizio della riga subito sotto un pezzo, vuota o scritta (2026-12-09, una regola sola per tutti i
+        // pezzi): il primo lo accende ([Edit.arm], bordo blu) e il cursore resta nella riga; il secondo lo toglie, col suo
+        // "\n". Il cursore non entra mai nel pezzo: prima andava in fondo a lui e la maniglia restava sotto il disegno.
+        val back = cursor > 0 && cursor <= old.length && new.length == old.length - 1 && new == old.removeRange(cursor - 1, cursor)
+        val under = when {
+            back -> blocks.firstOrNull { it.last == cursor - 1 && old[cursor - 1] == '\n' }
+            new.length == old.length - 1 -> {
+                // Senza il cursore: il "\n" tolto, risalendo fra più "a capo" di fila fino a quello attaccato al pezzo.
+                var d = 0
+                while (d < new.length && old[d] == new[d]) d++
+                if (d < old.length && old[d] == '\n' && old.removeRange(d, d + 1) == new) {
+                    while (d > 0 && old[d - 1] == '\n' && blocks.none { it.last == d }) d--
+                    blocks.firstOrNull { it.last == d }
+                } else null
+            }
+            else -> null
+        }
+        if (under != null) {
+            if (armed != under.first) return Edit(old, under.last + 1, arm = under.first)
+            return Edit(old.removeRange(under.first, under.last + 1), under.first)
+        }
+        // Indietro altrove, con il cursore noto: è proprio lì (fra più "\n" uguali il confronto sbaglierebbe riga).
+        if (back && blocks.none { cursor - 1 >= it.first - 1 && cursor - 1 <= it.last }) return null
         var a = 0
         val max = minOf(old.length, new.length)
         while (a < max && old[a] == new[a]) a++
@@ -812,17 +836,6 @@ object NoteLines {
         }
         // Qualcosa tolto (o sostituito) fra [a] e [b].
         val hit = blocks.filter { a <= it.last && b > it.first }
-        // Indietro in una riga vuota subito sotto un pezzo (1.604): se ne va la riga vuota, il pezzo resta.
-        // Fra più "a capo" di fila il confronto può indicare l'ultimo: si risale fino a quello attaccato al pezzo.
-        if (ins.isEmpty() && b == a + 1 && old[a] == '\n') {
-            var d = a
-            while (d > 0 && old[d - 1] == '\n' && blocks.none { it.last == d }) d--
-            if (blocks.any { it.last == d } && (d + 1 == old.length || old[d + 1] == '\n')) return Edit(old.removeRange(d, d + 1), d)
-        }
-        // Indietro all'inizio di una riga scritta subito sotto un pezzo (2026-12-09): come dalla riga vuota, il primo
-        // Indietro accende il pezzo (il cursore va in fondo a lui, [armedBlock]) e solo il secondo lo toglie. Prima lo
-        // toglieva al primo colpo da qui e al secondo dalla riga vuota: due regole.
-        if (ins.isEmpty() && b == a + 1 && old[a] == '\n' && blocks.any { it.last == a }) return Edit(old, a)
         if (hit.isEmpty()) {
             // Indietro all'inizio del pezzo: la riga sopra resta dov'è (se era vuota se ne va lei).
             val blk = blocks.firstOrNull { b == it.first && a == it.first - 1 && ins.isEmpty() } ?: return null

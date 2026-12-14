@@ -176,6 +176,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import com.platinum20.dashboard.notes.NoteHistory
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BorderColor
@@ -227,6 +230,10 @@ object RichBar {
     var target by mutableStateOf<Target?>(null)
         internal set
 
+    /** Quanto è alto quello che galleggia sopra la barra ("@", Aa, data): la riga in cui si scrive resta sopra anche a lui (2026-12-09). */
+    var floatPx by androidx.compose.runtime.mutableFloatStateOf(0f)
+        internal set
+
     /** La riga di una tabella appena messa dal menu "/": il campo la apre per scriverci (1.588). */
     var openTable by mutableStateOf<Int?>(null)
 
@@ -236,6 +243,23 @@ object RichBar {
     /** Il menu "/" aperto (1.589): Invio sceglie la sua prima voce. Null = menu chiuso o niente da scegliere. */
     var slashFirst: (() -> Unit)? = null
 }
+
+/**
+ * Il legame fra un pezzo di testo e la nota intera (2026-12-09, [NoteBody]): annulla e ripeti di tutta la nota, la barra
+ * che lavora sul testo intero (i blocchi messi dal + vanno al punto giusto), Indietro in cima al pezzo, le righe nascoste
+ * da un titolo chiuso in un altro pezzo.
+ */
+internal class PieceLink(
+    val history: NoteHistory,
+    val tick: () -> Int,
+    val bump: () -> Unit,
+    val global: (TextFieldValue) -> NoteHistory.Snap,
+    val globalValue: () -> TextFieldValue,
+    val globalSet: (TextFieldValue) -> Unit,
+    val restore: (NoteHistory.Snap) -> Unit,
+    val backAtStart: (() -> Unit)?,
+    val hidden: List<IntRange>,
+)
 
 /** Una voce del menu "/" (1.584): scrivendo "/" a inizio riga. */
 class SlashItem(val icon: ImageVector, val label: String, val detail: String, val run: () -> Unit)
@@ -434,6 +458,8 @@ internal fun RichNoteField(
     onFolded: ((Set<String>) -> Unit)? = null,
     /** «Chiudi tutto» (true) / «Apri tutto» (false) da Altro; il numero cambia a ogni tocco. */
     foldAll: Pair<Boolean, Int>? = null,
+    /** Un pezzo di testo della nota a pezzi (2026-12-09, [NoteBody]): annulla, barra e blocchi lavorano sulla nota intera. */
+    piece: PieceLink? = null,
 ) {
     // Un passo solo per tutte le note (2026-11-30): l'aria fra le righe la fa il carattere invisibile in cima a ogni riga, e con
     // un'altezza di riga fissa (Appunti di eventi e promemoria) non si vedeva: le righe lì erano più strette che nell'editor.
@@ -453,6 +479,8 @@ internal fun RichNoteField(
     var folded by remember { mutableStateOf(foldedStart) }
     val foldedSaver by rememberUpdatedState(onFolded)
     LaunchedEffect(folded) { foldedSaver?.invoke(folded) }
+    // Nella nota a pezzi le parti chiuse sono di tutta la nota: un altro pezzo può averle cambiate.
+    LaunchedEffect(foldedStart) { if (piece != null && folded != foldedStart) folded = foldedStart }
     LaunchedEffect(foldAll) {
         val (close, _) = foldAll ?: return@LaunchedEffect
         folded = if (close) NoteLines.foldKeys(current.text) else emptySet()
@@ -460,7 +488,7 @@ internal fun RichNoteField(
     // La nota a margine che si sta scrivendo (2026-12-08): la riga e il testo di adesso.
     var marginEdit by remember { mutableStateOf<Pair<Int, String>?>(null) }
     // Le righe nascoste: sotto i titoli chiusi e, dalla 1.590, le spunte di una bacheca (si vedono come schede).
-    val folds = remember(value.text, folded) { NoteLines.foldRanges(value.text, folded) + NoteLines.boardRanges(value.text) }
+    val folds = remember(value.text, folded, piece?.hidden) { NoteLines.foldRanges(value.text, folded) + NoteLines.boardRanges(value.text) + piece?.hidden.orEmpty() }
     // Quanto deve essere alta la riga nascosta sotto due colonne, sotto-nota, anteprima, bacheca (1.590): la misura il
     // pezzo disegnato sopra, la chiave è il testo della riga.
     var blockSp by remember { mutableStateOf(mapOf<String, Float>()) }
@@ -519,7 +547,8 @@ internal fun RichNoteField(
         val here = fieldLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
         if (focused && here && ActionBubble.actions == null && activeTable == null && current.selection.collapsed && !imeWasShown) fieldFocusManager.clearFocus()
     }
-    val history = remember { NoteHistory() }
+    val ownHistory = remember { NoteHistory() }
+    val history = piece?.history ?: ownHistory
     var historyTick by remember { mutableIntStateOf(0) }
     fun snap(v: TextFieldValue) = NoteHistory.Snap(v.text, v.selection.start, v.selection.end)
     fun restore(s: NoteHistory.Snap?) {
@@ -541,9 +570,24 @@ internal fun RichNoteField(
         kotlinx.coroutines.delay(CALM_MS)
         still = true
     }
+    // Fino al prossimo disegno: l'ultimo testo arrivato dalla tastiera e l'ultimo mandato fuori ([ImeRebase]).
+    val imeSince = remember { arrayOfNulls<TextFieldValue>(2) }
+    SideEffect { imeSince[0] = null; imeSince[1] = null }
     /** [typed] = l'ha cambiato la tastiera; falso = un tasto della barra, che sa già cosa fa. */
-    fun change(v: TextFieldValue, typed: Boolean = true) {
-        val old = current
+    fun change(v0: TextFieldValue, typed: Boolean = true) {
+        // Più comandi della tastiera nello stesso fotogramma ([ImeRebase]): il secondo arriva sul testo del campo, senza
+        // le regole applicate al primo. Si rifà sul testo dell'editor, e le regole confrontano con quello.
+        val mine = imeSince[1]
+        val raw = imeSince[0]
+        var v = v0
+        if (typed && mine != null && raw != null && mine.text != raw.text) {
+            com.platinum20.dashboard.notes.ImeRebase.apply(raw.text, v0.text, mine.text)?.let { r ->
+                fun m(x: Int) = r.map(x).coerceIn(0, r.text.length)
+                v = TextFieldValue(r.text, TextRange(m(v0.selection.start), m(v0.selection.end)), v0.composition?.let { c -> TextRange(m(c.start), m(c.end)) })
+            }
+        }
+        if (typed) imeSince[0] = v0
+        val old = mine ?: current
         var next = v
         // Toccando dopo il testo di una riga il campo metteva il cursore all'inizio della riga dopo: va in fondo a quella toccata.
         val end = tapEnd
@@ -573,7 +617,8 @@ internal fun RichNoteField(
         if (next.text != old.text) {
             val r = NoteLines.renumber(NoteLines.Edit(next.text, next.selection.start, next.selection.end))
             if (r.text != next.text) next = TextFieldValue(r.text, TextRange(r.start, r.end))
-            history.record(snap(old), snap(next), System.currentTimeMillis())
+            if (piece != null) { history.record(piece.global(old), piece.global(next), System.currentTimeMillis()); piece.bump() }
+            else history.record(snap(old), snap(next), System.currentTimeMillis())
             historyTick++
         }
         // Il cursore non resta mai dentro "[ ] ": scrivendo lì la voce si romperebbe.
@@ -594,6 +639,7 @@ internal fun RichNoteField(
             val now = NoteLines.lineAt(safe.text, safe.selection.end.coerceIn(0, safe.text.length))
             if (now.isList && (!was.isList || safe.text.count { it == '\n' } > old.text.count { it == '\n' })) grownAt = now.start
         }
+        imeSince[1] = safe
         emit(safe)
     }
 
@@ -617,7 +663,16 @@ internal fun RichNoteField(
     // Anche con del testo scelto senza tastiera (1.586): la barra Aa deve esserci lo stesso.
     val choosing = !value.selection.collapsed
     DisposableEffect(focused, choosing, readOnly) {
-        if ((focused || choosing) && !readOnly) RichBar.target = RichBar.Target(
+        if ((focused || choosing) && !readOnly && piece != null) RichBar.target = RichBar.Target(
+            owner, piece.globalValue, piece.globalSet,
+            canUndo = { piece.tick(); history.canUndo },
+            canRedo = { piece.tick(); history.canRedo },
+            undo = { history.undo(piece.globalValue().let { NoteHistory.Snap(it.text, it.selection.start, it.selection.end) })?.let(piece.restore); piece.bump() },
+            redo = { history.redo(piece.globalValue().let { NoteHistory.Snap(it.text, it.selection.start, it.selection.end) })?.let(piece.restore); piece.bump() },
+            extras = slashExtras,
+            add = onAdd,
+            photoToTop = onPhotoToTop,
+        ) else if ((focused || choosing) && !readOnly) RichBar.target = RichBar.Target(
             owner, { current }, { change(it, typed = false) },
             canUndo = { historyTick; history.canUndo },
             canRedo = { historyTick; history.canRedo },
@@ -688,7 +743,7 @@ internal fun RichNoteField(
         }
     }
     var seenBelow by remember { mutableStateOf(tappedBelow) }
-    LaunchedEffect(value.text, value.selection, focused, imeBottom, tapCount, tappedBelow) {
+    LaunchedEffect(value.text, value.selection, focused, imeBottom, tapCount, tappedBelow, RichBar.floatPx) {
         val below = tappedBelow != seenBelow
         if (below) { seenBelow = tappedBelow; tapAt = android.os.SystemClock.uptimeMillis() }
         if (!focused || readOnly) return@LaunchedEffect
@@ -847,6 +902,7 @@ internal fun RichNoteField(
     }
     // Un pulsante appena messo: si dice subito cosa scrive; un codice: si scrive subito.
     LaunchedEffect(RichBar.editBlock) {
+        if (piece != null) return@LaunchedEffect
         val at = RichBar.editBlock ?: return@LaunchedEffect
         // Dal + in basso la tastiera è chiusa e nessun campo scrive: allora è questo, l'unico editor della pagina.
         if (RichBar.target.let { it != null && it.owner != owner }) return@LaunchedEffect
@@ -862,6 +918,7 @@ internal fun RichNoteField(
     }
     // Una tabella appena messa dal menu "/": si scrive subito nella prima casella.
     LaunchedEffect(RichBar.openTable) {
+        if (piece != null) return@LaunchedEffect
         val at = RichBar.openTable ?: return@LaunchedEffect
         if (RichBar.target?.owner != owner) return@LaunchedEffect
         RichBar.openTable = null
@@ -1041,6 +1098,13 @@ internal fun RichNoteField(
                 .bringIntoViewRequester(follow)
                 .heightIn(min = minHeight)
                 .focusRequester(mainFocus)
+                // Indietro in cima a un pezzo sotto un blocco (2026-12-09): la tastiera manda il tasto, il campo non ha
+                // niente da cancellare. Il primo accende il blocco, il secondo lo toglie ([NoteBody]).
+                .onPreviewKeyEvent { e ->
+                    val back = piece?.backAtStart
+                    if (back != null && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key == androidx.compose.ui.input.key.Key.Backspace &&
+                        current.selection.collapsed && current.selection.start == 0) { back(); true } else false
+                }
                 .onFocusChanged {
                     focused = it.isFocused
                     onFocusChange(it.isFocused)
@@ -1434,27 +1498,6 @@ internal fun RichNoteField(
                         if (closed) Text("$count", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                     }
                   }
-                }
-            }
-            // Il pezzo pronto ad andarsene (Antonio 2026-12-09, "non si capisce niente"): una regola sola per tutti i blocchi.
-            // Indietro dalla riga sotto lo accende (bordo blu), un altro Indietro lo toglie. Scrivere o spostarsi lo spegne.
-            if (focused && !readOnly && value.selection.collapsed) {
-                NoteLines.armedBlock(text, value.selection.start)?.let { r ->
-                    val rows = shown.lines.filter { it.start >= r.first && it.start <= r.last && !hiddenLine(it) && shown.toShown(it.start) < drawn }
-                    if (rows.isNotEmpty()) {
-                        val top = rows.minOf { l.getLineTop(l.getLineForOffset(shown.toShown(it.start))) }
-                        val bottom = rows.maxOf { l.getLineBottom(l.getLineForOffset(shown.toShown(it.start))) }
-                        val pad = with(density) { 4.dp.toPx() }
-                        androidx.compose.runtime.key("armed") {
-                            Box(
-                                Modifier
-                                    .offset { IntOffset(-pad.toInt(), (top - pad).toInt()) }
-                                    .size(with(density) { (l.size.width + pad * 2).toDp() }, with(density) { (bottom - top + pad * 2).coerceAtLeast(1f).toDp() })
-                                    .border(2.dp, colors.primary, RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
-                                    .semantics { contentDescription = "Pezzo scelto: Indietro lo toglie" },
-                            )
-                        }
-                    }
                 }
             }
             // Il blocco sincronizzato (2026-12-08): una linea sottile a sinistra, dal segno in cima a quello in fondo.
@@ -2162,6 +2205,9 @@ internal fun dueLabel(due: java.time.LocalDateTime): String {
     return if (due.toLocalTime() == java.time.LocalTime.MIDNIGHT) day else "$day, %d:%02d".format(due.hour, due.minute)
 }
 
+/** Quante cose mostra il pannello "@". */
+internal const val MENTION_SHOWN = 4
+
 /** Una cosa dell'app che si può mettere nella nota con "@". */
 internal class MentionTarget(val icon: ImageVector, val title: String, val url: String)
 
@@ -2181,7 +2227,8 @@ internal fun mentionTargets(
     fun hit(t: String) = t.isNotBlank() && t.contains(query, ignoreCase = true)
     val out = mutableListOf<MentionTarget>()
     data.notes.filter { hit(it.plainTitle) }.sortedByDescending { it.updatedAt }.take(5)
-        .forEach { out += MentionTarget(Icons.AutoMirrored.Outlined.Notes, it.title, NoteFormat.NOTE_LINK + it.id) }
+        // Il nome senza il simbolo davanti (2026-12-09): ▤ ✎ ▦ delle note della guida finivano nel nome e nel link.
+        .forEach { out += MentionTarget(Icons.AutoMirrored.Outlined.Notes, it.plainTitle.ifEmpty { "Nota senza titolo" }, NoteFormat.NOTE_LINK + it.id) }
     // Un titolo di un'altra nota (2026-12-08): "Viaggio a Lisbona › Da mangiare" apre la nota proprio lì. Quelli della
     // nota cercata per nome e quelli che hanno la parola cercata.
     if (query.isNotEmpty()) data.notes.sortedByDescending { it.updatedAt }.flatMap { n ->
@@ -2642,7 +2689,9 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
     val inApp = LocalInAppNav.current
     val cursor = v.selection.end.coerceIn(0, v.text.length)
     val mention = if (selecting) null else mentionQuery(v.text, cursor)
-    val linkHere = if (selecting) null else NoteFormat.linkAt(v.text, cursor)?.takeUnless { it.first.startsWith(NoteMargins.SCHEME) }
+    // Mai sui blocchi (2026-12-09): una foto, un file o un vocale sono link nel testo, e «Apri il link» compariva sopra di loro.
+    val linkHere = if (selecting || line.isBlock || NoteLines.blocks(v.text).any { cursor in it.first..it.last + 1 }) null
+    else NoteFormat.linkAt(v.text, cursor)?.takeUnless { it.first.startsWith(NoteMargins.SCHEME) }
     fun openLink(url: String, label: String) {
         haptic(Haptic.TICK)
         openNoteLink(inApp, url, label)
@@ -2733,9 +2782,12 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
             }
             androidx.compose.ui.window.Popup(popupPositionProvider = above, properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
                 Column(
-                    Modifier.width(with(density) { barWidth.toDp() }),
+                    Modifier
+                        .width(with(density) { barWidth.toDp() })
+                        .onSizeChanged { RichBar.floatPx = (it.height + gap).toFloat() },
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    DisposableEffect(Unit) { onDispose { RichBar.floatPx = 0f } }
                     if (mention != null) {
                         // "@" (1.584, tutta l'app dalla 1.588): note, promemoria e cose da fare, abitudini, pacchi, documenti,
                         // sezioni. Diventa un link che si apre con un tocco.
@@ -2761,8 +2813,9 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                                 verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 if (hits.isEmpty()) BarLabel(Icons.Outlined.Close, if (mention.second.isEmpty()) "Scrivi un nome" else "Niente con \"${mention.second}\"") {}
-                                hits.take(8).forEach { h ->
-                                    BarLabel(h.icon, h.title.take(28)) {
+                                // Quattro al massimo, nomi corti (2026-12-09): otto file di nomi lunghi coprivano la riga in cui si scrive.
+                                hits.take(MENTION_SHOWN).forEach { h ->
+                                    BarLabel(h.icon, h.title.take(22)) {
                                         haptic(Haptic.TICK)
                                         val now = target.value()
                                         val m = mentionQuery(now.text, now.selection.end) ?: return@BarLabel

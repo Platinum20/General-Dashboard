@@ -1009,7 +1009,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     focusRequester = bodyFocus,
                     onFocusChange = { bodyFocused = it },
                     keepInView = { top, bottom, mode ->
-                        pageScroll.keepLine(scope, top, bottom, mode, viewTop, minOf(viewBottom, barTop), lineRoom)
+                        pageScroll.keepLine(scope, top, bottom, mode, viewTop, minOf(viewBottom, barTop - RichBar.floatPx), lineRoom)
                     },
                     tappedBelow = tappedBelow,
                     sendToTodo = true,
