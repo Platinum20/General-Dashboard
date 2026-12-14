@@ -215,6 +215,8 @@ internal class BlockHost(
     val readOnly: Boolean,
     val noteId: Long?,
     val onPhotoToTop: ((String) -> Unit)?,
+    /** Una riga vuota sopra o sotto un blocco, con il cursore lì ([NotePieces.newLine]). */
+    val newLine: (NotePieces.Piece, Boolean) -> Unit = { _, _ -> },
 )
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -269,11 +271,8 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
         )
         // Una riga vuota sopra o sotto (2026-12-14): per scrivere fra due blocchi attaccati.
         fun line(below: Boolean) {
-            val e = NotePieces.newLine(host.value().text, me, below)
-            haptic(Haptic.TICK)
-            host.set(TextFieldValue(e.text, TextRange(e.start)))
             ActionBubble.dismiss()
-            host.focusText()
+            host.newLine(me, below)
         }
         val lines = choice(
             "Riga vuota",

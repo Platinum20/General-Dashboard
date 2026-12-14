@@ -156,6 +156,19 @@ internal fun NoteBody(
         focusOut(focusedOrd != null)
     }
 
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    /**
+     * Una riga vuota fra i blocchi (2026-12-14). Prima il fuoco esce dal campo che scrive: la riga nuova sposta i pezzi
+     * sotto, e il campo che scriveva diventerebbe un altro pezzo con la tastiera ancora sul testo vecchio.
+     */
+    fun newLineAt(b: NotePieces.Piece, below: Boolean) {
+        val now = NotePieces.split(current.text).firstOrNull { it.block && it.start == b.start } ?: return
+        haptic(Haptic.TICK)
+        if (focusedOrd != null) focusManager.clearFocus()
+        val e = NotePieces.newLine(current.text, now, below)
+        setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+        focus.request()
+    }
     val host = BlockHost(
         value = { current },
         set = { setGlobal(it) },
@@ -164,14 +177,10 @@ internal fun NoteBody(
         readOnly = readOnly,
         noteId = noteId,
         onPhotoToTop = onPhotoToTop,
+        newLine = { b, below -> newLineAt(b, below) },
     )
     val lastText = pieces.indexOfLast { !it.block }
-    fun newLineAt(b: NotePieces.Piece, below: Boolean) {
-        val e = NotePieces.newLine(current.text, b, below)
-        haptic(Haptic.TICK)
-        setGlobal(TextFieldValue(e.text, TextRange(e.start)))
-        focus.request()
-    }
+
     val colors = MaterialTheme.colorScheme
 
     // Il testo scelto (2026-12-09): «Sotto-nota» e «In più note» stanno nel menu del testo, non più in chip sopra la barra.

@@ -997,7 +997,7 @@ class NoteEditorDeviceCheck {
     /** La Linea dal + (2026-12-14, Antonio: "la riga divisoria come si fa?"): si mette e sotto si scrive. */
     @Test
     fun lineFromPlus() {
-        open("Linea\nsopra", "linea")
+        open("Divisoria\nsopra", "linea")
         focusBody(top = true)
         settle(2800)
         toEnd()
@@ -1020,7 +1020,7 @@ class NoteEditorDeviceCheck {
     /** Fra due blocchi attaccati (2026-12-14): un tocco nello spazio fa una riga e ci si scrive. */
     @Test
     fun writeBetweenTwoBlocks() {
-        open("Fra\n‖ a ‖ b ‖\n---\nfine", "fra_blocchi")
+        open("Fra\nsopra\n‖ a ‖ b ‖\n---\nfine", "fra_blocchi")
         focusBody(top = false)
         settle(1500)
         compose.onAllNodes(hasContentDescription("Scrivi qui"), useUnmergedTree = true).onFirst().performClick()
@@ -1031,7 +1031,7 @@ class NoteEditorDeviceCheck {
         shot("scritto")
         val b = body()
         note("[fra_blocchi] ${b.replace("\n", "⏎")}")
-        assertEquals("‖ a ‖ b ‖\nciao\n---\nfine", b)
+        assertEquals("sopra\n‖ a ‖ b ‖\nciao\n---\nfine", b)
     }
 
     /** Tabella subito sotto una bacheca (e colonne sopra): l'editor non deve ridisegnarsi senza fine. */
