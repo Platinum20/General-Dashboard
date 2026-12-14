@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +80,7 @@ internal fun NoteBody(
     slashExtras: List<SlashItem> = emptyList(),
 ) {
     val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val current by rememberUpdatedState(value)
     val emit by rememberUpdatedState(onValueChange)
     com.platinum20.dashboard.ui.screens.CompCount.hit("body")
@@ -234,9 +236,18 @@ internal fun NoteBody(
                         backAtStart = above?.let { b ->
                             {
                                 if (armed == b.start) {
-                                    val e = NotePieces.removeBlock(current.text, b)
-                                    setGlobal(TextFieldValue(e.text, TextRange(e.start)))
-                                    CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
+                                    // Prima il fuoco passa al pezzo sopra, poi (al disegno dopo) il blocco va via: il campo
+                                    // che ha ricevuto il tasto non sparisce mentre lo sta ancora usando (2026-12-14).
+                                    val keep = if (i >= 2 && !pieces[i - 2].block) ords[i - 2] else null
+                                    armed = null
+                                    scope.launch {
+                                        keep?.let { k -> runCatching { requesters[k]?.requestFocus() } }
+                                        withFrameNanos { }
+                                        val now = NotePieces.split(current.text).firstOrNull { it.block && it.start == b.start } ?: return@launch
+                                        val e = NotePieces.removeBlock(current.text, now)
+                                        setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+                                        CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
+                                    }
                                 } else armed = b.start
                             }
                         },
