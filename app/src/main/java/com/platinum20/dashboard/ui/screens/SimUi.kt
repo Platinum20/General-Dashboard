@@ -369,17 +369,15 @@ private fun WindTreLogin(onClose: () -> Unit) {
     var canGoBack by remember { mutableStateOf(false) }
     val webView = remember {
         WebView(context).also { view ->
-            WindTreLink.prepare(view, context, login = true) { canGoBack = view.canGoBack() }
+            WindTreLink.prepare(view, context, visible = true) { canGoBack = view.canGoBack() }
             SimStore.beginSession()
-            com.platinum20.dashboard.sim.WindTreAuto.begin(context)
-            SimStore.note("— accesso a mano")
-            view.loadUrl(WindTreLink.HOME)
+            WindTreLink.beginVisible(context)
+            view.loadUrl(WindTreLink.home)
         }
     }
     DisposableEffect(Unit) {
-        WindTreLink.visibleLogin = true
         onDispose {
-            WindTreLink.visibleLogin = false
+            WindTreLink.endVisible()
             webView.stopLoading()
             webView.destroy()
         }

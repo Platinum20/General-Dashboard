@@ -215,8 +215,8 @@ fun HomeScreen(
         com.platinum20.dashboard.calendar.CalendarChanges.version.drop(1).collect { calendarRefresh++ }
     }
     AutoRefresh(everyMs = com.platinum20.dashboard.shifts.ShiftStore.STALE_MS) {
-        val work = com.platinum20.dashboard.shifts.ShiftStore
-        if (work.linked.value && !work.expired.value && work.isStale()) com.platinum20.dashboard.shifts.CreatorsLink.refresh(context)
+        val link = com.platinum20.dashboard.shifts.CreatorsLink
+        if (link.shouldRead(context, within = com.platinum20.dashboard.shifts.ShiftStore.STALE_MS)) link.refresh(context)
     }
     // Il rinnovo dell'offerta SIM va fra i prossimi giorni (Antonio).
     remember { com.platinum20.dashboard.sim.SimStore.init(context) }
