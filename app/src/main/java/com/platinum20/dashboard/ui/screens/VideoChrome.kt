@@ -386,7 +386,6 @@ internal fun BoxScope.VideoChrome(
                             }
                         }
                     } finally {
-                        android.util.Log.i("VideoSlide", "fine $kind lifted=$lifted pull=${VideoStage.pull} travelled=$travelled")
                         when (kind) {
                             VideoSlide.Kind.SEEK -> {
                                 val target = swipeAt

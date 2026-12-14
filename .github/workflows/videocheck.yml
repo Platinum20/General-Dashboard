@@ -51,7 +51,7 @@ jobs:
             adb shell settings put global hide_error_dialogs 1 || true
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             timeout 420 adb shell am instrument -w -e class com.platinum20.dashboard.VideoStageCheck com.platinum20.dashboard.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt || true
-            (cat instrument.txt; echo; echo ---- log; adb logcat -d -s VideoCheck:V VideoSlide:V AndroidRuntime:E libc:F DEBUG:F OpenGLRenderer:E) > videocheck.txt || true
+            (cat instrument.txt; echo; echo ---- log; adb logcat -d -s VideoCheck:V AndroidRuntime:E libc:F DEBUG:F OpenGLRenderer:E) > videocheck.txt || true
             mkdir -p shots && adb pull /sdcard/Android/data/com.platinum20.dashboard/files/video-check shots/ || true
       - name: Risultato
         if: always()
