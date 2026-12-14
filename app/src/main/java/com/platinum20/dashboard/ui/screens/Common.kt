@@ -151,8 +151,6 @@ val topLevelInsets: WindowInsets
 
 /** Molle comuni dell'app: un piccolo rimbalzo, mai lento. */
 object Springs {
-    /** Movimenti grandi (bolla del player, pagine): rimbalzo visibile ma breve. */
-    fun <T> bouncy() = spring<T>(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)
 
     /** Ritorni piccoli (pressione su card e pulsanti): elastico e svelto. */
     fun <T> snappy() = spring<T>(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)
@@ -620,8 +618,6 @@ private fun Modifier.collapseHeight(factor: () -> Float): Modifier = this.then(
  */
 object TopBarCollapse {
     const val EXPANDED_DP = 84
-    /** La riga in più col nome di dove si torna, sopra il titolo. */
-    const val BACK_LINE_DP = 22f
     const val COLLAPSED_DP = 52
     const val RANGE_DP = EXPANDED_DP - COLLAPSED_DP
 
@@ -1050,42 +1046,6 @@ fun canvasFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
     focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
-/**
- * Una riga di un elenco lungo (LazyColumn) disegnata come parte di un'unica card (1.423, punto 8 A): la prima ha gli
- * angoli in alto, l'ultima in basso, in mezzo un separatore come [RowDivider]. Le righe vanno messe senza spazio fra loro.
- */
-@Composable
-fun Modifier.cardGroupItem(
-    first: Boolean,
-    last: Boolean,
-    container: Color = MaterialTheme.colorScheme.glassCard,
-    /** Le liste di Media non hanno separatori (Antonio li ha tolti dalle copertine, 1.461). */
-    divider: Boolean = true,
-): Modifier {
-    val border = MaterialTheme.colorScheme.outlineVariant
-    val radius = 18.dp
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(
-        topStart = if (first) radius else 0.dp, topEnd = if (first) radius else 0.dp,
-        bottomStart = if (last) radius else 0.dp, bottomEnd = if (last) radius else 0.dp,
-    )
-    return this.clip(shape).background(container).drawWithContent {
-        drawContent()
-        val sw = 1.dp.toPx()
-        val r = androidx.compose.ui.geometry.CornerRadius(radius.toPx())
-        val zero = androidx.compose.ui.geometry.CornerRadius.Zero
-        // I lati in alto e in basso delle righe di mezzo cadono fuori: si vede un bordo solo, intorno a tutto.
-        val rect = androidx.compose.ui.geometry.RoundRect(
-            left = sw / 2, top = if (first) sw / 2 else -sw * 2,
-            right = size.width - sw / 2, bottom = if (last) size.height - sw / 2 else size.height + sw * 2,
-            topLeftCornerRadius = if (first) r else zero, topRightCornerRadius = if (first) r else zero,
-            bottomRightCornerRadius = if (last) r else zero, bottomLeftCornerRadius = if (last) r else zero,
-        )
-        val path = androidx.compose.ui.graphics.Path().apply { addRoundRect(rect) }
-        drawPath(path, border, style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
-        if (!first && divider) drawLine(border, Offset(16.dp.toPx(), sw / 2), Offset(size.width - 16.dp.toPx(), sw / 2), sw)
-    }
-}
-
 /** Separatore tra le righe di una card. */
 @Composable
 fun RowDivider(modifier: Modifier = Modifier) {
@@ -1112,58 +1072,6 @@ fun CanvasChip(selected: Boolean, onClick: () -> Unit, label: String, modifier: 
     ) {
         Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        }
-    }
-}
-
-/**
- * Come [CanvasChip] ma prende tutta la larghezza che le danno (schede in parti uguali fino al bordo):
- * testo centrato che si rimpicciolisce quanto basta per stare su una riga, così non si scorre di lato.
- */
-@Composable
-fun CanvasTabChip(
-    selected: Boolean,
-    onClick: () -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    /**
-     * Scelta tenue (accento chiaro invece dell'inchiostro pieno): per i filtri che non devono rubare
-     * l'occhio a quello che filtrano (il segno OGGI del Calendario).
-     */
-    tonal: Boolean = false,
-) {
-    val colors = MaterialTheme.colorScheme
-    val base = MaterialTheme.typography.labelLarge
-    var style by remember(label, base) { mutableStateOf(base) }
-    val on = if (tonal) colors.primary.copy(alpha = 0.14f).compositeOver(colors.background) else colors.primary
-    val container by androidx.compose.animation.animateColorAsState(if (selected) on else colors.onSurface.copy(alpha = 0.08f), Motion.settle(), label = "chip")
-    val content by androidx.compose.animation.animateColorAsState(
-        if (!selected) colors.onSurface else if (tonal) colors.primary else colors.onPrimary, Motion.settle(), label = "chipText",
-    )
-    Surface(
-        selected = selected,
-        onClick = onClick,
-        shape = CircleShape,
-        color = container,
-        contentColor = content,
-        border = when {
-            selected && tonal -> BorderStroke(1.dp, colors.primary.copy(alpha = 0.4f))
-            else -> null
-        },
-        modifier = modifier.height(36.dp).bouncyPress(0.94f),
-    ) {
-        Box(Modifier.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-            Text(
-                label,
-                style = style,
-                maxLines = 1,
-                softWrap = false,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-                onTextLayout = { layout ->
-                    if (layout.hasVisualOverflow && style.fontSize.value > 10f) style = style.copy(fontSize = (style.fontSize.value - 0.5f).sp)
-                },
-            )
         }
     }
 }

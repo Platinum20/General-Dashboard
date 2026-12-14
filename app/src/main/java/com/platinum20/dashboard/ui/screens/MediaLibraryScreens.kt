@@ -444,17 +444,6 @@ internal fun rememberSavedMedia(video: Boolean): List<com.platinum20.dashboard.c
 }
 
 /**
- * La copertina fissa della playlist Salvati (2026-11-22, Antonio: "una copertina base, tipo i mix", non l'ultima cosa
- * salvata): il colore suo, il segnalibro in trasparenza e il nome grande in basso, come le copertine dei mix.
- */
-@Composable
-internal fun SavedCover(video: Boolean, big: Boolean, modifier: Modifier = Modifier) =
-    CollectionCover(
-        Icons.Rounded.Bookmark, if (video) "VIDEO" else "MUSICA", "Salvati",
-        if (video) SAVED_VIDEO_COLOR else SAVED_MUSIC_COLOR, big, modifier,
-    )
-
-/**
  * La copertina delle raccolte fisse (Salvati, Mi piace, Cronologia), come quelle dei mix: il loro colore, il simbolo
  * in trasparenza in alto a destra, l'etichetta piccola e il nome grande in basso. La stessa nel banner e nella pagina.
  */
@@ -506,46 +495,6 @@ internal fun savedCountLine(count: Int, video: Boolean): String = when {
     video -> "$count video"
     count == 1 -> "1 salvato"
     else -> "$count salvati"
-}
-
-/** Quello che dei salvati entra nella coda così com'è (album, playlist e video del telefono no), nell'ordine dei salvati. */
-internal fun savedPlayable(items: List<ResumeItem>): List<ResumeItem> = items.filter { com.platinum20.dashboard.capture.SavedLinks.queueable(it) }
-
-/** Fa partire tutti i salvati, dal primo o mescolati; se niente entra in coda, apre la pagina. */
-internal fun playSaved(context: android.content.Context, saved: List<com.platinum20.dashboard.capture.SavedLinks.Later>, shuffle: Boolean, open: () -> Unit) {
-    val items = savedPlayable(saved.map { it.item })
-    if (items.isEmpty()) open() else CanvasPlayer.playList(context, if (shuffle) items.shuffled() else items)
-}
-
-/** Tenendo premuta la playlist Salvati: le stesse azioni di una playlist (regola della pressione lunga). */
-internal fun savedListActions(context: android.content.Context, saved: List<com.platinum20.dashboard.capture.SavedLinks.Later>, video: Boolean, open: () -> Unit) {
-    val playable = savedPlayable(saved.map { it.item })
-    val icons = Icons.Rounded
-    ActionBubble.show(
-        BubbleHead("Playlist", "Salvati · " + savedCountLine(saved.size, video)),
-        *listOfNotNull(
-            // Riproduci (Ora · Casuale) e In coda: due righe divise in due, come ogni raccolta.
-            if (playable.isEmpty()) null else choice(
-                "Riproduci",
-                *listOfNotNull(
-                    BubbleChip("Ora", icon = icons.PlayArrow) { playSaved(context, saved, shuffle = false, open = open) },
-                    if (playable.size < 2) null else BubbleChip("Casuale", icon = icons.Shuffle) { playSaved(context, saved, shuffle = true, open = open) },
-                ).toTypedArray(),
-            ),
-            if (playable.isEmpty()) null else choice(
-                "In coda",
-                BubbleChip("Subito dopo", icon = icons.PlaylistPlay) {
-                    playable.reversed().forEach(CanvasPlayer::addNext)
-                    com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Dopo questo: ${playable.size} salvati", icons.PlaylistPlay)
-                },
-                BubbleChip("In fondo", icon = icons.QueueMusic) {
-                    playable.forEach(CanvasPlayer::add)
-                    com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "In coda: ${playable.size} salvati", icons.QueueMusic)
-                },
-            ),
-            Slot.open(open),
-        ).toTypedArray(),
-    )
 }
 
 /**

@@ -1,7 +1,6 @@
 package com.platinum20.dashboard
 
 import com.platinum20.dashboard.media.MediaFresh
-import com.platinum20.dashboard.media.VisitClock
 import com.platinum20.dashboard.media.podcast.Episode
 import com.platinum20.dashboard.media.youtube.YtVideo
 import com.platinum20.dashboard.ui.screens.MediaShelves
@@ -63,15 +62,4 @@ class MediaFreshTest {
         assertEquals(listOf(2, 4, 1, 3), MediaShelves.freshFirst(listOf(1, 2, 3, 4)) { it % 2 == 0 })
     }
 
-    @Test
-    fun comingBackFromAVideoKeepsTheSameVisit() {
-        val clock = VisitClock(stored = 1_000)
-        assertEquals(1_000, clock.enter(now = 10_000))
-        clock.leave(now = 20_000)
-        // Torni dal video dopo un minuto: stesso segno.
-        assertEquals(1_000, clock.enter(now = 80_000))
-        clock.leave(now = 90_000)
-        // Torni dopo un'ora: visita nuova, il segno è l'ultima uscita.
-        assertEquals(90_000, clock.enter(now = 90_000 + VisitClock.HOLD_MS + 1))
-    }
 }

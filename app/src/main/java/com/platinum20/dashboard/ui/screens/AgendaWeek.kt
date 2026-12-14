@@ -181,9 +181,6 @@ internal fun lanesFor(blocks: List<WeekBlock>): List<WeekBlock> {
     return out
 }
 
-/** Dove si apre la settimana venendo da [day] (il giorno che si guardava): nella sua settimana. */
-internal fun weekFor(day: LocalDate): LocalDate = mondayOf(day)
-
 /** Il giorno che si guarda passando a un'altra vista: oggi se la settimana (o il mese) è quella di adesso. */
 internal fun anchorOfWeek(monday: LocalDate, today: LocalDate): LocalDate =
     if (mondayOf(today) == monday) today else monday

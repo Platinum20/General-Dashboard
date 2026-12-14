@@ -9,7 +9,6 @@ import com.platinum20.dashboard.docs.DocScan
 import com.platinum20.dashboard.docs.DocSide
 import com.platinum20.dashboard.docs.Document
 import com.platinum20.dashboard.docs.DocumentsStore
-import com.platinum20.dashboard.ui.screens.docLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -111,10 +110,4 @@ class DocumentsTest {
         assertEquals(docs, DocumentsStore.parse(DocumentsStore.serialize(docs)))
     }
 
-    @Test fun rigaSottoIlNome() {
-        val d = doc(1).copy(number = "U1A2B3C4D5", expiry = today.plusDays(20))
-        assertEquals("U1A2B3C4D5 · scade tra 20 giorni", docLine(d, today))
-        assertEquals("Solo fronte", docLine(doc(1), today))
-        assertEquals("scaduto", docLine(doc(1).copy(expiry = today.minusDays(1)), today))
-    }
 }

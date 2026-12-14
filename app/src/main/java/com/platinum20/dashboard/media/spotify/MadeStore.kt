@@ -329,6 +329,4 @@ object MadeStore {
         return SpItem(item.key.substringAfterLast(':'), item.key, SpKind.TRACK, item.title, item.subtitle, item.image, item.durationMs)
     }
 
-    /** Una delle nostre playlist (non un "Mix di"): la pagina del mix lo dice sotto il titolo. */
-    fun isMade(id: String): Boolean = id.startsWith("made-") || id.startsWith(MadeForYou.RADIO_PREFIX)
 }

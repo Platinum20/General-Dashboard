@@ -561,13 +561,6 @@ internal fun peopleIcon(people: Int) = when {
     else -> Icons.Outlined.Groups
 }
 
-/** Per TalkBack, al posto dell'icona. */
-internal fun peopleLabel(people: Int) = when {
-    people <= 1 -> "Da solo"
-    people == 2 -> "In doppio"
-    else -> "In $people"
-}
-
 /** [middle] con il ritardo in arancio, il resto com'è. */
 private fun lateMiddle(middle: String, late: String?, urgent: Color): androidx.compose.ui.text.AnnotatedString {
     val at = late?.let { middle.indexOf(it) } ?: -1
@@ -636,8 +629,6 @@ private val TRIP_STROKE = 4.dp
  */
 private val DAY_DOT = 8.dp
 private val MONTH_DOT = 12.dp
-/** La settimana: più grande del giorno, più piccolo del mese. */
-private val WEEK_DOT = 10.dp
 
 /** La linea del mese: più spessa di quella dei giorni (1 dp). */
 private val MONTH_RULE = 3.dp

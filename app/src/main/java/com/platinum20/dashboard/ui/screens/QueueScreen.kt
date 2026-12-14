@@ -341,22 +341,6 @@ internal fun QueuePopup(open: Boolean, onClose: () -> Unit, bottomExtra: Dp = 0.
     }
 }
 
-/**
- * Le prossime voci della coda in Media, al posto della card "Riprendi": si vede cosa viene dopo senza
- * aprire la coda. Un tocco salta lì; il titolo apre la coda intera (lo stesso pannello del player).
- */
-@Composable
-internal fun QueuePeek(onOpenQueue: () -> Unit, modifier: Modifier = Modifier) {
-    val queue by CanvasPlayer.queue.collectAsState()
-    val next = queue.upcoming
-    if (next.isEmpty()) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        // Il titolo stesso apre la coda, con lo stesso aspetto dei titoli delle file di Media.
-        OpenableHeader("In coda · ${next.size}", onOpenQueue)
-        next.take(3).forEach { entry -> androidx.compose.runtime.key(entry.id) { SwipeQueueRow(entry) } }
-    }
-}
-
 /** Una voce che viene dopo: un tocco la fa partire, portata di lato esce dalla coda (con "Annulla"). */
 @Composable
 private fun SwipeQueueRow(entry: QueueEntry, modifier: Modifier = Modifier, handle: Modifier? = null) {
