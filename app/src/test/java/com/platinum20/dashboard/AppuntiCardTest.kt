@@ -20,7 +20,9 @@ class AppuntiCardTest {
     @Test fun partiInOrdineEConto() {
         val todos = (1..7).map(::todo)
         val list = NoteLists.Row(9, "Valigia", listOf(NoteLists.Entry(0, "Ombrello", false), NoteLists.Entry(1, "Documenti", true)), pinned = false)
-        val jottings = listOf(LooseItem("note-9", LooseKind.NOTE, "Valigia"), LooseItem("note-10", LooseKind.NOTE, "Idea"))
+        fun note(id: Long, title: String) = LooseItem("note-$id", LooseKind.NOTE, title,
+            row = com.platinum20.dashboard.agenda.AgendaItem.of(com.platinum20.dashboard.notes.Note(id, title), today))
+        val jottings = listOf(note(9, "Valigia"), note(10, "Idea"))
         val card = appuntiCard(todos, jottings, listOf(Habit(1, "Leggere")), listOf(list), found = 1, today = today)
         assertEquals(listOf("Found", "Todos", "Habits", "Lists", "Notes"), card.parts.map { it::class.simpleName })
         val shown = card.parts[1] as AppuntiPart.Todos

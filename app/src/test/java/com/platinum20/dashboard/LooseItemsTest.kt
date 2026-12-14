@@ -43,7 +43,8 @@ class LooseItemsTest {
         )
         // La cosa da fare con l'ora sta in Da fare (2026-12-01): nel giorno resta solo OGGI.
         assertEquals(listOf("today"), book.on(today)!!.rows.map { it.key })
-        assertEquals(listOf("task-1", "task-2", "note-3"), book.loose.map { it.key })
+        // Negli Appunti prima quella con la data, poi le altre.
+        assertEquals(listOf("task-2", "task-1", "note-3"), book.loose.map { it.key })
     }
 
     @Test fun tuttoInsiemeNellOrdineGiusto() {
