@@ -1091,7 +1091,7 @@ class NoteEditorDeviceCheck {
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
-    /** Prova (2026-12-14): dopo Colonne dal +, il disegno si ferma? Conta le composizioni del Recomposer. */
+    /** Prova (2026-12-14): dopo Colonne dal + e un tocco sotto, che cosa cambia a ogni fotogramma? */
     @Test
     fun columnsThenIdle() {
         open("Blocchi\n", "colonne_ferme")
@@ -1099,16 +1099,24 @@ class NoteEditorDeviceCheck {
         compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
         compose.waitForIdle()
         tapText("Colonne")
-        fun count(): Long = androidx.compose.runtime.Recomposer.runningRecomposers.value.sumOf { it.changeCount }
-        repeat(6) { i ->
-            val a = count()
-            Thread.sleep(1000)
-            val b = count()
-            var state = ""
-            compose.runOnUiThread { state = androidx.compose.runtime.Recomposer.runningRecomposers.value.joinToString { "pending=" + it.hasPendingWork } }
-            note("[colonne_ferme] secondo $i: ${b - a} composizioni, stato $state, ime=${imeOpen()}")
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        val seen = java.util.concurrent.ConcurrentLinkedQueue<String>()
+        val h = androidx.compose.runtime.snapshots.Snapshot.registerApplyObserver { changed, _ ->
+            changed.forEach { o -> seen += (o::class.java.name + " " + runCatching { o.toString() }.getOrDefault("?")).take(140) }
         }
-        shot("dopo")
+        val last = compose.onAllNodes(pieceField).onLast()
+        runCatching { last.performClick() }.onFailure { note("[colonne_ferme] click: $it") }
+        repeat(40) { i ->
+            compose.mainClock.advanceTimeByFrame()
+            Thread.sleep(30)
+            var pending = false
+            compose.runOnUiThread { pending = androidx.compose.runtime.Recomposer.runningRecomposers.value.any { it.hasPendingWork } }
+            val got = generateSequence { seen.poll() }.toList()
+            note("[colonne_ferme] f$i pending=$pending " + got.distinct().take(8).joinToString(" | "))
+        }
+        h.dispose()
+        compose.mainClock.autoAdvance = true
     }
 
     /** Indietro sotto un blocco (2026-12-09): il primo lo accende col bordo, il secondo lo toglie. */
