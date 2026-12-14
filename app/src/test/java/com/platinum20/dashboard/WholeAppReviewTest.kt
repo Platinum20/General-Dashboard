@@ -44,7 +44,7 @@ class WholeAppReviewTest {
 
     @Test
     fun calendarCardWithNothingTomorrowStillShowsWhatComes() {
-        assertEquals(1 to 0, calendarCardCut(listOf(today.plusDays(3), null), today))
+        assertEquals(1 to 0, calendarCardCut(listOf(today.plusDays(3)), today))
     }
 
     @Test
