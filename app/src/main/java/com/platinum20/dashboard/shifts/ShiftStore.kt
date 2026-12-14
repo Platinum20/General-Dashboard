@@ -193,7 +193,7 @@ object ShiftStore {
         if (!_linked.value) setLinked(true)
         if (_expired.value) setExpired(false)
         // Lettura buona: si tiene la sessione così com'è adesso, per le WebView che verranno.
-        appContext?.let { runCatching { CreatorsSession.save(it) }; runCatching { CreatorsAuto.confirm(it) } }
+        appContext?.let { CreatorsLink.gotData(it) }
     }
 
     fun setLinked(value: Boolean) {

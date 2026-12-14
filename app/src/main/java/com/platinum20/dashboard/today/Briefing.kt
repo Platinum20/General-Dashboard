@@ -6,7 +6,6 @@ import com.platinum20.dashboard.calendar.CalendarRepository
 import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.weather.WeatherStore
 import com.platinum20.dashboard.notes.Habit
-import com.platinum20.dashboard.notes.Parcel
 import java.time.YearMonth
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.weather.Forecast
@@ -18,14 +17,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Di che cosa parla una riga di "Adesso": decide l'icona. */
-enum class BriefKind { EVENT, RAIN, TASK, DATE, WEATHER, HABIT, PARCEL, MONEY, FREE }
+enum class BriefKind { EVENT, RAIN, TASK, DATE, WEATHER, HABIT, MONEY, FREE }
 
 /** L'azione rapida a destra di una riga di "Adesso": si chiude la cosa senza aprire Note. */
 enum class BriefAction {
     /** Segna fatto il promemoria (i ricorrenti passano alla prossima volta). */
     TASK_DONE,
-    /** Il pacco è arrivato. */
-    PARCEL_ARRIVED,
     /** Un'abitudine sola da spuntare. */
     HABIT_DONE,
     /** Più abitudini: si apre l'elenco da spuntare. */
@@ -39,11 +36,11 @@ data class BriefLine(
     /** Per le righe del meteo: il codice Open-Meteo, così l'icona è la pioggia quando piove. */
     val weatherCode: Int? = null,
     val action: BriefAction? = null,
-    /** Le cose su cui agisce [action]: id del promemoria, del pacco o delle abitudini. */
+    /** Le cose su cui agisce [action]: id del promemoria o delle abitudini. */
     val targetIds: List<Long> = emptyList(),
     /** L'evento della riga: toccandola si apre la sua scheda, non il calendario (Antonio). */
     val event: CalendarEvent? = null,
-    /** Il promemoria, la data o il pacco della riga ([kind]): toccandola si apre la sua scheda. */
+    /** Il promemoria o la data della riga ([kind]): toccandola si apre la sua scheda. */
     val openId: Long? = null,
 )
 
@@ -80,7 +77,6 @@ object Briefing {
         /** false per la notifica, che resta lì ore: "alle 15:00" invece di "tra 25 min". */
         relative: Boolean = true,
         habits: List<Habit> = emptyList(),
-        parcels: List<Parcel> = emptyList(),
         /** false nella card di Oggi: domani sta in "Prossimi giorni", qui solo oggi. */
         withTomorrow: Boolean = true,
         /**
@@ -144,20 +140,6 @@ object Briefing {
         val days = tasks.filter { it.allDay && !it.done }
         days.filter { it.daysLeft(date, zone) == 0L }.forEach { lines += BriefLine(BriefKind.DATE, "Oggi: ${it.titleWithYears(date, zone)}", openId = it.id) }
         if (aboutTomorrow) days.filter { it.daysLeft(date, zone) == 1L }.forEach { lines += BriefLine(BriefKind.DATE, "Domani: ${it.titleWithYears(date, zone)}", openId = it.id) }
-
-        // Pacchi attesi oggi (o in ritardo), la sera anche quelli di domani.
-        val waiting = parcels.filter { !it.delivered && it.expected != null }
-        waiting.filter { !it.expected!!.isAfter(date) }.takeIf { it.isNotEmpty() }?.let { list ->
-            lines += BriefLine(
-                BriefKind.PARCEL, "Pacco in arrivo: " + list.joinToString(", ") { it.title },
-                // "Arrivato" solo con un pacco: con più pacchi non si sa quale.
-                action = BriefAction.PARCEL_ARRIVED.takeIf { list.size == 1 }, targetIds = list.map { it.id },
-                openId = list.singleOrNull()?.id,
-            )
-        }
-        if (aboutTomorrow) waiting.filter { it.expected == date.plusDays(1) }.takeIf { it.isNotEmpty() }?.let { list ->
-            lines += BriefLine(BriefKind.PARCEL, "Domani arriva: " + list.joinToString(", ") { it.title }, openId = list.singleOrNull()?.id)
-        }
 
         // Abitudini: dal tardo pomeriggio, quelle non ancora fatte oggi (prima c'è tempo).
         if (now.hour >= HABIT_HOUR) {
@@ -253,7 +235,6 @@ object Briefing {
             tomorrow = if (calendar) CalendarRepository.eventsOn(context, day.plusDays(1)) else null,
             tasks = notes.openItems,
             habits = notes.habits,
-            parcels = notes.parcels,
             max = max,
             relative = relative,
         )

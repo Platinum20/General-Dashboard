@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.platinum20.dashboard.security.Vault
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,13 +29,16 @@ class GmailPasswordException : IOException("Gmail non accetta più la password p
 /**
  * Gmail con la password per app di Google, via IMAP in sola lettura (EXAMINE: niente viene segnato come letto).
  * A differenza dell'accesso Google con l'app "in prova", non scade ogni 7 giorni.
- * La password resta solo sul telefono, cifrata con una chiave del Keystore di Android.
+ * La password resta solo sul telefono, cifrata nella stessa cassaforte degli altri accessi ([Vault]).
+ * È anche la casella da cui gli accessi ai siti leggono i codici per mail ([MailCode]).
  */
 object GmailImap {
     private const val HOST = "imap.gmail.com"
     private const val PREFS = "gmail_imap"
     private const val KEY_ADDRESS = "address"
+    /** La password come la salvavano le versioni fino alla 1.770 (chiave sua): si sposta nel [Vault] alla prima lettura. */
     private const val KEY_SECRET = "secret"
+    private const val KEY_PASSWORD = "password"
     private const val KEY_REJECTED = "rejected"
     private const val ALIAS = "canvas_gmail_imap"
 
@@ -56,7 +60,7 @@ object GmailImap {
         initialized = true
         val p = prefs(context)
         _address.value = p.getString(KEY_ADDRESS, "").orEmpty()
-        _linked.value = p.contains(KEY_SECRET)
+        _linked.value = p.contains(KEY_PASSWORD) || p.contains(KEY_SECRET)
         _rejected.value = p.getBoolean(KEY_REJECTED, false)
     }
 
@@ -71,8 +75,9 @@ object GmailImap {
         withContext(Dispatchers.IO) { open(addr, pass).use { } }
         prefs(context).edit()
             .putString(KEY_ADDRESS, addr)
-            .putString(KEY_SECRET, encrypt(pass))
+            .remove(KEY_SECRET)
             .putBoolean(KEY_REJECTED, false)
+            .let { Vault.put(it, KEY_PASSWORD, pass) }
             .apply()
         _address.value = addr
         _rejected.value = false
@@ -91,7 +96,7 @@ object GmailImap {
         init(context)
         val p = prefs(context)
         val addr = p.getString(KEY_ADDRESS, null) ?: return null
-        val pass = p.getString(KEY_SECRET, null)?.let { runCatching { decrypt(it) }.getOrNull() } ?: run {
+        val pass = password(context) ?: run {
             markRejected(context)
             return null
         }
@@ -103,6 +108,16 @@ object GmailImap {
                 throw e
             }
         }
+    }
+
+    /** La password salvata; quella delle versioni vecchie passa nel [Vault] (niente da reinserire). */
+    private fun password(context: Context): String? {
+        val p = prefs(context)
+        Vault.read(p, KEY_PASSWORD)?.let { return it }
+        val old = p.getString(KEY_SECRET, null) ?: return null
+        val plain = runCatching { decrypt(old) }.getOrNull() ?: return null
+        p.edit().remove(KEY_SECRET).let { Vault.put(it, KEY_PASSWORD, plain) }.apply()
+        return plain
     }
 
     private fun markRejected(context: Context) {
@@ -231,7 +246,7 @@ object GmailImap {
         }
     }
 
-    // --- Password cifrata col Keystore ---
+    // --- La chiave delle versioni vecchie: serve solo a spostare la password nel Vault ---
 
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -244,13 +259,6 @@ object GmailImap {
                 .build()
         )
         return gen.generateKey()
-    }
-
-    private fun encrypt(plain: String): String {
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key())
-        val data = cipher.iv + cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
-        return Base64.encodeToString(data, Base64.NO_WRAP)
     }
 
     private fun decrypt(stored: String): String {

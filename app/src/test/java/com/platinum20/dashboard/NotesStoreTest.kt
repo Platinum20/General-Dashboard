@@ -7,7 +7,6 @@ import com.platinum20.dashboard.notes.Habit
 import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.notes.NotesData
 import com.platinum20.dashboard.notes.NotesStore
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.Repeat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,10 +35,6 @@ class NotesStoreTest {
             Note(11, "Idee per le vacanze", updatedAt = 500),
         ),
         habits = listOf(Habit(30, "Palestra", setOf(today, today.minusDays(1), today.minusDays(3)))),
-        parcels = listOf(
-            Parcel(50, "Cuffie", "1Z999AA10123456784", expected = today.plusDays(2)),
-            Parcel(51, "Libro", "", deliveredOn = today.minusDays(1)),
-        ),
     )
 
     @Test fun andataERitornoConTuttiITipi() {
@@ -61,7 +56,7 @@ class NotesStoreTest {
         val date = d.tasks.single { it.allDay }
         assertEquals(LocalDate.of(1990, 3, 14), date.day())
         assertEquals(1990, date.firstYear)
-        assertTrue(d.habits.isEmpty() && d.parcels.isEmpty())
+        assertTrue(d.habits.isEmpty())
     }
 
     @Test fun valoriSconosciutiNonFannoPerdereIlResto() {
@@ -73,8 +68,4 @@ class NotesStoreTest {
         assertTrue("expenses" !in NotesStore.serialize(d))
     }
 
-    @Test fun iPacchiConsegnatiDaPiuDiUnMeseSpariscono() {
-        val old = NotesData(parcels = listOf(Parcel(1, "Vecchio", deliveredOn = today.minusDays(45)), Parcel(2, "Nuovo")))
-        assertEquals(listOf("Nuovo"), NotesStore.parse(NotesStore.serialize(old)).parcels.map { it.title })
-    }
 }

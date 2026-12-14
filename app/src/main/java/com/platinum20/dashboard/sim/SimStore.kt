@@ -22,8 +22,6 @@ object SimStore {
     private const val KEY_HISTORY = "history"
     private const val KEY_EXPIRED = "expired"
     private const val KEY_STEPS = "steps"
-    private const val KEY_AUTO_READ = "autoReadAt"
-    private const val KEY_BLOCKED = "blockedUntil"
     private const val FORMAT = 2
     private const val CAPTURES = "windtre-captures.json"
     private const val MAX_CAPTURES = 40
@@ -139,7 +137,6 @@ object SimStore {
         _status.value = merged
         if (!_linked.value) setLinked(true)
         if (_expired.value) setExpired(false)
-        if (blockedUntil() > 0L) setBlockedUntil(0L)
         val app = appContext ?: return
         val edit = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_STATUS, merged.toJson().toString())
         merged.data?.takeIf { !it.unlimited }?.let {
@@ -147,10 +144,8 @@ object SimStore {
             edit.putString(KEY_HISTORY, SimUsage.toJson(_history.value))
         }
         edit.apply()
-        // Lettura riuscita = sessione buona: se ne tiene la copia per la prossima WebView.
-        WindTreSession.save(app)
-        // E utente e password scritti nell'accesso: erano giusti.
-        WindTreAuto.confirm(app)
+        // Lettura riuscita = sessione buona e e-mail giusta: si tengono per la prossima WebView.
+        WindTreLink.gotData(app)
         saveCaptures()
     }
 
@@ -172,14 +167,6 @@ object SimStore {
         _expired.value = value
         appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean(KEY_EXPIRED, value)?.apply()
     }
-
-    private fun prefs() = appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    /** Quando è partita l'ultima rilettura da sola. */
-    fun lastAutoRead(): Long = prefs()?.getLong(KEY_AUTO_READ, 0L) ?: 0L
-    fun setLastAutoRead(at: Long) { prefs()?.edit()?.putLong(KEY_AUTO_READ, at)?.apply() }
-    /** Fino a quando niente riletture da sola (controllo anti-robot di WindTre). */
-    fun blockedUntil(): Long = prefs()?.getLong(KEY_BLOCKED, 0L) ?: 0L
-    fun setBlockedUntil(at: Long) { prefs()?.edit()?.putLong(KEY_BLOCKED, at)?.apply() }
 
     fun setRefreshing(value: Boolean) {
         _refreshing.value = value

@@ -25,7 +25,6 @@ import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Newspaper
@@ -125,7 +124,6 @@ internal fun recentIcon(kind: String): ImageVector = when (kind) {
     "note" -> Icons.AutoMirrored.Outlined.Notes
     "task" -> Icons.Outlined.CheckBoxOutlineBlank
     "date" -> Icons.Outlined.Cake
-    "parcel" -> Icons.Outlined.LocalShipping
     "habit" -> Icons.Outlined.LocalFireDepartment
     "event" -> Icons.Outlined.Event
     "shift" -> ShiftIcon
@@ -160,7 +158,7 @@ internal class Finder(
     private fun bubbleOpen(kind: String, name: String, open: () -> Unit) =
         ActionBubble.show(BubbleHead(kind, name), Slot.open(open))
 
-    /** Note, promemoria, date, pacchi e abitudini, divisi per tipo nell'ordine dei gruppi. */
+    /** Note, promemoria, date e abitudini, divisi per tipo nell'ordine dei gruppi. */
     fun notes(data: NotesData, query: String, photoText: Map<String, String>, today: LocalDate): List<Pair<SearchKind, Found>> =
         NotesSearch.search(data, query, photoText).mapNotNull { hit ->
             val strong = SearchMatch.strong(hit.title, query)
@@ -205,15 +203,6 @@ internal class Finder(
                         whenMs = t.dueAt,
                         onLong = { rowActions(DueRow("t${t.id}", null, 0L, task = t)) },
                     ) { openItem(ItemKind.TASK, t.id) }
-                }
-                SearchKind.PARCEL -> {
-                    val p = data.parcels.firstOrNull { it.id == hit.id } ?: return@mapNotNull null
-                    Found(
-                        "p${p.id}", p.title, com.platinum20.dashboard.notes.ParcelWord.of(p, p.delivered, java.time.LocalDate.now()).label + (p.code.takeIf { it.isNotEmpty() && !p.delivered }?.let { " · $it" } ?: ""),
-                        Lead.Mark(Icons.Outlined.LocalShipping), hit.score, strong,
-                        recent = SearchRecents.Opened(p.title, "Pacco", Routes.noteItem(ItemKind.PARCEL, p.id), "parcel"),
-                        onLong = { rowActions(DueRow("p${p.id}", null, 0L, parcel = p)) },
-                    ) { openItem(ItemKind.PARCEL, p.id) }
                 }
                 SearchKind.HABIT -> {
                     val h = data.habits.firstOrNull { it.id == hit.id } ?: return@mapNotNull null

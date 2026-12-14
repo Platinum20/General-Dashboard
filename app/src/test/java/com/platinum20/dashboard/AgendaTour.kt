@@ -14,7 +14,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.Trip
 import com.platinum20.dashboard.calendar.shiftEvent
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.settings.AppTheme
 import com.platinum20.dashboard.shifts.Shift
@@ -80,11 +79,6 @@ class AgendaTour {
         TaskItem(12, "Pagare la bolletta", done = true, dueAt = at(-3, 9), doneAt = at(-3, 10)),
         TaskItem(13, "Scadenza assicurazione", dueAt = at(6, 0), allDay = true),
     )
-    private val parcels = listOf(
-        Parcel(20, "Zalando", expected = today),
-        Parcel(21, "Amazon", expected = today.minusDays(1)),
-        Parcel(22, "Decathlon", deliveredOn = today.minusDays(3)),
-    )
 
     @Before
     fun setUp() {
@@ -100,11 +94,11 @@ class AgendaTour {
         File(outDir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun due() = dueDays(tasks, parcels, events, now = now, zone = zone, simRenewal = today.plusDays(1), withToday = true, endRows = true)
+    private fun due() = dueDays(tasks, events, now = now, zone = zone, simRenewal = today.plusDays(1), withToday = true, endRows = true)
 
     @Test
     fun paginaIntera() {
-        val past = pastDays(tasks, parcels, events, now = now, zone = zone, withToday = true)
+        val past = pastDays(tasks, events, now = now, zone = zone, withToday = true)
         val entries = timelineEntries((past + due()).withoutLoose(), today, zone, months = true)
         compose.setContent {
             GeneralDashboardTheme(AppTheme.CANVAS) {

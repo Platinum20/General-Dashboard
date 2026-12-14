@@ -25,11 +25,9 @@ class ShiftWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             cancel(applicationContext)
             return Result.success()
         }
-        // Scaduto vuol dire che anche il rientro da solo non è andato: niente tentativi a vuoto, serve "Rientra".
-        if (ShiftStore.expired.value) return Result.success()
         // Ogni lettura apre tutta la pagina del sito in una WebView nascosta: ogni 2 ore basta (batteria).
-        if (!due(ShiftStore.readAt.value, System.currentTimeMillis())) return Result.success()
-        runCatching { CreatorsLink.refresh(applicationContext) }
+        // Scaduto: riprova da sola solo con email e password salvate, al massimo ogni 6 ore ([CreatorsLink.shouldRead]).
+        if (CreatorsLink.shouldRead(applicationContext, within = READ_EVERY_MS)) runCatching { CreatorsLink.refresh(applicationContext) }
         return Result.success()
     }
 

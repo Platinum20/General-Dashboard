@@ -3,7 +3,6 @@ package com.platinum20.dashboard
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.Trip
 import com.platinum20.dashboard.notes.NotesData
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.ui.screens.DetailMarks
 import com.platinum20.dashboard.ui.screens.ItemKind
 import com.platinum20.dashboard.ui.screens.LineKind
@@ -86,26 +85,4 @@ class DettagliV2Test {
         assertFalse(DetailMarks.unreserved(Trip("Bari Centrale", "Foggia", "Regionale 4521", "3", "12")))
     }
 
-    @Test
-    fun ilPaccoDaRitirareSullaPagina() {
-        val now = LocalDateTime.of(2026, 12, 1, 10, 0)
-        val data = NotesData(
-            parcels = listOf(
-                Parcel(1, "Scarpe", "JJD0001234567", pickup = "Locker Via Roma"),
-                Parcel(2, "Cuffie", expected = LocalDate.of(2026, 12, 3), window = "fra le 14 e le 16"),
-                Parcel(3, "Giacca", expected = LocalDate.of(2026, 12, 4), returning = true),
-            ),
-        )
-        val shoes = itemDetail(data, ItemKind.PARCEL, 1, now)!!
-        // Ogni cosa una volta (giro 2, 4): il punto di ritiro al posto della data, "Da ritirare" solo nello stato.
-        assertEquals("Locker Via Roma", shoes.lines.first { it.kind == LineKind.WHEN }.text)
-        assertFalse(shoes.lines.any { it.kind == LineKind.PLACE })
-        assertEquals("Da ritirare · DHL", shoes.lines.first { it.kind == LineKind.STATUS }.text)
-        val phones = itemDetail(data, ItemKind.PARCEL, 2, now)!!
-        assertTrue(phones.lines.first { it.kind == LineKind.WHEN }.text.endsWith(", fra le 14 e le 16"))
-        assertEquals("Arriva giovedì, fra le 14 e le 16", phones.lines.first { it.kind == LineKind.WHEN }.text)
-        assertFalse(phones.lines.first { it.kind == LineKind.STATUS }.text.contains("14"))
-        val coat = itemDetail(data, ItemKind.PARCEL, 3, now)!!
-        assertTrue(coat.lines.first { it.kind == LineKind.WHEN }.text.startsWith("Torna "))
-    }
 }

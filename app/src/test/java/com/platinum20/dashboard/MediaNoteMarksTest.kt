@@ -70,7 +70,6 @@ class MediaNoteMarksTest {
         assertEquals(2, t[0].second)
         assertEquals("Re: Prenotazione", t[0].first.subject)
         assertEquals("Il ritiro è domani", MailMarks.firstLine(mail("Ordine", "Il ritiro è domani")))
-        assertTrue(MailMarks.parcel(mail("Spedito", "codice NL123456789"), listOf("NL123456789")))
     }
 
     @Test fun note() {

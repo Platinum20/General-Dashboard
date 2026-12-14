@@ -76,13 +76,6 @@ internal object CapturePreview {
                     mode,
                 )
             } ?: CapturePreviewRow(HABITS, "", clean, "Ogni giorno", mode)
-            CaptureMode.PARCEL -> CapturePreviewRow(
-                CALENDAR,
-                "",
-                clean.lineSequence().first().take(60),
-                CaptureSave.preview(mode, clean, now) ?: "Pacco in arrivo",
-                mode,
-            )
             CaptureMode.NOTE -> CapturePreviewRow(JOTTINGS, "", clean.lineSequence().first().take(80), "Nota", mode)
         }
     }
