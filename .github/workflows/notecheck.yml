@@ -59,6 +59,7 @@ jobs:
             if [ "${{ github.event.inputs.night }}" = "true" ]; then adb shell cmd uimode night yes; fi
             CLS=com.platinum20.dashboard.NoteEditorDeviceCheck; if [ -n "${{ github.event.inputs.only }}" ]; then CLS=$(echo "${{ github.event.inputs.only }}" | tr ',' '\n' | sed "s/^/$CLS#/" | paste -sd, -); fi; adb shell am instrument -w -e class "$CLS" com.platinum20.dashboard.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt || true
             (cat instrument.txt; echo; echo ---- log; adb logcat -d -s NoteCheck:V AndroidRuntime:E) > notecheck.txt || true
+            adb logcat -d '*:W' | grep -v ' I ' | tail -3000 > avvisi.txt || true
             mkdir -p shots && adb pull /sdcard/Android/data/com.platinum20.dashboard/files/note-check shots/ || true
       - name: Risultato
         if: always()
@@ -69,7 +70,7 @@ jobs:
           DEST="note-check/${{ github.run_number }}"
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          mkdir -p "$RUNNER_TEMP/out" && cp notecheck.txt "$RUNNER_TEMP/out/" 2>/dev/null || true
+          mkdir -p "$RUNNER_TEMP/out" && cp notecheck.txt avvisi.txt "$RUNNER_TEMP/out/" 2>/dev/null || true
           cp -r shots/. "$RUNNER_TEMP/out/" 2>/dev/null || true
           git fetch origin screenshots && git checkout -B screenshots origin/screenshots
           mkdir -p "$DEST" && cp -r "$RUNNER_TEMP/out/." "$DEST/"
