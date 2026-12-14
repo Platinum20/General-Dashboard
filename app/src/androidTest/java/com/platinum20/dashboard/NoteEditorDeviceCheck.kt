@@ -1151,8 +1151,13 @@ class NoteEditorDeviceCheck {
         key(Key.Backspace)
         settle(600)
         shot("tolto")
+        note("[acceso] dopo: ${body().replace("\n", "⏎")} ime=${imeOpen()}")
         assertEquals("sopra\nsotto", body())
         assertTrue("la tastiera resta", imeOpen())
+        note("[acceso] fine ok, aspetto")
+        compose.mainClock.advanceTimeBy(8000)
+        settle(1000)
+        note("[acceso] fine attesa")
     }
 
     /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera; con la barra su e la tastiera giù la riapre. */
