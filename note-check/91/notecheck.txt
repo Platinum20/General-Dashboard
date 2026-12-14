@@ -1,0 +1,20 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:..
+
+Time: 72.522
+
+OK (2 tests)
+
+
+
+---- log
+--------- beginning of main
+12-14 18:00:54.619  3389  3836 I NoteCheck: [blocchi/piu_Colonne] ime=true body=
+12-14 18:01:04.384  3389  3836 I NoteCheck: [blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
+12-14 18:01:13.589  3389  3836 I NoteCheck: [blocchi/piu_Bacheca] ime=false body=‖  ‖  ‖⏎
+12-14 18:01:17.093  3389  3836 I NoteCheck: [blocchi/Bacheca] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 18:01:23.400  3389  3836 I NoteCheck: [blocchi/piu_Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 18:01:27.052  3389  3836 I NoteCheck: [blocchi/Tabella] ime=true body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+12-14 18:01:27.108  3389  3836 I NoteCheck: blocchi: [COLUMNS, BOARD, TABLE, TABLE, TEXT]
+12-14 18:01:46.858  3389  3836 I NoteCheck: [fra_blocchi/scritto] ime=true body=sopra⏎‖ a ‖ b ‖⏎ciao⏎---⏎fine
+12-14 18:01:46.912  3389  3836 I NoteCheck: [fra_blocchi] sopra⏎‖ a ‖ b ‖⏎ciao⏎---⏎fine
