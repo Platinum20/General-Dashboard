@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.772.0
+**Canvas rifatta sotto: Agenda, player, note e app più leggera**
+- **Agenda rifatta sotto**: eventi, turni, treni, promemoria, date, note con scadenza e rinnovo SIM passano da un modello solo; Lista, Settimana, Mese, Anno, card Agenda della Home, Cerca e «Agenda del giorno» leggono le stesse righe e non possono più dire cose diverse.
+- La card Appunti della Home usa lo stesso modello: stesso ordine (trovati, da fare, abitudini, liste, note, salvati) e lo stesso conteggio della pagina. Anche la notifica del mattino mostra le righe dell'Agenda.
+- **Player video e mini player rifatti**: il video ha un solo schermo per tutta l'app, che passa volando dalla pagina al mini player e ritorno (anche toccando il mini player il video cresce fino alla pagina).
+- Il video scalda meno il telefono: lo schermo lo compone il telefono da solo, senza ridisegnare l'app a ogni fotogramma. Nel mini player, mentre carica, si vede la miniatura invece del nero, e trascinandolo il video lo segue senza restare indietro.
+- Sul video un solo gesto fa tutto come prima: di lato scorri, giù va nel mini player, su schermo intero; a schermo intero su e giù il volume, due dita per riempire.
+- Note: **Linea** nel + › Blocchi, **Anteprima** di un sito nel + › Altri pezzi, **Link** nel menu del testo scelto (scrivi l'indirizzo e il testo diventa un link).
+- Note: per scrivere fra due blocchi attaccati tocca lo spazio fra loro, oppure tieni premuto un blocco › Riga vuota › Sopra o Sotto. Guida delle note aggiornata.
+- **Via i widget**: tutti i widget di Canvas sono stati tolti (Adesso, Agenda, Appunti, Nota, News, SIM, Meteo, Scrivi); quelli già sulla schermata del telefono spariscono. Niente più aggiornamento ogni ora per loro: meno batteria. La pagina della guida ora si chiama «Scorciatoie».
+- **Via il pacco**: pacchi tolti da Agenda, Home, Cerca e note (+, @, blocco Pacco; i vecchi blocchi spariscono da soli). Compila da solo e la posta non cercano più spedizioni.
+- WindTre senza Gmail collegato non prova più a rientrare da solo: niente mail col codice a vuoto.
+- Pulizia del codice: via circa 90 pezzi che non si usavano più (vecchie schermate e righe rimaste dai cambi passati), l'app è più leggera.
+
 ## 1.771.0
 **Account: WindTre, Creators Pro e Gmail rifatti con un accesso solo**
 - WindTre e Creators Pro ora entrano, restano dentro e rientrano da soli nello stesso identico modo: quello che era stato sistemato per uno vale anche per l'altro.
