@@ -1,0 +1,2 @@
+[blocchi/piu_Colonne] ime=true body=
+[blocchi/Colonne] ime=true body=‖  ‖  ‖⏎
