@@ -8,7 +8,6 @@ import com.platinum20.dashboard.capture.CaptureFeedback
 import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.notes.NotePdf
 import com.platinum20.dashboard.notes.NotePhotoFiles
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.share.ShareTexts
 import kotlinx.coroutines.CoroutineScope
@@ -79,10 +78,6 @@ internal fun calendarShare(context: Context, e: CalendarEvent): BubbleAction = w
 /** Un promemoria (o una cosa da fare): testo, giorno e ora, luogo. */
 internal fun taskShare(context: Context, t: TaskItem): BubbleAction =
     Slot.shareText(context, ShareTexts.task(t.text, t.dueAt, t.allDay, t.place, zone(), today()))
-
-/** Un pacco: nome, corriere e codice, il link per seguirlo. */
-internal fun parcelShare(context: Context, p: Parcel): BubbleAction =
-    Slot.shareText(context, ShareTexts.parcel(p.title, if (p.code.isBlank()) "" else p.carrier.label, p.code, p.trackingUrl()))
 
 /** Una nota, uguale ovunque: PDF con le foto, Copia il testo, Manda a… col testo e le foto. */
 internal fun noteShare(context: Context, n: Note): BubbleAction? {

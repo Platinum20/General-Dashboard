@@ -116,9 +116,9 @@ data class TimelineEntry(
     val custom: Int = 0,
     /** Un evento lungo ([isLong]): al posto del pallino un pezzetto di linea che sfuma ([LongSpan]). */
     val span: LongSpan? = null,
-    /** La riga sotto in arancio: un pacco in ritardo ("In ritardo da ieri"). Arancio = attenzione. */
+    /** La riga sotto in arancio: un evento annullato. Arancio = attenzione. */
     val detailUrgent: Boolean = false,
-    /** Già finito oggi (l'evento è passato, il pacco è arrivato): tenue come il passato, ma resta sotto OGGI (idea R2-2). */
+    /** Già finito oggi (l'evento è passato): tenue come il passato, ma resta sotto OGGI (idea R2-2). */
     val finished: Boolean = false,
     /** Annullato: il nome barrato (idea 1). */
     val struck: Boolean = false,
@@ -148,7 +148,6 @@ enum class RowDot(private val argb: Int) {
     TASK(0xFFE35D8F.toInt()),
     DATE(0xFFE0A100.toInt()),
     NOTE(0xFF9A968C.toInt()),
-    PARCEL(0xFFA0714F.toInt()),
     SIM(0xFF5C7A99.toInt()),
     HABIT(0xFF8BC34A.toInt());
 
@@ -160,7 +159,6 @@ enum class RowDot(private val argb: Int) {
             BriefKind.EVENT -> EVENT
             BriefKind.TASK -> TASK
             BriefKind.DATE -> DATE
-            BriefKind.PARCEL -> PARCEL
             BriefKind.HABIT -> HABIT
             else -> NOTE
         }
@@ -1102,7 +1100,7 @@ object RowFlash {
 
 /** Le righe che hanno una scheda con il titolo condiviso (vedi [SharedKeys.item]). */
 internal fun String.isSharedRow(): Boolean =
-    startsWith("task-") || startsWith("date-") || startsWith("parcel-")
+    startsWith("task-") || startsWith("date-")
 
 /** Accende le righe che compaiono in [keys] dopo la prima volta (vedi [RowFlash.newKeys]). */
 @Composable

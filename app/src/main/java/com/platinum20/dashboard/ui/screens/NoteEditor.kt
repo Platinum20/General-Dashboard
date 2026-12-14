@@ -633,7 +633,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     *listOfNotNull(BubbleChip("File", icon = Icons.Outlined.AttachFile) { pickFile() }, BubbleChip("Disegno", icon = Icons.Outlined.Draw) { draw() }, entry("pulsante", "Pulsante")).toTypedArray(),
                 ),
                 // Pezzi dell'app dentro la nota: blocchi vivi.
-                choice("Dall'app", *listOfNotNull(entry("agenda", "Agenda"), entry("pacco", "Pacco"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca")).toTypedArray()),
+                choice("Dall'app", *listOfNotNull(entry("agenda", "Agenda"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca")).toTypedArray()),
                 choice("Collega", *listOfNotNull(entry("sottonota", "Sotto-nota"), entry("collega", "Un'altra nota")).toTypedArray()),
                 // Una Raccolta dentro la nota (idee Notion, 2026-12-08): le etichette più usate, tocco = il blocco con le sue note.
                 choice(

@@ -54,7 +54,7 @@ class TasksWidget : CanvasWidget(Renderer, WidgetSize(250, 250)) {
             val today = LocalDate.now(zone)
             val events = runCatching { CalendarRepository.eventsFrom(context, today, AgendaRows.DAYS) }.getOrDefault(emptyMap())
             return com.platinum20.dashboard.ui.screens.dueDays(
-                data.tasks, data.parcels, events.values.flatten(),
+                data.tasks, events.values.flatten(),
                 now = LocalDateTime.now(zone), zone = zone,
                 simRenewal = SimStore.status.value?.renewal?.takeIf { SimStore.linked.value },
                 withToday = true, notes = data.notes,
@@ -113,7 +113,6 @@ class TasksWidget : CanvasWidget(Renderer, WidgetSize(250, 250)) {
                 // Toccando la riga si apre la sua scheda, come nel calendario dell'app.
                 val request = when (row.kind) {
                     AgendaRow.Kind.EVENT -> OpenRequest(OpenRequest.EVENT, url = "${row.id}/${row.begin}/${row.end}")
-                    AgendaRow.Kind.PARCEL -> OpenRequest(OpenRequest.ITEM, url = row.id.toString(), source = "PARCEL")
                     AgendaRow.Kind.SIM -> OpenRequest(OpenRequest.SIM)
                     AgendaRow.Kind.NOTE -> OpenRequest(OpenRequest.NOTES)
                     else -> OpenRequest(OpenRequest.ITEM, url = row.id.toString(), source = "TASK")

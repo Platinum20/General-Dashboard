@@ -51,7 +51,7 @@ class LaterPlacesTest {
 
     @Test fun ilCalendarioTieneSoloNoteEFoto() {
         val zone = ZoneId.of("Europe/Rome")
-        val groups = dueDays(emptyList(), emptyList(), emptyList(), now = LocalDateTime.of(2026, 11, 12, 9, 0), zone = zone, withToday = true, notes = notes)
+        val groups = dueDays(emptyList(), emptyList(), now = LocalDateTime.of(2026, 11, 12, 9, 0), zone = zone, withToday = true, notes = notes)
         assertEquals(listOf("today", "note-7", "note-5", "note-4"), groups.first().rows.map { it.key })
         val photo = timelineEntries(groups, groups.first().day!!, zone).first { it.second.note?.id == 5L }.first
         assertEquals("/foto.jpg", photo.image)

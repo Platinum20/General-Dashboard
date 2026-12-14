@@ -89,7 +89,6 @@ import androidx.compose.material.icons.filled.PushPin as PushPinFilled
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -148,7 +147,6 @@ import com.platinum20.dashboard.notes.Checklist
 import com.platinum20.dashboard.notes.Habit
 import com.platinum20.dashboard.notes.HabitReminder
 import com.platinum20.dashboard.notes.Note
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.notes.TaskItem
 import java.time.Instant
@@ -266,12 +264,12 @@ fun NotesScreen(
     val day = LocalDate.now()
     val timeline = remember(data, events, sim, simLinked, day) {
         dueDays(
-            data.tasks, data.parcels, events, simRenewal = sim?.renewal?.takeIf { simLinked },
+            data.tasks, events, simRenewal = sim?.renewal?.takeIf { simLinked },
             withToday = true, notes = data.notes, endRows = true,
         )
     }
-    // Sopra, scorrendo in su, il passato: cose fatte, pacchi arrivati, eventi finiti.
-    val past = remember(data, events, day) { pastDays(data.tasks, data.parcels, events, withToday = true) }
+    // Sopra, scorrendo in su, il passato: cose fatte, eventi finiti.
+    val past = remember(data, events, day) { pastDays(data.tasks, events, withToday = true) }
     // Dove comincia "adesso" dentro la card della linea del tempo: la pagina si apre lì, non dal passato.
     val shiftsExpired by com.platinum20.dashboard.shifts.ShiftStore.expired.collectAsStateWithLifecycle()
     // La riga Abitudini dentro OGGI: chiusa dice quante ne hai fatte, aperta mostra le abitudini una per una.
@@ -407,7 +405,7 @@ fun NotesScreen(
         val grewAt = remember { longArrayOf(android.os.SystemClock.uptimeMillis()) }
         // Quello che compare di nuovo (salvato col +, arrivato dalla banca) si accende un attimo.
         FlashNewRows(entries.map { it.first.key })
-        // Arrivato da solo mentre guardi (il calendario del telefono, un pacco): la lista resta ferma e in cima
+        // Arrivato da solo mentre guardi (il calendario del telefono): la lista resta ferma e in cima
         // «↑ 2 nuove» porta lì (idea 86). Quello salvato col + si accende già al suo posto.
         val seenKeys = remember { arrayOfNulls<Set<String>>(1) }
         var arrived by remember { mutableStateOf(emptySet<String>()) }
@@ -616,7 +614,7 @@ fun NotesScreen(
                     val (entry, row) = entries[index]
                     // Il pallino del + atterra su OGGI.
                     val target = if (index == nowAt) Modifier.captureTarget(CaptureMode.TASK).captureTarget(CaptureMode.DATE)
-                        .captureTarget(CaptureMode.PARCEL).captureTarget(CaptureMode.EVENT) else Modifier
+                        .captureTarget(CaptureMode.EVENT) else Modifier
                     // Le righe che cambiano posto (spuntate, aggiunte, filtrate) scivolano invece di saltare.
                     Column(
                         Modifier

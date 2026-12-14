@@ -45,12 +45,6 @@ class CaptureGuessTest {
         assertEquals(CaptureMode.TASK, guess("prenotare la cena"))
     }
 
-    @Test fun pacchiENote() {
-        assertEquals(CaptureMode.PARCEL, guess("scarpe TBA123456789012"))
-        assertEquals(CaptureMode.NOTE, guess("Idee regalo\nlibro, sciarpa"))
-        assertEquals(CaptureMode.NOTE, guess("x".repeat(130)))
-    }
-
     @Test fun vuotoEPromemoria() {
         assertEquals(CaptureMode.TASK, guess(""))
         assertEquals(CaptureMode.TASK, guess("Chiamare la mamma"))

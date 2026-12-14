@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Il colore scelto per le cose dell'Agenda che non stanno nel calendario del telefono (Antonio 2026-12-07: "devo
- * poter cambiare il colore di qualunque cosa in agenda"): Da fare, date, pacchi, abitudini, turni e viaggi.
+ * poter cambiare il colore di qualunque cosa in agenda"): Da fare, date, abitudini, turni e viaggi.
  * Gli eventi normali tengono il colore nel calendario ([com.platinum20.dashboard.calendar.EventColors]).
  * Chiave → colore ARGB; niente chiave = il colore del tipo.
  */
@@ -20,7 +20,6 @@ object ItemColors {
     private var appContext: Context? = null
 
     fun task(id: Long) = "task:$id"
-    fun parcel(id: Long) = "parcel:$id"
     fun habit(id: Long) = "habit:$id"
     fun note(id: Long) = "note:$id"
     /** Turni e viaggi: l'id dell'evento in Canvas (i turni hanno id negativi stabili). */

@@ -34,14 +34,14 @@ class DaFareAppuntiTest {
     @Test fun dueCardSeparate() {
         val tasks = listOf(TaskItem(1, "Chiamare il commercialista", createdAt = 1))
         val notes = listOf(Note(2, "Idea regalo", createdAt = 10), Note(3, "Scontrino", createdAt = 20, photos = listOf("/f.jpg")))
-        val items = looseItems(dueDays(tasks, emptyList(), emptyList(), now = now, zone = zone, withToday = true, notes = notes), notes, now.toLocalDate())
+        val items = looseItems(dueDays(tasks, emptyList(), now = now, zone = zone, withToday = true, notes = notes), notes, now.toLocalDate())
         assertEquals(listOf("task-1"), items.todos().map { it.key })
         assertEquals(listOf("note-3", "note-2"), items.jottings().map { it.key })
     }
 
     @Test fun gliAppuntiArchiviatiEsconoDallaCard() {
         val notes = listOf(Note(2, "Idea regalo", createdAt = 10), Note(3, "Vecchia", createdAt = 5, archivedAt = 100), Note(4, "Più vecchia", createdAt = 1, archivedAt = 50))
-        val items = looseItems(dueDays(emptyList(), emptyList(), emptyList(), now = now, zone = zone, withToday = true, notes = notes), notes, now.toLocalDate())
+        val items = looseItems(dueDays(emptyList(), emptyList(), now = now, zone = zone, withToday = true, notes = notes), notes, now.toLocalDate())
         assertEquals(listOf("note-2"), items.jottings().map { it.key })
         // Nell'archivio, dall'ultima archiviata.
         assertEquals(listOf("note-3", "note-4"), archivedNotes(notes).map { it.key })
@@ -76,7 +76,6 @@ class DaFareAppuntiTest {
         assertEquals(CaptureDestination.CALENDAR, CaptureDestination.of(CaptureMode.TASK, "ogni lunedì spesa", now))
         assertEquals(CaptureDestination.CALENDAR, CaptureDestination.of(CaptureMode.EVENT, "domani alle 9 chiamare Luca", now))
         assertEquals(CaptureDestination.JOTTINGS, CaptureDestination.of(CaptureMode.NOTE, "idea", now))
-        assertEquals(CaptureDestination.CALENDAR, CaptureDestination.of(CaptureMode.PARCEL, "scarpe", now))
         assertEquals(CaptureDestination.HABITS, CaptureDestination.of(CaptureMode.HABIT, "ogni giorno leggere", now))
     }
 
@@ -84,7 +83,7 @@ class DaFareAppuntiTest {
         assertEquals(CaptureMode.NOTE, CaptureDestination.modeFor(CaptureDestination.JOTTINGS, CaptureMode.TASK, "prova", now))
         assertEquals(CaptureMode.TASK, CaptureDestination.modeFor(CaptureDestination.TODO, CaptureMode.NOTE, "prova", now))
         // Già nel Calendario: resta il tipo capito; da una nota diventa un evento (se manca il quando, lo chiede).
-        assertEquals(CaptureMode.PARCEL, CaptureDestination.modeFor(CaptureDestination.CALENDAR, CaptureMode.PARCEL, "scarpe", now))
+        assertEquals(CaptureMode.DATE, CaptureDestination.modeFor(CaptureDestination.CALENDAR, CaptureMode.DATE, "compleanno di Marta 12 marzo", now))
         assertEquals(CaptureMode.EVENT, CaptureDestination.modeFor(CaptureDestination.CALENDAR, CaptureMode.NOTE, "prova", now))
         // "Da fare" su un testo con il solo giorno: si salva senza data; con l'ora resta con l'avviso.
         assertTrue(CaptureDestination.plainTodo(CaptureDestination.TODO, CaptureMode.EVENT, "domani chiamare Luca", now))

@@ -117,7 +117,7 @@ object Widgets {
         return PendingIntent.getActivity(context, code, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    /** Un'azione fatta dal widget senza aprire l'app (spunta, pacco arrivato). */
+    /** Un'azione fatta dal widget senza aprire l'app (spunta, abitudine fatta). */
     internal fun broadcast(context: Context, cls: Class<*>, action: String, code: Int, extras: Intent.() -> Unit): PendingIntent {
         val intent = Intent(context, cls).setAction(action).apply(extras)
         return PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

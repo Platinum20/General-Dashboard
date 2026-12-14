@@ -44,7 +44,7 @@ class AgendaRowsTest {
         tasks: List<TaskItem> = emptyList(),
         events: List<CalendarEvent> = emptyList(),
         notes: List<Note> = emptyList(),
-    ) = dueDays(tasks, emptyList(), events, now = LocalDateTime.of(2026, 11, 9, 12, 0), zone = zone, withToday = true, notes = notes)
+    ) = dueDays(tasks, events, now = LocalDateTime.of(2026, 11, 9, 12, 0), zone = zone, withToday = true, notes = notes)
 
     @Test fun oggiComeNelCalendario() {
         val riunione = CalendarEvent(9, "Riunione", ms(10), ms(11), false, "", 0xFF3550E8.toInt())

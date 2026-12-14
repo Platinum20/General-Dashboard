@@ -35,13 +35,11 @@ class DashboardWidget : CanvasWidget(Renderer, WidgetSize(250, 180)) {
         const val EXTRA_ACTION = "brief_action"
         const val EXTRA_TARGET = "brief_target"
 
-        /** Il tasto Fatto di una riga: promemoria spuntato, pacco arrivato o abitudine fatta, senza aprire l'app. */
+        /** Il tasto Fatto di una riga: promemoria spuntato o abitudine fatta, senza aprire l'app. */
         internal fun performBrief(context: Context, action: BriefAction, id: Long) {
             NotesStore.init(context)
             when (action) {
                 BriefAction.TASK_DONE -> NotesStore.setTaskDone(id)
-                BriefAction.PARCEL_ARRIVED ->
-                    if (NotesStore.data.value.parcels.any { it.id == id && !it.delivered }) NotesStore.toggleDelivered(id)
                 BriefAction.HABIT_DONE -> NotesStore.markHabitDone(id)
                 else -> return
             }

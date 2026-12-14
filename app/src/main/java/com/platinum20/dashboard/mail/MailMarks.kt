@@ -4,7 +4,7 @@ import java.time.LocalDate
 
 /**
  * I segni nelle righe della posta (versione 5 delle scelte del 1 dicembre): più mail dello stesso argomento in una
- * riga («3 mail»), «scade il 15» in arancio, la prima riga del testo, «pacco in Agenda». Pura, per i test.
+ * riga («3 mail»), «scade il 15» in arancio, la prima riga del testo. Pura, per i test.
  */
 object MailMarks {
     private val prefixRx = Regex("""^\s*((re|r|fwd|fw|i|inoltra)\s*:\s*)+""", RegexOption.IGNORE_CASE)
@@ -38,11 +38,5 @@ object MailMarks {
     fun firstLine(m: MailMessage): String? {
         val line = m.snippet.ifBlank { m.body }.lineSequence().map { it.trim() }.firstOrNull { it.length > 3 } ?: return null
         return line.takeIf { !it.equals(m.subject, ignoreCase = true) }
-    }
-
-    /** La mail parla di un pacco già in Agenda (lo stesso codice). */
-    fun parcel(m: MailMessage, codes: List<String>): Boolean {
-        val text = m.subject + "\n" + m.snippet + "\n" + m.body
-        return codes.any { it.length >= 6 && it in text }
     }
 }

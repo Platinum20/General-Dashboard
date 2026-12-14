@@ -7,7 +7,6 @@ import java.text.Normalizer
 enum class SearchKind(val label: String) {
     TASK("Da fare"),
     NOTE("Note"),
-    PARCEL("Pacchi"),
     DATE("Date"),
     HABIT("Abitudini"),
 }
@@ -27,7 +26,7 @@ data class SearchHit(
 )
 
 /**
- * Cerca in tutte le Note insieme: promemoria (anche completati), note libere, pacchi (nome e codice), date e abitudini. Senza badare ad accenti
+ * Cerca in tutte le Note insieme: promemoria (anche completati), note libere, date e abitudini. Senza badare ad accenti
  * e maiuscole. Funzione pura: si prova senza telefono.
  */
 object NotesSearch {
@@ -52,7 +51,6 @@ object NotesSearch {
                 if (s > 0) add(SearchHit(if (t.allDay) SearchKind.DATE else SearchKind.TASK, t.id, t.text, score = s))
             }
             data.notes.sortedByDescending { it.updatedAt }.forEach { n -> noteHit(n, query, photoText)?.let(::add) }
-            data.parcels.forEach { p -> score(p.title, p.code).takeIf { it > 0 }?.let { add(SearchHit(SearchKind.PARCEL, p.id, p.title, score = it)) } }
             data.habits.forEach { h -> score(h.title).takeIf { it > 0 }?.let { add(SearchHit(SearchKind.HABIT, h.id, h.title, score = it)) } }
         }
     }
