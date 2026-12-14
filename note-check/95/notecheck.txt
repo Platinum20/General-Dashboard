@@ -1,0 +1,46 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in lineFromPlus(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.lineFromPlus(NoteEditorDeviceCheck.kt:1000)
+.
+Error in writeBetweenTwoBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.writeBetweenTwoBlocks(NoteEditorDeviceCheck.kt:1023)
+
+
+Time: 83.952
+There were 2 failures:
+1) lineFromPlus(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.lineFromPlus(NoteEditorDeviceCheck.kt:1000)
+2) writeBetweenTwoBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:240)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.writeBetweenTwoBlocks(NoteEditorDeviceCheck.kt:1023)
+
+FAILURES!!!
+Tests run: 3,  Failures: 2
+
+
+
+---- log
+--------- beginning of main
+12-14 18:37:27.189  3985  4455 I NoteCheck: [blocchi/piu_Colonne] ime=false body=
+12-14 18:37:28.876  3985  4455 I NoteCheck: [blocchi/Colonne] ime=false body=‖  ‖  ‖⏎
+12-14 18:37:31.607  3985  4455 I NoteCheck: [blocchi/piu_Bacheca] ime=false body=‖  ‖  ‖⏎
+12-14 18:37:33.376  3985  4455 I NoteCheck: [blocchi/Bacheca] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 18:37:36.064  3985  4455 I NoteCheck: [blocchi/piu_Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎
+12-14 18:37:37.626  3985  4455 I NoteCheck: [blocchi/Tabella] ime=false body=‖  ‖  ‖⏎[bacheca]⏎|  |  |⏎|  |  |⏎
+12-14 18:37:37.627  3985  4455 I NoteCheck: blocchi: [COLUMNS, BOARD, TABLE, TABLE, TEXT]
