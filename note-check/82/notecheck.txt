@@ -1,0 +1,49 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in lineFromPlus(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: sociaopra
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.lineFromPlus(NoteEditorDeviceCheck.kt:1017)
+.
+Error in writeBetweenTwoBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck):
+org.junit.ComparisonFailure: expected:<‖ a ‖ b ‖
+[ciao
+---
+fine]> but was:<‖ a ‖ b ‖
+[---
+fineciao]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.writeBetweenTwoBlocks(NoteEditorDeviceCheck.kt:1034)
+.
+
+Time: 117.991
+There were 2 failures:
+1) lineFromPlus(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: sociaopra
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.lineFromPlus(NoteEditorDeviceCheck.kt:1017)
+2) writeBetweenTwoBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck)
+org.junit.ComparisonFailure: expected:<‖ a ‖ b ‖
+[ciao
+---
+fine]> but was:<‖ a ‖ b ‖
+[---
+fineciao]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.writeBetweenTwoBlocks(NoteEditorDeviceCheck.kt:1034)
+
+FAILURES!!!
+Tests run: 4,  Failures: 2
+
+
+
+---- log
+--------- beginning of main
+12-14 14:52:19.517  3613  4077 I NoteCheck: [fra_blocchi/scritto] ime=true body=‖ a ‖ b ‖⏎---⏎fineciao
+12-14 14:52:19.643  3613  4077 I NoteCheck: [fra_blocchi] ‖ a ‖ b ‖⏎---⏎fineciao
+12-14 14:52:34.946  3613  4077 I NoteCheck: [acceso/acceso] ime=true body=sopra⏎‖ a ‖ b ‖⏎sotto
+12-14 14:52:38.064  3613  4077 I NoteCheck: [acceso/tolto] ime=true body=sopra⏎sotto
