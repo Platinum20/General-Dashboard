@@ -253,6 +253,22 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
         CaptureFeedback.tell(context, said, Icons.Outlined.Delete, "Annulla") { host.emit(before) }
     }
     val place = modifier.fillMaxWidth()
+    // Su e Giù nel fumetto di ogni blocco (2026-12-09): il blocco intero scambia il posto con la riga accanto.
+    fun moves(): Array<BubbleAction> {
+        val now = host.value().text
+        val me = NotePieces.split(now).firstOrNull { it.block && line.start in it.start..it.end } ?: return emptyArray()
+        fun go(up: Boolean) {
+            val e = NotePieces.moveBlock(host.value().text, me, up) ?: return
+            haptic(Haptic.TICK)
+            host.set(TextFieldValue(e.text, host.value().selection))
+            ActionBubble.dismiss()
+        }
+        val chips = listOfNotNull(
+            if (me.start > 0) BubbleChip("Su", icon = Icons.Outlined.ArrowUpward) { go(true) } else null,
+            if (me.end < now.length) BubbleChip("Giù", icon = Icons.Outlined.ArrowDownward) { go(false) } else null,
+        )
+        return if (chips.isEmpty()) emptyArray() else arrayOf(choice("Sposta", *chips.toTypedArray()))
+    }
     when (line.kind) {
         NoteLines.Kind.COLUMNS -> {
             val (a, b) = NoteLines.columns(raw)
@@ -265,7 +281,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 onLongPress = {
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
-                        BubbleHead("Due colonne"),
+                        BubbleHead("Due colonne"), *moves(),
                         act(BubbleGroup.CAMBIA, Icons.AutoMirrored.Outlined.Notes, "Diventa testo normale", "prima la sinistra, poi la destra") {
                             host.set(TextFieldValue(NoteLines.uncolumn(host.value().text, line.index), TextRange(line.start)))
                         },
@@ -288,7 +304,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 onLongPress = if (readOnly) null else ({
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
-                        BubbleHead("Sotto-nota", name),
+                        BubbleHead("Sotto-nota", name), *moves(),
                         Slot.open { openNoteLink(inApp, "${NoteFormat.NOTE_LINK}$id", name) },
                         Slot.remove { undoable("Tolta dalla nota, resta fra le note") { replaceLine(line.index, null) } },
                     )
@@ -305,7 +321,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 onLongPress = if (readOnly) null else ({
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
-                        BubbleHead("Anteprima", card?.title ?: NoteLines.host(url)),
+                        BubbleHead("Anteprima", card?.title ?: NoteLines.host(url)), *moves(),
                         Slot.open { openBookmark(inApp, url, card) },
                         act(BubbleGroup.CAMBIA, Icons.Outlined.Link, "Diventa un link nel testo", "solo il titolo, sottolineato") {
                             val title = (card?.title ?: NoteLines.host(url)).replace('[', '(').replace(']', ')')
@@ -343,7 +359,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 onLongPress = if (readOnly) null else ({
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
-                        BubbleHead("Bacheca"),
+                        BubbleHead("Bacheca"), *moves(),
                         act(BubbleGroup.CAMBIA, Icons.AutoMirrored.Outlined.FormatListBulleted, "Diventa una lista", "le schede tornano voci da spuntare") { replaceLine(line.index, null) },
                         act(BubbleGroup.CREA, Icons.Outlined.Add, "Aggiungi una scheda", "in Da fare") { boardDialog = Triple(line.index, -1, "") },
                         Slot.remove {
@@ -365,7 +381,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
             fun photoActions() {
                 haptic(Haptic.LONG_PRESS)
                 ActionBubble.show(
-                    BubbleHead("Foto"),
+                    BubbleHead("Foto"), *moves(),
                     *listOfNotNull(
                         onPhotoToTop?.let { top ->
                             act(BubbleGroup.CAMBIA, Icons.Outlined.VerticalAlignTop, "Metti in cima", "va fra le foto sopra il testo") {
@@ -390,7 +406,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                     haptic(Haptic.LONG_PRESS)
                     val title = SyncBlocks.title(SyncBlocks.contents(host.value().text)[bid].orEmpty())
                     ActionBubble.show(
-                        BubbleHead("Blocco sincronizzato", title),
+                        BubbleHead("Blocco sincronizzato", title), *moves(),
                         act(BubbleGroup.CAMBIA, Icons.Outlined.LinkOff, "Scollega da questa nota", "le righe restano, non cambiano più con le altre") {
                             host.set(TextFieldValue(SyncBlocks.unwrap(host.value().text, bid), host.value().selection))
                         },
@@ -418,7 +434,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                     haptic(Haptic.LONG_PRESS)
                     fun set(nb: com.platinum20.dashboard.notes.NoteBlocks.Button) = replaceLine(line.index, com.platinum20.dashboard.notes.NoteBlocks.buttonLine(nb))
                     ActionBubble.show(
-                        BubbleHead("Pulsante", b.label),
+                        BubbleHead("Pulsante", b.label), *moves(),
                         act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cosa scrive", com.platinum20.dashboard.notes.NoteBlocks.summary(b)) { buttonDialog = line.index },
                         choice(
                             "Dove",
@@ -449,7 +465,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 onLongPress = if (readOnly) null else ({
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
-                        BubbleHead("Codice", code.lines().size.let { if (it == 1) "1 riga" else "$it righe" }),
+                        BubbleHead("Codice", code.lines().size.let { if (it == 1) "1 riga" else "$it righe" }), *moves(),
                         act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cambia il codice", "si scrive senza correttore") { wantCode = line.index },
                         act(BubbleGroup.CAMBIA, Icons.AutoMirrored.Outlined.Notes, "Diventa testo normale", "una riga di testo per ogni riga") {
                             val now = host.value().text
@@ -472,7 +488,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 onLongPress = if (readOnly) null else ({
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
-                        BubbleHead("File", name),
+                        BubbleHead("File", name), *moves(),
                         Slot.open { openFile = path to name },
                         Slot.share { com.platinum20.dashboard.notes.NoteFiles.share(context, path, name) },
                         Slot.remove { undoable("File tolto dalla nota") { replaceLine(line.index, null) } },
@@ -498,7 +514,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                     haptic(Haptic.LONG_PRESS)
                     // Giro 4, proposta 2: nome e giorno in cima, Apri primo (l'Agenda su quel giorno), Togli ultimo.
                     ActionBubble.show(
-                        BubbleHead("Agenda del giorno", com.platinum20.dashboard.notes.NoteBlocks.dayHead(day, java.time.LocalDate.now()).removePrefix("Agenda di ")),
+                        BubbleHead("Agenda del giorno", com.platinum20.dashboard.notes.NoteBlocks.dayHead(day, java.time.LocalDate.now()).removePrefix("Agenda di ")), *moves(),
                         act(BubbleGroup.CAMBIA, Icons.Outlined.Event, "Cambia il giorno", "il blocco mostra un altro giorno") { pickDay = true },
                         Slot.open { AgendaStart.day = day; inApp?.openRoute?.invoke(Routes.NOTES) },
                         Slot.remove { undoable("Agenda tolta dalla nota") { replaceLine(line.index, null) } },
@@ -528,7 +544,6 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 onRemove = { undoable("Raccolta tolta dalla nota") { replaceLine(line.index, null) } },
             )
         }
-        else -> {}
         NoteLines.Kind.AUDIO -> {
             val link = NoteFormat.linkAt(text, text.indexOf('[', line.start).coerceAtLeast(line.start))
             if (link != null) {
@@ -540,7 +555,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                     onLongPress = if (readOnly) null else ({
                         haptic(Haptic.LONG_PRESS)
                         ActionBubble.show(
-                            BubbleHead("Vocale", link.second),
+                            BubbleHead("Vocale", link.second), *moves(),
                             Slot.remove {
                                 NoteAudio.stopPlaying()
                                 undoable("Vocale tolto dalla nota") { replaceLine(line.index, null) }
@@ -561,7 +576,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                         enabled = !readOnly,
                         onLongClick = {
                             haptic(Haptic.LONG_PRESS)
-                            ActionBubble.show(BubbleHead("Linea"), Slot.remove { undoable("Linea tolta dalla nota") { replaceLine(line.index, null) } })
+                            ActionBubble.show(BubbleHead("Linea"), *moves(), Slot.remove { undoable("Linea tolta dalla nota") { replaceLine(line.index, null) } })
                         },
                         onClick = {},
                     ),

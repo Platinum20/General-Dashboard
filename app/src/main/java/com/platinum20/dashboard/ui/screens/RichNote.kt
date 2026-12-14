@@ -2205,6 +2205,28 @@ internal fun dueLabel(due: java.time.LocalDateTime): String {
     return if (due.toLocalTime() == java.time.LocalTime.MIDNIGHT) day else "$day, %d:%02d".format(due.hour, due.minute)
 }
 
+/** Il testo scelto diventa una sotto-nota (2026-12-08); dal menu del testo scelto (2026-12-09). */
+internal fun selectionToSubNote(context: android.content.Context, target: RichBar.Target) {
+    val now = target.value()
+    val cut = NoteOutline.cut(now.text, now.selection.min, now.selection.max) ?: return
+    val id = NotesStore.saveNote(null, NoteOutline.noteText(cut)) ?: return
+    val e = NoteOutline.replace(now.text, cut, id)
+    target.set(TextFieldValue(e.text, TextRange(e.start)))
+    CaptureFeedback.tell(context, "Sotto-nota: " + cut.title.take(30), Icons.Outlined.Description, "Annulla") {
+        NotesStore.deleteNote(id)
+        target.set(now)
+    }
+}
+
+/** Il testo scelto diventa un blocco che sta in più note (2026-12-08); dal menu del testo scelto (2026-12-09). */
+internal fun selectionToSync(context: android.content.Context, target: RichBar.Target) {
+    val now = target.value()
+    if (now.text.substring(now.selection.min, now.selection.max).contains(SyncBlocks.SCHEME)) return
+    val e = SyncBlocks.wrap(now.text, now.selection.min, now.selection.max, System.currentTimeMillis())
+    target.set(TextFieldValue(e.text, TextRange(e.start.coerceIn(0, e.text.length))))
+    CaptureFeedback.tell(context, "In un'altra nota scrivi @ e scegli il blocco", Icons.Outlined.Sync)
+}
+
 /** Quante cose mostra il pannello "@". */
 internal const val MENTION_SHOWN = 4
 
@@ -2575,19 +2597,17 @@ private fun lineActions(
     val words = NoteLines.plainLine(text.substring(line.start, line.end))
     return listOfNotNull(
         transformAction(line.kind) { k -> keep(NoteLines.renumber(NoteLines.transform(text, line.start, line.start, k)).text) },
+        // Una fila sola per spostare e rientrare (2026-12-09, editor rifatto): il fumetto era alto mezzo schermo.
         listOfNotNull(
             if (line.index > 0) BubbleChip("Su", icon = Icons.Outlined.ArrowUpward) { keep(NoteLines.move(text, line.index, up = true), line.index - 1) } else null,
             if (line.index < count - 1) BubbleChip("Giù", icon = Icons.Outlined.ArrowDownward) { keep(NoteLines.move(text, line.index, up = false), line.index + 1) } else null,
-        ).takeIf { it.isNotEmpty() }?.let { choice("Sposta", *it.toTypedArray()) },
-        // Il rientro (2026-11-24): uscito dalla barra, sta qui e sul segno trascinato di lato.
-        listOfNotNull(
-            if (NoteLines.canIndent(text, line.start, -1)) BubbleChip("In fuori", icon = Icons.AutoMirrored.Outlined.FormatIndentDecrease) {
+            if (NoteLines.canIndent(text, line.start, -1)) BubbleChip("Fuori", icon = Icons.AutoMirrored.Outlined.FormatIndentDecrease) {
                 keep(NoteLines.indent(text, line.start, line.start, -1).text)
             } else null,
-            if (NoteLines.canIndent(text, line.start, 1)) BubbleChip("Sotto-voce", icon = Icons.AutoMirrored.Outlined.FormatIndentIncrease) {
+            if (NoteLines.canIndent(text, line.start, 1)) BubbleChip("Dentro", icon = Icons.AutoMirrored.Outlined.FormatIndentIncrease) {
                 keep(NoteLines.indent(text, line.start, line.start, 1).text)
             } else null,
-        ).takeIf { it.isNotEmpty() }?.let { choice("Rientro", *it.toTypedArray()) },
+        ).takeIf { it.isNotEmpty() }?.let { choice("Sposta", *it.toTypedArray()) },
         if (sendToTodo && words.isNotEmpty()) act(BubbleGroup.METTI, Icons.Outlined.TaskAlt, "Manda in Da fare", "la trovi nella card della Home") {
             NotesStore.addTodo(words)?.let { task ->
                 set(NoteLines.remove(text, line.index))
@@ -2742,31 +2762,10 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
     }
     val showFormats = selecting || formats
     // Il pezzo scelto (2026-12-08): solo nell'editor della nota (che ha il suo +) e con qualcosa di scritto.
-    val piece = selecting && target.add != null && v.text.substring(v.selection.min, v.selection.max).isNotBlank()
-    val pieceHasSync = piece && v.text.substring(v.selection.min, v.selection.max).contains(SyncBlocks.SCHEME)
-    fun toSubNote() {
-        haptic(Haptic.CONFIRM)
-        val now = target.value()
-        val cut = NoteOutline.cut(now.text, now.selection.min, now.selection.max) ?: return
-        val id = NotesStore.saveNote(null, NoteOutline.noteText(cut)) ?: return
-        val e = NoteOutline.replace(now.text, cut, id)
-        target.set(TextFieldValue(e.text, TextRange(e.start)))
-        CaptureFeedback.tell(context, "Sotto-nota: " + cut.title.take(30), Icons.Outlined.Description, "Annulla") {
-            NotesStore.deleteNote(id)
-            target.set(now)
-        }
-    }
-    fun toSync() {
-        haptic(Haptic.CONFIRM)
-        val now = target.value()
-        val e = SyncBlocks.wrap(now.text, now.selection.min, now.selection.max, System.currentTimeMillis())
-        target.set(TextFieldValue(e.text, TextRange(e.start.coerceIn(0, e.text.length))))
-        CaptureFeedback.tell(context, "In un'altra nota scrivi @ e scegli il blocco", Icons.Outlined.Sync)
-    }
     // Quello che galleggia sopra la barra (2026-11-24, proposte 2 e 3): la barra resta sempre uguale, sopra compaiono
     // i formati (Aa o testo scelto), i risultati di "@" e il tasto della data o del link della riga.
     // Con un fumetto aperto (Colore, Trasforma in…) la fila sparisce: il Popup sta sopra a tutto e lo copriva.
-    val floating = ActionBubble.actions == null && (mention != null || showFormats || datedShown != null || linkHere != null)
+    val floating = ActionBubble.actions == null && (mention != null || showFormats || linkHere != null)
     var barWidth by remember { mutableStateOf(0) }
     val density = LocalDensity.current
     Box(modifier.onGloballyPositioned { barWidth = it.size.width }) {
@@ -2863,18 +2862,12 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                             BarIcon(Icons.Outlined.Lightbulb, "Riquadro con emoji", on = line.kind == NoteLines.Kind.CALLOUT, side = fside) { kind(NoteLines.Kind.CALLOUT) }
                         }
                     }
-                    // Un pezzo scelto nella nota (2026-12-08, idee da Notion): diventa una sotto-nota, o un blocco che sta in più note.
-                    if (mention == null && piece) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                            FloatChip(Icons.Outlined.Description, "Sotto-nota") { toSubNote() }
-                            if (!pieceHasSync) FloatChip(Icons.Outlined.Sync, "In più note") { toSync() }
-                        }
-                    }
                     // Una data scritta nella riga (1.588) o il cursore su un link: una chip a destra, sopra la barra.
-                    if (mention == null && (dated != null || linkHere != null)) {
+                    // Solo il link sotto il cursore (2026-12-09): la chip della data che compariva scrivendo confondeva; la data si
+                    // mette in Agenda dal tocco sulla data sottolineata.
+                    if (mention == null && linkHere != null) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                            linkHere?.let { (url, label) -> FloatChip(Icons.AutoMirrored.Outlined.OpenInNew, "Apri il link") { openLink(url, label) } }
-                            datedShown?.let { (_, due) -> FloatChip(Icons.Outlined.Event, dueLabel(due) + " → Agenda") { toCalendar() } }
+                            FloatChip(Icons.AutoMirrored.Outlined.OpenInNew, "Apri il link") { openLink(linkHere.first, linkHere.second) }
                         }
                     }
                 }

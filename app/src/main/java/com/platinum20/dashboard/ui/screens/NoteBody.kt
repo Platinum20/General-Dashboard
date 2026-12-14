@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.platinum20.dashboard.capture.CaptureFeedback
 import com.platinum20.dashboard.notes.NoteFormat
 import com.platinum20.dashboard.notes.NoteHistory
 import com.platinum20.dashboard.notes.NoteLines
@@ -162,7 +163,12 @@ internal fun NoteBody(
     val lastText = pieces.indexOfLast { !it.block }
     val colors = MaterialTheme.colorScheme
 
-    Column(modifier) {
+    // Il testo scelto (2026-12-09): «Sotto-nota» e «In più note» stanno nel menu del testo, non più in chip sopra la barra.
+    val extras = if (readOnly || onAdd == null) emptyList() else listOf(
+        TextToolbarExtra("Sotto-nota", needsSelection = true) { RichBar.target?.let { t -> selectionToSubNote(context, t) } },
+        TextToolbarExtra("In più note", needsSelection = true) { RichBar.target?.let { t -> selectionToSync(context, t) } },
+    )
+    WithTextExtras(extras) { Column(modifier) {
         pieces.forEachIndexed { i, p ->
             val ord = ords[i]
             if (p.block) {
@@ -270,7 +276,7 @@ internal fun NoteBody(
                 )
             }
         }
-    }
+    } }
 }
 
 /** Annulla dopo un blocco tolto con Indietro: il passo prima, se c'è. */
