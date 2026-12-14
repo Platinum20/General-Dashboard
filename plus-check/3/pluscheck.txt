@@ -1,0 +1,40 @@
+
+com.platinum20.dashboard.PlusBarCheck:.
+
+Time: 89.023
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-14 14:58:44.658  1085  1752 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 14:58:50.372  1085  1752 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 14:58:56.772   832   885 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 14:59:00.256  4192  4247 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 14:59:00.539  4192  4247 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 14:59:03.591  4192  4247 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 14:59:31.687  4249  4533 I PlusCheck: plus at 954.0,2226.75
+12-14 14:59:33.687  4249  4533 I PlusCheck: shot 01-home
+12-14 14:59:38.082  4249  4533 I PlusCheck: shot 02-tocco-a
+12-14 14:59:42.492  4249  4533 I PlusCheck: shot 03-riquadro
+12-14 14:59:44.041  4249  4533 I PlusCheck: dopo il tocco: open=true text=''
+12-14 14:59:47.364  4249  4533 I PlusCheck: shot 04-scritto
+12-14 14:59:48.127  4249  4533 I PlusCheck: scritto: open=true text='Pro'
+12-14 14:59:50.887  4249  4533 I PlusCheck: shot 05-chiuso
+12-14 14:59:53.717  4249  4533 I PlusCheck: dopo indietro: open=true text='Prov'
+12-14 14:59:56.639  4249  4533 I PlusCheck: shot 06-tenuto
+12-14 14:59:58.003  4249  4533 I PlusCheck: tenuto: open=true text=''
+12-14 15:00:00.484  4249  4533 I PlusCheck: shot 07-su
+12-14 15:00:04.731  4249  4533 I PlusCheck: shot 08-bloccato
+12-14 15:00:04.744  4249  4533 I PlusCheck: bloccato: open=false text=''
+12-14 15:00:07.994  4249  4533 I PlusCheck: shot 09-dopo-x
+12-14 15:00:09.156  4249  4533 I PlusCheck: dopo la x: open=false text=''
+12-14 15:00:18.726  4249  4533 I PlusCheck: shot 10-sinistra
+12-14 15:00:20.919  4249  4533 I PlusCheck: shot 11-buttato
+12-14 15:00:20.920  4249  4533 I PlusCheck: buttato: open=false text=''
+12-14 15:00:27.552  4249  4533 I PlusCheck: shot 12-lasciato
+12-14 15:00:27.568  4249  4533 I PlusCheck: lasciato: open=false text=''
+12-14 15:00:30.303  4249  4533 I PlusCheck: shot 13-fine
+12-14 15:00:30.305  4249  4533 I PlusCheck: done
