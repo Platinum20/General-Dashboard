@@ -78,8 +78,15 @@ object VideoStage {
     internal var chrome by mutableStateOf<(@Composable BoxScope.() -> Unit)?>(null)
     private var chromeOwner: Any? = null
 
-    /** Il riquadro del mini player mentre mostra un video (null se non c'è o se è nella linguetta). */
-    internal var mini by mutableStateOf<Rect?>(null)
+    /**
+     * Dove sta il riquadro del mini player adesso, calcolato dagli stessi valori animati con cui il riquadro si
+     * disegna: così video e riquadro si muovono nello stesso fotogramma (una misura dopo il disegno restava
+     * indietro di un fotogramma o più). Null se il mini player non mostra un video.
+     */
+    internal var miniAt by mutableStateOf<(() -> Rect?)?>(null)
+
+    /** Il riquadro del mini player adesso (per le prove e per chi lo cerca sullo schermo). */
+    val mini: Rect? get() = miniAt?.invoke()
 
     /** Quanto è trascinato giù il video nella pagina, in px: si stringe verso il mini player e la pagina sbiadisce. */
     var pull by mutableFloatStateOf(0f)

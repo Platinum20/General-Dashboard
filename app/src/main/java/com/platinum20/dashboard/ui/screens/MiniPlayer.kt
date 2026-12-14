@@ -63,6 +63,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -114,6 +116,8 @@ private class MiniSpace(
     val plusX: Float,
     val plusY: Float,
     val density: Float,
+    /** Dove sta lo spazio del mini player nella finestra (per lo schermo del video). */
+    val origin: Offset?,
 ) {
     fun base(right: Boolean): Float = if (right) maxW - boxW else 0f
 }
@@ -151,11 +155,13 @@ fun MiniPlayerLayer(
     val close = onClose ?: { Playback.stop() }
 
     var screenBelow by remember { mutableFloatStateOf(0f) }
+    var origin by remember { mutableStateOf<Offset?>(null) }
     BoxWithConstraints(
         modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .onGloballyPositioned { c ->
+                c.positionInRoot().let { if (it != origin) origin = it }
                 screenBelow = (c.findRootCoordinates().size.height - c.boundsInRoot().bottom).coerceAtLeast(0f)
             },
     ) {
@@ -179,6 +185,7 @@ fun MiniPlayerLayer(
             plusX = maxW - MiniTuck.PLUS_FROM_RIGHT_DP * d,
             plusY = maxH + screenBelow - navInset - MiniTuck.PLUS_FROM_BOTTOM_DP * d,
             density = d,
+            origin = origin,
         )
         SideEffect { MiniDock.barHeight = boxH }
         if (MiniDock.tucked) MiniTabLayer(now, space, close) else MiniBox(now, space, onExpand = { onExpand(now) }, close = close)
@@ -230,8 +237,23 @@ private fun BoxScope.MiniBox(now: Playing, space: MiniSpace, onExpand: () -> Uni
 
     val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.CARD)
     val video = now.isVideo
-    // Il riquadro dice allo schermo del video dove sta (con la scala e gli spostamenti di adesso).
-    DisposableEffect(video) { onDispose { VideoStage.mini = null } }
+    // Il riquadro dice allo schermo del video dove sta, con gli stessi valori con cui si disegna (scala compresa).
+    val spaceNow by rememberUpdatedState(space)
+    DisposableEffect(video) {
+        val at: () -> Rect? = {
+            val space = spaceNow
+            space.origin?.let { o ->
+                val sc = boxScale(appear.value, pressScale, pull.value, space.density)
+                val left = o.x + space.base(MiniDock.atRight) + x.value
+                val top = o.y + space.topGap + y.value * space.range + pull.value
+                val cx = left + space.boxW / 2f
+                val cy = top + space.boxH / 2f
+                Rect(cx - space.boxW * sc / 2f, cy - space.boxH * sc / 2f, cx + space.boxW * sc / 2f, cy + space.boxH * sc / 2f)
+            }
+        }
+        if (video) VideoStage.miniAt = at
+        onDispose { if (VideoStage.miniAt === at) VideoStage.miniAt = null }
+    }
     Surface(
         shape = shape,
         color = Color.Transparent,
@@ -245,12 +267,11 @@ private fun BoxScope.MiniBox(now: Playing, space: MiniSpace, onExpand: () -> Uni
                 )
             }
             .graphicsLayer {
-                val sc = (0.8f + 0.2f * appear.value) * pressScale * (1f - 0.12f * (pull.value / (MiniTuck.PULL_DP * space.density)).coerceIn(0f, 1f))
+                val sc = boxScale(appear.value, pressScale, pull.value, space.density)
                 scaleX = sc
                 scaleY = sc
                 alpha = appear.value.coerceIn(0f, 1f) * (1f - 0.6f * MiniTuck.offscreen(space.base(atRight) + x.value, space.boxW, space.maxW))
             }
-            .onGloballyPositioned { if (video) VideoStage.mini = it.boundsInRoot() }
             .clip(shape)
             .pointerInput(space.range, space.maxW, atRight) {
                 val tracker = VelocityTracker()
@@ -748,6 +769,10 @@ private fun BoxScope.MiniButtons(now: Playing, fade: Float, onPoke: () -> Unit) 
         }
     }
 }
+
+/** Pura: la scala del riquadro (comparsa, dito che lo tiene, calamita del +). */
+internal fun boxScale(appear: Float, press: Float, pull: Float, density: Float): Float =
+    (0.8f + 0.2f * appear) * press * (1f - 0.12f * (pull / (MiniTuck.PULL_DP * density)).coerceIn(0f, 1f))
 
 /** La testata del fumetto del mini player: il video o il brano che suona. */
 internal fun miniHead(now: Playing) = BubbleHead(if (now.isVideo) "Video" else "In ascolto", now.title)
