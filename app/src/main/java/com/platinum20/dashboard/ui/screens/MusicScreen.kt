@@ -364,47 +364,6 @@ internal fun NewDot(modifier: Modifier) {
     Box(modifier.padding(6.dp).size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
 }
 
-/**
- * Radio dentro Musica (1.475, Antonio): le preferite e le ascoltate di recente in loghi tondi, sotto la canzone in onda
- * quando la radio la manda; l'ultima tessera "Tutte le radio" apre l'elenco delle più ascoltate.
- */
-@Composable
-internal fun RadioRow(onOpenAll: () -> Unit) {
-    val context = LocalContext.current
-    remember { com.platinum20.dashboard.media.radio.RadioStore.init(context) }
-    val favorites by com.platinum20.dashboard.media.radio.RadioStore.favorites.collectAsState()
-    val recent by com.platinum20.dashboard.media.radio.RadioStore.recent.collectAsState()
-    val now by com.platinum20.dashboard.media.radio.RadioStore.now.collectAsState()
-    val radios = MediaShelves.mix(favorites, recent, { it.id })
-    val tile = coverTileWidth()
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader("Radio", Modifier.padding(horizontal = 16.dp))
-        LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(radios, key = { "radio-${it.id}" }) { station ->
-                val track = now?.takeIf { it.station.id == station.id }?.track.orEmpty()
-                val genre = com.platinum20.dashboard.media.radio.RadioGenre.of(station.tags) ?: "Radio"
-                Column(
-                    Modifier.width(tile).bouncyPress(0.96f).tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.radio(station) }) { com.platinum20.dashboard.media.radio.RadioStore.play(station) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    CaptionedCover(station.name, if (track.isNotBlank()) "In onda: $track" else genre, centered = true) {
-                        Cover(station.logo, CircleShape, tile, MediaMark(MediaType.RADIO, MediaMarks.LIVE))
-                    }
-                }
-            }
-            item(key = "radio-all") {
-                Column(Modifier.width(tile).bouncyPress(0.96f).clickable(onClick = onOpenAll), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CaptionedCover("Tutte le radio", "Le più ascoltate", centered = true) {
-                        Box(Modifier.size(tile).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(32.dp))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 /** "I tuoi podcast": quelli che segui (anche salvati su Spotify), uno per riga sullo sfondo; senza, qualche idea da cui partire. */
 @Composable
 private fun FollowedPodcasts(onOpen: (Podcast) -> Unit) {
@@ -488,24 +447,6 @@ internal object CoverTiles {
 
 @Composable
 internal fun bigVideoWidth(): Dp = CoverTiles.bigVideoWidth(LocalConfiguration.current.screenWidthDp).dp
-
-@Composable
-internal fun CoverTile(item: SpItem, first: Boolean, onClick: () -> Unit) {
-    val round = item.kind == SpKind.ARTIST
-    val tile = coverTileWidth()
-    Column(
-        Modifier
-            .width(tile)
-            .bouncyPress(0.96f)
-            // Tenendo premuto un brano si salva nelle note.
-            .tapOrSave({ SavedLinks.spotify(item) }, onClick),
-        horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
-    ) {
-        CaptionedCover(item.title, if (round) "Artista" else item.subtitle, centered = round) {
-            Cover(item.image, if (round) CircleShape else MaterialTheme.shapes.medium, tile, MediaMarks.of(item))
-        }
-    }
-}
 
 /**
  * Un mix con una copertina sua (1.497, Antonio: "migliora le copertine dei mix"): un mosaico delle copertine dei brani,
@@ -738,50 +679,6 @@ private fun ArrangeRow(item: SpItem, modifier: Modifier, handle: Modifier, onCli
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = handle.padding(8.dp).size(24.dp),
             )
-        }
-    }
-}
-
-/** Un brano, album o playlist di Spotify nelle liste che mescolano musica e video (1.488): la riga [MediaLine]. */
-@Composable
-internal fun TrackLine(item: SpItem, onClick: () -> Unit) {
-    // ♥ dopo gli artisti sui brani che ti piacciono (idea 37).
-    val library by com.platinum20.dashboard.media.spotify.SpotifyStore.library.collectAsState()
-    val likes by com.platinum20.dashboard.media.spotify.SpotifyStore.likes.collectAsState()
-    val liked = item.kind == SpKind.TRACK && (likes[item.id] ?: library.data?.liked?.any { it.id == item.id } ?: false)
-    TrackLineOf(item, if (liked) item.subtitle + " · ♥\uFE0E" else item.subtitle, onClick)
-}
-
-@Composable
-private fun TrackLineOf(item: SpItem, author: String, onClick: () -> Unit) = MediaLine(
-    wide = false, image = item.image, title = item.title, author = author, mark = MediaMarks.of(item),
-    click = if (item.kind == SpKind.TRACK || item.kind == SpKind.EPISODE) Modifier.tapOrSave({ SavedLinks.spotify(item) }, onClick) else Modifier.clickable(onClick = onClick),
-    round = item.kind == SpKind.ARTIST,
-)
-
-@Composable
-internal fun ItemRow(item: SpItem, onClick: () -> Unit) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.glassCard,
-        border = glassRim(),
-        // Tenendo premuto un brano si salva nelle note (album e playlist no: non si riaprono fermi).
-        modifier = Modifier.fillMaxWidth().bouncyPress(0.97f).clip(MaterialTheme.shapes.large)
-            .tapOrSave({ SavedLinks.spotify(item) }, onClick),
-    ) {
-        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Cover(item.image, if (item.kind == SpKind.ARTIST) CircleShape else MaterialTheme.shapes.small, 56.dp, MediaMarks.of(item))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    item.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
     }
 }

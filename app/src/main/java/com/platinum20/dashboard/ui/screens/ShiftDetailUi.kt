@@ -36,16 +36,6 @@ internal fun rememberShift(eventId: Long): Shift? {
 }
 
 /**
- * Nella card dell'orario, sotto inizio e fine: con chi (da solo, in doppio…). Le creator stanno nel titolo.
- * Niente "Non si ripete" o "Nessun avviso": per un turno non dicono niente (Antonio).
- */
-@Composable
-internal fun ShiftWhoRows(shift: Shift) {
-    RowDivider()
-    DetailRow(peopleIcon(shift.mates.size + 1), ShiftParse.company(shift.mates), maxLines = Int.MAX_VALUE)
-}
-
-/**
  * Com'è andato il turno e il mese, dalla busta paga: righe vere al posto del blocco di testo (Antonio).
  * Un turno ancora da fare non ha numeri: solo il mese.
  */

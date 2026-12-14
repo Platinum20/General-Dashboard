@@ -55,9 +55,6 @@ internal object MediaShelves {
     /** Quante copertine al massimo in una fila: il resto sta nella pagina intera. */
     const val MAX = 12
 
-    /** Righe del titolo nelle file di Media e in Continua (1.461, Antonio: massimo 2, poi i puntini). */
-    const val TITLE_LINES = 2
-
     /** Fila Video (1.442, Antonio): i video dei canali a cui sei iscritto, dal più nuovo; senza data in fondo. */
     fun newestFirst(videos: List<YtVideo>): List<YtVideo> =
         videos.sortedWith(compareByDescending<YtVideo, java.time.Instant?>(nullsFirst()) { it.published })

@@ -67,54 +67,6 @@ sealed interface FeedEntry {
     }
 }
 
-/** Il feed diviso dal segno ULTIMA VISITA: sopra quello uscito dopo, sotto il resto (sbiadito). */
-data class MediaFeedRows(val fresh: List<FeedEntry>, val older: List<FeedEntry>)
-
-/**
- * Il feed unico di Media (1.481, Antonio: "un unico feed, senza tre menu"): video dei canali che segui ed episodi dei
- * podcast insieme, dal più nuovo. Sotto ULTIMA VISITA ogni [every] voci entra un video consigliato; il feed finisce
- * dopo [maxOlder] voci vecchie, così le righe in fondo (radio, Mi piace, Cronologia, I tuoi podcast) si raggiungono.
- */
-object MediaFeed {
-    const val MAX_OLDER = 30
-    /** Nella fila di Media, dopo ULTIMA VISITA, solo le prime vecchie: il resto è in "Tutte le novità" (1.486). */
-    const val ROW_OLDER = 8
-    const val EVERY = 3
-
-    fun build(
-        subscriptions: List<YtVideo>,
-        episodes: List<Episode>,
-        recommended: List<YtVideo>,
-        since: Long,
-        listened: Set<String> = emptySet(),
-        maxOlder: Int = MAX_OLDER,
-        every: Int = EVERY,
-    ): MediaFeedRows {
-        val videos = subscriptions.distinctBy { it.id }.map { it to (it.published?.toEpochMilli() ?: 0L) }
-        val pods = episodes.distinctBy { it.id }.map { it to it.publishedAt }
-        val all = (videos.map { (v, at) -> Triple<FeedEntry, Long, Boolean>(FeedEntry.Video(v), at, MediaFresh.isNew(v.published, since)) } +
-            pods.map { (e, at) -> Triple<FeedEntry, Long, Boolean>(FeedEntry.Podcast(e), at, since > 0 && at > since && e.id !in listened) })
-            .sortedByDescending { it.second }
-        val fresh = all.filter { it.third }.map { it.first }
-        val old = all.filterNot { it.third }.map { it.first }.take(maxOlder)
-        val known = subscriptions.map { it.id }.toSet()
-        val tips = recommended.filter { it.id !in known }.distinctBy { it.id }.map { FeedEntry.Video(it, recommended = true) }
-        return MediaFeedRows(fresh, interleave(old, tips, every))
-    }
-
-    /** Un consigliato dopo ogni [every] voci; senza voci vecchie, qualche consigliato da solo. */
-    internal fun interleave(old: List<FeedEntry>, tips: List<FeedEntry>, every: Int): List<FeedEntry> {
-        if (old.isEmpty()) return tips.take(every * 2)
-        val out = ArrayList<FeedEntry>(old.size + old.size / every)
-        var t = 0
-        old.forEachIndexed { i, entry ->
-            out += entry
-            if ((i + 1) % every == 0 && t < tips.size) out += tips[t++]
-        }
-        return out
-    }
-}
-
 /** Spotify e YouTube nella stessa lista (1.485, Antonio: "un unico menu che mostra entrambe le cose"). */
 object MediaMerge {
     /**
@@ -139,15 +91,4 @@ object MediaMerge {
         return out
     }
 
-}
-
-/**
- * Le Novità che Media ha appena costruito, per la pagina "Tutte le novità" (1.486): la si apre da Media, quindi sono
- * sempre quelle che hai appena visto nella fila.
- */
-object MediaFeedNow {
-    var rows by androidx.compose.runtime.mutableStateOf(MediaFeedRows(emptyList(), emptyList()))
-    /** L'inizio della visita e gli episodi già ascoltati: la pagina ricostruisce tutte le novità con gli stessi. */
-    var since by androidx.compose.runtime.mutableStateOf(0L)
-    var listened by androidx.compose.runtime.mutableStateOf(emptySet<String>())
 }

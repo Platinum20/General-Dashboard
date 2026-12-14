@@ -329,9 +329,6 @@ internal fun DayLineHeader(label: String, now: Boolean, onLongClick: (() -> Unit
     }
 }
 
-/** Lo spazio sotto una card messa da sola in un elenco a card attaccate. */
-internal fun LazyListScope.mediaGap(key: String) = item(key = key) { Spacer(Modifier.height(MediaPage.GAP)) }
-
 /**
  * La riga Canvas dei brani e dei video (regola 1 del 1.402): a sinistra il numero o la copertina, in mezzo nome e una
  * riga, a destra la durata. Quella che suona adesso ([now]) ha il colore "adesso" e l'onda al posto del numero.

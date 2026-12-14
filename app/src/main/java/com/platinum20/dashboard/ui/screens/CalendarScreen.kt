@@ -101,20 +101,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val agendaDayFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)
-private val shortDayFormat = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN)
 private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
-
-/** "Oggi · giovedì 22 ottobre", "Domani · …", poi solo il giorno. */
-internal fun agendaDayTitle(day: LocalDate, today: LocalDate): String {
-    val text = day.format(agendaDayFormat)
-    return when (day) {
-        today -> "Oggi · $text"
-        today.plusDays(1) -> "Domani · $text"
-        today.minusDays(1) -> "Ieri · $text"
-        else -> text
-    }
-}
 
 /**
  * Il fumetto dei colori di un evento: tutti i pallini su una fila sola (Antonio 2026-12-07), quello di adesso acceso.
@@ -137,53 +124,11 @@ internal fun eventColorActions(
     if (removable && now != null) Slot.remove { apply(null) } else null,
 )
 
-@Composable
-private fun ColorDot(color: Int, alpha: Float = 1f) {
-    Box(
-        Modifier
-            .size(10.dp)
-            .clip(CircleShape)
-            .background(if (color != 0) Color(color).copy(alpha = alpha) else MaterialTheme.colorScheme.primary)
-    )
-}
-
 /** Lo stato del permesso dopo una risposta, chiedendo ad Android se mostrerebbe ancora il dialog. */
 private fun statusAfter(context: Context, granted: Boolean, permission: String): PermissionStatus {
     val activity = context.findActivity()
     val rationale = activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)
     return CalendarPermission.afterRequest(granted, rationale)
-}
-
-@Composable
-private fun CalendarMessage(text: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(8.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(12.dp))
-        GlassButton(onClick = onAction) { Text(action) }
-    }
-}
-
-/** Orario di una scheda evento: "Giovedì 22 ottobre · 10:00 – 11:30" o i due giorni se cambia data. */
-internal fun eventWhen(begin: Long, end: Long, allDay: Boolean, zone: ZoneId): String {
-    if (allDay) {
-        val first = Instant.ofEpochMilli(begin).atZone(java.time.ZoneOffset.UTC).toLocalDate()
-        val last = Instant.ofEpochMilli(end).atZone(java.time.ZoneOffset.UTC).toLocalDate().minusDays(1)
-        val day = first.format(agendaDayFormat).replaceFirstChar { it.uppercase() }
-        return if (last <= first) "$day · tutto il giorno" else "$day – ${last.format(agendaDayFormat)}"
-    }
-    val from = Instant.ofEpochMilli(begin).atZone(zone)
-    val to = Instant.ofEpochMilli(end).atZone(zone)
-    val day = from.toLocalDate().format(agendaDayFormat).replaceFirstChar { it.uppercase() }
-    return if (from.toLocalDate() == to.toLocalDate() || to.toLocalDateTime() == from.toLocalDate().plusDays(1).atStartOfDay()) {
-        "$day · ${from.format(clockFormat)} – ${to.format(clockFormat)}"
-    } else {
-        "$day ${from.format(clockFormat)} – ${to.toLocalDate().format(shortDayFormat)} ${to.format(clockFormat)}"
-    }
 }
 
 /** La scheda di un evento, con modifica ed eliminazione quando il calendario lo permette. */

@@ -27,7 +27,6 @@ object YouTubeAuth {
     private const val SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
     private const val PREFS = "youtube_api"
     private const val KEY_CONNECTED = "connected"
-    const val GUIDE_URL = "https://claude.ai/artifact/MGivavbbvKjLz3kkKAMyHE"
 
     sealed interface Outcome {
         data class Authorized(val token: String) : Outcome

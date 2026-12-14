@@ -202,8 +202,6 @@ object AppSettings {
     /** I "Non mi piace" stimati da Return YouTube Dislike nella pagina del video. */
     val dislikes: StateFlow<Boolean> = _dislikes.asStateFlow()
     private val _captureSaves = MutableStateFlow(0)
-    /** Quante cose sono state salvate col +: dopo le prime cinque gli esempi nel campo non servono più. */
-    val captureSaves: StateFlow<Int> = _captureSaves.asStateFlow()
 
     /** Un salvataggio in più col +; si smette di contare quando gli esempi sono già spariti. */
     fun countCaptureSave() {

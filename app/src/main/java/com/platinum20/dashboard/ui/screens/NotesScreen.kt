@@ -229,7 +229,6 @@ fun NotesScreen(
     val overdue = data.openTasks.count { (it.dueAt ?: Long.MAX_VALUE) < System.currentTimeMillis() }
     val dueToday = data.openTasks.count { (it.dueAt ?: Long.MAX_VALUE) < endOfDay } - overdue
 
-    val habitRows = habitItems(data.habits, onDeleted = { h -> offerUndo("Abitudine eliminata") { NotesStore.restoreHabit(h) } })
     // Ogni cosa si apre a schermo intero, come gli eventi del calendario.
     val openItem = rememberOpenItem()
     val haptic = rememberHaptic()
@@ -268,8 +267,6 @@ fun NotesScreen(
     }
     // Dove comincia "adesso" dentro la card della linea del tempo: la pagina si apre lì, non dal passato.
     val shiftsExpired by com.platinum20.dashboard.shifts.ShiftStore.expired.collectAsStateWithLifecycle()
-    // La riga Abitudini dentro OGGI: chiusa dice quante ne hai fatte, aperta mostra le abitudini una per una.
-    var habitsOpen by rememberSaveable { mutableStateOf(false) }
     // Quanto c'è sotto "OGGI" nella linea del tempo: sotto serve spazio perché oggi stia in cima allo schermo.
     var below by remember { mutableStateOf<Int?>(null) }
     var startedAtNow by remember { mutableStateOf(false) }
@@ -283,7 +280,6 @@ fun NotesScreen(
     val calendarOff by CalendarAsk.off.collectAsStateWithLifecycle()
     // Lista, mese, settimana o anno (le quattro icone in alto a destra, 2026-12-08): si riapre nell'ultima scelta.
     val view by com.platinum20.dashboard.settings.AppSettings.agendaView.collectAsStateWithLifecycle()
-    val monthView = view == AgendaView.MONTH
     // «Solo i turni» dal fumetto di una riga (bozza B, Antonio 2026-12-07): vale finché resti nella pagina.
     var only by remember { mutableStateOf<AgendaOnly?>(null) }
     LaunchedEffect(only) { BarPill.filter = only?.let { k -> BarPill.Pill(filterPill("Solo ${k.short}")) { only = null } } }
@@ -747,87 +743,6 @@ private const val NEAR_ROWS = 20
 
 
 /**
- * Abitudini di ogni giorno: un tocco per spuntare oggi, la serie di giorni di fila, l'ultima settimana.
- * Tiene il dialogo per modificarle e restituisce le righe della lista (niente se non ce ne sono).
- */
-@Composable
-private fun habitItems(habits: List<Habit>, onDeleted: (Habit) -> Unit): LazyListScope.() -> Unit {
-    val openItem = rememberOpenItem()
-    val today = LocalDate.now()
-    val haptic = rememberHaptic()
-    return {
-        items(habits, key = { "habit-${it.id}" }) { habit ->
-            val doneToday = habit.isDone(today)
-            val line = habit.statusLine(LocalDateTime.now())
-            CanvasCard(
-                onClick = { openItem(ItemKind.HABIT, habit.id) },
-                shape = MaterialTheme.shapes.large,
-                modifier = Modifier.padding(bottom = 4.dp).fillMaxWidth().bouncyPress(0.98f),
-            ) {
-                Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(habit.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            line.text + HabitReminder.suffix(habit),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (line.urgent) Urgent.current else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Row {
-                            habit.lastDays(today).forEach { (day, done) ->
-                                // Il pallino è piccolo, ma si tocca tutta la colonna (pallino e iniziale del giorno).
-                                Column(
-                                    Modifier
-                                        .bouncyPress(0.9f)
-                                        .clip(MaterialTheme.shapes.small)
-                                        .clickable {
-                                            haptic(if (done) Haptic.TICK else Haptic.CONFIRM)
-                                            NotesStore.toggleHabit(habit.id, day)
-                                        }
-                                        .padding(horizontal = 4.dp, vertical = 2.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    // Oggi non ancora fatto: un anello, così si vede che manca.
-                                    val missingToday = !done && day == today
-                                    Box(
-                                        Modifier
-                                            .size(14.dp)
-                                            .clip(RoundedCornerShape(3.5.dp))
-                                            .background(
-                                                when {
-                                                    done -> MaterialTheme.colorScheme.primary
-                                                    missingToday -> Color.Transparent
-                                                    else -> MaterialTheme.colorScheme.surfaceVariant
-                                                }
-                                            )
-                                            .then(
-                                                if (missingToday) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(3.5.dp))
-                                                else Modifier
-                                            ),
-                                    )
-                                    Text(
-                                        day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.ITALIAN),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    // La spunta quadrata di Canvas, grande perché è l'azione della scheda.
-                    // Tutto il quadrato da 48 si tocca, non solo la spunta (come il tasto di prima).
-                    val toggleHabit = {
-                        haptic(if (!doneToday) Haptic.CONFIRM else Haptic.TICK)
-                        NotesStore.toggleHabit(habit.id)
-                    }
-                    CheckZone(doneToday, if (doneToday) "Fatta oggi" else "Segna fatta oggi", toggleHabit, border = MaterialTheme.colorScheme.outline)
-                }
-            }
-        }
-    }
-}
-
-/**
  * La riga "Abitudini" dentro OGGI: quante ne hai fatte oggi su quante sono; toccandola si aprono sotto,
  * una per una con la spunta, e si richiude.
  */
@@ -868,137 +783,6 @@ private fun HabitsTodayRow(done: Int, total: Int, open: Boolean, modifier: Modif
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-/**
- * Una nota nella lista: titolo, anteprima e quando è stata toccata. Tenendo premuto sale il fumetto
- * delle azioni (fissa in alto, condividi, elimina): per le cose di "Salva nelle note" è l'unico modo di gestirle,
- * perché il loro testo con l'indirizzo canvas://open non si mostra mai in un editor.
- */
-@Composable
-private fun NoteCard(note: Note, onOpen: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
-    val haptic = rememberHaptic()
-    val inApp = LocalInAppNav.current
-    val context = LocalContext.current
-    // Una nota di "Salva nelle note": l'icona dice cos'è e il tocco riapre la cosa.
-    val saved = remember(note.text) { SavedLinks.find(note.text) }
-    Box(modifier) {
-    CanvasCard(
-        shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier
-            .fillMaxWidth()
-            .bouncyPress()
-            .combinedClickable(
-                onClick = onOpen,
-                onLongClick = {
-                    haptic(Haptic.LONG_PRESS)
-                    showNoteBubble(context, note, openRoute = { r -> inApp?.openRoute?.invoke(r) })
-                },
-            ),
-    ) {
-        Row(Modifier.padding(16.dp)) {
-            // L'anteprima di quello che si è salvato: copertina, miniatura del video, foto dell'articolo.
-            saved?.takeIf { it.image.isNotBlank() }?.let { SavedPreview(it, it.image) }
-            // La foto allegata con la graffetta.
-            if (note.photo.isNotEmpty()) NotePhoto(note.photo, Modifier.padding(end = 12.dp).size(width = 96.dp, height = 64.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    saved?.takeIf { it.image.isBlank() }?.let {
-                        Icon(
-                            savedIcon(it),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(end = 8.dp).size(20.dp),
-                        )
-                    }
-                    Text(
-                        note.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = if (saved != null) 2 else 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (note.pinned) {
-                        Icon(
-                            Icons.Outlined.PushPin,
-                            contentDescription = "Fissata",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-                Checklist.progressLabel(note.text)?.let { progress ->
-                    Text(
-                        progress,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (note.body.isNotBlank()) {
-                    Text(
-                        Checklist.preview(note.body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    relativeTime(Instant.ofEpochMilli(note.updatedAt)),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-    }
-}
-
-/**
- * La miniatura a sinistra di una nota salvata: quadrata per musica, radio e podcast, larga per
- * video e articoli. Sopra, la piccola icona che dice cos'è.
- */
-@Composable
-private fun SavedPreview(link: SavedLink, image: String) {
-    val square = link is SavedLink.Media && link.item.kind in setOf(ResumeKind.MUSIC, ResumeKind.SPOTIFY, ResumeKind.RADIO, ResumeKind.PODCAST)
-    Box(
-        Modifier
-            .padding(end = 12.dp)
-            .size(width = if (square) 64.dp else 96.dp, height = 64.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        coil3.compose.AsyncImage(
-            model = image,
-            contentDescription = null,
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-        Icon(
-            savedIcon(link),
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(4.dp)
-                .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.45f))
-                .padding(3.dp)
-                .size(14.dp),
-        )
-    }
-}
-
-private fun savedIcon(link: SavedLink) = when (link) {
-    is SavedLink.Article -> Icons.AutoMirrored.Outlined.Article
-    is SavedLink.Media -> when (link.item.kind) {
-        ResumeKind.VIDEO, ResumeKind.YOUTUBE -> Icons.Outlined.SmartDisplay
-        ResumeKind.MUSIC, ResumeKind.SPOTIFY -> Icons.Outlined.MusicNote
-        ResumeKind.RADIO -> Icons.Outlined.Radio
-        ResumeKind.PODCAST -> Icons.Outlined.Podcasts
-    }
-}
-
 /** Riga sotto il titolo di una data: "12 marzo · compie 30 anni" o "· ogni anno". */
 fun com.platinum20.dashboard.notes.TaskItem.dateLine(): String = (nextDay()?.let(::longDate) ?: "Senza data") + when {
     repeat != com.platinum20.dashboard.notes.Repeat.YEARLY -> ""
@@ -1036,28 +820,6 @@ internal fun NotePhoto(path: String, modifier: Modifier, crop: Boolean = true) {
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     )
-}
-
-/** Dove finisce il titolo di una nota: la prima riga, come nella lista delle Note. */
-internal fun noteTitleEnd(text: String): Int = text.indexOf('\n').let { if (it < 0) text.length else it }
-
-/** La prima riga dell'editor grande e in grassetto, con aria sotto: si vede che è il titolo. */
-@Composable
-private fun rememberTitleLine(): VisualTransformation {
-    val title = MaterialTheme.typography.headlineSmall
-    return remember(title) {
-        VisualTransformation { text ->
-            val end = noteTitleEnd(text.text)
-            val styled = buildAnnotatedString {
-                append(text)
-                if (end > 0) {
-                    addStyle(SpanStyle(fontSize = title.fontSize, fontWeight = FontWeight.SemiBold, letterSpacing = title.letterSpacing), 0, end)
-                    addStyle(ParagraphStyle(lineHeight = title.lineHeight), 0, end)
-                }
-            }
-            TransformedText(styled, OffsetMapping.Identity)
-        }
-    }
 }
 
 

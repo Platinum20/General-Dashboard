@@ -188,8 +188,6 @@ object AutoFill {
         AutoFillNotifier.cancel(appContext, id)
     }
 
-    fun acceptAll() = _items.value.filter { it.state == SuggestionState.PENDING }.forEach { accept(it.id) }
-
     @Synchronized
     fun dismiss(id: Long) {
         update { list -> list.map { if (it.id == id && it.state == SuggestionState.PENDING) it.copy(state = SuggestionState.DISMISSED) else it } }
@@ -209,9 +207,6 @@ object AutoFill {
         update { list -> list.map { if (it.id == id) it.copy(state = SuggestionState.DISMISSED, ref = null) else it } }
         AutoFillNotifier.cancel(appContext, id)
     }
-
-    /** Lascia stare quelli salvati da soli: escono dalla card di Oggi. */
-    fun clearRecent() = update { list -> list.map { if (it.auto && it.state == SuggestionState.ADDED) it.copy(auto = false) else it } }
 
     fun forgetAll() = update { emptyList() }
 

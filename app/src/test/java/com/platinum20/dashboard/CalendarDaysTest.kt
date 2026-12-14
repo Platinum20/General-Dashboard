@@ -5,8 +5,6 @@ import com.platinum20.dashboard.calendar.CalendarDays
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.EventDetail
 import com.platinum20.dashboard.calendar.EventDraft
-import com.platinum20.dashboard.ui.screens.agendaDayTitle
-import com.platinum20.dashboard.ui.screens.eventWhen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -171,21 +169,4 @@ class CalendarDaysTest {
         assertEquals(detail.end, values[CalendarContract.Events.DTEND])
     }
 
-    @Test
-    fun titoliDeiGiorni() {
-        assertEquals("Oggi · giovedì 22 ottobre", agendaDayTitle(day, day))
-        assertEquals("Domani · venerdì 23 ottobre", agendaDayTitle(day.plusDays(1), day))
-        assertEquals("sabato 24 ottobre", agendaDayTitle(day.plusDays(2), day))
-    }
-
-    @Test
-    fun quandoNellaScheda() {
-        assertEquals("Giovedì 22 ottobre · 10:00 – 11:30", eventWhen(ms(day.atTime(10, 0)), ms(day.atTime(11, 30)), false, zone))
-        assertEquals("Giovedì 22 ottobre · tutto il giorno", eventWhen(utc(day), utc(day.plusDays(1)), true, zone))
-        assertEquals("Giovedì 22 ottobre – sabato 24 ottobre", eventWhen(utc(day), utc(day.plusDays(3)), true, zone))
-        assertEquals(
-            "Giovedì 22 ottobre 22:00 – ven 23 ott 02:00",
-            eventWhen(ms(day.atTime(22, 0)), ms(day.plusDays(1).atTime(2, 0)), false, zone),
-        )
-    }
 }

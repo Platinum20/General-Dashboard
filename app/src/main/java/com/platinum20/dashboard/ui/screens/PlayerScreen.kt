@@ -584,13 +584,6 @@ private fun SpeechChapters() {
     }
 }
 
-/** Da dove arriva quello che suona, con l'icona e il colore della sezione. */
-@Composable
-private fun SourcePill(source: PlaySource) {
-    // Il segnetto di tutta l'app (revisione congrua 21).
-    CanvasMark(source.label, icon = sourceIcon(source))
-}
-
 @Composable
 private fun Artwork(now: Playing, modifier: Modifier = Modifier, lyrics: com.platinum20.dashboard.media.lyrics.SongLyrics? = null, onTap: (() -> Unit)? = null) {
     val tap by rememberUpdatedState(onTap)

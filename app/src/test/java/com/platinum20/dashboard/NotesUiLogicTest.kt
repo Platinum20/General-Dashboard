@@ -6,7 +6,6 @@ import com.platinum20.dashboard.notes.Habit
 import com.platinum20.dashboard.notes.Note
 import com.platinum20.dashboard.notes.NotesData
 import com.platinum20.dashboard.today.Upcoming
-import com.platinum20.dashboard.ui.screens.noteTitleEnd
 import com.platinum20.dashboard.ui.screens.nowRoom
 import com.platinum20.dashboard.ui.screens.agendaEntries
 import com.platinum20.dashboard.agenda.Agenda
@@ -21,12 +20,6 @@ import org.junit.Test
 
 /** Titolo dell'editor (V16) e i tre tipi della pagina Note: con scadenza, senza scadenza, spese. */
 class NotesUiLogicTest {
-    @Test fun titoloEPrimaRiga() {
-        assertEquals(16, noteTitleEnd("Libri da leggere\nIl nome della rosa"))
-        assertEquals(5, noteTitleEnd("Spesa"))
-        assertEquals(0, noteTitleEnd("\nsenza titolo"))
-        assertEquals(0, noteTitleEnd(""))
-    }
 
     private val oggi = LocalDate.of(2026, 10, 23)
     private val adesso = oggi.atTime(12, 0)

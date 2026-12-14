@@ -100,8 +100,6 @@ class AgendaState(
         return if (list.none { it.allDay || it.end > nowMs }) emptyList() else list
     }
 
-    /** Con il permesso e nessun impegno la card sparisce: non serve leggere "nessun impegno". */
-    val hasContent: Boolean get() = !granted || shown().isNotEmpty()
 }
 
 @Composable
@@ -134,17 +132,6 @@ fun rememberAgenda(refreshKey: Int = 0): AgendaState {
 internal fun hideAgenda(context: Context) {
     CalendarAsk.setOff(context)
     CaptureFeedback.tell(context, "Ok, niente calendario: lo puoi consentire da Info app", actionLabel = "Info app", action = { openAppInfo(context) })
-}
-
-/** Scadenza di un promemoria, in rosso se già passata. */
-@Composable
-fun DueText(dueAt: Long, repeat: Repeat? = null) {
-    val overdue = dueAt < System.currentTimeMillis()
-    Text(
-        (if (overdue) "Scaduto · " else "") + dueLabel(dueAt) + (repeat?.let { " · ${it.label}" } ?: ""),
-        style = MaterialTheme.typography.labelMedium,
-        color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 /**

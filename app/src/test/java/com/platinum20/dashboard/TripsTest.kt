@@ -5,7 +5,6 @@ import com.platinum20.dashboard.calendar.Trip
 import com.platinum20.dashboard.calendar.Trips
 import com.platinum20.dashboard.ui.screens.TripStops
 import com.platinum20.dashboard.ui.screens.tripStops
-import com.platinum20.dashboard.ui.screens.peopleLabel
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -112,8 +111,6 @@ class TripsTest {
         assertEquals(2, r2.people)
         assertEquals("In doppio con Marco", r2.extra)
         assertEquals("Venduto $736,00", r2.below)
-        assertEquals("In doppio", peopleLabel(2))
-        assertEquals("Da solo", peopleLabel(1))
         assertEquals(null, row.people)
         // Sulla pagina dell'evento il nome c'è già: Inizio e Fine, senza luogo.
         val page = tripStops(shift, LocalDate.of(2026, 11, 9), zone, labels = true)!!
