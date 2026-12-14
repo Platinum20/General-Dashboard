@@ -1089,6 +1089,26 @@ class NoteEditorDeviceCheck {
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
+    /** Prova (2026-12-14): dopo Colonne dal +, il disegno si ferma? Conta le composizioni del Recomposer. */
+    @Test
+    fun columnsThenIdle() {
+        open("Blocchi\n", "colonne_ferme")
+        toEnd()
+        compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
+        compose.waitForIdle()
+        tapText("Colonne")
+        fun count(): Long = androidx.compose.runtime.Recomposer.runningRecomposers.value.sumOf { it.changeCount }
+        repeat(6) { i ->
+            val a = count()
+            Thread.sleep(1000)
+            val b = count()
+            var state = ""
+            compose.runOnUiThread { state = androidx.compose.runtime.Recomposer.runningRecomposers.value.joinToString { it.state.value.toString() } }
+            note("[colonne_ferme] secondo $i: ${b - a} composizioni, stato $state, ime=${imeOpen()}")
+        }
+        shot("dopo")
+    }
+
     /** Indietro sotto un blocco (2026-12-09): il primo lo accende col bordo, il secondo lo toglie. */
     @Test
     fun blockArmsThenGoes() {
