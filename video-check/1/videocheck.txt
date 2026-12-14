@@ -1,0 +1,30 @@
+
+com.platinum20.dashboard.VideoStageCheck:.
+
+Time: 64.046
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-14 15:00:38.875  1096  1906 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:00:39.074   829   901 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:00:39.329  1096  1906 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:00:42.343  1096  1906 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:00:42.348  1096  1906 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:00:48.022   829   901 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:00:48.669  1096  1906 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:00:51.155  1096  1906 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:00:58.554   829   901 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 15:01:35.017  3502  3819 I VideoCheck: shot 01-mini host=null mini=Rect.fromLTRB(513.0, 1856.0, 1038.0, 2153.0) flying=false now=Playing(source=LOCAL, title=Video di prova, subtitle=Video non riproducibile, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Video non riproducibile, live=false, isVideo=true)
+12-14 15:01:35.038  3502  3819 I VideoCheck: mini rect Rect.fromLTRB(513.0, 1856.0, 1038.0, 2153.0) frame=Rect.fromLTRB(42.0, 144.0, 1038.0, 2153.0)
+12-14 15:01:38.897  3502  3819 I VideoCheck: shot 02-mini-tasti host=null mini=null flying=false now=Playing(source=LOCAL, title=Video di prova, subtitle=Video non riproducibile, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Video non riproducibile, live=false, isVideo=true)
+12-14 15:01:42.727  3502  3819 I VideoCheck: shot 03-apre-0 host=null mini=null flying=false now=Playing(source=LOCAL, title=Video di prova, subtitle=Video non riproducibile, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Video non riproducibile, live=false, isVideo=true)
+12-14 15:01:47.382  3502  3819 I VideoCheck: shot 03-apre-1 host=null mini=null flying=false now=Playing(source=LOCAL, title=Video di prova, subtitle=Video non riproducibile, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Video non riproducibile, live=false, isVideo=true)
+12-14 15:01:49.269  3502  3819 I VideoCheck: shot 03-apre-2 host=null mini=null flying=false now=Playing(source=LOCAL, title=Video di prova, subtitle=Video non riproducibile, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Video non riproducibile, live=false, isVideo=true)
+12-14 15:01:50.059  3502  3819 I VideoCheck: shot 03-apre-3 host=null mini=null flying=false now=Playing(source=LOCAL, title=Video di prova, subtitle=Video non riproducibile, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Video non riproducibile, live=false, isVideo=true)
+12-14 15:01:54.824  3502  3819 I VideoCheck: shot 04-pagina host=null mini=null flying=false now=Playing(source=LOCAL, title=Video di prova, subtitle=Video non riproducibile, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Video non riproducibile, live=false, isVideo=true)
+12-14 15:01:54.824  3502  3819 I VideoCheck: slot rect null
+12-14 15:01:54.824  3502  3819 I VideoCheck: done
