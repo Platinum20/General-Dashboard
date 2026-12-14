@@ -23,10 +23,10 @@ class Giro2Test {
     }
 }
 
-/** Revisione congrua 40: la riga del widget porta la stessa riga sotto dell'Agenda. */
-class WidgetRigaSottoTest {
+/** Revisione congrua 40: la riga dell'Agenda del giorno porta la stessa riga sotto dell'Agenda. */
+class DayAgendaRigaSottoTest {
     @Test fun ilCampoCe() {
-        val item = com.platinum20.dashboard.widget.AgendaRow.Item(com.platinum20.dashboard.widget.AgendaRow.Kind.EVENT, 1, "Dentista", "9:30", detail = "1 h · Via Roma 3")
+        val item = com.platinum20.dashboard.today.DayAgenda.Item(com.platinum20.dashboard.today.DayAgenda.Kind.EVENT, 1, "Dentista", "9:30", detail = "1 h · Via Roma 3")
         assertEquals("1 h · Via Roma 3", item.detail)
     }
 }

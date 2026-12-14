@@ -6,7 +6,6 @@ import com.platinum20.dashboard.notes.NotePhotoText
 import com.platinum20.dashboard.notes.NotesData
 import com.platinum20.dashboard.notes.NotesSearch
 import com.platinum20.dashboard.notes.SearchKind
-import com.platinum20.dashboard.widget.NoteWidgetRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -15,7 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
-/** Le note nel resto di Canvas (2026-11-23): liste in Da fare, widget Nota, ricerca dentro le note e nelle foto. */
+/** Le note nel resto di Canvas (2026-11-23): liste in Da fare, ricerca dentro le note e nelle foto. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
 class NoteListsHomeTest {
@@ -79,25 +78,6 @@ class NoteListsHomeTest {
         assertTrue(cut.contains("parola"))
         assertTrue(cut.startsWith("…") && cut.endsWith("…"))
         assertTrue(cut.length <= 72)
-    }
-
-    @Test fun ilWidgetSceglieLaNotaGiusta() {
-        assertEquals(2L, NoteWidgetRows.pick(listOf(spesa, idee), chosen = 2L)?.id)
-        // Nessuna scelta (o cancellata): la lista più recente, non la nota più recente.
-        assertEquals(1L, NoteWidgetRows.pick(listOf(spesa, idee), chosen = 99L)?.id)
-        assertEquals(2L, NoteWidgetRows.pick(listOf(idee), chosen = null)?.id)
-        assertNull(NoteWidgetRows.pick(emptyList(), null))
-    }
-
-    @Test fun ilWidgetMostraQuelloCheCiSta() {
-        val model = NoteWidgetRows.build(spesa, heightDp = 1000)
-        assertEquals(3, model.open)
-        assertEquals(6, model.lines.size)
-        assertEquals("note a margine", model.lines[3].text)
-        assertEquals("SPESA · 3 DA FARE ›", NoteWidgetRows.header(model))
-        val small = NoteWidgetRows.build(spesa, heightDp = NoteWidgetRows.HEADER_DP + 2 * NoteWidgetRows.CHECK_DP + NoteWidgetRows.MORE_DP)
-        assertEquals(2, small.lines.size)
-        assertEquals(4, small.more)
     }
 
     @Test fun fotoDaLeggereESalvate() {

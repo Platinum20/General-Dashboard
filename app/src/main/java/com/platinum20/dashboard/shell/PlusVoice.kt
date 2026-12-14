@@ -11,7 +11,6 @@ import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,9 +47,6 @@ internal class PlusVoice(private val context: Context, private val scope: Corout
     /** Il + della barra: la finestra di cattura, col testo dettato che ne riconosce il tipo. */
     var capturing by mutableStateOf(false)
     var dictated by mutableStateOf("")
-
-    /** Il microfono del widget Scrivi: si detta appena la barra c'è. */
-    var voiceRequested by mutableStateOf(false)
 
     /** Il permesso del microfono, chiesto dalla schermata (serve un launcher di Compose). */
     internal var askMic: () -> Unit = {}
@@ -174,22 +170,12 @@ internal fun rememberPlusVoice(): PlusVoice {
 }
 
 /**
- * Le finestre del + (cattura, giorno e ora da chiedere) e il microfono del widget Scrivi: si ascolta a mani libere
- * (bloccato), si conferma con "Inserisci" come tenendo premuto.
+ * Le finestre del + (cattura, giorno e ora da chiedere).
  */
 @Composable
 internal fun PlusVoiceWindows(voice: PlusVoice) {
     if (voice.capturing) CaptureDialog(initial = voice.dictated, initialMode = CaptureMode.TASK, onClose = { voice.closeDialog() })
     com.platinum20.dashboard.ui.screens.CaptureWhenPickers()
-    LaunchedEffect(voice.voiceRequested) {
-        if (!voice.voiceRequested) return@LaunchedEffect
-        voice.voiceRequested = false
-        delay(350)
-        if (voice.start()) {
-            delay(250)
-            voice.dictation.lock()
-        }
-    }
 }
 
 /** La barra in basso collegata alla voce e al riquadro per scrivere. */

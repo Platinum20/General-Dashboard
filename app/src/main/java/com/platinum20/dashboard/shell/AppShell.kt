@@ -73,11 +73,11 @@ internal fun AppContent(navController: NavHostController, openRequest: OpenReque
         if (saved != null) SavedLinks.open(context, saved) { navController.navigate(it) }
         else navController.navigate(Routes.noteEdit(id))
     }
-    // Il + e la voce (PlusVoice.kt): uno solo, anche per il microfono del widget Scrivi.
+    // Il + e la voce (PlusVoice.kt): uno solo.
     val voice = rememberPlusVoice()
     LaunchedEffect(openRequest) {
         val request = openRequest ?: return@LaunchedEffect
-        openFrom(request, navController, context, openNote, onVoice = { voice.voiceRequested = true })
+        openFrom(request, navController, context, openNote)
         onOpenHandled()
     }
     val backStack by navController.currentBackStackEntryAsState()

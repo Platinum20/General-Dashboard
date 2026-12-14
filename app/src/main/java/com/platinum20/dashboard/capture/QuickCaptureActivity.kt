@@ -222,7 +222,7 @@ internal fun CaptureDialog(initial: String, initialMode: CaptureMode, onClose: (
         if (!CaptureFeedback.show(notice)) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
-    // L'evento va nel calendario principale del telefono: lo vedono Oggi, Adesso, il widget e Calendario.
+    // L'evento va nel calendario principale del telefono: lo vedono Oggi, Adesso e l'Agenda.
     fun saveEvent() {
         val draft = event ?: return toast("Scrivi anche quando: es. domani alle 15")
         scope.launch {

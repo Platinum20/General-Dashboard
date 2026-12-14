@@ -24,10 +24,8 @@ import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.settings.AppSettings
 import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import com.platinum20.dashboard.ui.theme.isAppInDarkTheme
-import com.platinum20.dashboard.widget.Widgets
 import com.platinum20.dashboard.work.MorningWorker
 import com.platinum20.dashboard.work.RainAlertWorker
-import com.platinum20.dashboard.work.RefreshWorker
 import com.platinum20.dashboard.work.UpdateCheckWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -114,12 +112,13 @@ class MainActivity : ComponentActivity() {
             if (event == androidx.lifecycle.Lifecycle.Event.ON_START) com.platinum20.dashboard.media.spotify.SpotifyPlayer.setBackground(this, false)
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) com.platinum20.dashboard.media.spotify.SpotifyPlayer.setBackground(this, true)
         })
-        // Lavori in background: widget (solo se presente), notifica del mattino e controllo aggiornamenti.
+        // Lavori in background: notifica del mattino e controllo aggiornamenti.
         // Programmarli avvia WorkManager e il suo database: fuori dal thread principale, il primo frame arriva prima.
         val app = applicationContext
         lifecycleScope.launch(Dispatchers.Default) {
             runCatching {
-                if (Widgets.hasAny(app)) RefreshWorker.schedule(app)
+                // Il vecchio giro orario di aggiornamento non c'è più: via anche se era ancora programmato sul telefono.
+                androidx.work.WorkManager.getInstance(app).cancelUniqueWork("dashboard_refresh")
                 MorningWorker.schedule(app)
                 RainAlertWorker.schedule(app)
                 com.platinum20.dashboard.work.TripLiveWorker.schedule(app)

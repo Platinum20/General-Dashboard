@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.size
 import androidx.navigation.NavHostController
 import com.platinum20.dashboard.OpenRequest
 import com.platinum20.dashboard.Routes
-import com.platinum20.dashboard.capture.CaptureComposer
 import com.platinum20.dashboard.media.MediaLauncher
 import com.platinum20.dashboard.media.MediaService
 import com.platinum20.dashboard.media.PlayerService
@@ -15,24 +14,17 @@ import com.platinum20.dashboard.media.youtubeWatchUrl
 import com.platinum20.dashboard.ui.screens.ItemKind
 
 /**
- * Quello che chiede un widget o una notifica ([OpenRequest]): prima si torna alla Home (o a News), poi si apre la
- * pagina giusta sopra, così Indietro riporta sempre lì. [onVoice] = il microfono del widget Scrivi.
+ * Quello che chiede una notifica ([OpenRequest]): prima si torna alla Home, poi si apre la
+ * pagina giusta sopra, così Indietro riporta sempre lì.
  */
 internal fun openFrom(
     request: OpenRequest,
     navController: NavHostController,
     context: Context,
     openNote: (Long?) -> Unit,
-    onVoice: () -> Unit,
 ) {
     runCatching {
-        navController.switchTab(
-            when (request.target) {
-                // Il titolo delle notizie nel widget apre la scheda News (la pagina del punto del giorno non c'è più).
-                OpenRequest.RECAP -> Routes.NEWS
-                else -> Routes.HOME
-            }
-        )
+        navController.switchTab(Routes.HOME)
         when (request.target) {
             OpenRequest.NOTES -> navController.navigate(Routes.NOTES) { launchSingleTop = true }
             OpenRequest.UPDATES -> {
@@ -49,14 +41,7 @@ internal fun openFrom(
                 navController.navigate(Routes.calendarEvent(id, begin, end))
             }
             OpenRequest.SIM -> navController.navigate(Routes.SIM)
-            OpenRequest.LATER -> navController.navigate(Routes.LATER_ARCHIVE)
             OpenRequest.NOTE -> request.url.toLongOrNull()?.let { openNote(it) }
-            OpenRequest.WRITE -> CaptureComposer.open()
-            OpenRequest.VOICE -> onVoice()
-            OpenRequest.RECAP -> Unit
-            OpenRequest.ARTICLE -> if (request.url.isNotBlank()) {
-                navController.navigate(Routes.reader(request.url, request.source, request.title))
-            }
             OpenRequest.MEDIA -> if (request.source == PlayerService.SOURCE_PLAYER || request.source == "RADIO") {
                 navController.navigate(Routes.PLAYER) { launchSingleTop = true }
             } else {

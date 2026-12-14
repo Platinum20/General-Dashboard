@@ -27,7 +27,7 @@ object ShiftStore {
     private val _shifts = MutableStateFlow<List<Shift>>(emptyList())
     private val _extended = MutableStateFlow<List<Shift>>(emptyList())
     /**
-     * I turni da mostrare ovunque (calendario, Home, widget, notifica): con la fine spostata dall'extra che la busta
+     * I turni da mostrare ovunque (calendario, Home, notifica): con la fine spostata dall'extra che la busta
      * paga segna quando il turno si allunga su Creators Pro (Antonio, 2026-11-23).
      */
     val shifts: StateFlow<List<Shift>> = _extended.asStateFlow()
@@ -154,8 +154,6 @@ object ShiftStore {
             if (shifts != null) {
                 _pay.value = ShiftPay.mergeShifts(_pay.value, shifts)
                 extend()
-                // Un extra appena letto: il widget Calendario cambia l'orario di fine.
-                appContext?.let { runCatching { com.platinum20.dashboard.widget.Widgets.refresh(it, com.platinum20.dashboard.widget.TasksWidget::class.java) } }
             }
             appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()
                 ?.putString("pay", ShiftPay.toJson(_pay.value))
@@ -196,8 +194,6 @@ object ShiftStore {
         if (_expired.value) setExpired(false)
         // Lettura buona: si tiene la sessione così com'è adesso, per le WebView che verranno.
         appContext?.let { CreatorsLink.gotData(it) }
-        // Il widget Calendario mostra anche i turni.
-        appContext?.let { runCatching { com.platinum20.dashboard.widget.Widgets.refresh(it, com.platinum20.dashboard.widget.TasksWidget::class.java) } }
     }
 
     fun setLinked(value: Boolean) {

@@ -3,7 +3,6 @@ package com.platinum20.dashboard.notes
 import com.platinum20.dashboard.capture.SavedLinks
 import android.content.Context
 import com.platinum20.dashboard.today.Briefing
-import com.platinum20.dashboard.widget.Widgets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -296,7 +295,7 @@ data class NotesData(
     val collections: List<CollectionSetup> = emptyList(),
 ) {
     /**
-     * Le cose da fare aperte, prima quelle con scadenza (dal più vicino): widget, contatori, notifica del mattino.
+     * Le cose da fare aperte, prima quelle con scadenza (dal più vicino): contatori, notifica del mattino.
      * Le date di tutto il giorno (compleanni) no: non si "fanno" e non scadono.
      */
     val openTasks: List<TaskItem>
@@ -330,7 +329,7 @@ object NotesStore {
     val readProblem: StateFlow<String?> = _readProblem.asStateFlow()
 
     fun init(context: Context) {
-        // I colori scelti dal pallino servono ovunque si legga l'Agenda (app, widget): si caricano insieme.
+        // I colori scelti dal pallino servono ovunque si legga l'Agenda (app, notifiche): si caricano insieme.
         ItemColors.init(context)
         if (::file.isInitialized) return
         appContext = context.applicationContext
@@ -681,7 +680,7 @@ object NotesStore {
     }
 
     /**
-     * Cambia il testo di una nota da fuori dall'editor (una spunta dalla Home o dal widget, "Ricomincia"): tutto il
+     * Cambia il testo di una nota da fuori dall'editor (una spunta dalla Home o da una notifica, "Ricomincia"): tutto il
      * resto della nota (foto, archivio, emoji) resta com'è.
      */
     fun editNoteText(id: Long, change: (String) -> String) = update { d ->
@@ -864,10 +863,6 @@ object NotesStore {
                 tmp.writeText(serialize(next))
                 tmp.renameTo(file)
             }
-        }
-        // Il widget mostra i promemoria di oggi: lo ridisegna a ogni modifica.
-        if (::appContext.isInitialized) {
-            runCatching { Widgets.refresh(appContext) }
         }
     }
 
