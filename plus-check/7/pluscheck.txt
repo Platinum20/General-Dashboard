@@ -1,0 +1,43 @@
+
+com.platinum20.dashboard.PlusBarCheck:.
+
+Time: 120.135
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-14 18:04:47.298  1101  1952 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:04:48.096  1101  1952 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:04:48.236   835   897 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:04:51.965  1101  1952 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:04:51.978  1101  1952 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:04:57.097   835   897 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:04:57.687  1101  1952 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:05:03.698  1101  1952 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:05:09.441   835   897 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-14 18:05:39.155  3555  3949 I PlusCheck: plus at 954.0,2226.75
+12-14 18:05:43.873  3555  3949 I PlusCheck: shot 01-home
+12-14 18:05:46.972  3555  3949 I PlusCheck: shot 02-tocco-a
+12-14 18:05:51.906  3555  3949 I PlusCheck: shot 03-riquadro
+12-14 18:05:52.973  3555  3949 I PlusCheck: dopo il tocco: open=true text=''
+12-14 18:06:00.240  3555  3949 I PlusCheck: shot 04-scritto
+12-14 18:06:02.738  3555  3949 I PlusCheck: scritto: open=true text='Pro'
+12-14 18:06:08.412  3555  3949 I PlusCheck: shot 05-chiuso
+12-14 18:06:15.684  3555  3949 I PlusCheck: dopo indietro: open=true text='Pro'
+12-14 18:06:20.284  3555  3949 I PlusCheck: shot 06-tenuto
+12-14 18:06:27.981  3555  3949 I PlusCheck: tenuto: open=true text=''
+12-14 18:06:33.092  3555  3949 I PlusCheck: shot 07-su
+12-14 18:06:37.247  3555  3949 I PlusCheck: shot 08-bloccato
+12-14 18:06:37.256  3555  3949 I PlusCheck: bloccato: open=false text=''
+12-14 18:06:42.117  3555  3949 I PlusCheck: shot 09-dopo-x
+12-14 18:06:42.261  3555  3949 I PlusCheck: dopo la x: open=false text=''
+12-14 18:06:47.688  3555  3949 I PlusCheck: shot 10-sinistra
+12-14 18:06:52.773  3555  3949 I PlusCheck: shot 11-buttato
+12-14 18:06:52.780  3555  3949 I PlusCheck: buttato: open=false text=''
+12-14 18:06:58.879  3555  3949 I PlusCheck: shot 12-lasciato
+12-14 18:06:59.906  3555  3949 I PlusCheck: lasciato: open=false text=''
+12-14 18:07:04.258  3555  3949 I PlusCheck: shot 13-fine
+12-14 18:07:04.260  3555  3949 I PlusCheck: done
