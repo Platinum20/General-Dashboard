@@ -98,6 +98,7 @@ private fun ColumnText(
     if (local.text.trim() != text.trim()) local = TextFieldValue(text, TextRange(text.length))
     LaunchedEffect(wanted) {
         if (wanted) {
+            CompCount.say("cell wanted")
             runCatching { focus.requestFocus() }
             onWanted()
         }
@@ -107,6 +108,7 @@ private fun ColumnText(
         BasicTextField(
             value = local,
             onValueChange = { v ->
+                CompCount.say("cell value ${v.selection} '${v.text.take(10)}' vs '${text.take(10)}'")
                 local = v
                 if (v.text != text) onChange(v.text)
             },
@@ -119,7 +121,7 @@ private fun ColumnText(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focus)
-                .onFocusChanged { focused = it.isFocused },
+                .onFocusChanged { CompCount.say("cell focus ${it.isFocused}"); focused = it.isFocused },
             decorationBox = { field ->
                 Box(Modifier.textBands { layout }) {
                     if (local.text.isEmpty()) Text("Scrivi…", style = style, color = colors.onSurfaceVariant.copy(alpha = 0.6f))

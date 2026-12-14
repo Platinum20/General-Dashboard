@@ -121,6 +121,7 @@ internal fun NoteBody(
             if (at != next.selection.start) next = next.copy(selection = TextRange(at))
         }
         armed = null
+        CompCount.say("setGlobal sel=${next.selection} len=${next.text.length}")
         emit(next)
     }
 
@@ -137,6 +138,7 @@ internal fun NoteBody(
         val want = textOrdAt(current.selection.end) ?: return@LaunchedEffect
         if (want == f) return@LaunchedEffect
         withFrameNanos { }
+        CompCount.say("follow -> $want")
         runCatching { requesters[want]?.requestFocus() }
     }
     LaunchedEffect(focus.asked) {
@@ -249,6 +251,7 @@ internal fun NoteBody(
                         fun G(x: Int) = NotePieces.toGlobal(pp, x).coerceIn(0, g.length)
                         val gv = TextFieldValue(g, TextRange(G(lv.selection.start), G(lv.selection.end)), lv.composition?.let { TextRange(G(it.start), G(it.end)) })
                         if (gv.text != current.text || gv.selection != current.selection) armed = null
+                        CompCount.say("piece $ord local=${lv.selection}/${lv.composition} len=${lv.text.length} -> g=${gv.selection} was=${current.selection} same=${gv.text == current.text}")
                         emit(gv)
                     },
                     readOnly = readOnly,
@@ -256,7 +259,7 @@ internal fun NoteBody(
                     textStyle = textStyle,
                     placeholder = if (pieces.size == 1) placeholder else "",
                     focusRequester = req,
-                    onFocusChange = { f -> if (f) focusedOrd = ord else if (focusedOrd == ord) focusedOrd = null },
+                    onFocusChange = { f -> CompCount.say("focus piece $ord $f"); if (f) focusedOrd = ord else if (focusedOrd == ord) focusedOrd = null },
                     keepInView = keepInView,
                     tappedBelow = if (i == lastText) tappedBelow else 0,
                     sendToTodo = sendToTodo,

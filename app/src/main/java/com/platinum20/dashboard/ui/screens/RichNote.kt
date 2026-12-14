@@ -2236,6 +2236,8 @@ internal object CompCount {
         n[tag] = k
         if (k % 50 == 0) android.util.Log.i("NoteCheck", "[comp] $tag $k")
     }
+    private var said = 0
+    fun say(m: String) { if (said++ < 400) android.util.Log.i("NoteCheck", "[say] $m") }
 }
 
 /** Quante cose mostra il pannello "@". */

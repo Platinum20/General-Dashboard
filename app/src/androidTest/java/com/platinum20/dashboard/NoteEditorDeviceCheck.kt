@@ -164,7 +164,9 @@ class NoteEditorDeviceCheck {
         val last = compose.onAllNodes(pieceField).onLast()
         val len = last.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text?.length ?: 0
         if (compose.onAllNodes(pieceField and isFocused()).fetchSemanticsNodes().none { it.id == last.fetchSemanticsNode().id }) {
+            Log.i(TAG, "[say] toEnd click")
             last.performClick()
+            Log.i(TAG, "[say] toEnd clicked")
             settle(400)
         }
         last.performTextInputSelection(TextRange(len))
