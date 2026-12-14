@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v54"
+    private const val GUIDE_V2_KEY = "guide_v55"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -410,7 +410,8 @@ object ExampleNotes {
             appendLine("!!✦ Il riquadro: un simbolo davanti e il testo in evidenza.")
             appendLine("---")
             appendLine("## Le righe si spostano")
-            appendLine("Tieni la maniglia ⋮⋮ accanto alla riga: su e giù la sposti, di lato la rientri.")
+            appendLine("Tieni la maniglia ⋮⋮ accanto alla riga: su e giù la sposti, di lato la rientri. Un tocco sulla maniglia: Su, Giù, Fuori e Dentro in una fila sola.")
+            appendLine("Scegli del testo: nel menu ci sono anche **Sotto-nota** (diventa una nota sua) e **In più note**.")
             appendLine("## Le parti che si toccano")
             appendLine("- Una data a parole, come domani alle 9: un tocco e va in Agenda")
             appendLine("- Un codice come wifi: CanvasCasa24 si copia con un tocco")
@@ -431,7 +432,7 @@ object ExampleNotes {
         val noteBlocks = buildString {
             appendLine(GuidePage.NOTE_BLOCKS.title)
             appendLine("I pezzi che si mettono dal **+** della barra: ognuno con qualcosa da provare qui.")
-            appendLine("!!✦ Togliere un pezzo, uguale per tutti: dalla riga sotto **Indietro** lo accende con un bordo blu, un altro **Indietro** lo toglie. Oppure tienilo premuto › **Togli**. Dopo c'è sempre Annulla.")
+            appendLine("!!✦ Ogni pezzo è un blocco vero, fra una riga e l'altra. Per toglierlo, uguale per tutti: all'inizio della riga sotto **Indietro** lo accende con un bordo blu, un altro **Indietro** lo toglie. Oppure tienilo premuto › **Togli**. Nello stesso fumetto **Su** e **Giù** lo spostano.")
             // Idee Notion, gruppo B (2026-12-08): ogni pezzo nuovo con qualcosa da provare qui.
             appendLine("## Il pulsante")
             appendLine(NoteBlocks.buttonLine(NoteBlocks.Button("Allenamento di oggi", listOf("[ ] Panca 3×10", "[ ] Trazioni 3×8", "[ ] Corsa 20 min"))))
@@ -546,7 +547,7 @@ object ExampleNotes {
             appendLine("Maniglia ⋮⋮ di una riga › **A margine**: una nota solo per te, segnato con ✎ in fondo alla riga. Non va nel PDF, quando condividi né nella voce che legge.")
             appendLine(NoteMargins.set("Questa riga ne ha una: tocca il segno in fondo", 0, "Visto? Nel PDF questa non c'è"))
             appendLine("## Un blocco in più note")
-            appendLine("Il blocco qui sotto è uguale nella pagina [Appunti e abitudini](nota:${ids.getValue(GuidePage.TODO)}): cambialo qui e cambia anche là (le spunte restano di ogni nota). Per farne uno scegli delle righe › **In più note**, poi in un'altra nota scrivi @ e scegli il blocco.")
+            appendLine("Il blocco qui sotto è uguale nella pagina [Appunti e abitudini](nota:${ids.getValue(GuidePage.TODO)}): cambialo qui e cambia anche là (le spunte restano di ogni nota). Per farne uno scegli delle righe › nel menu del testo **In più note**, poi in un'altra nota scrivi @ e scegli il blocco.")
             appendLine(syncBlock())
             appendLine(back(ids))
             append("#guida")
