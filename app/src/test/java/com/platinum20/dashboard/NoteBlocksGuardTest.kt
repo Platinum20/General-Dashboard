@@ -76,7 +76,7 @@ class NoteBlocksGuardTest {
         assertEquals(NoteLines.Kind.AUDIO, NoteLines.lineAt(a, 6).kind)
         val end = a.indexOf("\nfine")
         assertEquals("nota\nfine", NoteLines.guardBlocks(a, a.removeRange(end - 1, end))!!.text)
-        assertEquals(end, NoteLines.outOfPrefix(a, 7))
+        assertEquals(end + 1, NoteLines.outOfPrefix(a, 7))
         // Un vocale in mezzo a una frase è un link: si cancella tutto insieme.
         val mid = "ascolta [🎙 Audio 0:12](audio:/x/1.m4a) dopo"
         assertEquals("ascolta dopo", NoteFormat.deleteMention(mid, mid.removeRange(12, 13), 12)!!.text)

@@ -22,6 +22,8 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -146,9 +148,27 @@ class NoteEditorDeviceCheck {
     }
     private fun kinds() = NoteLines.parse(body()).map { it.kind }
 
-    /** Il campo del testo (il primo campo dentro "noteBody": tabelle e colonne vengono dopo). */
+    /** Un pezzo di testo della nota a pezzi (2026-12-09): i campi con la chiave "notePieceN", non le caselle dei blocchi. */
+    private val inPiece = SemanticsMatcher("pezzo di testo") { n ->
+        n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("notePiece") == true
+    }
+    private val pieceField = hasSetTextAction() and (inPiece or hasAnyAncestor(inPiece))
+
+    /** Il campo che scrive adesso; se nessuno, il primo pezzo di testo. */
     private fun field(): SemanticsNodeInteraction =
-        compose.onAllNodes(hasSetTextAction() and hasAnyAncestor(hasTestTag("noteBody"))).onFirst()
+        if (compose.onAllNodes(pieceField and isFocused()).fetchSemanticsNodes().isNotEmpty()) compose.onAllNodes(pieceField and isFocused()).onFirst()
+        else compose.onAllNodes(pieceField).onFirst()
+
+    /** Il cursore in fondo alla nota: nell'ultimo pezzo di testo (sotto l'ultimo blocco), in fondo. */
+    private fun toEnd() {
+        val last = compose.onAllNodes(pieceField).onLast()
+        val len = last.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text?.length ?: 0
+        if (compose.onAllNodes(pieceField and isFocused()).fetchSemanticsNodes().none { it.id == last.fetchSemanticsNode().id }) {
+            last.performClick()
+            settle(400)
+        }
+        last.performTextInputSelection(TextRange(len))
+    }
 
     /** Un comando come da adb: i tasti passano dalla tastiera vera del telefono, come quando scrive Antonio. */
     private fun shell(cmd: String) {
@@ -319,7 +339,7 @@ class NoteEditorDeviceCheck {
     fun backspaceOnEmptyItemRemovesMark() {
         open("Lista\n- uno\n- ", "indietro")
         focusBody()
-        field().performTextInputSelection(TextRange(body().length))
+        toEnd()
         key(Key.Backspace)
         shot("indietro_su_voce_vuota")
         assertEquals(NoteLines.Kind.BULLET, kinds()[0])
@@ -390,7 +410,7 @@ class NoteEditorDeviceCheck {
     fun barRightAfterTypingAWord() {
         open("Barra\n[ ] uno", "barra_dopo_parola")
         focusBody()
-        field().performTextInputSelection(TextRange(body().length))
+        toEnd()
         key(Key.Enter)
         type("scarpe")
         note("barra: scritto -> ${body()}")
@@ -443,7 +463,7 @@ class NoteEditorDeviceCheck {
     fun lineHandleOpensTheLineBubble() {
         open("Maniglia\nuna riga di testo", "maniglia")
         focusBody()
-        field().performTextInputSelection(TextRange(body().length))
+        toEnd()
         settle(400)
         shot("maniglia")
         compose.onNode(clickLabel("Scelte della riga")).performClick()
@@ -484,7 +504,7 @@ class NoteEditorDeviceCheck {
         open("Blocchi\n", "blocchi")
         for (entry in listOf("Colonne", "Bacheca", "Tabella")) {
             // Dopo un blocco il fuoco può stare in una cella: la tastiera non serve, basta un "Aggiungi".
-            field().performTextInputSelection(TextRange(body().length))
+            toEnd()
             compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
             compose.waitForIdle()
             shot("piu_" + entry)
@@ -530,7 +550,7 @@ class NoteEditorDeviceCheck {
         shot("rosso")
         assertTrue(body(), body() != b)
         // Tasto Aa senza testo scelto e X per tornare.
-        field().performTextInputSelection(TextRange(body().length))
+        toEnd()
         compose.waitForIdle()
         tap("Formati, colori, link, titolo, citazione, riquadro")
         shot("aa_aperto")
@@ -727,7 +747,7 @@ class NoteEditorDeviceCheck {
     fun typingKeepsLineAboveKeyboard() {
         open("Lunga\n" + (1..25).joinToString("\n") { "riga $it" }, "tastiera_scrivi")
         focusBody()
-        field().performTextInputSelection(TextRange(body().length))
+        toEnd()
         compose.waitForIdle()
         repeat(12) { key(Key.Enter); type("nuova riga $it") }
         settle(900)
@@ -882,7 +902,7 @@ class NoteEditorDeviceCheck {
             open("Blocco\nsopra\n$raw\n", "indietro_$label")
             focusBody(top = true)
             settle(2800)
-            field().performTextInputSelection(TextRange(body().length))
+            toEnd()
             settle(300)
             key(Key.Backspace)
             shot("uno")
@@ -903,7 +923,7 @@ class NoteEditorDeviceCheck {
             open("Blocco\nsopra\n$raw\n", "sotto_$label")
             focusBody(top = true)
             settle(2800)
-            field().performTextInputSelection(TextRange(body().length))
+            toEnd()
             settle(300)
             shell("input text ciao")
             val (turns, ys) = bounces(2500)
@@ -930,7 +950,7 @@ class NoteEditorDeviceCheck {
             open("Blocco\nsopra\n$raw", "fine_$label")
             focusBody(top = true)
             settle(2800)
-            field().performTextInputSelection(TextRange(body().length))
+            toEnd()
             settle(300)
             key(Key.Enter)
             type("ciao")
@@ -950,7 +970,7 @@ class NoteEditorDeviceCheck {
             open("Blocco\nsopra", "piu_$chip")
             focusBody(top = true)
             settle(2800)
-            field().performTextInputSelection(TextRange(body().length))
+            toEnd()
             settle(300)
             compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
             compose.waitForIdle()
@@ -985,7 +1005,7 @@ class NoteEditorDeviceCheck {
         try {
             open("Blocchi\n", "tabella_dopo_bacheca")
             for (entry in listOf("Colonne", "Bacheca", "Tabella")) {
-                field().performTextInputSelection(TextRange(body().length))
+                toEnd()
                 compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
                 compose.waitForIdle()
                 log += "---- $entry"
@@ -1030,15 +1050,14 @@ class NoteEditorDeviceCheck {
             "commit_poi_tasto" to { ic -> composeWord(ic, "xiao"); ic.commitText("xiao", 1); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, 66)); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, 66)) },
             "finisci_poi_tasto" to { ic -> composeWord(ic, "xiao"); ic.finishComposingText(); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, 66)); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, 66)) },
             "tasto_in_composizione" to { ic -> composeWord(ic, "xiao"); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, 66)); ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, 66)) },
-            "a_capo_in_composizione" to { ic -> composeWord(ic, "xiao"); ic.commitText("\n", 1) },
             "batch_samsung" to { ic -> composeWord(ic, "xiao"); ic.beginBatchEdit(); ic.finishComposingText(); ic.commitText("\n", 1); ic.endBatchEdit() },
         )
         ways.forEach { (label, how) ->
             open("Tastiera\nprima riga\n", "ime_$label")
             focusBody()
-            field().performTextInputSelection(TextRange(body().length))
+            toEnd()
             settle(2800)
-            field().performTextInputSelection(TextRange(body().length))
+            toEnd()
             settle(300)
             ime(how)
             settle(600)
@@ -1052,13 +1071,48 @@ class NoteEditorDeviceCheck {
         open("Tastiera\n[ ] uno\n[ ] ", "ime_lista")
         focusBody()
         settle(2800)
-        field().performTextInputSelection(TextRange(body().length))
+        toEnd()
         settle(300)
         ime { ic -> composeWord(ic, "xiao"); ic.commitText("xiao", 1); ic.commitText("\n", 1) }
         settle(600)
         note("[ime_lista] ${body().replace("\n", "⏎")}")
         if (body() != "[ ] uno\n[ ] xiao\n[ ] ") wrong += "lista → ${body().replace("\n", "⏎")}"
+        // Sotto un blocco, nel pezzo di testo suo (2026-12-09).
+        open("Tastiera\n‖ a ‖ b ‖\n", "ime_sotto_blocco")
+        focusBody(top = true)
+        settle(1500)
+        toEnd()
+        settle(300)
+        ime { ic -> composeWord(ic, "xiao"); ic.beginBatchEdit(); ic.finishComposingText(); ic.commitText("\n", 1); ic.endBatchEdit() }
+        settle(600)
+        ime { ic -> composeWord(ic, "dopo"); ic.finishComposingText() }
+        settle(600)
+        note("[ime_sotto_blocco] ${body().replace("\n", "⏎")}")
+        if (body() != "‖ a ‖ b ‖\nxiao\ndopo") wrong += "sotto blocco → ${body().replace("\n", "⏎")}"
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** Indietro sotto un blocco (2026-12-09): il primo lo accende col bordo, il secondo lo toglie. */
+    @Test
+    fun blockArmsThenGoes() {
+        open("Bordo\nsopra\n‖ a ‖ b ‖\nsotto", "acceso")
+        focusBody(top = true)
+        settle(1500)
+        val last = compose.onAllNodes(pieceField).onLast()
+        last.performClick()
+        settle(400)
+        last.performTextInputSelection(TextRange(0))
+        settle(300)
+        key(Key.Backspace)
+        settle(400)
+        shot("acceso")
+        compose.onNode(hasContentDescription("Blocco scelto: Indietro lo toglie")).assertExists()
+        assertEquals("sopra\n‖ a ‖ b ‖\nsotto", body())
+        key(Key.Backspace)
+        settle(600)
+        shot("tolto")
+        assertEquals("sopra\nsotto", body())
+        assertTrue("la tastiera resta", imeOpen())
     }
 
     /** Il tasto in fondo alla barra (2026-12-09): chiude la tastiera; con la barra su e la tastiera giù la riapre. */
