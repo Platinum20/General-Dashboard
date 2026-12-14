@@ -8,7 +8,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import com.platinum20.dashboard.media.PlaySource
 import com.platinum20.dashboard.media.Playing
-import com.platinum20.dashboard.ui.screens.FloatingPlayer
+import com.platinum20.dashboard.ui.screens.MiniPlayerLayer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,7 +40,7 @@ class MiniPlayerSwipeTest {
         MiniDock.atTop = false
         MiniDock.atRight = true
         val song = Playing(PlaySource.SPOTIFY, "Brano di prova", "Artista", "", playing = true, positionMs = 10_000, durationMs = 200_000)
-        compose.setContent { FloatingPlayer(currentRoute = null, onExpand = {}, shown = song, onClose = { closed++ }) }
+        compose.setContent { MiniPlayerLayer(currentRoute = null, onExpand = {}, shown = song, onClose = { closed++ }) }
         compose.waitForIdle()
         compose.onNodeWithText("Brano di prova").assertExists()
     }

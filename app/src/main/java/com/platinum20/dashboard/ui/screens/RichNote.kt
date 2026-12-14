@@ -3268,16 +3268,17 @@ internal suspend fun dayAgenda(context: android.content.Context, day: java.time.
 private suspend fun dayAgendaNow(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.today.DayAgenda.Item> {
     val zone = java.time.ZoneId.systemDefault()
     val events = runCatching { com.platinum20.dashboard.calendar.CalendarRepository.eventsOn(context, day) }.getOrDefault(emptyList())
-    val days = dueDays(data.tasks, events, now = day.atStartOfDay(), zone = zone, withToday = true, notes = data.notes)
-    return com.platinum20.dashboard.today.DayAgenda.todayItems(days, day, zone).filter { !it.late }
+    return com.platinum20.dashboard.today.DayAgenda.of(data.tasks, events, data.notes, null, day.atStartOfDay(), zone)
 }
 
 /** Apre una riga dell'Agenda del giorno: l'evento, il promemoria o la data; il resto apre l'Agenda. */
 internal fun openAgendaItem(inApp: InAppNav?, item: com.platinum20.dashboard.today.DayAgenda.Item) {
     val route = when (item.kind) {
-        com.platinum20.dashboard.today.DayAgenda.Kind.EVENT -> Routes.calendarEvent(item.id, item.begin, item.end)
-        com.platinum20.dashboard.today.DayAgenda.Kind.TASK, com.platinum20.dashboard.today.DayAgenda.Kind.DATE -> Routes.noteItem(ItemKind.TASK, item.id)
-        com.platinum20.dashboard.today.DayAgenda.Kind.NOTE -> Routes.noteEdit(item.id)
+        com.platinum20.dashboard.agenda.AgendaKind.EVENT, com.platinum20.dashboard.agenda.AgendaKind.SHIFT, com.platinum20.dashboard.agenda.AgendaKind.TRIP ->
+            Routes.calendarEvent(item.id, item.begin, item.end)
+        com.platinum20.dashboard.agenda.AgendaKind.TODO, com.platinum20.dashboard.agenda.AgendaKind.REMINDER, com.platinum20.dashboard.agenda.AgendaKind.DATE ->
+            Routes.noteItem(ItemKind.TASK, item.id)
+        com.platinum20.dashboard.agenda.AgendaKind.NOTE, com.platinum20.dashboard.agenda.AgendaKind.NOTE_DUE -> Routes.noteEdit(item.id)
         else -> Routes.NOTES
     }
     inApp?.openRoute?.invoke(route)

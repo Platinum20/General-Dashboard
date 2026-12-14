@@ -1,5 +1,6 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.Agenda
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.calendar.EventFacts
 import com.platinum20.dashboard.calendar.Trip
@@ -11,9 +12,8 @@ import com.platinum20.dashboard.ui.screens.AgendaMarks
 import com.platinum20.dashboard.ui.screens.AgendaPills
 import com.platinum20.dashboard.ui.screens.allDayLine
 import com.platinum20.dashboard.ui.screens.changesLine
-import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.placeLine
-import com.platinum20.dashboard.ui.screens.timelineEntries
+import com.platinum20.dashboard.ui.screens.agendaEntries
 import com.platinum20.dashboard.ui.screens.tripStops
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -159,21 +159,6 @@ class AgendaSegniTest {
 
     // --- Settimana, ore libere, accavallo, libero ---
 
-    @Test fun settimana() {
-        val mon = LocalDate.of(2026, 12, 7)
-        assertEquals("SETTIMANA 50", AgendaMarks.weekLabel(LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 5)))
-        assertNull(AgendaMarks.weekLabel(LocalDate.of(2026, 12, 9), mon))
-        assertNull(AgendaMarks.weekLabel(mon, null))
-        assertEquals("SETTIMANA 49", AgendaMarks.weekLabel(LocalDate.of(2026, 12, 2), LocalDate.of(2026, 11, 27)))
-    }
-
-    @Test fun oreLibere() {
-        assertEquals("1 h libera", AgendaMarks.freeLabel(60))
-        assertEquals("2 h libere", AgendaMarks.freeLabel(120))
-        assertEquals("1 h 30 min libere", AgendaMarks.freeLabel(97))
-        assertEquals("2 h libere", AgendaMarks.freeLabel(125))
-    }
-
     @Test fun accavallo() {
         val rows = listOf(Triple("turno", 7L, 12L), Triple("dentista", 11L, 12L), Triple("treno", 14L, 17L))
         assertEquals(setOf("turno", "dentista"), AgendaMarks.overlaps(rows, 0L))
@@ -199,8 +184,8 @@ class AgendaSegniTest {
         val gym = CalendarEvent(10, "Palestra", at(today, 15), at(today, 16, 30), false, "", 0)
         val dentist = CalendarEvent(11, "Dentista", at(today, 16), at(today, 17), false, "", 0)
         val nextWeek = CalendarEvent(12, "Cena", at(LocalDate.of(2026, 12, 8), 20), at(LocalDate.of(2026, 12, 8), 22), false, "", 0)
-        val groups = dueDays(emptyList(), listOf(shift, gym, dentist, nextWeek), now = now, zone = zone, withToday = true)
-        val entries = timelineEntries(groups, today, zone, months = true, marks = true, nowMs = nowMs).map { it.first }
+        val groups = Agenda.build(events = listOf(shift, gym, dentist, nextWeek), now = now, zone = zone).ahead()
+        val entries = agendaEntries(groups, today, zone, months = true, marks = true, nowMs = nowMs).map { it.first }
         val byText = entries.associateBy { it.text }
         // Il turno di stamattina è finito: tenue, ma sotto OGGI.
         assertTrue(byText.getValue("Turno su Debora").finished)
@@ -209,25 +194,6 @@ class AgendaSegniTest {
         // Palestra e dentista si accavallano.
         assertTrue(byText.getValue("Palestra").trip!!.clash)
         assertTrue(byText.getValue("Dentista").trip!!.clash)
-        // Ore libere solo davanti, e non fra due cose che si accavallano.
-        assertNull(byText.getValue("Dentista").freeBefore)
-        // Niente «SETTIMANA» in Agenda (Antonio, 2026-12-07).
-        assertNull(byText.getValue("Cena").week)
-        // Nella card in Home niente segni.
-        val home = timelineEntries(groups, today, zone, nowMs = nowMs).map { it.first }
-        assertNull(home.first { it.text == "Cena" }.week)
-    }
-
-    @Test fun oreLibereFraDueImpegni() {
-        val now = today.atTime(6, 0)
-        val day = today.plusDays(1)
-        val shift = CalendarEvent(-5, "Turno · Debora", at(day, 7), at(day, 12), false, "", 0, people = 1)
-        val gym = CalendarEvent(10, "Palestra", at(day, 14), at(day, 15, 30), false, "", 0)
-        val groups = dueDays(emptyList(), listOf(shift, gym), now = now, zone = zone, withToday = true)
-        val entries = timelineEntries(groups, today, zone, months = true, marks = true, nowMs = ms(now)).map { it.first }
-        // Tolte dall'Agenda (Antonio, 2026-12-07).
-        assertNull(entries.first { it.text == "Palestra" }.freeBefore)
-        assertNull(entries.first { it.text == "Turno su Debora" }.freeBefore)
     }
 
     @Test fun festivitaConLaSuaRiga() {
@@ -236,8 +202,8 @@ class AgendaSegniTest {
         assertNull(com.platinum20.dashboard.calendar.EventFacts.holiday("Portare il badge"))
         val day = today.plusDays(1)
         val feast = CalendarEvent(20, "Immacolata", at(day, 0), at(day.plusDays(1), 0), true, "", 0, description = "\nFestività pubblica")
-        val groups = dueDays(emptyList(), listOf(feast), now = today.atTime(9, 0), zone = zone, withToday = true)
-        val row = timelineEntries(groups, today, zone, months = true, marks = true, nowMs = ms(today.atTime(9, 0))).map { it.first }.first { it.text == "Immacolata" }
+        val groups = Agenda.build(events = listOf(feast), now = today.atTime(9, 0), zone = zone).ahead()
+        val row = agendaEntries(groups, today, zone, months = true, marks = true, nowMs = ms(today.atTime(9, 0))).map { it.first }.first { it.text == "Immacolata" }
         assertEquals("Festività pubblica", row.detail)
         assertTrue(row.holiday)
     }

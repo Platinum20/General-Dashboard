@@ -1,5 +1,6 @@
 package com.platinum20.dashboard.ui.screens
 
+import com.platinum20.dashboard.agenda.AgendaItem
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -172,7 +173,7 @@ private val ALL_LANE = 16.dp
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun AgendaWeekView(
-    entries: List<Pair<TimelineEntry, DueRow>>,
+    entries: List<Pair<TimelineEntry, AgendaItem>>,
     today: LocalDate,
     padding: PaddingValues,
     /** Il giorno che si guardava nell'altra vista: la settimana si apre lì. */
@@ -181,7 +182,7 @@ internal fun AgendaWeekView(
     onWeek: (LocalDate) -> Unit,
     onNearStart: () -> Unit,
     onNearEnd: () -> Unit,
-    openRow: (DueRow) -> Unit,
+    openRow: (AgendaItem) -> Unit,
     onDay: (LocalDate, WeekPage) -> Unit,
 ) {
     val zone = remember { ZoneId.systemDefault() }
@@ -227,7 +228,7 @@ internal fun AgendaWeekView(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WeekGrid(page: WeekPage, today: LocalDate, now: LocalTime, bottom: Dp, openRow: (DueRow) -> Unit, onDay: (LocalDate) -> Unit) {
+private fun WeekGrid(page: WeekPage, today: LocalDate, now: LocalTime, bottom: Dp, openRow: (AgendaItem) -> Unit, onDay: (LocalDate) -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val line = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
@@ -387,7 +388,7 @@ private fun WeekBlockBox(b: WeekBlock, x: Dp, y: Dp, w: Dp, h: Dp, past: Boolean
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun AgendaYearView(
-    entries: List<Pair<TimelineEntry, DueRow>>,
+    entries: List<Pair<TimelineEntry, AgendaItem>>,
     today: LocalDate,
     padding: PaddingValues,
     startYear: Int?,

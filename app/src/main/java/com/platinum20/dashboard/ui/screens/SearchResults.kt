@@ -152,7 +152,7 @@ internal class Finder(
     private val openNote: (Long) -> Unit,
     private val openPlayer: () -> Unit,
     private val openItem: (ItemKind, Long) -> Unit,
-    private val rowActions: (DueRow) -> Unit,
+    private val rowActions: (com.platinum20.dashboard.agenda.AgendaItem) -> Unit,
 ) {
     private fun go(route: String) { nav?.openRoute?.invoke(route) }
     private fun bubbleOpen(kind: String, name: String, open: () -> Unit) =
@@ -201,7 +201,7 @@ internal class Finder(
                         "t${t.id}", t.text, line, Lead.Mark(icon), hit.score, strong,
                         recent = SearchRecents.Opened(t.text, if (date) "Data" else if (!t.tickable) "Evento" else "Da fare", Routes.noteItem(ItemKind.TASK, t.id), if (date) "date" else "task"),
                         whenMs = t.dueAt,
-                        onLong = { rowActions(DueRow("t${t.id}", null, 0L, task = t)) },
+                        onLong = { rowActions(com.platinum20.dashboard.agenda.AgendaItem.of(t, java.time.LocalDate.now())) },
                     ) { openItem(ItemKind.TASK, t.id) }
                 }
                 SearchKind.HABIT -> {
@@ -237,7 +237,7 @@ internal class Finder(
             score, score > 0 && SearchMatch.strong(e.title, query),
             recent = SearchRecents.Opened(e.title, longDate(day), Routes.calendarEvent(e.eventId, e.begin, e.end), if (e.eventId < -1) "shift" else "event"),
             whenMs = e.begin,
-            onLong = { rowActions(DueRow("e${e.eventId}@${e.begin}", day, e.begin, event = e)) },
+            onLong = { rowActions(com.platinum20.dashboard.agenda.AgendaItem.of(e, day)) },
         ) { nav?.openEvent?.invoke(e) }
     }
 

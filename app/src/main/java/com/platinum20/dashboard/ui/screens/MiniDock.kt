@@ -1,8 +1,5 @@
 package com.platinum20.dashboard.ui.screens
 
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -15,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -23,26 +19,29 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.platinum20.dashboard.media.Playback
 
 /**
- * Il passaggio dal video grande al mini player: chiudendo il player il video rimpicciolisce e vola
- * esattamente sulla miniatura del mini player (in alto o in basso, dove sta davvero), poi il mini
- * player lo prende in mano senza comparire di colpo. Qui la geometria (pura, provata nei test)
- * e il poco stato condiviso tra la pagina del video e il mini player.
+ * Dove sta il mini player e quanto spazio prende (riscritto con la superficie unica, 1.771): l'angolo, la
+ * linguetta, lo spazio da lasciare in fondo alle pagine. Il video lo disegna [VideoStage]; qui la geometria
+ * pura (provata nei test) e il poco stato condiviso con le pagine.
  */
 object MiniDock {
-    /** Quanto dura il volo verso il mini player. */
-    const val FLY_MS = Motion.ENTER_MS
-
     /** Lo spazio del mini player sullo schermo (coordinate della finestra), misurato anche quando è nascosto. */
     var frame: Rect? = null
+
+    /** Le pagine del player: lì il mini player non c'è (il video sta nella pagina). */
+    fun isPlayerRoute(route: String?): Boolean =
+        route == com.platinum20.dashboard.Routes.PLAYER || route?.startsWith("media/watch") == true
+
+    /** La pagina di un video di YouTube: il video vi sta in alto ([VideoSlot]). */
+    fun isWatchRoute(route: String?): Boolean = route?.startsWith("media/watch") == true
 
     /** Altezza della barra del mini player, appena la si è vista; prima una stima. */
     var barHeight: Float = 0f
 
     /** In alto o in basso: resta dove l'hai lasciato anche dopo aver aperto il player grande. */
-    var atTop: Boolean = false
+    var atTop by mutableStateOf(false)
 
     /** A destra o a sinistra (i quattro angoli del riquadro, 1.546): a destra all'inizio. */
-    var atRight: Boolean = true
+    var atRight by mutableStateOf(true)
 
     /** Ritirato nella linguetta sul bordo ([MiniTuck]): allora non copre la pagina e non serve spazio in fondo. */
     var tucked by mutableStateOf(false)
@@ -50,17 +49,11 @@ object MiniDock {
     /** Da che lato sta la linguetta: a destra all'inizio, poi dove l'hai lanciato. */
     var tuckRight by mutableStateOf(true)
 
+    /** La linguetta è appena stata riaperta: il riquadro esce da quel bordo (true = destra); lo legge una volta sola. */
+    var reopening: Boolean? = null
+
     /** Dove sta la linguetta lungo il bordo: 0 = in alto, 1 = in basso (la si trascina su e giù, 1.521). */
     var tabFrac by androidx.compose.runtime.mutableFloatStateOf(1f)
-
-    /** Il video sta volando verso il mini player: intanto il mini player resta invisibile. */
-    var docking by mutableStateOf(false)
-
-    /**
-     * La pagina che si chiude volando resta ferma e visibile per tutto il volo (sopra quella che torna),
-     * poi sparisce di colpo: a quel punto di lei si vede solo il video, già dentro il mini player.
-     */
-    val holdExit: ExitTransition get() = fadeOut(tween(1, delayMillis = FLY_MS + 80))
 
     /** Il riquadro in dp ([MiniTuck.BOX_W] × [MiniTuck.BOX_H]): il video lo riempie tutto. */
     private const val BAR_GUESS = MiniTuck.BOX_H
@@ -121,16 +114,6 @@ object MiniDock {
     fun shrink(dragged: Float, screenHeight: Float): Float =
         (dragged / (screenHeight * 0.5f).coerceAtLeast(1f)).coerceIn(0f, 1f)
 
-    /** Il volo: da dove l'hai lasciato alla miniatura. */
-    fun fly(from: Rect, to: Rect, t: Float): Rect = lerp(from, to, t.coerceIn(0f, 1f))
-
-    /** Scala e spostamento (origine in alto a sinistra) che portano [start] a stare in [now]. */
-    fun layer(start: Rect, now: Rect): Layer {
-        if (start.width <= 0f || start.height <= 0f) return Layer(1f, 1f, 0f, 0f)
-        return Layer(now.width / start.width, now.height / start.height, now.left - start.left, now.top - start.top)
-    }
-
-    data class Layer(val scaleX: Float, val scaleY: Float, val dx: Float, val dy: Float)
 }
 
 /**

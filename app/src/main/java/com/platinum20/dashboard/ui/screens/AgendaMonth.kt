@@ -1,5 +1,8 @@
 package com.platinum20.dashboard.ui.screens
 
+import com.platinum20.dashboard.agenda.AgendaItem
+import com.platinum20.dashboard.agenda.isLong
+import com.platinum20.dashboard.agenda.lastDay
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -20,7 +23,7 @@ internal data class MonthItem(
     val text: String,
     val color: Int,
     val detail: String,
-    val row: DueRow,
+    val row: AgendaItem,
     /** Il nome nella casella ([monthShort]): corto, la parte che dice qualcosa. Nella bolla resta [text]. */
     val short: String = text,
     /** L'ora d'inizio, per il testo condiviso; nella bolla a sinistra c'è sempre l'icona. */
@@ -44,10 +47,10 @@ internal fun redDay(day: LocalDate, items: List<MonthItem>): Boolean =
  * delle colleghe neanche): il turno è «Turno 7–12»; il resto com'è nella lista («Treno per Pescara»), a capo su
  * due righe.
  */
-internal fun monthShort(text: String, row: DueRow, zone: ZoneId = ZoneId.systemDefault()): String {
+internal fun monthShort(text: String, row: AgendaItem, zone: ZoneId = ZoneId.systemDefault()): String {
     val e = row.event
     return when {
-        e != null && text.startsWith("Turno") && !e.allDay -> "Turno " + shortHour(e.begin, zone) + "–" + shortHour(e.end, zone)
+        e != null && row.kind == com.platinum20.dashboard.agenda.AgendaKind.SHIFT && !e.allDay -> "Turno " + shortHour(e.begin, zone) + "–" + shortHour(e.end, zone)
         else -> text
     }
 }
@@ -100,7 +103,7 @@ internal data class MonthSpan(
     val color: Int,
     val start: LocalDate,
     val end: LocalDate,
-    val row: DueRow,
+    val row: AgendaItem,
 )
 
 /** Il pezzo di una barra dentro una settimana: colonne da [from] a [to] (0 = lunedì), sulla corsia [lane]. */
@@ -186,7 +189,7 @@ internal fun monthRange(days: List<LocalDate>, today: LocalDate, loadedFrom: Loc
  * La riga sotto nella bolla: a sinistra c'è l'icona (Antonio, 2026-12-07: «qua voglio icone, non orario di inizio»),
  * quindi l'ora sta qui, «10:00–11:00», poi quello che la lista scrive sotto il nome; «Tutto il giorno» se non c'è altro.
  */
-internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): String {
+internal fun monthDetail(entry: TimelineEntry, row: AgendaItem, zone: ZoneId): String {
     val hour = DateTimeFormatter.ofPattern("HH:mm")
     val start = monthLead(entry, row, zone)
     val end = row.event?.takeIf { !it.allDay && it.end > it.begin }?.let { Instant.ofEpochMilli(it.end).atZone(zone).format(hour) }
@@ -195,20 +198,20 @@ internal fun monthDetail(entry: TimelineEntry, row: DueRow, zone: ZoneId): Strin
 }
 
 /** L'ora d'inizio (riga sotto nella bolla, testo condiviso); null per le cose senza ora. */
-internal fun monthLead(entry: TimelineEntry, row: DueRow, zone: ZoneId): String? =
+internal fun monthLead(entry: TimelineEntry, row: AgendaItem, zone: ZoneId): String? =
     row.event?.takeIf { !it.allDay }?.let { Instant.ofEpochMilli(it.begin).atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm")) } ?: entry.time
 
 /**
- * Il mese [month] dalle righe della lista (le stesse [timelineEntries]): ogni voce nel suo giorno, la riga OGGI e le
+ * Il mese [month] dalle righe della lista (le stesse [agendaEntries]): ogni voce nel suo giorno, la riga OGGI e le
  * «Fine» fuori (la barra dice già dove finisce), gli eventi lunghi come barre divise per settimana su corsie libere.
  */
-internal fun monthPage(month: YearMonth, entries: List<Pair<TimelineEntry, DueRow>>, zone: ZoneId = ZoneId.systemDefault()): MonthPage {
+internal fun monthPage(month: YearMonth, entries: List<Pair<TimelineEntry, AgendaItem>>, zone: ZoneId = ZoneId.systemDefault()): MonthPage {
     val first = month.atDay(1)
     val last = month.atEndOfMonth()
     val items = mutableMapOf<LocalDate, MutableList<MonthItem>>()
     val spans = mutableListOf<MonthSpan>()
     entries.forEach { (e, r) ->
-        val day = r.day ?: return@forEach
+        val day = r.day
         if (r.today || e.todayHeader || r.endOf) return@forEach
         val long = r.event?.takeIf { it.isLong() }
         if (long != null) {

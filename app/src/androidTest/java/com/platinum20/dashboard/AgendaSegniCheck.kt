@@ -30,8 +30,7 @@ import com.platinum20.dashboard.calendar.Trip
 import com.platinum20.dashboard.settings.AppTheme
 import com.platinum20.dashboard.ui.screens.AgendaPill
 import com.platinum20.dashboard.ui.screens.TimelineRow
-import com.platinum20.dashboard.ui.screens.dueDays
-import com.platinum20.dashboard.ui.screens.timelineEntries
+import com.platinum20.dashboard.ui.screens.agendaEntries
 import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import kotlinx.coroutines.launch
 import org.junit.Rule
@@ -98,14 +97,14 @@ class AgendaSegniCheck {
             CalendarEvent(-6, "Turno · Chiara", at(week, 9), at(week, 14), false, "", 0, people = 1),
             CalendarEvent(18, "Cinema", at(week.plusDays(1), 21), at(week.plusDays(1), 23), false, "", 0xFF4A90D9.toInt()),
         )
-        val groups = dueDays(emptyList(), events, now = now, zone = zone, withToday = true, endRows = true)
-        return timelineEntries(groups, today, zone, months = true, marks = true, nowMs = now.atZone(zone).toInstant().toEpochMilli()).map { it.first }
+        val groups = com.platinum20.dashboard.agenda.Agenda.build(events = events, now = now, zone = zone).days.filter { !it.past }
+        return agendaEntries(groups, today, zone, months = true, marks = true, nowMs = now.atZone(zone).toInstant().toEpochMilli()).map { it.first }
     }
 
     @Test
     fun agendaInOgniTema() {
         val entries = sample()
-        entries.forEach { Log.i("AgendaCheck", "${it.text} | ${it.trip?.middle ?: it.detail} | week=${it.week} free=${it.freeBefore} note=${it.dayNote} fin=${it.finished}") }
+        entries.forEach { Log.i("AgendaCheck", "${it.text} | ${it.trip?.middle ?: it.detail} note=${it.dayNote} fin=${it.finished}") }
         lateinit var list: LazyListState
         var theme by mutableStateOf(AppTheme.DYNAMIC)
         var pills by mutableStateOf(false)

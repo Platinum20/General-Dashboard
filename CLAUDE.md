@@ -37,14 +37,18 @@ are pages pushed over Home (`switchTab`), predictive back, PullToSearch. Agenda 
 
 **Home** (`HomeScreen.kt`, `HomeCards.kt`, gear = Settings in `TopLevelBar` actions, `HomeMediaCards.kt` Musica/Video cards, order in `HomeCard` / `CustomizeScreen.kt`): `InvitesRow` (orange line on
 top, only when something needs doing), Adesso/weather (`WeatherBits.kt`, page `WeatherScreen.kt`, pure phrases `weather/WeatherText.kt`), Riprendi, `CalendarCard` = Home "Agenda" card (today + tomorrow, OGGI hidden when today is empty: `withoutEmptyToday`,
-count to month end), `LaterCard` (LaterUi.kt) = ONE "Da fare" card, in order: to-dos (max `HOME_TODO_MAX`),
+count to month end), `LaterCard` (LaterUi.kt) = ONE "Appunti" card drawn from `appuntiCard` parts: found items, to-dos (max `HOME_TODO_MAX`),
 habits (`HabitTodoRow`, repeat badge; `habitTodoLine`/`habitFlame` in BriefActions.kt; orange from `HABIT_LATE_HOUR`),
-note checklists (`NoteListRow`), thin line, then notes/photos/saved media (`withoutLists`: a note shows once); one
+note checklists (`NoteListRow`), thin line, then notes/photos, saved Media/News (`withoutLists`: a note shows once); one
 full page `LaterArchiveScreen` (also `Routes.JOTTINGS_ARCHIVE`). News card, SIM (`ContiCard`),
 Documenti (title › = wallet page `DocumentsPage.kt` `Routes.DOCUMENTS`, pure `docs/DocWallet.kt`; "Avvisami prima" = `Document.remindId`; expiry/remind dates become calendar events `countdownEvent`/`remindEvent` via `PromemoriaMove.moveDocs`), Dalla posta. Logic in `today/` (`Briefing`, `Upcoming`, `Invites`, `Greeting`, `HomeResume`).
 
-**Agenda** (UI name; one calendar for everything): page `NotesScreen.kt` (pills `AgendaPill.kt`: «Oggi ↑», «↑ 2 nuove»), pure `AgendaMarks.kt` (week marker, ore libere, accavallo, libero, andata/ritorno, `AgendaPills`), pure `NotesTimeline.kt` (`tripStops` middle line order stato › durata › luogo › con chi › ↻ › 🔔, `dueDays`,
-`pastDays`, `timelineEntries`, `looseItems`/`withoutLoose` = undated things go to Da fare/Appunti), data
+**Agenda** (UI name; one calendar for everything): page `NotesScreen.kt` (pills `AgendaPill.kt`: «Oggi ↑», «↑ 2 nuove»), pure `AgendaMarks.kt` (week marker, ore libere, accavallo, libero, andata/ritorno, `AgendaPills`), ONE model `agenda/` (pure): `AgendaItem` (+ `AgendaKind`: EVENT, SHIFT, TRIP, REMINDER, DATE, TODO, NOTE_DUE, NOTE, SIM, TODAY),
+`AgendaSources` = one adapter per source (events, tasks, notes, SIM) that says where each thing goes, `Agenda.build` → `AgendaBook`
+(`days` = past + OGGI + future, `loose` = undated things for Appunti). Every reader (list, week, month, year, Home card, Appunti,
+`today/DayAgenda`, Search long press) reads it; switch on `kind`, never on null fields. Rows to draw = pure `AgendaRows.kt`
+`agendaEntries` (→ `TimelineEntry`); event lines = `EventLines.kt` (`tripStops` middle line order stato › durata › luogo ›
+con chi › ↻ › 🔔); Appunti rows = pure `AppuntiItems.kt` (`looseItems`, `appuntiCard` = the Home card parts), data
 `notes/NotesStore.kt` (one JSON: tasks, notes, habits). Dated tasks = events-like (`alert`, `place`,
 `notes`, `allDay` dates; only undated tasks are tickable). `ItemDetailScreen.kt` (tasks, dates, habits),
 event pages in `CalendarScreen.kt` (`EventDetailScreen` edits in place, no edit page: who can change what + alarms/repeat in pure `calendar/EventEdits.kt`, time in `EventWhenDialog` in Pickers.kt). `calendar/` = CalendarContract (`CalendarRepository` reads status, rrule, guests, alarms in batched queries; pure `EventFacts` = con chi/avviso/↻/anniversario/online), `Trips` (`sigla`) (travel mails → one trip event; `TripMode` train/flight/bus/ferry = labels, notification lead, live delay only for trains).
@@ -87,9 +91,11 @@ original-language titles). Also `media/radio/` (`RadioHero`), `media/podcast/` (
 `media/SavedDownloads.kt`. Radio page `ListenScreen` and `PodcastPage` use `MediaHero` + flat `mediaGroup` rows too.
 Screens: `MediaScreen` (hero/queue, rows Musica `PerTeRow` + Video), `MediaPageKit.kt` (`MediaHero`, `mediaGroup`,
 `mediaShelf`, `MediaRow`: pages on the background, no cards), `MediaMarks.kt` (`MediaTile`, `MediaLine`),
-`PlayerScreen` (audio = tinted full page; YouTube = `YouTubeWatchScreen`), `QueueScreen` (popup), mini player
-`FloatingPlayer.kt` + `MiniTuck.kt`/`MiniDock.kt` (box in 4 corners, edge tab, drag onto the + to close = `PlusMark`; bars that stay
-put mark `Modifier.miniPlayerFloor()`). Any WebView goes through `MediaWebViews.inFrame`.
+`PlayerScreen` (audio = tinted full page; YouTube = `YouTubeWatchScreen` page + `WatchDetails.kt` below the video), `QueueScreen` (popup).
+ONE video surface: `VideoStage.kt` `VideoStageLayer` = the only PlayerView (SurfaceView) drawn over the pages at the rect of its host
+(page `VideoSlot` or mini box), flies between them; page controls = `VideoChrome.kt` (drawn by the stage, one gesture `VideoSlide`).
+`PlayerLayers` (MiniPlayer.kt) = stage + mini player `MiniPlayerLayer` (box in 4 corners, edge tab, drag onto the + to close =
+`PlusMark`; pure rules `MiniTuck.kt`, shared state/room `MiniDock.kt`; bars that stay put mark `Modifier.miniPlayerFloor()`). Any WebView goes through `MediaWebViews.inFrame`.
 
 **Accounts / data from websites**: ONE engine `net/SiteLogin.kt` (abstract; `WindTreLink` and `CreatorsLink` are objects that only say what they read): WebView setup, shared JS bridge `CanvasLogin`, hidden `refresh` (one at a time, joins a running read, NonCancellable, `autoGapMs`, anti-robot pause 6 h, pure `outcome` = when "Rientra"), `shouldRead(within)`, visible login `beginVisible/endVisible`, `gotData` (stores call it on commit), `forget`. Inside it `session` = `net/WebSession.kt` (sealed cookies + sessionStorage) and `auto` = `net/AutoLogin.kt` (saved login in Vault, fill/capture/code scripts; WindTre `loginEveryMs` 12 h = one code mail max). Mail codes via `mail/MailCode.kt` (Gmail IMAP; `sim/WindTreCode.kt` = query + parse). Workers `work/KeepAliveWorker` (SIM), `ShiftWorker`. `sim/` WindTre
 (SIM card + `SimScreen`), `shifts/` Creators Pro shifts + pay (`ShiftParse`, `ShiftPay`, `CreatorsLink`), `mail/`

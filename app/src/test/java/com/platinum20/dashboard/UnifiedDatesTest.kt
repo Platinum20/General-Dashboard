@@ -55,14 +55,12 @@ class UnifiedDatesTest {
 
     @Test fun ilPassatoNonVaFraGliScaduti() {
         val now = today.atTime(12, 0)
-        val groups = com.platinum20.dashboard.ui.screens.dueDays(
-            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), emptyList(), now = now, zone = zone,
+        val book = com.platinum20.dashboard.agenda.Agenda.build(
+            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), now = now, zone = zone,
         )
-        assertTrue(groups.none { it.late })
-        val past = com.platinum20.dashboard.ui.screens.pastDays(
-            listOf(TaskItem(1, "Bolletta", dueAt = ms(today.minusDays(1).atStartOfDay()), allDay = true)), emptyList(), now = now, zone = zone, withToday = true,
-        )
-        assertEquals(listOf("task-1"), past.flatMap { it.rows }.map { it.key })
+        // Resta nel suo giorno, nel passato: niente sotto OGGI.
+        assertTrue(book.ahead().items().isEmpty())
+        assertEquals(listOf("task-1"), book.before().flatMap { it.rows }.map { it.key })
     }
 
     @Test fun avvisoUgualePerTutti() {

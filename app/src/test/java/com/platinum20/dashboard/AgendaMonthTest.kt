@@ -1,5 +1,8 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.AgendaKind
+import com.platinum20.dashboard.agenda.AgendaItem
+import com.platinum20.dashboard.agenda.Agenda
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.ui.screens.MonthSpan
 import com.platinum20.dashboard.ui.screens.cellFit
@@ -9,7 +12,6 @@ import com.platinum20.dashboard.ui.screens.redDay
 import com.platinum20.dashboard.ui.screens.MonthItem
 import com.platinum20.dashboard.ui.screens.labelLines
 import com.platinum20.dashboard.ui.screens.monthShort
-import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.monthCountLabel
 import com.platinum20.dashboard.ui.screens.monthPage
 import com.platinum20.dashboard.ui.screens.monthRange
@@ -17,8 +19,7 @@ import com.platinum20.dashboard.ui.screens.monthTitle
 import com.platinum20.dashboard.ui.screens.monthWeeks
 import com.platinum20.dashboard.ui.screens.listStartFor
 import com.platinum20.dashboard.ui.screens.listMonthAt
-import com.platinum20.dashboard.ui.screens.timelineEntries
-import com.platinum20.dashboard.ui.screens.DueRow
+import com.platinum20.dashboard.ui.screens.agendaEntries
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,7 +39,7 @@ class AgendaMonthTest {
         CalendarEvent(id, title, ms(from), ms(to), false, "", 0xFF336699.toInt())
 
     private fun entries(vararg events: CalendarEvent) =
-        timelineEntries(dueDays(emptyList(), events.toList(), now = now, zone = zone, withToday = true, endRows = true), today, zone = zone, months = true, nowMs = ms(now))
+        agendaEntries(Agenda.build(events = events.toList(), now = now, zone = zone).ahead(), today, zone = zone, months = true, nowMs = ms(now))
 
     @Test
     fun cosePerGiornoEBarrePerGliEventiLunghi() {
@@ -64,7 +65,7 @@ class AgendaMonthTest {
 
     @Test
     fun barreDivisePerSettimanaSuCorsieLibere() {
-        val row = DueRow("x", null, 0L)
+        val row = AgendaItem("x", AgendaKind.EVENT, java.time.LocalDate.EPOCH, 0L)
         val reunion = MonthSpan("a", "Reunion", 0, LocalDate.of(2026, 12, 3), LocalDate.of(2026, 12, 10), row)
         val vacanza = MonthSpan("b", "Vacanza", 0, LocalDate.of(2026, 12, 6), LocalDate.of(2026, 12, 8), row)
         val festival = MonthSpan("c", "Festival", 0, LocalDate.of(2026, 12, 13), LocalDate.of(2026, 12, 15), row)
@@ -107,15 +108,15 @@ class AgendaMonthTest {
 
     @Test
     fun nomiCortiNelleCaselle() {
-        val row = DueRow("x", null, 0L)
-        val shift = DueRow("s", null, 0L, event = CalendarEvent(-5, "Turno", ms(today.atTime(7, 0)), ms(today.atTime(12, 30)), false, "", 0))
+        val row = AgendaItem("x", AgendaKind.EVENT, java.time.LocalDate.EPOCH, 0L)
+        val shift = AgendaItem("s", AgendaKind.SHIFT, java.time.LocalDate.EPOCH, 0L, event = CalendarEvent(-5, "Turno", ms(today.atTime(7, 0)), ms(today.atTime(12, 30)), false, "", 0))
         assertEquals("Turno 7–12:30", monthShort("Turno su Chiara e Debora", shift, zone))
         assertEquals(1, labelLines("Natale", 9))
         assertEquals(2, labelLines("Turno 7–12", 9))
         assertEquals(3, labelLines("Compleanno di Marta", 9))
         assertEquals(3, labelLines("Treno per Pescara Centrale", 9))
         assertEquals("Dentista", monthShort("Dentista", row))
-        val train = DueRow("t", null, 0L, event = CalendarEvent(9, "Treno", 0, 1, false, "", 0,
+        val train = AgendaItem("t", AgendaKind.TRIP, java.time.LocalDate.EPOCH, 0L, event = CalendarEvent(9, "Treno", 0, 1, false, "", 0,
             trip = com.platinum20.dashboard.calendar.Trip("Bari", "Pescara Centrale", "IC 614")))
         assertEquals("Treno per Pescara Centrale", monthShort("Treno per Pescara Centrale", train))
     }
@@ -136,7 +137,7 @@ class AgendaMonthTest {
     /** Antonio, 2026-12-07: finita «Reunion con Morgan» la sua corsia restava vuota e Natale finiva in «+1». */
     @Test
     fun coseDelGiornoNelleCorsieLibere() {
-        val row = DueRow("x", null, 0L)
+        val row = AgendaItem("x", AgendaKind.EVENT, java.time.LocalDate.EPOCH, 0L)
         val morgan = MonthSpan("m", "Reunion con Morgan", 0, LocalDate.of(2026, 12, 16), LocalDate.of(2026, 12, 23), row)
         val sara = MonthSpan("s", "Sara", 0, LocalDate.of(2026, 12, 17), LocalDate.of(2027, 1, 3), row)
         val week = monthWeeks(YearMonth.of(2026, 12), listOf(morgan, sara))[3]
@@ -156,7 +157,7 @@ class AgendaMonthTest {
 
     @Test
     fun domenicheEFesteRosse() {
-        val row = DueRow("x", null, 0L)
+        val row = AgendaItem("x", AgendaKind.EVENT, java.time.LocalDate.EPOCH, 0L)
         assertTrue(isDayOff("Festività pubblica"))
         assertTrue(!isDayOff("Ricorrenza"))
         assertTrue(redDay(LocalDate.of(2026, 12, 27), emptyList()))

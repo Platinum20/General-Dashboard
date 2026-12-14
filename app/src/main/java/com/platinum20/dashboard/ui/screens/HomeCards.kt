@@ -154,7 +154,7 @@ fun DueText(dueAt: Long, repeat: Repeat? = null) {
  */
 @Composable
 internal fun CalendarCard(
-    groups: List<DueDay>,
+    groups: List<com.platinum20.dashboard.agenda.AgendaDay>,
     today: LocalDate,
     onOpenAll: () -> Unit,
     habits: List<com.platinum20.dashboard.notes.Habit> = emptyList(),
@@ -165,14 +165,13 @@ internal fun CalendarCard(
     val rowActions = rememberRowActions { e -> inApp?.openEvent?.invoke(e) }
     val openItem = rememberOpenItem()
     // Oggi come nella pagina, niente nascosto: anche le cose spuntate oggi (Antonio, 1.400 e 2026-11-10).
-    val pending = groups.filter { it.rows.isNotEmpty() }
     // Niente segno del mese in cima: il mese è già scritto in alto nella Home (Antonio, 2026-11-10). Il mese dopo sì.
     // Le cose senza scadenza non stanno nei giorni: hanno la card "Per dopo" (LaterCard, Antonio 2026-11-12).
     // Un nuovo ritardo letto ridisegna le righe dei treni con gli orari spostati.
     val trains by com.platinum20.dashboard.trips.TrainLive.statuses.collectAsState()
     val allNotes by com.platinum20.dashboard.notes.NotesStore.data.collectAsState()
     val itemColors by com.platinum20.dashboard.notes.ItemColors.colors.collectAsState()
-    val all = remember(pending, today, trains, allNotes.notes, itemColors) { timelineEntries(pending.withoutLoose().let { if (habits.isEmpty()) it.withoutEmptyToday(today) else it }, today, notes = allNotes.notes, colors = itemColors) }
+    val all = remember(groups, today, trains, allNotes.notes, itemColors) { agendaEntries(groups.let { if (habits.isEmpty()) it.withoutEmptyToday(today) else it }, today, notes = allNotes.notes, colors = itemColors) }
     val todayCount = all.count { it.second.day == today && !it.first.past }
     // Dopo oggi tutto domani e sempre le prossime 3 cose, anche più avanti (Antonio, 2026-11-22).
     val (later, _) = calendarCardCut(all.drop(todayCount).map { it.second.day }, today)
@@ -216,7 +215,7 @@ internal fun CalendarCard(
  * la nota (o il video salvato, che parte).
  */
 @Composable
-internal fun rememberDueOpen(): (DueRow) -> Unit {
+internal fun rememberDueOpen(): (com.platinum20.dashboard.agenda.AgendaItem) -> Unit {
     val context = LocalContext.current
     val inApp = LocalInAppNav.current
     val openItem = rememberOpenItem()
@@ -229,7 +228,7 @@ internal fun rememberDueOpen(): (DueRow) -> Unit {
                 if (saved != null) com.platinum20.dashboard.capture.SavedLinks.open(context, saved) { inApp?.openRoute?.invoke(it) }
                 else inApp?.openRoute?.invoke(Routes.noteEdit(row.note.id))
             }
-            row.simRenewal -> inApp?.openRoute?.invoke(Routes.SIM)
+            row.kind == com.platinum20.dashboard.agenda.AgendaKind.SIM -> inApp?.openRoute?.invoke(Routes.SIM)
         }
     }
 }

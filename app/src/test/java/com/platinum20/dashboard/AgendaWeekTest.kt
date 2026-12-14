@@ -1,16 +1,17 @@
 package com.platinum20.dashboard
 
+import com.platinum20.dashboard.agenda.AgendaKind
+import com.platinum20.dashboard.agenda.AgendaItem
+import com.platinum20.dashboard.agenda.Agenda
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.ui.screens.MonthItem
 import com.platinum20.dashboard.ui.screens.WeekBlock
-import com.platinum20.dashboard.ui.screens.DueRow
 import com.platinum20.dashboard.ui.screens.anchorOfMonth
 import com.platinum20.dashboard.ui.screens.anchorOfWeek
-import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.heatLevel
 import com.platinum20.dashboard.ui.screens.lanesFor
 import com.platinum20.dashboard.ui.screens.mondayOf
-import com.platinum20.dashboard.ui.screens.timelineEntries
+import com.platinum20.dashboard.ui.screens.agendaEntries
 import com.platinum20.dashboard.ui.screens.weekPage
 import com.platinum20.dashboard.ui.screens.weekRange
 import com.platinum20.dashboard.ui.screens.weekTitle
@@ -29,14 +30,14 @@ class AgendaWeekTest {
     private val zone = ZoneId.of("Europe/Rome")
     private val today = LocalDate.of(2026, 12, 8)
     private val monday = LocalDate.of(2026, 12, 7)
-    // Lunedì mattina presto: le cose della settimana sono tutte ancora da venire (dueDays tiene solo quelle).
+    // Lunedì mattina presto: le cose della settimana sono tutte ancora da venire (da oggi in poi).
     private val now = monday.atTime(8, 0)
     private fun ms(d: LocalDateTime) = d.atZone(zone).toInstant().toEpochMilli()
     private fun ev(id: Long, title: String, from: LocalDateTime, to: LocalDateTime, allDay: Boolean = false) =
         CalendarEvent(id, title, ms(from), ms(to), allDay, "", 0xFF336699.toInt())
 
     private fun entries(vararg events: CalendarEvent) =
-        timelineEntries(dueDays(emptyList(), events.toList(), now = now, zone = zone, withToday = true, endRows = true), now.toLocalDate(), zone = zone, months = true, nowMs = ms(now))
+        agendaEntries(Agenda.build(events = events.toList(), now = now, zone = zone).ahead(), now.toLocalDate(), zone = zone, months = true, nowMs = ms(now))
 
     @Test
     fun blocchiNelleOreETurnoDopoMezzanotte() {
@@ -65,7 +66,7 @@ class AgendaWeekTest {
 
     @Test
     fun accavallatiAffiancati() {
-        val item = MonthItem("a", "x", 0, "", DueRow("a", today, 0))
+        val item = MonthItem("a", "x", 0, "", AgendaItem("a", AgendaKind.EVENT, today, 0))
         val out = lanesFor(listOf(
             WeekBlock(item, 0, 600, 720), WeekBlock(item.copy(key = "b"), 0, 660, 690), WeekBlock(item.copy(key = "c"), 0, 900, 960),
         ))

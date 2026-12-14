@@ -110,8 +110,7 @@ internal fun NavGraphBuilder.canvasPages(
         // Come il video: il player sale dal basso (dal mini player) e chiudendolo ci ridiscende.
         enterTransition = { slideInVertically(Motion.settle()) { it / 3 } + fadeIn(tween(Motion.ENTER_MS - 140)) },
         popExitTransition = {
-            if (com.platinum20.dashboard.ui.screens.MiniDock.docking) com.platinum20.dashboard.ui.screens.MiniDock.holdExit
-            else slideOutVertically(tween(Motion.ENTER_MS - 120, easing = Motion.Accelerate)) { it / 2 } + fadeOut(tween(Motion.ENTER_MS - 140))
+            slideOutVertically(tween(Motion.ENTER_MS - 120, easing = Motion.Accelerate)) { it / 2 } + fadeOut(tween(Motion.ENTER_MS - 140))
         },
     ) {
         PlayerScreen(
@@ -145,8 +144,7 @@ internal fun NavGraphBuilder.canvasPages(
         // Il video sale dal basso; chiuso (trascinandolo giù o col tasto) vola nel mini player, col gesto indietro scende.
         enterTransition = { slideInVertically(Motion.settle()) { it / 3 } + fadeIn(tween(Motion.ENTER_MS - 140)) },
         popExitTransition = {
-            if (com.platinum20.dashboard.ui.screens.MiniDock.docking) com.platinum20.dashboard.ui.screens.MiniDock.holdExit
-            else slideOutVertically(tween(Motion.ENTER_MS - 120, easing = Motion.Accelerate)) { it / 2 } + fadeOut(tween(Motion.ENTER_MS - 140))
+            slideOutVertically(tween(Motion.ENTER_MS - 120, easing = Motion.Accelerate)) { it / 2 } + fadeOut(tween(Motion.ENTER_MS - 140))
         },
     ) { entry ->
         // Lo stesso player unico: con un video mostra la pagina del video.

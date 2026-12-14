@@ -222,10 +222,9 @@ fun HomeScreen(
     val simExpired by com.platinum20.dashboard.sim.SimStore.expired.collectAsStateWithLifecycle()
     val simRenewal = sim?.renewal?.takeIf { simLinked }
     // Il calendario unico (1.314): oggi in cima con le note senza data, poi i prossimi giorni.
-    val calendar = remember(minute, agenda.today, weekAhead, notes, simRenewal) {
-        dueDays(
-            notes.tasks, agenda.today.orEmpty() + weekAhead.values.flatten(),
-            simRenewal = simRenewal, withToday = true, notes = notes.notes, endRows = true,
+    val book = remember(minute, agenda.today, weekAhead, notes, simRenewal) {
+        com.platinum20.dashboard.agenda.Agenda.build(
+            notes.tasks, agenda.today.orEmpty() + weekAhead.values.flatten(), notes.notes, simRenewal,
         )
     }
     val briefing = remember(minute, weather.forecast, agenda.today, agenda.tomorrow, notes) {
@@ -260,7 +259,7 @@ fun HomeScreen(
     val gmailImap by GmailImap.linked.collectAsStateWithLifecycle()
     val gmailConnected = gmailOAuth || gmailImap
     // Le cose senza scadenza (da fare, note, foto, salvati): la card "Per dopo", fuori dal Calendario.
-    val loose = remember(calendar, notes, minute) { looseItems(calendar.filter { it.rows.isNotEmpty() }, notes.notes, minute.toLocalDate()).pending() }
+    val loose = remember(book, notes, minute) { looseItems(book.loose, notes.notes, minute.toLocalDate()).pending() }
     val todos = remember(loose) { loose.todos() }
     val jottings = remember(loose) { loose.jottings() }
     // Una card compare solo se ha qualcosa da dire.
@@ -326,7 +325,7 @@ fun HomeScreen(
                 },
             )
             HomeCard.DAY -> CalendarCard(
-                groups = calendar,
+                groups = book.days.filter { !it.past },
                 today = minute.toLocalDate(),
                 // Le abitudini stanno in "Da fare" (1.535): nel Calendario non c'è più la riga "Abitudini".
                 onOpenAll = {

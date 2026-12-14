@@ -104,7 +104,7 @@ class MorningWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             tasks = notes.openTasks,
             endOfDay = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(),
             calendar = runCatching {
-                com.platinum20.dashboard.today.DayAgenda.todayItems(com.platinum20.dashboard.today.DayAgenda.loadDays(context, zone), day, zone)
+                com.platinum20.dashboard.today.DayAgenda.today(context, zone)
                     .map { listOfNotNull(it.time, (if (it.done) "✓ " else "") + it.title).joinToString("  ") }
             }.getOrNull(),
         ), memo)
