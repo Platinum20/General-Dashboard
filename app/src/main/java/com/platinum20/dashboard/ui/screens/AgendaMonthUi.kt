@@ -1,5 +1,6 @@
 package com.platinum20.dashboard.ui.screens
 
+import com.platinum20.dashboard.agenda.AgendaItem
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -78,7 +79,7 @@ private val WEEKDAYS = listOf("L", "M", "M", "G", "V", "S", "D")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun AgendaMonthView(
-    entries: List<Pair<TimelineEntry, DueRow>>,
+    entries: List<Pair<TimelineEntry, AgendaItem>>,
     today: LocalDate,
     padding: PaddingValues,
     /** Il mese che si sta guardando: tornando alla lista si riparte da lì ([listStartFor]). */
@@ -318,10 +319,10 @@ private fun SpanBar(ws: WeekSpan, cellW: Dp) {
 }
 
 /** L'icona di una riga nella bolla del giorno: il mezzo per i viaggi, la valigetta per i turni, la SIM, il resto evento o promemoria. */
-internal fun monthRowIcon(row: DueRow): ImageVector = row.event?.let { eventIcon(it) } ?: when {
-    row.simRenewal -> Icons.Outlined.SimCard
-    row.task != null && !row.task.allDay -> Icons.Outlined.TaskAlt
-    row.task != null -> Icons.Outlined.CalendarMonth
+internal fun monthRowIcon(row: AgendaItem): ImageVector = row.event?.let { eventIcon(it) } ?: when (row.kind) {
+    com.platinum20.dashboard.agenda.AgendaKind.SIM -> Icons.Outlined.SimCard
+    com.platinum20.dashboard.agenda.AgendaKind.TODO, com.platinum20.dashboard.agenda.AgendaKind.REMINDER -> Icons.Outlined.TaskAlt
+    com.platinum20.dashboard.agenda.AgendaKind.DATE -> Icons.Outlined.CalendarMonth
     else -> Icons.Outlined.Event
 }
 
@@ -334,7 +335,7 @@ internal fun showMonthDay(
     day: LocalDate,
     today: LocalDate,
     page: MonthPage,
-    openRow: (DueRow) -> Unit,
+    openRow: (AgendaItem) -> Unit,
     onOpenInList: (LocalDate) -> Unit,
 ) = showDayBubble(context, day, today, page.dayRows(day), openRow, onOpenInList)
 
@@ -344,7 +345,7 @@ internal fun showDayBubble(
     day: LocalDate,
     today: LocalDate,
     rows: List<Pair<String, MonthItem>>,
-    openRow: (DueRow) -> Unit,
+    openRow: (AgendaItem) -> Unit,
     onOpenInList: (LocalDate) -> Unit,
 ) {
     val nice = day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.ITALIAN))

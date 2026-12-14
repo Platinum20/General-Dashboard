@@ -550,7 +550,7 @@ fun LaterArchiveScreen(onBack: () -> Unit) {
     val archived = remember(data, only) { (archivedItems(data.tasks) + archivedNotes(data.notes)).filter { only.keeps(it) } }
     val groups = remember(archived, today) { archiveGroups(archived, byMonth = false, today = today) }
     val loose = remember(data, today) {
-        looseItems(dueDays(data.tasks, emptyList(), withToday = true, notes = data.notes), data.notes, today).pending()
+        looseItems(com.platinum20.dashboard.agenda.Agenda.build(data.tasks, notes = data.notes).loose, data.notes, today).pending()
     }
     val lists = remember(data) { NoteLists.rows(data.notes) }
     val active = remember(loose) { loose.todos() }

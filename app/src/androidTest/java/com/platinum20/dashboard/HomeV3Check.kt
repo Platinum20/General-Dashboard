@@ -33,7 +33,6 @@ import com.platinum20.dashboard.ui.screens.InvitesRow
 import com.platinum20.dashboard.ui.screens.LaterCard
 import com.platinum20.dashboard.ui.screens.SimPanel
 import com.platinum20.dashboard.ui.screens.WeatherNowCompact
-import com.platinum20.dashboard.ui.screens.dueDays
 import com.platinum20.dashboard.ui.screens.jottings
 import com.platinum20.dashboard.ui.screens.looseItems
 import com.platinum20.dashboard.ui.screens.pending
@@ -95,7 +94,7 @@ class HomeV3Check {
             Habit(2, "Palestra", done = setOf(today.minusDays(1), today.minusDays(2)), perWeek = 3),
         )
         val notes = listOf(Note(9, "Spesa\n[ ] pane\n[x] uova\n[ ] mele\n[ ] caffè\n[ ] zucchero", updatedAt = 1))
-        val loose = looseItems(dueDays(tasks, emptyList(), withToday = true, endRows = true), emptyList(), today)
+        val loose = looseItems(com.platinum20.dashboard.agenda.Agenda.build(tasks).loose, emptyList(), today)
         val cur = CurrentWeather(now, 12.0, 10.0, 70, 3, true, 12.0, 0, 0.0, 1010.0)
         val hours = (1..6).map { HourlyPoint(now.plusHours(it.toLong()).withMinute(0), 12.0, if (it == 3) 95 else 3, 30, true) }
         val forecast = Forecast("Bari", 41.1, 16.9, System.currentTimeMillis(), cur, hours,

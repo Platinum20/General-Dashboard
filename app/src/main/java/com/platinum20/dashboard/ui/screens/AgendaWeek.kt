@@ -1,5 +1,8 @@
 package com.platinum20.dashboard.ui.screens
 
+import com.platinum20.dashboard.agenda.AgendaItem
+import com.platinum20.dashboard.agenda.isLong
+import com.platinum20.dashboard.agenda.lastDay
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -10,7 +13,7 @@ import java.util.Locale
 
 /**
  * L'Agenda a settimana (Antonio, 2026-12-08, bozza «A»: colonne con le ore) e ad anno (bozza «B»: cerchi più pieni
- * nei giorni più pieni). Qui solo i conti, puri: le stesse righe della lista ([timelineEntries]) messe nelle ore.
+ * nei giorni più pieni). Qui solo i conti, puri: le stesse righe della lista ([agendaEntries]) messe nelle ore.
  */
 
 /** Che vista ha l'Agenda: le quattro icone in alto a destra. */
@@ -93,13 +96,13 @@ internal const val WEEK_POINT_MINUTES = 30
  * continua il giorno dopo), le cose senza ora in alto, gli eventi lunghi come barre. Le cose che si accavallano si
  * dividono la colonna.
  */
-internal fun weekPage(monday: LocalDate, entries: List<Pair<TimelineEntry, DueRow>>, zone: ZoneId = ZoneId.systemDefault()): WeekPage {
+internal fun weekPage(monday: LocalDate, entries: List<Pair<TimelineEntry, AgendaItem>>, zone: ZoneId = ZoneId.systemDefault()): WeekPage {
     val sunday = monday.plusDays(6)
     val allDay = List(7) { mutableListOf<MonthItem>() }
     val spans = mutableListOf<MonthSpan>()
     val raw = mutableListOf<WeekBlock>()
     entries.forEach { (e, r) ->
-        val day = r.day ?: return@forEach
+        val day = r.day
         if (r.today || e.todayHeader || r.endOf) return@forEach
         val long = r.event?.takeIf { it.isLong() }
         if (long != null) {
@@ -189,13 +192,13 @@ internal fun anchorOfMonth(month: YearMonth, today: LocalDate): LocalDate =
     if (YearMonth.from(today) == month) today else month.atDay(1)
 
 /** L'anno: quante cose in ogni giorno (le barre lunghe contano in ogni giorno che attraversano). */
-internal fun yearLoad(year: Int, entries: List<Pair<TimelineEntry, DueRow>>, zone: ZoneId = ZoneId.systemDefault()): Map<LocalDate, Int> {
+internal fun yearLoad(year: Int, entries: List<Pair<TimelineEntry, AgendaItem>>, zone: ZoneId = ZoneId.systemDefault()): Map<LocalDate, Int> {
     val first = LocalDate.of(year, 1, 1)
     val last = LocalDate.of(year, 12, 31)
     val out = mutableMapOf<LocalDate, Int>()
     val seenLong = mutableSetOf<String>()
     entries.forEach { (e, r) ->
-        val day = r.day ?: return@forEach
+        val day = r.day
         if (r.today || e.todayHeader || r.endOf) return@forEach
         val long = r.event?.takeIf { it.isLong() }
         if (long != null) {
@@ -218,5 +221,5 @@ internal fun yearRange(months: List<YearMonth>, today: LocalDate): List<Int> =
     (months.map { it.year } + today.year).distinct().sorted().let { ys -> (ys.first()..ys.last()).toList() }
 
 /** Quante cose ha l'anno, contate una volta: l'intestazione «2026 · 312 impegni». */
-internal fun yearCount(year: Int, entries: List<Pair<TimelineEntry, DueRow>>, zone: ZoneId = ZoneId.systemDefault()): Int =
-    entries.filter { (e, r) -> r.day?.year == year && !r.today && !e.todayHeader && !r.endOf }.distinctBy { it.second.key }.size
+internal fun yearCount(year: Int, entries: List<Pair<TimelineEntry, AgendaItem>>, zone: ZoneId = ZoneId.systemDefault()): Int =
+    entries.filter { (e, r) -> r.day.year == year && !r.today && !e.todayHeader && !r.endOf }.distinctBy { it.second.key }.size
