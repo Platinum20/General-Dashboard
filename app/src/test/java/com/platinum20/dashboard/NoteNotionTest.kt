@@ -68,8 +68,11 @@ class NoteNotionTest {
         val end = t.indexOf("\nfine")
         val armed = NoteLines.guardBlocks(t, t.removeRange(end, end + 1))!!
         assertEquals(t, armed.text)
+<<<<<<< HEAD
         assertEquals(5, armed.arm)
         assertEquals("Casa\nfine", NoteLines.guardBlocks(t, t.removeRange(end, end + 1), cursor = end + 1, armed = 5)!!.text)
+=======
+>>>>>>> origin/main
         assertEquals("Casa\nfine", NoteLines.guardBlocks(t, t.removeRange(end - 1, end))!!.text)
         assertEquals("Casa\n[bacheca]\n[x] luce", NoteLines.boardAdd("Casa\n[bacheca]", 1, "luce", 2).let { NoteLines.setState(it, 2, 2) })
     }

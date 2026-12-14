@@ -46,6 +46,7 @@ class NoteBlocksGuardTest {
         // Indietro in fondo alla tabella.
         assertEquals("Sopra\nSotto", NoteLines.guardBlocks(table, table.removeRange(tEnd - 1, tEnd))!!.text)
         // Indietro a inizio della riga sotto (2026-12-09): il primo accende la tabella, il secondo la toglie.
+<<<<<<< HEAD
         val e = NoteLines.guardBlocks(table, table.removeRange(tEnd, tEnd + 1), cursor = tEnd + 1)!!
         assertEquals(table, e.text)
         assertEquals(tEnd + 1, e.start)
@@ -56,6 +57,16 @@ class NoteBlocksGuardTest {
         assertEquals(6, gone.start)
         assertNull(gone.arm)
         assertNull(NoteLines.armedBlock(gone.text, null))
+=======
+        val e = NoteLines.guardBlocks(table, table.removeRange(tEnd, tEnd + 1))!!
+        assertEquals(table, e.text)
+        assertEquals(tEnd, e.start)
+        assertEquals(6..tEnd, NoteLines.armedBlock(e.text, e.start))
+        val gone = NoteLines.guardBlocks(e.text, e.text.removeRange(e.start - 1, e.start))!!
+        assertEquals("Sopra\nSotto", gone.text)
+        assertEquals(6, gone.start)
+        assertNull(NoteLines.armedBlock(gone.text, gone.start))
+>>>>>>> origin/main
         // Tabella in fondo alla nota: se ne va anche il "\n" prima.
         val last = "Sopra\n| a | b |"
         assertEquals("Sopra", NoteLines.guardBlocks(last, last.dropLast(1))!!.text)
