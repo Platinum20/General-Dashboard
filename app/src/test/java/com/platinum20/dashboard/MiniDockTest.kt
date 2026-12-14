@@ -36,18 +36,6 @@ class MiniDockTest {
         assertEquals(target.left, far.left, 0.01f)
     }
 
-    @Test
-    fun flightEndsExactlyOnTheThumb() {
-        val from = Rect(200f, 900f, 700f, 1180f)
-        val to = Rect(72f, 1814f, 324f, 1958f)
-        assertEquals(from, MiniDock.fly(from, to, 0f))
-        assertEquals(to, MiniDock.fly(from, to, 1f))
-        val layer = MiniDock.layer(Rect(0f, 80f, 1080f, 687.5f), to)
-        assertEquals(252f / 1080f, layer.scaleX, 0.0001f)
-        assertEquals(72f, layer.dx, 0.01f)
-        assertEquals(1814f - 80f, layer.dy, 0.01f)
-    }
-
     /** Beta 1.271: in Aggiornamenti il mini player in basso copriva "Controlla e aggiorna". */
     @Test
     fun fixedBottomBarLeavesRoomForTheMiniPlayer() {

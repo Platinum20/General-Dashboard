@@ -17,7 +17,6 @@ import com.platinum20.dashboard.ui.screens.ActionBubbleLayer
 import com.platinum20.dashboard.ui.screens.Backdrop
 import com.platinum20.dashboard.ui.screens.CaptureFeedbackLayer
 import com.platinum20.dashboard.ui.screens.DialogHostLayer
-import com.platinum20.dashboard.ui.screens.FloatingPlayer
 import com.platinum20.dashboard.ui.screens.LocalBackdrop
 import com.platinum20.dashboard.ui.screens.Motion
 import com.platinum20.dashboard.ui.screens.SaveToNotesLayer
@@ -29,7 +28,7 @@ import com.platinum20.dashboard.ui.screens.WhatsNewLayer
  * e il RenderNode girerebbe all'infinito (1.609 si chiudeva).
  */
 
-/** Il mini player sopra tutte le pagine; [scaffoldPadding] = dove finisce la pagina (sopra la barra). */
+/** Lo schermo unico del video e il mini player sopra tutte le pagine; [scaffoldPadding] = dove finisce la pagina (sopra la barra). */
 @Composable
 internal fun BoxScope.MiniPlayerLayer(currentRoute: String?, scaffoldPadding: PaddingValues, navController: NavHostController) {
     // Mini player sopra tutte le schermate e sopra la barra: portato giù per chiuderlo le passa davanti (1.517: fuori dallo Scaffold, che disegna la barra sopra il suo contenuto).
@@ -47,7 +46,7 @@ internal fun BoxScope.MiniPlayerLayer(currentRoute: String?, scaffoldPadding: Pa
         com.platinum20.dashboard.ui.screens.Motion.settle(),
         label = "miniLift",
     )
-    FloatingPlayer(
+    com.platinum20.dashboard.ui.screens.PlayerLayers(
         currentRoute = currentRoute,
         onExpand = { playing ->
             // Quello che suona al momento del tocco, non quello di quando la barra è comparsa.

@@ -143,4 +143,19 @@ object MiniTuck {
         frac < 0.5f -> 0f
         else -> 1f
     }
+
+    /**
+     * In alto o in basso lasciando il riquadro: uno scatto ([vFracPerSec] = velocità in corse al secondo) o un
+     * piccolo spostamento verso l'altro lato basta per mandarlo lì; altrimenti la metà dove l'hai lasciato.
+     */
+    fun corner(curFrac: Float, startFrac: Float, vFracPerSec: Float): Boolean {
+        val moved = curFrac.coerceAtMost(1f) - startFrac
+        return when {
+            vFracPerSec < -0.6f -> true
+            vFracPerSec > 0.6f -> false
+            moved < -0.1f -> true
+            moved > 0.1f -> false
+            else -> curFrac < 0.5f
+        }
+    }
 }

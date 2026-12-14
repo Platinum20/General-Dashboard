@@ -91,9 +91,11 @@ original-language titles). Also `media/radio/` (`RadioHero`), `media/podcast/` (
 `media/SavedDownloads.kt`. Radio page `ListenScreen` and `PodcastPage` use `MediaHero` + flat `mediaGroup` rows too.
 Screens: `MediaScreen` (hero/queue, rows Musica `PerTeRow` + Video), `MediaPageKit.kt` (`MediaHero`, `mediaGroup`,
 `mediaShelf`, `MediaRow`: pages on the background, no cards), `MediaMarks.kt` (`MediaTile`, `MediaLine`),
-`PlayerScreen` (audio = tinted full page; YouTube = `YouTubeWatchScreen`), `QueueScreen` (popup), mini player
-`FloatingPlayer.kt` + `MiniTuck.kt`/`MiniDock.kt` (box in 4 corners, edge tab, drag onto the + to close = `PlusMark`; bars that stay
-put mark `Modifier.miniPlayerFloor()`). Any WebView goes through `MediaWebViews.inFrame`.
+`PlayerScreen` (audio = tinted full page; YouTube = `YouTubeWatchScreen` page + `WatchDetails.kt` below the video), `QueueScreen` (popup).
+ONE video surface: `VideoStage.kt` `VideoStageLayer` = the only PlayerView (SurfaceView) drawn over the pages at the rect of its host
+(page `VideoSlot` or mini box), flies between them; page controls = `VideoChrome.kt` (drawn by the stage, one gesture `VideoSlide`).
+`PlayerLayers` (MiniPlayer.kt) = stage + mini player `MiniPlayerLayer` (box in 4 corners, edge tab, drag onto the + to close =
+`PlusMark`; pure rules `MiniTuck.kt`, shared state/room `MiniDock.kt`; bars that stay put mark `Modifier.miniPlayerFloor()`). Any WebView goes through `MediaWebViews.inFrame`.
 
 **Accounts / data from websites**: ONE engine `net/SiteLogin.kt` (abstract; `WindTreLink` and `CreatorsLink` are objects that only say what they read): WebView setup, shared JS bridge `CanvasLogin`, hidden `refresh` (one at a time, joins a running read, NonCancellable, `autoGapMs`, anti-robot pause 6 h, pure `outcome` = when "Rientra"), `shouldRead(within)`, visible login `beginVisible/endVisible`, `gotData` (stores call it on commit), `forget`. Inside it `session` = `net/WebSession.kt` (sealed cookies + sessionStorage) and `auto` = `net/AutoLogin.kt` (saved login in Vault, fill/capture/code scripts; WindTre `loginEveryMs` 12 h = one code mail max). Mail codes via `mail/MailCode.kt` (Gmail IMAP; `sim/WindTreCode.kt` = query + parse). Workers `work/KeepAliveWorker` (SIM), `ShiftWorker`. `sim/` WindTre
 (SIM card + `SimScreen`), `shifts/` Creators Pro shifts + pay (`ShiftParse`, `ShiftPay`, `CreatorsLink`), `mail/`
