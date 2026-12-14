@@ -845,7 +845,6 @@ class NoteEditorDeviceCheck {
             "pulsante" to com.platinum20.dashboard.notes.NoteBlocks.buttonLine(com.platinum20.dashboard.notes.NoteBlocks.NEW_BUTTON),
             "codice" to "```print(1)```",
             "agenda" to com.platinum20.dashboard.notes.NoteBlocks.dayLine(java.time.LocalDate.now()),
-            "pacco" to com.platinum20.dashboard.notes.AppBlocks.parcelLine(0),
             "abitudine" to com.platinum20.dashboard.notes.AppBlocks.habitLine(0),
             "manca" to "[Quanto manca](manca:${java.time.LocalDate.now().plusDays(10)})",
             "sottonota" to "[📄 Altra nota](nota:$other)",
@@ -963,7 +962,7 @@ class NoteEditorDeviceCheck {
     @Test
     fun blocksFromPlusThenTypeBelow() {
         val wrong = mutableListOf<String>()
-        listOf("Colonne", "Bacheca", "Tabella", "Agenda", "Pacco", "Abitudine", "Sotto-nota").forEach { chip ->
+        listOf("Colonne", "Bacheca", "Tabella", "Agenda", "Abitudine", "Sotto-nota").forEach { chip ->
             open("Blocco\nsopra", "piu_$chip")
             focusBody(top = true)
             settle(2800)

@@ -143,7 +143,6 @@ import androidx.compose.foundation.layout.Column
 import com.platinum20.dashboard.docs.DocumentsStore
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.HourglassBottom
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.outlined.Person
@@ -699,7 +698,7 @@ internal fun RichNoteField(
     val cellStyle = MaterialTheme.typography.bodyMedium
     // Mentre si scrive in una tabella la sua ultima riga è più alta: sotto ci sta il + per una riga nuova (1.590).
     val tallAt = activeTable?.let { NoteTable.blockAt(value.text, it) }?.let { NoteLines.parse(value.text)[it.last].start }
-    // Le parti intelligenti (2026-11-23): #etichette in blu, date e codici di spedizione sottolineati, codici in una bolla.
+    // Le parti intelligenti (2026-11-23): #etichette in blu, date sottolineate, codici in una bolla.
     // Quante righe chiude ogni titolo e ogni voce: una lettura sola della nota per testo (le note lunghe andavano a scatti).
     val foldCounts = remember(value.text) { NoteLines.foldCounts(value.text) }
     val smart = remember(value.text) { com.platinum20.dashboard.notes.NoteSmart.find(value.text, com.platinum20.dashboard.notes.NoteFormat.linkRanges(value.text)) }
@@ -990,7 +989,7 @@ internal fun RichNoteField(
                             .clip(RoundedCornerShape(50))
                             .background(colors.primary.copy(alpha = 0.14f)),
                     )
-                    // L'icona di cosa è (1.596): nota (o la sua emoji), promemoria, abitudine, pacco, documento, sezione.
+                    // L'icona di cosa è (1.596): nota (o la sua emoji), promemoria, abitudine, documento, sezione.
                     if (row == firstRow && slot != null && shown.shown.getOrNull(s0)?.toString() == NoteFormat.MENTION_OPEN && s0 + 1 <= drawn &&
                         l.getLineForOffset(s0 + 1) == row) {
                         val url = NoteFormat.linkAt(text, r.first)?.first
@@ -1383,8 +1382,8 @@ internal fun RichNoteField(
                     )
                 }
             }
-            // Le parti intelligenti si toccano (2026-11-23): etichetta = la sua pagina, data = in calendario, codice = copiato,
-            // codice di spedizione = segui il pacco. Tieni premuto = le stesse scelte nel fumetto.
+            // Le parti intelligenti si toccano (2026-11-23): etichetta = la sua pagina, data = in calendario, codice = copiato.
+            // Tieni premuto = le stesse scelte nel fumetto.
             if (!readOnly || tapParts) smart.filter { sm -> folds.none { f -> sm.range.first in f } && !NoteLines.lineAt(text, sm.range.first).isBlock }.forEach { sm ->
                 val s0 = shown.toShown(sm.range.first)
                 val e0 = shown.toShown(sm.range.last + 1).coerceAtMost(drawn)
@@ -1777,7 +1776,7 @@ internal fun RichNoteField(
                         }
                         NoteLines.Kind.DAY -> {
                             val day = com.platinum20.dashboard.notes.NoteBlocks.day(raw) ?: java.time.LocalDate.now()
-                            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.widget.AgendaRow.Item>?>(null, day, notesData) {
+                            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.today.DayAgenda.Item>?>(null, day, notesData) {
                                 this.value = dayAgenda(context, day, notesData)
                             }
                             var pickDay by remember { mutableStateOf(false) }
@@ -1805,13 +1804,6 @@ internal fun RichNoteField(
                         NoteLines.Kind.APP -> AppBlockOnLine(
                             raw = raw, index = line.index, data = notesData, readOnly = readOnly, modifier = place,
                             inApp = inApp, replace = { replaceLine(line.index, it) },
-                            tickAbove = { seen ->
-                                val now = current.text
-                                val l0 = NoteLines.parse(now).getOrNull(line.index)
-                                if (l0 != null && now.substring(l0.start, l0.end) == seen) {
-                                    com.platinum20.dashboard.notes.AppBlocks.tickAbove(now, line.index)?.let { t -> change(TextFieldValue(t, current.selection), typed = false) }
-                                }
-                            },
                             pickDay = { countDialog = line.index },
                             remove = { said -> undoable(said) { replaceLine(line.index, null) } },
                         )
@@ -2134,12 +2126,11 @@ internal fun smartHead(sm: com.platinum20.dashboard.notes.NoteSmart.Smart) = Bub
         com.platinum20.dashboard.notes.NoteSmart.Kind.DATE -> "Data"
         com.platinum20.dashboard.notes.NoteSmart.Kind.TAG -> "Etichetta"
         com.platinum20.dashboard.notes.NoteSmart.Kind.CODE -> "Codice"
-        com.platinum20.dashboard.notes.NoteSmart.Kind.PARCEL -> "Pacco"
     },
     if (sm.kind == com.platinum20.dashboard.notes.NoteSmart.Kind.TAG) "#${sm.value}" else sm.value,
 )
 
-/** Le scelte di una parte intelligente della nota (2026-11-23): data, etichetta, codice, codice di spedizione. */
+/** Le scelte di una parte intelligente della nota (2026-11-23): data, etichetta, codice. */
 internal fun smartActions(
     context: android.content.Context,
     inApp: InAppNav?,
@@ -2178,25 +2169,6 @@ internal fun smartActions(
     com.platinum20.dashboard.notes.NoteSmart.Kind.CODE -> listOf(
         Slot.share(copy = { copySmart(context, clip, sm.value) }, copyTitle = "Copia il codice", copyDetail = "da incollare altrove") { shareText(context, sm.value) },
     )
-    com.platinum20.dashboard.notes.NoteSmart.Kind.PARCEL -> {
-        val known = NotesStore.data.value.parcels.firstOrNull { it.code.equals(sm.value, ignoreCase = true) }
-        listOfNotNull(
-            addBlock?.let { add ->
-                act(BubbleGroup.METTI, Icons.Outlined.LocalShipping, "Mostra lo stato qui", if (known != null) "sotto la riga, si aggiorna da solo" else "lo segue e mette lo stato sotto la riga") {
-                    val id = known?.id ?: NotesStore.addParcel(com.platinum20.dashboard.notes.NoteSmart.titleAround(text, sm).ifEmpty { "Pacco" }, sm.value, null)
-                    add(com.platinum20.dashboard.notes.AppBlocks.parcelLine(id))
-                }
-            },
-            if (known != null) Slot.open {
-                inApp?.openRoute?.invoke(Routes.noteItem(ItemKind.PARCEL, known.id))
-            } else Slot.follow(false) {
-                val title = com.platinum20.dashboard.notes.NoteSmart.titleAround(text, sm).ifEmpty { "Pacco" }
-                val id = NotesStore.addParcel(title, sm.value, null)
-                inApp?.openRoute?.invoke(Routes.noteItem(ItemKind.PARCEL, id))
-            },
-            Slot.share(copy = { copySmart(context, clip, sm.value) }, copyTitle = "Copia il codice", copyDetail = "da incollare altrove") { shareText(context, sm.value) },
-        )
-    }
 }
 
 /** "venerdì, 15:00" o "28 nov, 15:00" per il tasto Calendario della barra; a mezzanotte solo il giorno. */
@@ -2281,8 +2253,6 @@ internal fun mentionTargets(
         .forEach { out += MentionTarget(if (it.dueAt != null) Icons.Outlined.Event else Icons.Outlined.TaskAlt, it.text, NoteFormat.APP_LINK + Routes.noteItem(ItemKind.TASK, it.id)) }
     data.habits.filter { hit(it.title) }.take(3)
         .forEach { out += MentionTarget(Icons.Outlined.LocalFireDepartment, it.title, NoteFormat.APP_LINK + Routes.noteItem(ItemKind.HABIT, it.id)) }
-    data.parcels.filter { hit(it.title) }.take(2)
-        .forEach { out += MentionTarget(Icons.Outlined.LocalShipping, it.title, NoteFormat.APP_LINK + Routes.noteItem(ItemKind.PARCEL, it.id)) }
     docs.filter { hit(it.title) }.take(2)
         .forEach { out += MentionTarget(Icons.Outlined.Badge, it.title, NoteFormat.APP_LINK + Routes.document(it.id)) }
     MENTION_PAGES.filter { (name, _) -> query.isNotEmpty() && hit(name) }
@@ -2316,7 +2286,7 @@ private fun pageIcon(route: String): ImageVector = when (route) {
 /** Cosa si disegna davanti a un link "@": l'emoji della nota se ce l'ha, se no l'icona del tipo. */
 internal class MentionMark(val icon: ImageVector, val emoji: String? = null)
 
-/** L'icona di un link "@" dal suo indirizzo (1.596): nota, promemoria o data, cosa da fare, abitudine, pacco, documento, sezione. */
+/** L'icona di un link "@" dal suo indirizzo (1.596): nota, promemoria o data, cosa da fare, abitudine, documento, sezione. */
 internal fun mentionMark(url: String, data: com.platinum20.dashboard.notes.NotesData): MentionMark {
     if (url.startsWith(NoteFormat.NOTE_LINK)) {
         val id = NoteFormat.noteTarget(url)?.first
@@ -2329,7 +2299,6 @@ internal fun mentionMark(url: String, data: com.platinum20.dashboard.notes.Notes
         return MentionMark(
             when (item.groupValues[1]) {
                 ItemKind.HABIT.name -> Icons.Outlined.LocalFireDepartment
-                ItemKind.PARCEL.name -> Icons.Outlined.LocalShipping
                 else -> if (data.tasks.firstOrNull { it.id == id }?.dueAt != null) Icons.Outlined.Event else Icons.Outlined.TaskAlt
             },
         )
@@ -2757,7 +2726,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
             // Stesso ordine del + della nota (2026-12-09).
             choice("Blocchi", *listOfNotNull(chip("tabella", "Tabella"), chip("colonne", "Colonne"), chip("bacheca", "Bacheca"), chip("codice", "Codice")).toTypedArray()),
             choice("Altri pezzi", *listOfNotNull(chip("pulsante", "Pulsante")).toTypedArray()),
-            choice("Dall'app", *listOfNotNull(chip("agenda", "Agenda"), chip("pacco", "Pacco"), chip("abitudine", "Abitudine"), chip("manca", "Quanto manca")).toTypedArray()),
+            choice("Dall'app", *listOfNotNull(chip("agenda", "Agenda"), chip("abitudine", "Abitudine"), chip("manca", "Quanto manca")).toTypedArray()),
             choice("Collega", *listOfNotNull(chip("sottonota", "Sotto-nota"), chip("collega", "Un'altra nota")).toTypedArray()),
         )
     }
@@ -2789,7 +2758,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                 ) {
                     DisposableEffect(Unit) { onDispose { RichBar.floatPx = 0f } }
                     if (mention != null) {
-                        // "@" (1.584, tutta l'app dalla 1.588): note, promemoria e cose da fare, abitudini, pacchi, documenti,
+                        // "@" (1.584, tutta l'app dalla 1.588): note, promemoria e cose da fare, abitudini, documenti,
                         // sezioni. Diventa un link che si apre con un tocco.
                         val data by NotesStore.data.collectAsStateWithLifecycle()
                         val docs by DocumentsStore.docs.collectAsStateWithLifecycle()
@@ -3292,24 +3261,23 @@ internal class FitOnce {
 }
 
 /** Le cose di [day] in Agenda, come sotto quel giorno (idea 20): eventi, turni, treni, promemoria e date; niente in ritardo. */
-internal suspend fun dayAgenda(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.widget.AgendaRow.Item> =
+internal suspend fun dayAgenda(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.today.DayAgenda.Item> =
     // Fuori dal filo principale: il calendario del telefono si legge a ogni salvataggio della nota, e scrivendo andava a scatti.
     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dayAgendaNow(context, day, data) }
 
-private suspend fun dayAgendaNow(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.widget.AgendaRow.Item> {
+private suspend fun dayAgendaNow(context: android.content.Context, day: java.time.LocalDate, data: com.platinum20.dashboard.notes.NotesData): List<com.platinum20.dashboard.today.DayAgenda.Item> {
     val zone = java.time.ZoneId.systemDefault()
     val events = runCatching { com.platinum20.dashboard.calendar.CalendarRepository.eventsOn(context, day) }.getOrDefault(emptyList())
-    val days = dueDays(data.tasks, data.parcels, events, now = day.atStartOfDay(), zone = zone, withToday = true, notes = data.notes)
-    return com.platinum20.dashboard.widget.AgendaRows.todayItems(days, day, zone).filter { !it.late }
+    val days = dueDays(data.tasks, events, now = day.atStartOfDay(), zone = zone, withToday = true, notes = data.notes)
+    return com.platinum20.dashboard.today.DayAgenda.todayItems(days, day, zone).filter { !it.late }
 }
 
-/** Apre una riga dell'Agenda del giorno: l'evento, il promemoria o la data, il pacco; il resto apre l'Agenda. */
-internal fun openAgendaItem(inApp: InAppNav?, item: com.platinum20.dashboard.widget.AgendaRow.Item) {
+/** Apre una riga dell'Agenda del giorno: l'evento, il promemoria o la data; il resto apre l'Agenda. */
+internal fun openAgendaItem(inApp: InAppNav?, item: com.platinum20.dashboard.today.DayAgenda.Item) {
     val route = when (item.kind) {
-        com.platinum20.dashboard.widget.AgendaRow.Kind.EVENT -> Routes.calendarEvent(item.id, item.begin, item.end)
-        com.platinum20.dashboard.widget.AgendaRow.Kind.TASK, com.platinum20.dashboard.widget.AgendaRow.Kind.DATE -> Routes.noteItem(ItemKind.TASK, item.id)
-        com.platinum20.dashboard.widget.AgendaRow.Kind.PARCEL -> Routes.noteItem(ItemKind.PARCEL, item.id)
-        com.platinum20.dashboard.widget.AgendaRow.Kind.NOTE -> Routes.noteEdit(item.id)
+        com.platinum20.dashboard.today.DayAgenda.Kind.EVENT -> Routes.calendarEvent(item.id, item.begin, item.end)
+        com.platinum20.dashboard.today.DayAgenda.Kind.TASK, com.platinum20.dashboard.today.DayAgenda.Kind.DATE -> Routes.noteItem(ItemKind.TASK, item.id)
+        com.platinum20.dashboard.today.DayAgenda.Kind.NOTE -> Routes.noteEdit(item.id)
         else -> Routes.NOTES
     }
     inApp?.openRoute?.invoke(route)

@@ -42,7 +42,7 @@ import java.time.LocalDate
 
 /**
  * La riga della freccia (2 dic): a sinistra «← Home», a destra la riga di cosa è o i numeri («2 oggi · 1 scaduta»),
- * nel Meteo la città. Nota con simbolo e riquadro, pacco, pagina a lista, Meteo; foto in agenda-check/<run>.
+ * nel Meteo la città. Nota con simbolo e riquadro, promemoria, pagina a lista, Meteo; foto in agenda-check/<run>.
  */
 @RunWith(AndroidJUnit4::class)
 class TopRowCheck {
@@ -69,7 +69,7 @@ class TopRowCheck {
         NotesStore.init(context)
         val note = NotesStore.saveNote(null, "Viaggio a Roma\n!!✦ Portare i documenti\n- treno alle 8\n- albergo vicino a Termini")!!
         NotesStore.setNoteEmoji(note, "✈︎")
-        val parcel = NotesStore.addParcel("Scarpe", "JJD0001234567", null, pickup = "Locker Via Roma 12, Bari", news = LocalDate.now())
+        val reminder = NotesStore.addTaskAt("Ritirare le scarpe", LocalDate.now().plusDays(1).atTime(17, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()).id
         lateinit var nav: NavHostController
         var theme by mutableStateOf(AppTheme.DYNAMIC)
         compose.setContent {
@@ -80,7 +80,7 @@ class TopRowCheck {
                         NavHost(nav, startDestination = Routes.HOME) {
                             composable(Routes.HOME) { Box(Modifier.fillMaxSize()) }
                             composable(Routes.NOTE_EDIT) { NoteEditorScreen(note) {} }
-                            composable(Routes.NOTE_ITEM) { ItemDetailScreen(ItemKind.PARCEL, parcel) {} }
+                            composable(Routes.NOTE_ITEM) { ItemDetailScreen(ItemKind.TASK, reminder) {} }
                             composable(Routes.NOTES) {
                                 Scaffold(containerColor = Color.Transparent, topBar = { TopLevelBar("Agenda", subtitle = "2 oggi · 1 scaduta", onBack = {}) }) {
                                     Text("Righe dell'Agenda", Modifier.padding(it).padding(20.dp))
@@ -109,7 +109,7 @@ class TopRowCheck {
             val n = "${t.name.lowercase()}-$mode"
             compose.runOnUiThread { theme = t }
             go(Routes.noteEdit(note)); shot("$n-1-nota", 2500)
-            go(Routes.noteItem(ItemKind.PARCEL, parcel)); shot("$n-2-pacco")
+            go(Routes.noteItem(ItemKind.TASK, reminder)); shot("$n-2-promemoria")
             go(Routes.NOTES); shot("$n-3-lista")
             go(Routes.WEATHER); shot("$n-4-meteo")
         }

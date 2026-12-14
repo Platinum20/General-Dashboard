@@ -6,7 +6,6 @@ import com.platinum20.dashboard.calendar.CalendarRepository
 import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.weather.WeatherStore
 import com.platinum20.dashboard.notes.Habit
-import com.platinum20.dashboard.notes.Parcel
 import java.time.YearMonth
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.weather.Forecast
@@ -18,14 +17,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Di che cosa parla una riga di "Adesso": decide l'icona. */
-enum class BriefKind { EVENT, RAIN, TASK, DATE, WEATHER, HABIT, PARCEL, MONEY, FREE }
+enum class BriefKind { EVENT, RAIN, TASK, DATE, WEATHER, HABIT, MONEY, FREE }
 
 /** L'azione rapida a destra di una riga di "Adesso": si chiude la cosa senza aprire Note. */
 enum class BriefAction {
     /** Segna fatto il promemoria (i ricorrenti passano alla prossima volta). */
     TASK_DONE,
-    /** Il pacco è arrivato. */
-    PARCEL_ARRIVED,
     /** Un'abitudine sola da spuntare. */
     HABIT_DONE,
     /** Più abitudini: si apre l'elenco da spuntare. */
@@ -39,24 +36,24 @@ data class BriefLine(
     /** Per le righe del meteo: il codice Open-Meteo, così l'icona è la pioggia quando piove. */
     val weatherCode: Int? = null,
     val action: BriefAction? = null,
-    /** Le cose su cui agisce [action]: id del promemoria, del pacco o delle abitudini. */
+    /** Le cose su cui agisce [action]: id del promemoria o delle abitudini. */
     val targetIds: List<Long> = emptyList(),
     /** L'evento della riga: toccandola si apre la sua scheda, non il calendario (Antonio). */
     val event: CalendarEvent? = null,
-    /** Il promemoria, la data o il pacco della riga ([kind]): toccandola si apre la sua scheda. */
+    /** Il promemoria o la data della riga ([kind]): toccandola si apre la sua scheda. */
     val openId: Long? = null,
 )
 
 /**
  * "Adesso": le poche cose che servono in questo momento, ricavate da meteo, agenda,
  * promemoria e date. Nella card di Oggi parla solo di oggi (i giorni dopo li elenca [Upcoming]);
- * widget e notifica, che non hanno quella lista, la sera guardano anche a domani.
+ * la notifica, che non ha quella lista, la sera guardano anche a domani.
  * Niente rete qui dentro: è una funzione pura, facile da provare.
  */
 object Briefing {
     private val hour = DateTimeFormatter.ofPattern("HH:mm")
 
-    /** Da quest'ora in poi widget e notifica guardano anche a domani. */
+    /** Da quest'ora in poi la notifica guarda anche a domani. */
     const val EVENING_HOUR = 18
 
     /** Nella card di Oggi fino a quanti promemoria scaduti (o di oggi) si elencano uno per uno. */
@@ -77,10 +74,9 @@ object Briefing {
         tasks: List<TaskItem>,
         zone: ZoneId = ZoneId.systemDefault(),
         max: Int = 4,
-        /** false per il widget, che si aggiorna ogni ora: "alle 15:00" invece di "tra 25 min". */
+        /** false per la notifica, che resta lì ore: "alle 15:00" invece di "tra 25 min". */
         relative: Boolean = true,
         habits: List<Habit> = emptyList(),
-        parcels: List<Parcel> = emptyList(),
         /** false nella card di Oggi: domani sta in "Prossimi giorni", qui solo oggi. */
         withTomorrow: Boolean = true,
         /**
@@ -101,7 +97,7 @@ object Briefing {
             lines += BriefLine(BriefKind.EVENT, "In corso: ${it.title}, fino alle ${it.end.at(zone)}", event = it)
         }
         if (wholeDay) today.orEmpty().filter { it.allDay }.forEach { lines += BriefLine(BriefKind.EVENT, "Oggi: ${it.title}", event = it) }
-        // Nella card tutti gli impegni che restano; nel widget solo il prossimo.
+        // Nella card tutti gli impegni che restano; nella notifica solo il prossimo.
         val coming = timed.filter { it.begin > nowMs }.let { if (wholeDay) it else it.take(1) }
         for (next in coming) {
             val minutes = Duration.ofMillis(next.begin - nowMs).toMinutes()
@@ -120,7 +116,7 @@ object Briefing {
         // Niente "scaduti": un promemoria passa da solo come un evento (Antonio, 1.376).
         val overdue = emptyList<TaskItem>()
         val dueToday = tasks.filter { !it.done && !it.allDay && it.dueAt != null && it.dueAt in nowMs until endOfDay }
-        // Fino a [EACH_TASKS] (o uno solo nel widget) si legge cos'è e si chiude da qui; oltre, il numero.
+        // Fino a [EACH_TASKS] (o uno solo nella notifica) si legge cos'è e si chiude da qui; oltre, il numero.
         val each = if (wholeDay) EACH_TASKS else 1
         when {
             overdue.isEmpty() -> Unit
@@ -144,20 +140,6 @@ object Briefing {
         val days = tasks.filter { it.allDay && !it.done }
         days.filter { it.daysLeft(date, zone) == 0L }.forEach { lines += BriefLine(BriefKind.DATE, "Oggi: ${it.titleWithYears(date, zone)}", openId = it.id) }
         if (aboutTomorrow) days.filter { it.daysLeft(date, zone) == 1L }.forEach { lines += BriefLine(BriefKind.DATE, "Domani: ${it.titleWithYears(date, zone)}", openId = it.id) }
-
-        // Pacchi attesi oggi (o in ritardo), la sera anche quelli di domani.
-        val waiting = parcels.filter { !it.delivered && it.expected != null }
-        waiting.filter { !it.expected!!.isAfter(date) }.takeIf { it.isNotEmpty() }?.let { list ->
-            lines += BriefLine(
-                BriefKind.PARCEL, "Pacco in arrivo: " + list.joinToString(", ") { it.title },
-                // "Arrivato" solo con un pacco: con più pacchi non si sa quale.
-                action = BriefAction.PARCEL_ARRIVED.takeIf { list.size == 1 }, targetIds = list.map { it.id },
-                openId = list.singleOrNull()?.id,
-            )
-        }
-        if (aboutTomorrow) waiting.filter { it.expected == date.plusDays(1) }.takeIf { it.isNotEmpty() }?.let { list ->
-            lines += BriefLine(BriefKind.PARCEL, "Domani arriva: " + list.joinToString(", ") { it.title }, openId = list.singleOrNull()?.id)
-        }
 
         // Abitudini: dal tardo pomeriggio, quelle non ancora fatte oggi (prima c'è tempo).
         if (now.hour >= HABIT_HOUR) {
@@ -240,7 +222,7 @@ object Briefing {
         }
     }
 
-    /** Lo stesso riepilogo letto dai dati salvati sul telefono, per widget e lavori in background. */
+    /** Lo stesso riepilogo letto dai dati salvati sul telefono, per i lavori in background. */
     suspend fun load(context: Context, relative: Boolean = false, max: Int = 4): List<BriefLine> {
         NotesStore.init(context)
         val notes = NotesStore.data.value
@@ -253,7 +235,6 @@ object Briefing {
             tomorrow = if (calendar) CalendarRepository.eventsOn(context, day.plusDays(1)) else null,
             tasks = notes.openItems,
             habits = notes.habits,
-            parcels = notes.parcels,
             max = max,
             relative = relative,
         )

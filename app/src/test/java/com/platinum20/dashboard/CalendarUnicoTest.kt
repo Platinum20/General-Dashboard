@@ -2,7 +2,6 @@ package com.platinum20.dashboard
 
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.notes.Note
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.today.BriefKind
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.ui.screens.dueDays
@@ -27,7 +26,7 @@ class CalendarUnicoTest {
     private fun calendario(
         tasks: List<TaskItem> = emptyList(),
         notes: List<Note> = emptyList(),
-    ) = dueDays(tasks, emptyList(), emptyList(), now = adesso, zone = zone, withToday = true, notes = notes)
+    ) = dueDays(tasks, emptyList(), now = adesso, zone = zone, withToday = true, notes = notes)
 
     @Test fun oggiCeSempreSenzaSoldi() {
         val groups = calendario()
@@ -73,7 +72,7 @@ class CalendarUnicoTest {
         assertEquals(listOf("today", "task-1"), groups.first().rows.map { it.key })
         val entries = timelineEntries(groups, oggi, zone, months = true).map { it.first }
         assertTrue(entries[1].done)
-        val past = pastDays(listOf(oggiFatto, ieriFatto), emptyList(), emptyList(), now = adesso, zone = zone, withToday = true)
+        val past = pastDays(listOf(oggiFatto, ieriFatto), emptyList(), now = adesso, zone = zone, withToday = true)
         assertEquals(listOf(oggi.minusDays(1)), past.map { it.day })
         assertEquals("task-2", past.single().rows.single().key)
     }
@@ -82,21 +81,10 @@ class CalendarUnicoTest {
         // Il turno di stamattina, finito alle 12: resta sotto OGGI, non sparisce e non va nel passato.
         val turno = CalendarEvent(-5, "Turno", ms(oggi.atTime(7, 0)), ms(oggi.atTime(11, 0)), false, "", 0)
         val ieri = CalendarEvent(-6, "Turno", ms(oggi.minusDays(1).atTime(17, 0)), ms(oggi.minusDays(1).atTime(22, 0)), false, "", 0)
-        val groups = dueDays(emptyList(), emptyList(), listOf(turno, ieri), now = adesso, zone = zone, withToday = true)
+        val groups = dueDays(emptyList(), listOf(turno, ieri), now = adesso, zone = zone, withToday = true)
         assertEquals(listOf("today", "event--5-${turno.begin}"), groups.first().rows.map { it.key })
-        val past = pastDays(emptyList(), emptyList(), listOf(turno, ieri), now = adesso, zone = zone, withToday = true)
+        val past = pastDays(emptyList(), listOf(turno, ieri), now = adesso, zone = zone, withToday = true)
         assertEquals(listOf(oggi.minusDays(1)), past.map { it.day })
-    }
-
-    @Test fun pacchiERinnovoSimSonoEventi() {
-        val groups = dueDays(
-            emptyList(), listOf(Parcel(5, "Cuffie", expected = oggi.plusDays(1))), emptyList(),
-            now = adesso, zone = zone, simRenewal = oggi.plusDays(3), withToday = true,
-        )
-        assertEquals(listOf("today", "parcel-5", "sim-renewal"), groups.flatMap { it.rows }.map { it.key })
-        val entries = timelineEntries(groups, oggi, zone).map { it.first }
-        assertEquals(BriefKind.EVENT, entries.first { it.key == "parcel-5" }.kind)
-        assertEquals(BriefKind.EVENT, entries.first { it.key == "sim-renewal" }.kind)
     }
 
     @Test fun dopoOggiIGiorniSenzaPiuAvanti() {
@@ -114,7 +102,7 @@ class CalendarUnicoTest {
     }
 
     @Test fun senzaIlCalendarioUnicoTuttoComePrima() {
-        val groups = dueDays(listOf(TaskItem(1, "Latte")), emptyList(), emptyList(), now = adesso, zone = zone)
+        val groups = dueDays(listOf(TaskItem(1, "Latte")), emptyList(), now = adesso, zone = zone)
         assertTrue(groups.isEmpty())
     }
 }

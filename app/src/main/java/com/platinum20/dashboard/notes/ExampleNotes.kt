@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v57"
+    private const val GUIDE_V2_KEY = "guide_v58"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -135,7 +135,8 @@ object ExampleNotes {
         MAIL("Posta, documenti e biglietti", NoteSymbols.MAIL),
         ACCOUNTS("SIM, turni e account", NoteSymbols.SIM),
         WEATHER("Meteo e notifiche", NoteSymbols.WEATHER),
-        WIDGETS("Widget e scorciatoie", NoteSymbols.WIDGET),
+        // I widget sono stati tolti dall'app (2026-12-14): la pagina resta per le scorciatoie, col nome nuovo.
+        SHORTCUTS("Scorciatoie", NoteSymbols.SHORTCUT, "Widget e scorciatoie"),
         SETTINGS("Impostazioni", NoteSymbols.SETTINGS),
     }
 
@@ -248,7 +249,6 @@ object ExampleNotes {
             | comprare le lampadine | una cosa Da fare, in Appunti |
             | tra 20 minuti forno | una cosa Da fare con l'avviso |
             | un testo su più righe | una nota, in Appunti |
-            | un codice di spedizione | un pacco da seguire in Agenda |
             | un link di YouTube o Spotify | un video o un brano salvato per dopo |
             !!✦ Mentre scrivi, sopra il riquadro compaiono le cose che hai già: toccane una per aprirla invece di rifarla.
             !!✦ Se hai già fatto un evento con quel nome, in «Già in Canvas» la sua riga ha «Rifai»: toccalo e il nuovo prende luogo, durata e avviso di quella volta. Dici solo il giorno.
@@ -257,7 +257,7 @@ object ExampleNotes {
             - quando ho il prossimo turno? quante ore ho lavorato questo mese?
             - quando parte il treno? quanti giga mi restano?
             - piove domani? quando scade la patente?
-            - dov'è il pacco? cosa ho sabato?
+            - cosa ho sabato?
             ## Anche con una foto
             - Dal + aggiungi una foto: Canvas legge il testo
               - Biglietti, volantini, appunti scritti a mano
@@ -304,7 +304,7 @@ object ExampleNotes {
         """.trimIndent()
         val agenda = """
             ${GuidePage.AGENDA.title}
-            Un calendario solo per tutto: eventi, turni, treni, voli e pacchi.
+            Un calendario solo per tutto: eventi, turni, treni e voli.
             > Promemoria, compleanni, date da ricordare e scadenze dei documenti sono eventi come gli altri: stanno nel calendario del telefono, si ripetono, hanno l'avviso, e un compleanno con l'anno dice quanti anni compie: l'anno vero si scrive nella riga con la torta della sua pagina. Quello che si spunta è un Da fare e resta in Appunti, come le note.
             ## Come si legge
             - La linea a sinistra è il tempo, il segno {b:blu} è **adesso**
@@ -315,7 +315,7 @@ object ExampleNotes {
             - Il mese mostra solo il mese in corso
             ## Lista, settimana, mese, anno
             In alto a destra quattro icone: lista, mese, settimana e anno (i pallini). Quella accesa è la vista che vedi. Cambiando vista resti sul giorno che stavi guardando, e l'Agenda si riapre come l'hai lasciata.
-            - Tieni premute le quattro icone: il fumetto **Mostra** sceglie un tipo solo (turni, viaggi, eventi, pacchi); ritocca quello acceso e torna tutta l'Agenda
+            - Tieni premute le quattro icone: il fumetto **Mostra** sceglie un tipo solo (turni, viaggi, eventi); ritocca quello acceso e torna tutta l'Agenda
             - Nella settimana tieni premuto un blocco o una striscia in alto: il fumetto di quel giorno
             - Le domeniche e le feste hanno il rosso di Elimina, che cambia col tema
             - La settimana ha sette colonne con le ore: turni ed eventi sono blocchi alti quanto durano, la linea colorata è adesso. In alto le feste e le cose senza ora
@@ -340,19 +340,17 @@ object ExampleNotes {
             - «Solo turni ✕» quando c'è un filtro acceso: un tocco e torna tutto
             ## Tieni premuto una riga
             Il fumetto cambia con quello che è:
-                        - Pacco: Traccia la spedizione (dentro Canvas), Segna consegnato
             - Evento: Apri, Biglietto, Condividi, Elimina
-            In ogni fumetto c'è anche **Solo i turni** (o Solo i viaggi, Solo gli eventi, Solo i pacchi): l'Agenda, anche a mese, tiene solo quel tipo finché non tocchi la pillola in basso o esci.
-            Un pacco dice sempre una di cinque parole: In viaggio, In consegna oggi, Da ritirare, Consegnato, Problema.
+            In ogni fumetto c'è anche **Solo i turni** (o Solo i viaggi, Solo gli eventi): l'Agenda, anche a mese, tiene solo quel tipo finché non tocchi la pillola in basso o esci.
             ## La pagina di un evento
             In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Note**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
             > Per esempio "portare il caricabatterie" sul treno di domani mattina.
-            Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla». Il **pallino colorato** davanti al titolo cambia il colore, per tutto quello che sta in Agenda (eventi, pacchi, turni, treni): tocchi un colore e la cosa lo prende ovunque; ritocchi quello acceso e torna del colore di prima. Le note con foto in Agenda prendono il colore tenendole premute.
+            Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla». Il **pallino colorato** davanti al titolo cambia il colore, per tutto quello che sta in Agenda (eventi, turni, treni): tocchi un colore e la cosa lo prende ovunque; ritocchi quello acceso e torna del colore di prima. Le note con foto in Agenda prendono il colore tenendole premute.
             > Turni, viaggi, inviti di altri e calendari di sola lettura si leggono e basta: si scrive solo nelle Note (sugli inviti anche l'avviso).
             ## Treni e viaggi
             Le mail di viaggio diventano un evento solo: «Treno per Roma», con carrozza e posto. Per i treni il ritardo arriva dal vivo, in arancione, con il binario. Prima di partire c'è la notifica che segue il viaggio fermata per fermata.
             ## Compila da solo
-            Se lo attivi (Impostazioni › Agenda), Canvas legge le notifiche, gli SMS e la posta e ci trova pacchi in arrivo, scadenze, prenotazioni e rinnovi. Quello che trova aspetta in cima alla card **Appunti** della Home: tocca ✓ per aggiungerlo in Agenda o ✕ per ignorarlo (anche dalla notifica). Pubblicità e banche non le legge. In Impostazioni › Compila da solo vedi gli ultimi aggiunti, ognuno con Togli.
+            Se lo attivi (Impostazioni › Agenda), Canvas legge le notifiche, gli SMS e la posta e ci trova scadenze, prenotazioni e rinnovi. Quello che trova aspetta in cima alla card **Appunti** della Home: tocca ✓ per aggiungerlo in Agenda o ✕ per ignorarlo (anche dalla notifica). Pubblicità e banche non le legge. In Impostazioni › Compila da solo vedi gli ultimi aggiunti, ognuno con Togli.
             ${back(ids)}
             #guida
         """.trimIndent()
@@ -365,7 +363,7 @@ object ExampleNotes {
             4. Sotto una linea sottile: appunti e foto
             5. In fondo i salvati, in due gruppi col loro divisore: **Media** (video, brani, podcast, radio) e **News** (gli articoli)
             ## Le cose da fare
-            - Il quadratino si spunta con un tocco, anche dal widget
+            - Il quadratino si spunta con un tocco
             - Sotto il nome, quando serve: il luogo, i passi fatti («2 di 4»), «rimandata 3 volte» in {a:arancio}, «da 12 giorni»
             - Tieni premuto › **Importante**: sale in cima con un «!» arancione
             - Due cose uguali lo dicono («c'è due volte») e nel fumetto compare **Unisci**
@@ -396,7 +394,7 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## La barra sopra la tastiera")
-            appendLine("1. **+** aggiunge i blocchi, sempre tutti e sempre nello stesso ordine: foto e voce, poi tabella, colonne, bacheca e codice, poi file, disegno e pulsante, poi i pezzi dell'app (Agenda, pacco, abitudine, quanto manca), sotto-nota, un'altra nota e le raccolte")
+            appendLine("1. **+** aggiunge i blocchi, sempre tutti e sempre nello stesso ordine: foto e voce, poi tabella, colonne, bacheca e codice, poi file, disegno e pulsante, poi i pezzi dell'app (Agenda, abitudine, quanto manca), sotto-nota, un'altra nota e le raccolte")
             appendLine("2. Annulla e rifai")
             appendLine("3. Elenco puntato, numerato e spunte")
             appendLine("4. **Aa** apre la riga dei formati; l'ultimo tasto chiude la tastiera, e se è chiusa la riapre")
@@ -419,7 +417,6 @@ object ExampleNotes {
             appendLine("- Un codice come wifi: CanvasCasa24 si copia con un tocco")
             appendLine("- Le #etichette raccolgono le note dello stesso tema in una pagina")
             appendLine("- Con @ colleghi un'altra nota o un evento, come la [Guida di Canvas](nota:${ids.getValue(GuidePage.HUB)})")
-            appendLine("- Un codice di spedizione diventa un pacco da seguire")
             appendLine("- Le righe con un brano diventano una playlist su Spotify")
             if (chime.isNotEmpty()) {
                 appendLine("## Un vocale")
@@ -468,8 +465,6 @@ object ExampleNotes {
             appendLine("**Quanto manca**: i giorni che mancano, in arancio gli ultimi tre. _Prova:_ toccalo e scegli un altro giorno. Oppure tieni premuta una data scritta in una nota › Conta i giorni.")
             appendLine(AppBlocks.habitLine())
             appendLine("**Abitudine**: gli ultimi 30 giorni, la serie e «Fatta oggi». _Prova:_ scegline una qui sopra e tocca Fatta oggi. La stessa card c'è anche nella pagina dell'abitudine.")
-            appendLine(AppBlocks.parcelLine())
-            appendLine("**Pacco**: lo stato della spedizione in quattro passi. Se sopra c'è una spunta, quando arriva si mette da sola. _Prova:_ tieni premuto un codice di spedizione in una nota › Mostra lo stato qui.")
             appendLine(nextPage(ids, GuidePage.NOTE_MORE))
             appendLine(back(ids))
             append("#guida")
@@ -486,7 +481,6 @@ object ExampleNotes {
             appendLine("| Vai a un titolo | salta a un titoletto |")
             appendLine("| Ascolta | te la legge la voce delle News |")
             appendLine("| Versioni | i testi di prima, da rimettere |")
-            appendLine("| Nel widget Nota | la nota sulla schermata del telefono |")
             appendLine("| Duplica, Archivia | una copia nuova, o fuori dalla card |")
             appendLine("| Condividi | PDF, copia, manda a qualcuno |")
             appendLine("| Togli le fatte | via le spunte già fatte |")
@@ -641,7 +635,7 @@ object ExampleNotes {
             ## La posta
             Canvas legge Gmail **solo in lettura**, direttamente, senza server in mezzo (serve la password per app di Google, in Impostazioni › Account).
             - La card **Dalla posta** mostra solo le mail importanti non lette; si leggono dentro Canvas
-            - Dalle mail nuove escono da sole le cose da tenere: pacchi, scadenze, prenotazioni, viaggi, turni
+            - Dalle mail nuove escono da sole le cose da tenere: scadenze, prenotazioni, viaggi, turni
             ## I biglietti
             Il QR di un biglietto arrivato per mail si salva sul telefono: nella pagina dell'evento c'è **Biglietto**, e la seconda volta si apre subito, anche senza rete.
             ## I documenti
@@ -658,7 +652,6 @@ object ExampleNotes {
             ## La SIM
             La card SIM legge WindTre da sola: giga, minuti, credito, roaming UE e il giorno del rinnovo.
             - Dopo qualche giorno impara quanto usi e ti dice se **ti bastano** fino al rinnovo
-            - Il widget SIM mostra lo stesso anello sulla schermata
             ## I turni
             I turni di Creators Pro entrano in Agenda come «Turno su» e i nomi di chi lavora con te; il loro segno è la **valigetta** (nel mese, in Adesso, in Cerca, nella notifica).
             1. Nella pagina del turno: orari, colleghi, quanto hai venduto e guadagnato, il minimo garantito
@@ -699,24 +692,13 @@ object ExampleNotes {
             ${back(ids)}
             #guida
         """.trimIndent()
-        val widgets = """
-            ${GuidePage.WIDGETS.title}
-            ## I widget
-            Tieni premuto sulla schermata del telefono › Widget › Canvas.
-            | Widget | Cosa mostra |
-            | Adesso | il meteo delle prossime ore e la prossima cosa |
-            | Agenda | oggi e i prossimi giorni |
-            | Appunti | cose da fare e abitudini, da spuntare col dito |
-            | Nota | una nota scelta, con le spunte |
-            | News | le storie nuove dall'ultima visita |
-            | SIM | giga rimasti e rinnovo |
-            | Meteo | la temperatura adesso e le prossime ore |
-            | Scrivi | scrivi o detta al volo, come il + |
-            Ogni riga di un widget apre la cosa giusta dentro Canvas. Anche da **Scrivi** o da Condividi, dopo il salvataggio compare il fumetto di vetro di Canvas, con Annulla.
+        val shortcuts = """
+            ${GuidePage.SHORTCUTS.title}
             ## Le scorciatoie
             - Tieni premuta l'icona di Canvas: **Da fare** e **Nota**
             - Nella tendina in alto, le impostazioni rapide: «Da fare al volo» e «Nota Canvas»
             - Da qualsiasi app, Condividi › **Salva in Canvas**: un testo, un link o una foto finiscono dove servono
+            Dopo il salvataggio compare il fumetto di vetro di Canvas, con Annulla. Prova: condividi un link da un'altra app.
             ${back(ids)}
             #guida
         """.trimIndent()
@@ -749,7 +731,7 @@ object ExampleNotes {
             GuidePage.TODO to todo, GuidePage.NOTES to notes, GuidePage.NOTE_BLOCKS to noteBlocks,
             GuidePage.NOTE_MORE to noteMore, GuidePage.NOTE_LINKS to noteLinks, GuidePage.MEDIA to media, GuidePage.NEWS to news,
             GuidePage.SEARCH to search, GuidePage.MAIL to mail, GuidePage.ACCOUNTS to accounts, GuidePage.WEATHER to weather,
-            GuidePage.WIDGETS to widgets, GuidePage.SETTINGS to settings,
+            GuidePage.SHORTCUTS to shortcuts, GuidePage.SETTINGS to settings,
         )
     }
 

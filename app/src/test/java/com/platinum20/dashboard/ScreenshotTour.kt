@@ -102,7 +102,6 @@ class ScreenshotTour {
             NotesStore.data.value.habits.firstOrNull()?.let { h ->
                 (1L..5L).forEach { NotesStore.toggleHabit(h.id, LocalDate.now().minusDays(it)) }
             }
-            NotesStore.saveParcel(null, "Cuffie", "TBA123456789012", LocalDate.now())
         }
         seedAccounts()
     }
@@ -264,7 +263,6 @@ class ScreenshotTour {
         val pages = listOfNotNull(
             data.tasks.firstOrNull()?.let { "60_dettaglio_promemoria" to Routes.noteItem(ItemKind.TASK, it.id) },
             data.dates.firstOrNull()?.let { "61_dettaglio_data" to Routes.noteItem(ItemKind.TASK, it.id) },
-            data.parcels.firstOrNull()?.let { "62_dettaglio_pacco" to Routes.noteItem(ItemKind.PARCEL, it.id) },
             data.habits.firstOrNull()?.let { "64_dettaglio_abitudine" to Routes.noteItem(ItemKind.HABIT, it.id) },
             data.notes.firstOrNull()?.let { "66_editor_nota" to Routes.noteEdit(it.id) },
             "68_news" to Routes.NEWS,
@@ -425,7 +423,7 @@ class ScreenshotTour {
                 val ok = runCatching { view.draw(canvas) }.isSuccess
                 if (!ok) { missing += "$name (disegno)"; return@onActivity }
             }
-            // I dialoghi (il + della barra, "Nuovo pacco"…) sono un'altra finestra: si disegnano sopra, al centro, col velo.
+            // I dialoghi (il + della barra…) sono un'altra finestra: si disegnano sopra, al centro, col velo.
             ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView?.let { dialog ->
                 if (dialog.width > 0 && dialog.height > 0) {
                     canvas.drawColor(0x99000000.toInt())

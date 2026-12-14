@@ -143,7 +143,6 @@ import androidx.compose.foundation.layout.Column
 import com.platinum20.dashboard.docs.DocumentsStore
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.HourglassBottom
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.outlined.Person
@@ -510,7 +509,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
         }
         NoteLines.Kind.DAY -> {
             val day = com.platinum20.dashboard.notes.NoteBlocks.day(raw) ?: java.time.LocalDate.now()
-            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.widget.AgendaRow.Item>?>(null, day, notesData) {
+            val rows by androidx.compose.runtime.produceState<List<com.platinum20.dashboard.today.DayAgenda.Item>?>(null, day, notesData) {
                 this.value = dayAgenda(context, day, notesData)
             }
             var pickDay by remember { mutableStateOf(false) }
@@ -538,13 +537,6 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
         NoteLines.Kind.APP -> AppBlockOnLine(
             raw = raw, index = line.index, data = notesData, readOnly = readOnly, modifier = place,
             inApp = inApp, replace = { replaceLine(line.index, it) },
-            tickAbove = { seen ->
-                val now = host.value().text
-                val l0 = NoteLines.parse(now).getOrNull(line.index)
-                if (l0 != null && now.substring(l0.start, l0.end) == seen) {
-                    com.platinum20.dashboard.notes.AppBlocks.tickAbove(now, line.index)?.let { t -> host.set(TextFieldValue(t, host.value().selection)) }
-                }
-            },
             pickDay = { countDialog = line.index },
             remove = { said -> undoable(said) { replaceLine(line.index, null) } },
         )

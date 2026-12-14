@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.platinum20.dashboard.calendar.CalendarEvent
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.TaskItem
 import java.time.Instant
 import java.time.LocalDate
@@ -28,7 +27,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
- * "Prossimi giorni": tutto quello che arriva un giorno (promemoria, date da ricordare, pacchi, eventi del
+ * "Prossimi giorni": tutto quello che arriva un giorno (promemoria, date da ricordare, eventi del
  * calendario) in una lista sola divisa per giorno, con quanto manca a destra. In Oggi la stessa
  * lista si ferma a una settimana; qui va avanti finché c'è qualcosa.
  */
@@ -38,7 +37,6 @@ internal data class DueRow(
     /** Per l'ordine dentro il giorno: prima le cose di tutto il giorno, poi per orario. */
     val at: Long,
     val task: TaskItem? = null,
-    val parcel: Parcel? = null,
     val event: CalendarEvent? = null,
     /** Il rinnovo dell'offerta SIM: tocco = pagina SIM. */
     val simRenewal: Boolean = false,
@@ -46,16 +44,15 @@ internal data class DueRow(
     val note: com.platinum20.dashboard.notes.Note? = null,
     /** La riga "OGGI" in cima a oggi: si disegna come il segno di oggi, non come una voce. */
     val today: Boolean = false,
-    /** Un promemoria o un pacco in ritardo, portato a oggi: qui il giorno in cui scadeva. */
+    /** Un promemoria in ritardo, portato a oggi: qui il giorno in cui scadeva. */
     val overdueFrom: LocalDate? = null,
     /** La riga «Fine» di un evento lungo ([isLong]), nel giorno in cui finisce (Antonio, 2026-12-01). */
     val endOf: Boolean = false,
 )
 
-/** La chiave del colore scelto per la riga: Da fare, pacchi, note, turni e viaggi (gli eventi lo tengono nel calendario). */
+/** La chiave del colore scelto per la riga: Da fare, note, turni e viaggi (gli eventi lo tengono nel calendario). */
 internal fun itemColorKey(r: DueRow): String? = when {
     r.task != null -> com.platinum20.dashboard.notes.ItemColors.task(r.task.id)
-    r.parcel != null -> com.platinum20.dashboard.notes.ItemColors.parcel(r.parcel.id)
     r.note != null -> com.platinum20.dashboard.notes.ItemColors.note(r.note.id)
     r.event != null && (r.event.trip != null || r.event.eventId < -1) -> com.platinum20.dashboard.notes.ItemColors.event(r.event.eventId)
     else -> null
@@ -72,12 +69,12 @@ internal fun CalendarEvent.isLong(): Boolean =
 internal fun CalendarEvent.lastDay(zone: ZoneId): LocalDate =
     Instant.ofEpochMilli(end).atZone(zone).toLocalDate().let { if (allDay) it.minusDays(1) else it }
 
-/** Un giorno della lista. [late] = "Scaduti" in cima; [day] null e non late = pacchi senza data, in fondo. */
+/** Un giorno della lista. [late] = "Scaduti" in cima; [day] null e non late = senza data, in fondo. */
 internal data class DueDay(
     val day: LocalDate?,
     val late: Boolean,
     val rows: List<DueRow>,
-    /** Un giorno già passato (cose fatte, pacchi arrivati, eventi finiti): sta sopra, scorrendo in su. */
+    /** Un giorno già passato (cose fatte, eventi finiti): sta sopra, scorrendo in su. */
     val past: Boolean = false,
 ) {
     val key: String get() = when {
@@ -93,11 +90,10 @@ internal const val PAST_DAYS = 60
 
 /**
  * Il passato di Prossimi giorni, dal più vecchio a adesso: promemoria fatti (nel giorno in cui li hai fatti),
- * pacchi arrivati, eventi del calendario già finiti negli ultimi [PAST_DAYS] giorni. Va sopra [dueDays].
+ * eventi del calendario già finiti negli ultimi [PAST_DAYS] giorni. Va sopra [dueDays].
  */
 internal fun pastDays(
     tasks: List<TaskItem>,
-    parcels: List<Parcel>,
     events: List<CalendarEvent>,
     now: LocalDateTime = LocalDateTime.now(),
     zone: ZoneId = ZoneId.systemDefault(),
@@ -120,7 +116,6 @@ internal fun pastDays(
         val day = t.day(zone) ?: return@forEach
         if (day.isBefore(today)) rows += DueRow("task-${t.id}", day, if (t.allDay) startOf(day) else t.dueAt!!, task = t)
     }
-    parcels.forEach { p -> p.deliveredOn?.let { rows += DueRow("parcel-${p.id}", it, startOf(it), parcel = p) } }
     // Un evento lungo già iniziato ha la sua voce d'inizio nel giorno in cui è iniziato, anche se non è finito.
     events.filter { it.end > nowMs && it.isLong() && it.begin <= nowMs }.distinctBy { it.eventId to it.begin }.forEach { e ->
         rows += DueRow("event-${e.eventId}-${e.begin}", dayOf(e.begin), e.begin, event = e)
@@ -141,7 +136,6 @@ internal const val EVENT_DAYS = com.platinum20.dashboard.today.Upcoming.DAYS
 
 internal fun dueDays(
     tasks: List<TaskItem>,
-    parcels: List<Parcel>,
     events: List<CalendarEvent>,
     now: LocalDateTime = LocalDateTime.now(),
     zone: ZoneId = ZoneId.systemDefault(),
@@ -152,7 +146,7 @@ internal fun dueDays(
      */
     withToday: Boolean = false,
     notes: List<com.platinum20.dashboard.notes.Note> = emptyList(),
-    /** La riga «Fine» degli eventi lunghi (calendario e card in Home; i widget no). */
+    /** La riga «Fine» degli eventi lunghi (calendario e card in Home; il blocco del giorno e la notifica no). */
     endRows: Boolean = false,
 ): List<DueDay> {
     val today = now.toLocalDate()
@@ -169,14 +163,6 @@ internal fun dueDays(
         val day = next.toLocalDate()
         if (day.isBefore(today)) return@forEach
         dated += DueRow("task-${t.id}", day, if (t.allDay) startOf(day) else next.atZone(zone).toInstant().toEpochMilli(), task = t)
-    }
-    parcels.filter { !it.delivered }.forEach { p ->
-        val day = p.expected
-        when {
-            day == null -> undated += DueRow("parcel-${p.id}", null, Long.MAX_VALUE, parcel = p)
-            day.isBefore(today) -> late += DueRow("parcel-${p.id}", day, startOf(day), parcel = p)
-            else -> dated += DueRow("parcel-${p.id}", day, startOf(day), parcel = p)
-        }
     }
     // Le note di una Raccolta con la loro data (idee Notion, 2026-12-08): quel giorno in Agenda, come una scadenza.
     // Quelle di un giorno passato no: la data è un promemoria, non uno storico.
@@ -517,7 +503,7 @@ internal fun timelineEntries(
     months: Boolean = false,
     /** Tutte le note: gli appunti di un evento danno la riga "📝 …" sotto il nome ([AttachedNotes]). */
     notes: List<com.platinum20.dashboard.notes.Note> = emptyList(),
-    /** I colori scelti dal pallino delle pagine (Da fare, pacchi, turni, viaggi): chiave di [com.platinum20.dashboard.notes.ItemColors] → colore. */
+    /** I colori scelti dal pallino delle pagine (Da fare, turni, viaggi): chiave di [com.platinum20.dashboard.notes.ItemColors] → colore. */
     colors: Map<String, Int> = com.platinum20.dashboard.notes.ItemColors.colors.value,
     /**
      * I segni della pagina Agenda (non della card in Home, che mostra solo oggi e domani): la settimana nuova,
@@ -587,10 +573,7 @@ internal fun timelineEntries(
                 // L'ora va sulla riga sotto il nome (Antonio): vedi [TimelineEntry.time].
                 r.task != null -> com.platinum20.dashboard.today.BriefKind.TASK to r.task.text
                 r.event != null -> com.platinum20.dashboard.today.BriefKind.EVENT to RowText.event(r.event)
-                // Pacchi e rinnovo SIM sono eventi del giorno (Antonio): stessa riga e stesso filtro degli eventi.
-                // Un reso torna indietro: «↩ Reso …» al posto di «Pacco …» (idea 63).
-                r.parcel != null -> com.platinum20.dashboard.today.BriefKind.EVENT to
-                    ((if (r.parcel.returning) "↩︎ Reso " else "Pacco ") + r.parcel.title.removePrefix("Pacco ").ifBlank { r.parcel.title })
+                // Il rinnovo SIM è un evento del giorno (Antonio): stessa riga e stesso filtro degli eventi.
                 r.simRenewal -> com.platinum20.dashboard.today.BriefKind.EVENT to com.platinum20.dashboard.today.Upcoming.SIM_RENEWAL
                 else -> com.platinum20.dashboard.today.BriefKind.FREE to ""
             }
@@ -613,10 +596,8 @@ internal fun timelineEntries(
             val finished = !g.past && day == today && !r.today && when {
                 r.event != null -> r.event.end <= nowMs && (!r.event.isLong() || r.endOf)
                 r.task != null -> r.task.done
-                r.parcel != null -> r.parcel.delivered
                 else -> false
             }
-            val parcel = r.parcel?.let { parcelStatus(it, g.past, today) }
             val longLine = long?.let { if (r.endOf) "Fine" else longEventLine(it) }
             TimelineEntry(
                 key = r.key,
@@ -632,7 +613,6 @@ internal fun timelineEntries(
                 // Il pallino colorato per tipo sulla linea (Antonio, 2026-11-11).
                 dot = when {
                     r.simRenewal -> RowDot.SIM
-                    r.parcel != null -> RowDot.PARCEL
                     r.note != null -> RowDot.NOTE
                     r.event?.trip != null -> RowDot.TRAIN
                     else -> null
@@ -655,12 +635,11 @@ internal fun timelineEntries(
                     ?: longLine
                     ?: holidayLine
                     ?: r.event?.takeIf { it.allDay }?.let { allDayLine(it, zone) }
-                    ?: parcel?.line
                     ?: r.note?.let(::photoLine)
                     ?: memo?.takeIf { stops == null },
                 // Nel calendario restano solo le foto (1.482): i video e gli articoli salvati stanno in Media e in News.
                 image = r.note?.photo?.takeIf { it.isNotEmpty() },
-                detailUrgent = parcel?.urgent == true || (r.event?.allDay == true && r.event.cancelled),
+                detailUrgent = (r.event?.allDay == true && r.event.cancelled),
                 finished = finished,
                 struck = r.event?.cancelled == true,
                 holiday = holidayLine != null,
@@ -699,44 +678,6 @@ internal fun List<TimelineEntry>.keepJoinsWhole(): List<TimelineEntry> = mapInde
 }
 
 /** La riga sotto l'inizio di un evento lungo: "Inizio · 7 d 1 h" (la fine ha la sua voce, con "Fine"). */
-/**
- * La riga sotto un pacco (revisione Agenda 2026-12-01): il nome è «Pacco Amazon», lo stato sta qui.
- * Consegnato nel passato, in ritardo (in arancio) se doveva arrivare un giorno prima, senza data se non si sa.
- * Il pacco atteso oggi non ha riga: sta già sotto OGGI.
- */
-internal fun parcelLine(p: com.platinum20.dashboard.notes.Parcel, past: Boolean, today: LocalDate): String? = parcelStatus(p, past, today).line
-
-/** La riga sotto un pacco e se va in arancio (attenzione). */
-internal data class ParcelStatus(val line: String?, val urgent: Boolean = false)
-
-/** Senza notizie dal corriere da tanti giorni, un pacco senza data è «fermo» (idea 94). */
-internal const val PARCEL_STILL_DAYS = 5L
-
-/**
- * La riga sotto un pacco (idee R2-9, 21, 23, 63, 94): chi lo porta e com'è messo, «Amazon · in consegna oggi
- * fra le 14 e le 16», «BRT · codice …4821», «Da ritirare · Locker Via Roma» e «fermo da 5 giorni» in arancio.
- * Il corriere si scrive solo se si riconosce e non è già nel nome.
- */
-internal fun parcelStatus(p: com.platinum20.dashboard.notes.Parcel, past: Boolean, today: LocalDate): ParcelStatus {
-    val carrier = p.carrier.takeIf { it != com.platinum20.dashboard.notes.Carrier.OTHER }?.label
-        ?.takeIf { !p.title.contains(it, ignoreCase = true) }
-    val late = p.expected?.takeIf { it.isBefore(today) }?.let { java.time.temporal.ChronoUnit.DAYS.between(it, today) }
-    val still = p.news?.let { java.time.temporal.ChronoUnit.DAYS.between(it, today) }?.takeIf { it >= PARCEL_STILL_DAYS && p.expected == null }
-    val word = com.platinum20.dashboard.notes.ParcelWord.of(p, past, today)
-    // Prima una delle cinque parole fisse (revisione congrua 45), poi il dettaglio.
-    fun say(vararg rest: String?, urgent: Boolean = false) = ParcelStatus((listOf(word.label) + rest.filterNotNull().filter { it.isNotEmpty() }).joinToString(" · "), urgent)
-    return when {
-        past -> say()
-        p.pickup != null -> say(p.pickup, urgent = true)
-        late != null -> say(if (late == 1L) "in ritardo da ieri" else "in ritardo da $late giorni", urgent = true)
-        still != null -> say("fermo da $still giorni", urgent = true)
-        p.returning -> say(carrier, "torna al venditore")
-        p.expected == today -> say(carrier, p.window)
-        p.expected == null -> say(carrier, "senza data di arrivo")
-        else -> say(carrier, p.window ?: if (carrier == null && p.code.length >= 4) "codice …" + p.code.takeLast(4) else null)
-    }
-}
-
 internal fun longEventLine(e: CalendarEvent): String = "Inizio · " +
     if (e.allDay) ((e.end - e.begin + 12 * 3_600_000L) / 86_400_000L).let { "$it giorni" }
     else com.platinum20.dashboard.calendar.Trips.duration(e.begin, e.end)
@@ -869,12 +810,11 @@ internal fun photoLine(note: com.platinum20.dashboard.notes.Note): String? {
 }
 
 /**
- * Una cosa senza scadenza (Antonio, 2026-11-12): le cose da fare, le note, le foto e i pacchi senza data. Non stanno
+ * Una cosa senza scadenza (Antonio, 2026-11-12): le cose da fare, le note e le foto. Non stanno
  * nei giorni del calendario: tutte insieme nella card "Per dopo" della Home (1.490). Video, brani e articoli salvati
  * stanno in Media e News.
  */
 internal fun isLoose(row: DueRow): Boolean =
-    // 1.532 (Antonio): i pacchi senza data tornano nel Calendario, sotto OGGI: un pacco atteso sta succedendo adesso.
     // Una nota di una Raccolta con la sua data (idee Notion) invece sta sulla linea, in quel giorno.
     (row.note != null && !row.key.startsWith("notedue-")) || row.task?.tickable == true
 
@@ -889,7 +829,7 @@ internal fun List<DueDay>.withoutLoose(): List<DueDay> =
 internal fun List<DueDay>.withoutEmptyToday(today: LocalDate): List<DueDay> =
     filterNot { g -> g.day == today && !g.past && !g.late && g.rows.all { it.today } }
 
-internal enum class LooseKind { TODO, NOTE, PHOTO, PARCEL, SAVED }
+internal enum class LooseKind { TODO, NOTE, PHOTO, SAVED }
 
 /** Una riga della card "Per dopo": a sinistra la spunta o l'immagine, il nome, al massimo una riga sotto. */
 internal data class LooseItem(
@@ -980,7 +920,7 @@ internal fun todoLine(t: TaskItem, today: LocalDate, twin: Boolean = false, zone
 internal fun List<LooseItem>.pinnedFirst(): List<LooseItem> = sortedByDescending { it.pinned }
 
 /**
- * Tutte le cose senza scadenza, nessuna nascosta: le fissate in cima, poi quelle da fare, poi i pacchi in arrivo, le note fissate,
+ * Tutte le cose senza scadenza, nessuna nascosta: le fissate in cima, poi quelle da fare, le note fissate,
  * poi note, foto e cose salvate dalla più nuova; in fondo le cose spuntate oggi (per poterle rimettere).
  */
 internal fun looseItems(groups: List<DueDay>, notes: List<com.platinum20.dashboard.notes.Note>, today: LocalDate): List<LooseItem> {

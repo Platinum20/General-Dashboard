@@ -99,7 +99,7 @@ import java.time.LocalDate
 
 /** I filtri di Cerca ovunque: Tutto, oppure una sola parte dell'app. */
 enum class SearchFilter(val label: String) {
-    // Antonio, 2026-12-07: Agenda (eventi, date, pacchi, turni) e Appunti (note, da fare, abitudini) separati;
+    // Antonio, 2026-12-07: Agenda (eventi, date, turni) e Appunti (note, da fare, abitudini) separati;
     // radio e podcast stanno in Musica, che si chiama solo Musica.
     ALL("Tutto"), AGENDA("Agenda"), NOTES("Appunti"), NEWS("News"),
     MUSIC("Musica"), VIDEO("Video");
@@ -125,14 +125,14 @@ enum class SearchFilter(val label: String) {
 
         /** Dove sta un risultato delle note: le cose con un giorno in Agenda, il resto in Appunti. */
         fun ofKind(kind: SearchKind, dated: Boolean): SearchFilter = when (kind) {
-            SearchKind.DATE, SearchKind.PARCEL -> AGENDA
+            SearchKind.DATE -> AGENDA
             SearchKind.TASK -> if (dated) AGENDA else NOTES
             SearchKind.NOTE, SearchKind.HABIT -> NOTES
         }
 
         /** Il filtro di una cosa aperta di recente (dal suo tipo); null = posta, documenti, impostazioni: solo in Tutto. */
         fun ofOpened(icon: String): SearchFilter? = when (icon) {
-            "event", "shift", "date", "parcel", "person" -> AGENDA
+            "event", "shift", "date", "person" -> AGENDA
             "note", "task", "habit", "tag" -> NOTES
             "news" -> NEWS
             "music", "radio", "podcast" -> MUSIC
@@ -311,7 +311,7 @@ fun SearchScreen(
                 val due = t.dueAt ?: return@filter false
                 whenSpan.contains(java.time.Instant.ofEpochMilli(due).atZone(java.time.ZoneId.systemDefault()).toLocalDate()) &&
                     (rest.isBlank() || SearchMatch.score(rest, t.text) > 0)
-            }.mapNotNull { t -> finder.notes(data.copy(tasks = listOf(t), notes = emptyList(), parcels = emptyList(), habits = emptyList()), t.text, emptyMap(), today).firstOrNull()?.second }
+            }.mapNotNull { t -> finder.notes(data.copy(tasks = listOf(t), notes = emptyList(), habits = emptyList()), t.text, emptyMap(), today).firstOrNull()?.second }
             add("when" to (inSpan + dated))
         }
         if (calendar || appunti) {

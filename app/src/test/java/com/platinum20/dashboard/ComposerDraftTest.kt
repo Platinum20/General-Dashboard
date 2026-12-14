@@ -8,7 +8,7 @@ class ComposerDraftTest {
     @Test
     fun riaprendoTornaLaBozza() {
         assertEquals("comprare il pane", CaptureComposer.draftOnOpen("comprare il pane", ""))
-        assertEquals("dal widget", CaptureComposer.draftOnOpen("comprare il pane", "dal widget"))
+        assertEquals("dalla notifica", CaptureComposer.draftOnOpen("comprare il pane", "dalla notifica"))
         assertEquals("", CaptureComposer.draftOnOpen("", ""))
     }
 

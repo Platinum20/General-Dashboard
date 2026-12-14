@@ -64,12 +64,6 @@ class ShareTextsTest {
     }
 
     @Test
-    fun parcelHasCodeAndLink() {
-        assertEquals("Scarpe\nBRT · 0123\nhttps://x/0123", ShareTexts.parcel("Scarpe", "BRT", "0123", "https://x/0123"))
-        assertEquals("Scarpe", ShareTexts.parcel("Scarpe", "", "", null))
-    }
-
-    @Test
     fun noteTurnsChecksIntoBoxes() {
         assertEquals("Spesa\n☑ Latte\n☐ Pane", ShareTexts.note("Spesa\n[x] Latte\n[ ] Pane"))
         assertEquals("Titolo\nSezione\n- punto", ShareTexts.note("Titolo\n## Sezione\n- punto"))

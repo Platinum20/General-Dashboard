@@ -30,12 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.platinum20.dashboard.notes.AppBlocks
 import com.platinum20.dashboard.notes.Habit
-import com.platinum20.dashboard.notes.Parcel
-import com.platinum20.dashboard.notes.ParcelWord
 import java.time.LocalDate
 
 /**
- * LA cornice di ogni blocco dentro la nota (giro 4, proposta 1): Pacco, Abitudine, Quanto manca, Agenda del giorno,
+ * LA cornice di ogni blocco dentro la nota (giro 4, proposta 1): Abitudine, Quanto manca, Agenda del giorno,
  * Raccolta, Codice. Vetro, angoli delle tessere, titolo piccolo grigio in maiuscolo come le card della Home, con «›»
  * quando un tocco apre la sua pagina. Un tocco apre la cosa, tieni premuto = le scelte.
  */
@@ -86,7 +84,7 @@ internal fun NoteBlockHead(head: String, opens: Boolean, modifier: Modifier = Mo
     )
 }
 
-/** Una riga da scegliere dentro il blocco appena messo («Quale pacco?»): niente fumetto sopra il fumetto del +. */
+/** Una riga da scegliere dentro il blocco appena messo («Quale abitudine?»): niente fumetto sopra il fumetto del +. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PickRow(title: String, detail: String?, onPick: () -> Unit, onLongPress: (() -> Unit)?) {
@@ -101,49 +99,6 @@ private fun PickRow(title: String, detail: String?, onPick: () -> Unit, onLongPr
     ) {
         Text(title, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
-    }
-}
-
-/** Il pacco nella nota: quattro passi, lo stato in una riga; arrivato, tutti accesi. Senza pacco: la scelta. */
-@Composable
-internal fun NoteParcelBlock(
-    parcel: Parcel?,
-    choices: List<Parcel>,
-    today: LocalDate,
-    modifier: Modifier,
-    onPick: (Parcel) -> Unit,
-    onOpen: (Parcel) -> Unit,
-    onLongPress: (() -> Unit)?,
-) {
-    val colors = MaterialTheme.colorScheme
-    if (parcel == null) {
-        NoteBlockFrame("Quale pacco?", modifier, null, onLongPress) {
-            if (choices.isEmpty()) Text("Niente pacchi da seguire · scrivi il codice nella nota e toccalo", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            else choices.forEach { p -> PickRow(p.title.ifBlank { "Pacco" }, parcelLine(p, p.delivered, today), { onPick(p) }, onLongPress) }
-        }
-        return
-    }
-    val word = ParcelWord.of(parcel, parcel.delivered, today)
-    val status = parcelStatus(parcel, parcel.delivered, today)
-    val urgent = status.urgent
-    val accent = if (urgent) Urgent.current else colors.primary
-    NoteBlockFrame("Pacco · " + parcel.title.ifBlank { "Pacco" }, modifier, { onOpen(parcel) }, onLongPress) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(AppBlocks.PARCEL_STEPS) { i ->
-                Box(
-                    Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp))
-                        .background(if (i < AppBlocks.parcelSteps(word)) accent else colors.onSurfaceVariant.copy(alpha = 0.25f)),
-                )
-            }
-        }
-        Text(
-            status.line ?: word.label,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = if (urgent) Urgent.current else colors.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -239,7 +194,7 @@ internal fun NoteCountBlock(
 
 
 /**
- * Il pezzo dell'app sulla riga [index] della nota: sceglie quale dei tre disegnare e cosa fanno tocco e pressione lunga.
+ * Il pezzo dell'app sulla riga [index] della nota: sceglie quale dei due disegnare e cosa fanno tocco e pressione lunga.
  * Sta qui e non in RichNote per non allungarlo ancora.
  */
 @Composable
@@ -252,8 +207,6 @@ internal fun AppBlockOnLine(
     inApp: InAppNav?,
     /** Cambia la riga del blocco con un'altra. */
     replace: (String) -> Unit,
-    /** Arrivato il pacco: spunta la riga sopra, se la riga del blocco è ancora questa. */
-    tickAbove: (String) -> Unit,
     pickDay: () -> Unit,
     remove: (String) -> Unit,
 ) {
@@ -261,33 +214,6 @@ internal fun AppBlockOnLine(
     val today = rememberToday()
     val id = AppBlocks.id(raw)
     when (AppBlocks.type(raw)) {
-        AppBlocks.Type.PARCEL -> {
-            val parcel = data.parcels.firstOrNull { it.id == id }
-            // Consegnato da pochi giorni: la spunta subito sopra si mette da sola; dopo resta come la lasci.
-            val delivered = parcel?.deliveredOn?.let { !it.isBefore(today.minusDays(AppBlocks.TICK_DAYS)) } == true
-            androidx.compose.runtime.LaunchedEffect(delivered, parcel?.id) {
-                if (delivered && !readOnly) tickAbove(raw)
-            }
-            NoteParcelBlock(
-                parcel = parcel,
-                choices = data.parcels.sortedWith(compareBy<Parcel> { it.delivered }.thenByDescending { it.id }).take(6),
-                today = today,
-                modifier = modifier,
-                onPick = { p -> haptic(Haptic.TICK); replace(AppBlocks.parcelLine(p.id)) },
-                onOpen = { p -> haptic(Haptic.TICK); inApp?.openRoute?.invoke(com.platinum20.dashboard.Routes.noteItem(ItemKind.PARCEL, p.id)) },
-                onLongPress = if (readOnly) null else ({
-                    haptic(Haptic.LONG_PRESS)
-                    ActionBubble.show(
-                        BubbleHead("Pacco", parcel?.title?.ifBlank { null } ?: "da scegliere"),
-                        *listOfNotNull(
-                            parcel?.let { p -> Slot.open { inApp?.openRoute?.invoke(com.platinum20.dashboard.Routes.noteItem(ItemKind.PARCEL, p.id)) } },
-                            parcel?.let { act(BubbleGroup.CAMBIA, Icons.Outlined.SwapHoriz, "Un altro pacco", "il blocco torna a chiedere quale") { replace(AppBlocks.parcelLine(0)) } },
-                            Slot.remove { remove("Pacco tolto dalla nota") },
-                        ).toTypedArray(),
-                    )
-                }),
-            )
-        }
         AppBlocks.Type.HABIT -> {
             val habit = data.habits.firstOrNull { it.id == id }
             if (habit == null) NoteHabitPick(

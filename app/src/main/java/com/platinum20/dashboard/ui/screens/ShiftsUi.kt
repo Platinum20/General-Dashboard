@@ -105,7 +105,7 @@ fun ShiftsLoginScreen(onClose: () -> Unit) {
     // La finestra dell'accesso con Google, sopra la pagina finché Google non la chiude.
     var popup by remember { mutableStateOf<WebView?>(null) }
     val popups = remember {
-        object : CreatorsLink.PopupHost {
+        object : com.platinum20.dashboard.net.SiteLogin.PopupHost {
             override fun open(view: WebView) { popup = view }
             override fun close(view: WebView) {
                 if (popup == view) popup = null
@@ -115,13 +115,14 @@ fun ShiftsLoginScreen(onClose: () -> Unit) {
     }
     val webView = remember {
         WebView(context).also { view ->
-            CreatorsLink.prepare(view, context, popups) { canGoBack = view.canGoBack(); url = it }
-            view.loadUrl(ShiftStore.timelineUrl ?: CreatorsLink.HOME)
+            CreatorsLink.prepare(view, context, visible = true, popups = popups) { canGoBack = view.canGoBack(); url = it }
+            CreatorsLink.beginVisible(context)
+            view.loadUrl(CreatorsLink.startUrl())
         }
     }
     DisposableEffect(Unit) {
         onDispose {
-            android.webkit.CookieManager.getInstance().flush()
+            CreatorsLink.endVisible()
             popup?.destroy()
             webView.stopLoading()
             webView.destroy()

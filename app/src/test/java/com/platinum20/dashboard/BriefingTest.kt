@@ -3,7 +3,6 @@ package com.platinum20.dashboard
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.notes.TaskItem
 import com.platinum20.dashboard.notes.Habit
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.today.BriefAction
 import com.platinum20.dashboard.today.BriefKind
 import com.platinum20.dashboard.today.Briefing
@@ -98,15 +97,13 @@ class BriefingTest {
     }
 
     @Test
-    fun seraAbitudiniEPacchi() {
+    fun seraAbitudini() {
         val evening = LocalDateTime.of(2026, 10, 22, 19, 0)
         val lines = Briefing.build(
             evening, null, emptyList(), emptyList(), emptyList(), zone,
             habits = listOf(Habit(1, "Acqua"), Habit(2, "Lettura", setOf(evening.toLocalDate()))),
-            parcels = listOf(Parcel(3, "Cuffie", expected = evening.toLocalDate().plusDays(1))),
         )
         assertTrue(lines.any { it.kind == BriefKind.HABIT && it.text.endsWith("Acqua") })
-        assertTrue(lines.any { it.kind == BriefKind.PARCEL && it.text == "Domani arriva: Cuffie" })
     }
 
     private fun rainyTomorrow(day: LocalDate) = Forecast(
@@ -118,23 +115,22 @@ class BriefingTest {
 
     @Test
     fun laCardDiOggiRestaSuOggi() {
-        // Nel widget la sera arriva anche domani; nella card no: lì c'è "Prossimi giorni".
+        // Nella notifica la sera arriva anche domani; nella card no: lì c'è "Prossimi giorni".
         val evening = LocalDateTime.of(2026, 10, 22, 19, 0)
         val tomorrow = evening.toLocalDate().plusDays(1).atTime(9, 30)
-        fun build(widget: Boolean) = Briefing.build(
+        fun build(notify: Boolean) = Briefing.build(
             now = evening,
             forecast = rainyTomorrow(evening.toLocalDate()),
             today = emptyList(),
             tomorrow = listOf(event("Treno", tomorrow, tomorrow.plusHours(2))),
             tasks = listOf(TaskItem.date(2, "Compleanno di Marta", LocalDate.of(2026, 10, 23), zone = zone)),
-            parcels = listOf(Parcel(1, "Cuffie", expected = LocalDate.of(2026, 10, 23))),
             zone = zone,
-            withTomorrow = widget,
+            withTomorrow = notify,
         )
-        val widget = build(widget = true)
-        assertTrue(widget.any { it.kind == BriefKind.WEATHER })
-        assertTrue(widget.any { it.text == "Domani alle 09:30: Treno" })
-        val card = build(widget = false)
+        val notify = build(notify = true)
+        assertTrue(notify.any { it.kind == BriefKind.WEATHER })
+        assertTrue(notify.any { it.text == "Domani alle 09:30: Treno" })
+        val card = build(notify = false)
         assertFalse(card.any { it.text.startsWith("Domani") })
         assertFalse(card.any { it.kind == BriefKind.WEATHER })
         assertEquals(listOf("Niente altro in programma oggi"), card.map { it.text })
@@ -157,22 +153,16 @@ class BriefingTest {
 
     @Test
     fun righeConAzioneRapida() {
-        // Voce 17: abitudini, pacchi e promemoria si chiudono da Adesso.
+        // Voce 17: abitudini e promemoria si chiudono da Adesso.
         val evening = LocalDateTime.of(2026, 10, 22, 19, 0)
         val lines = Briefing.build(
             evening, null, emptyList(), emptyList(),
             tasks = listOf(TaskItem(7, "Bolletta", dueAt = ms(evening.minusHours(2)))),
             zone = zone,
             habits = listOf(Habit(1, "Acqua"), Habit(2, "Leggere 20 minuti")),
-            parcels = listOf(Parcel(3, "Cuffie", expected = evening.toLocalDate())),
             max = 6,
         )
         assertTrue(lines.none { it.action == BriefAction.TASK_DONE })
-        val parcel = lines.first { it.kind == BriefKind.PARCEL }
-        assertEquals(BriefAction.PARCEL_ARRIVED, parcel.action)
-        assertEquals(listOf(3L), parcel.targetIds)
-        // Toccando la riga si apre la scheda di quella cosa (Antonio).
-        assertEquals(3L, parcel.openId)
         val habits = lines.first { it.kind == BriefKind.HABIT }
         assertEquals(BriefAction.HABITS, habits.action)
         assertEquals(listOf(1L, 2L), habits.targetIds)
@@ -191,15 +181,6 @@ class BriefingTest {
         assertEquals(listOf(2L), habitLine(oneDone)?.targetIds)
         val allDone = both.map { it.copy(done = setOf(evening.toLocalDate())) }
         assertEquals(null, habitLine(allDone))
-    }
-
-    @Test
-    fun piuPacchiNessunArrivato() {
-        val lines = Briefing.build(
-            morning, null, emptyList(), null, emptyList(), zone,
-            parcels = listOf(Parcel(1, "Cuffie", expected = morning.toLocalDate()), Parcel(2, "Libro", expected = morning.toLocalDate())),
-        )
-        assertEquals(null, lines.first { it.kind == BriefKind.PARCEL }.action)
     }
 
     @Test
@@ -232,7 +213,7 @@ class BriefingTest {
 
     @Test
     fun laCardElencaTuttaLaGiornata() {
-        // Nella card di Oggi ogni impegno e ogni promemoria ha la sua riga; nel widget solo il prossimo.
+        // Nella card di Oggi ogni impegno e ogni promemoria ha la sua riga; nella notifica solo il prossimo.
         val allDay = CalendarEvent(3, "Tutti i Santi", ms(morning.withHour(0)), ms(morning.withHour(0).plusDays(1)), allDay = true, location = "", color = 0)
         fun build(card: Boolean) = Briefing.build(
             now = morning,
@@ -253,9 +234,9 @@ class BriefingTest {
         assertTrue(card.contains("Alle 15:00: Latte"))
         // Niente righe di soldi.
         assertFalse(card.any { it.contains("Budget") || it.contains("Spese") })
-        val widget = build(card = false).map { it.text }
-        assertTrue(widget.contains("2 cose da fare entro stasera"))
-        assertFalse(widget.contains("Alle 18:00: Palestra"))
+        val notify = build(card = false).map { it.text }
+        assertTrue(notify.contains("2 cose da fare entro stasera"))
+        assertFalse(notify.contains("Alle 18:00: Palestra"))
     }
 
     @Test

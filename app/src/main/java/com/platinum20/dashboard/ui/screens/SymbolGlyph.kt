@@ -28,7 +28,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.Umbrella
-import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -104,7 +104,7 @@ internal fun symbolIcon(symbol: String): ImageVector? = when (symbol.trim()) {
     NoteSymbols.MAIL -> Icons.Outlined.Mail
     NoteSymbols.SIM, NoteSymbols.OLD_SIM -> Icons.Outlined.SimCard
     NoteSymbols.WEATHER -> Icons.Outlined.Umbrella
-    NoteSymbols.WIDGET -> Icons.Outlined.Widgets
+    NoteSymbols.SHORTCUT -> Icons.Outlined.TouchApp
     NoteSymbols.SETTINGS -> Icons.Outlined.Settings
     // I riquadri "!!" (NoteSymbols.callouts).
     "⚠\uFE0E", "⚠" -> Icons.Outlined.WarningAmber

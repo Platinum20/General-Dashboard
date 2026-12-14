@@ -194,7 +194,7 @@ class NoteEditorTidyTest {
         assertEquals(1, NoteLines.parse(once)[1].level)
         assertEquals(t, NoteLines.toggle(once, 1))
         assertEquals(2, NoteLines.parse(NoteLines.toggle(t, 2))[2].level)
-        // Anche spuntata dalla Home o dal widget.
+        // Anche spuntata dalla Home o da una notifica.
         assertEquals("Lista\n  [x] b", com.platinum20.dashboard.notes.Checklist.toggle("Lista\n  [ ] b", 1))
     }
 

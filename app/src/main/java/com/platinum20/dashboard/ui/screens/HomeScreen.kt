@@ -46,7 +46,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Euro
-import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Event
@@ -113,8 +112,6 @@ import com.platinum20.dashboard.weather.WeatherCodes
 import com.platinum20.dashboard.weather.WeatherState
 import com.platinum20.dashboard.weather.WeatherStore
 import com.platinum20.dashboard.weather.asTemp
-import com.platinum20.dashboard.widget.NewsWidget
-import com.platinum20.dashboard.widget.Widgets
 import com.platinum20.dashboard.net.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -215,8 +212,8 @@ fun HomeScreen(
         com.platinum20.dashboard.calendar.CalendarChanges.version.drop(1).collect { calendarRefresh++ }
     }
     AutoRefresh(everyMs = com.platinum20.dashboard.shifts.ShiftStore.STALE_MS) {
-        val work = com.platinum20.dashboard.shifts.ShiftStore
-        if (work.linked.value && !work.expired.value && work.isStale()) com.platinum20.dashboard.shifts.CreatorsLink.refresh(context)
+        val link = com.platinum20.dashboard.shifts.CreatorsLink
+        if (link.shouldRead(context, within = com.platinum20.dashboard.shifts.ShiftStore.STALE_MS)) link.refresh(context)
     }
     // Il rinnovo dell'offerta SIM va fra i prossimi giorni (Antonio).
     remember { com.platinum20.dashboard.sim.SimStore.init(context) }
@@ -227,14 +224,14 @@ fun HomeScreen(
     // Il calendario unico (1.314): oggi in cima con le note senza data, poi i prossimi giorni.
     val calendar = remember(minute, agenda.today, weekAhead, notes, simRenewal) {
         dueDays(
-            notes.tasks, notes.parcels, agenda.today.orEmpty() + weekAhead.values.flatten(),
+            notes.tasks, agenda.today.orEmpty() + weekAhead.values.flatten(),
             simRenewal = simRenewal, withToday = true, notes = notes.notes, endRows = true,
         )
     }
     val briefing = remember(minute, weather.forecast, agenda.today, agenda.tomorrow, notes) {
         Briefing.build(
             minute, weather.forecast, agenda.today, agenda.tomorrow, notes.openItems,
-            habits = notes.habits, parcels = notes.parcels,
+            habits = notes.habits,
             withTomorrow = false, wholeDay = true, max = Int.MAX_VALUE,
         ).filter { it.kind in ADESSO_KINDS }.take(Briefing.CARD_MAX)
     }
@@ -248,10 +245,6 @@ fun HomeScreen(
             onToggle = { haptic(Haptic.CONFIRM); NotesStore.toggleHabit(it.id, minute.toLocalDate()) },
             onDismiss = { habitIds = null },
         )
-    }
-    // I widget ricalcolano Adesso e il calendario da soli: qui solo il segnale che gli eventi sono cambiati.
-    LaunchedEffect(agenda.today, agenda.tomorrow) {
-        if (agenda.today != null) Widgets.refresh(context)
     }
     val agendaOff by CalendarAsk.off.collectAsStateWithLifecycle()
     AutoFill.init(context)
@@ -322,11 +315,10 @@ fun HomeScreen(
                     when {
                         event != null -> inApp?.openEvent?.invoke(event)
                         id != null && (line.kind == BriefKind.TASK || line.kind == BriefKind.DATE) -> openItem(ItemKind.TASK, id)
-                        id != null && line.kind == BriefKind.PARCEL -> openItem(ItemKind.PARCEL, id)
                         else -> when (line.kind) {
                             BriefKind.EVENT -> inApp?.openCalendar?.invoke()
                             BriefKind.MONEY -> inApp?.openRoute?.invoke(Routes.SIM)
-                            BriefKind.TASK, BriefKind.DATE, BriefKind.HABIT, BriefKind.PARCEL -> onOpenNotes()
+                            BriefKind.TASK, BriefKind.DATE, BriefKind.HABIT -> onOpenNotes()
                             BriefKind.RAIN, BriefKind.WEATHER -> onOpenWeather()
                             BriefKind.FREE -> Unit
                         }
@@ -487,11 +479,6 @@ fun rememberNewsCardState(): NewsCardState {
     val readList by NewsHistory.read.collectAsStateWithLifecycle()
     val stories = rememberStories(result?.items.orEmpty(), verification.readable, hidden)
     val feed = remember(stories, since, readList) { NewsStories.split(stories, since, readList.toSet()) }
-    // Il widget mostra le stesse storie nuove della Home.
-    LaunchedEffect(feed) {
-        val forWidget = NewsStories.forWidget(feed)
-        if (forWidget.isNotEmpty()) NewsWidget.save(context, forWidget, feed.fresh.size)
-    }
     val readSet = remember(readList) { readList.toSet() }
     val unread = remember(stories, readSet) { NewsStories.unread(stories, readSet) }
     val home = remember(stories, readSet) { NewsStories.forHome(stories, readSet) }
@@ -605,7 +592,6 @@ private fun BriefRow(line: BriefLine, onAction: () -> Unit, onClick: () -> Unit)
         BriefKind.DATE -> Icons.Outlined.Celebration
         BriefKind.WEATHER -> line.weatherCode?.let { weatherIcon(it) } ?: Icons.Outlined.WbSunny
         BriefKind.HABIT -> Icons.Outlined.Autorenew
-        BriefKind.PARCEL -> Icons.Outlined.LocalShipping
         BriefKind.MONEY -> Icons.Outlined.Euro
         BriefKind.FREE -> Icons.Outlined.CheckCircle
     }
@@ -786,7 +772,7 @@ private fun CardMessage(
 }
 
 /**
- * Che cosa resta in "Adesso" dalla 1.314: il meteo, la pioggia, le abitudini. Impegni, promemoria, date e pacchi
+ * Che cosa resta in "Adesso" dalla 1.314: il meteo, la pioggia, le abitudini. Impegni, promemoria e date
  * di oggi stanno in cima al calendario, un posto solo per ogni cosa (Antonio).
  */
 // Le abitudini stanno nel Calendario, sotto OGGI (punto 19): in Adesso solo pioggia e meteo.

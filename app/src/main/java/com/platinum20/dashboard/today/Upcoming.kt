@@ -1,7 +1,6 @@
 package com.platinum20.dashboard.today
 
 import com.platinum20.dashboard.calendar.CalendarEvent
-import com.platinum20.dashboard.notes.Parcel
 import com.platinum20.dashboard.notes.TaskItem
 import java.time.Instant
 import java.time.LocalDate
@@ -21,15 +20,13 @@ data class UpcomingItem(
     val event: CalendarEvent? = null,
     /** Il promemoria, per spuntarlo dalla card senza entrare. */
     val task: TaskItem? = null,
-    /** Il pacco della riga: toccandola si apre la sua scheda (Antonio). */
-    val parcelId: Long? = null,
     /** Il rinnovo dell'offerta SIM: tocco = pagina SIM. */
     val simRenewal: Boolean = false,
 )
 
 /**
  * "Prossimi giorni" in Oggi: le prossime [MAX] cose da domani in poi (fino a [DAYS] giorni), tutto in un posto solo (impegni del calendario,
- * promemoria con data, compleanni e date, pacchi, anche quelli trovati in notifiche, SMS e mail).
+ * promemoria con data, compleanni e date, anche quelli trovati in notifiche, SMS e mail).
  * "Adesso" sopra resta su oggi; il meteo dei giorni dopo sta nel dettaglio Meteo. Funzione pura.
  */
 object Upcoming {
@@ -66,7 +63,6 @@ object Upcoming {
         events: Map<LocalDate, List<CalendarEvent>>,
         /** Promemoria e date di tutto il giorno insieme (1.361). */
         tasks: List<TaskItem>,
-        parcels: List<Parcel> = emptyList(),
         zone: ZoneId = ZoneId.systemDefault(),
         days: Int = DAYS,
         /** Il giorno in cui si rinnova l'offerta della SIM (WindTre), se collegata. */
@@ -88,9 +84,6 @@ object Upcoming {
             }
             tasks.filter { !it.done && !it.allDay && it.dueAt != null && it.dueAt.day(zone) == day }.forEach {
                 timed += it.dueAt!! to UpcomingItem(day, BriefKind.TASK, it.text, it.dueAt.at(zone), task = it)
-            }
-            parcels.filter { !it.delivered && it.expected == day }.forEach {
-                allDay += UpcomingItem(day, BriefKind.PARCEL, "Arriva: ${it.title}", parcelId = it.id)
             }
             if (simRenewal == day) allDay += UpcomingItem(day, BriefKind.MONEY, SIM_RENEWAL, simRenewal = true)
             out += allDay + timed.sortedBy { it.first }.map { it.second }

@@ -1,6 +1,5 @@
 package com.platinum20.dashboard.capture
 
-import com.platinum20.dashboard.notes.Carrier
 import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.notes.QuickParse
 import com.platinum20.dashboard.notes.Repeat
@@ -72,7 +71,6 @@ internal object CaptureSave {
             CaptureMode.DATE -> dateOf(text, now)?.let { d ->
                 longDate(d.date) + (if (d.yearly) " · ogni anno" else "") + " · ${d.title}"
             } ?: "Scrivi anche il giorno: es. 12 marzo"
-            CaptureMode.PARCEL -> Carrier.findCode(text)?.let { "$it · ${Carrier.detect(it).label}" }
             CaptureMode.TASK, CaptureMode.NOTE, CaptureMode.EVENT -> null
         }
     }
@@ -88,17 +86,6 @@ internal object CaptureSave {
                 val id = NotesStore.saveNote(null, text.trim())
                 CaptureResult(true, "In Appunti · nota salvata", undo = id?.let { { NotesStore.deleteNote(it) } },
                     open = id?.let { com.platinum20.dashboard.OpenRequest(com.platinum20.dashboard.OpenRequest.NOTE, it.toString()) })
-            }
-            CaptureMode.PARCEL -> {
-                val code = Carrier.findCode(text).orEmpty()
-                // Il titolo è la prima riga senza il codice, accorciata; "arriva venerdì" fa da data attesa.
-                val firstLine = text.lineSequence().map { it.replace(code, "", ignoreCase = true).trim() }
-                    .firstOrNull { it.isNotEmpty() }.orEmpty()
-                val entry = QuickParse.parse(firstLine, now)
-                val title = (if (entry.due != null) entry.text else firstLine).take(60)
-                val id = NotesStore.addParcel(title.ifEmpty { "Pacco" }, code, entry.due?.toLocalDate())
-                CaptureResult(true, "In Agenda · pacco" + if (code.isNotEmpty()) " · ${Carrier.detect(code).label}" else "", undo = { NotesStore.deleteParcel(id) },
-                    open = item(com.platinum20.dashboard.ui.screens.ItemKind.PARCEL, id))
             }
             CaptureMode.HABIT -> {
                 val h = habitOf(text, now) ?: return CaptureResult(false, "Scrivi cosa vuoi fare")

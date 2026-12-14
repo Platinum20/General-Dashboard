@@ -8,7 +8,6 @@ import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import com.platinum20.dashboard.notes.NoteLists
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Replay
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -272,7 +271,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     }
 
     // Scrivendo si salva alla prima pausa (2026-11-24, proposta 10), non a ogni lettera: ogni salvataggio riscriveva
-    // tutto il file delle note, ridisegnava i widget e la pagina intera. Uscendo o andando in un'altra app si salva subito.
+    // tutto il file delle note, ridisegnava la pagina intera. Uscendo o andando in un'altra app si salva subito.
     var typedTick by remember { mutableIntStateOf(0) }
     fun typed() { typedTick++ }
     LaunchedEffect(typedTick) {
@@ -637,7 +636,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         BubbleChip("Anteprima", icon = Icons.Outlined.Link) { haptic(Haptic.TICK); askPreview = true }).toTypedArray(),
                 ),
                 // Pezzi dell'app dentro la nota: blocchi vivi.
-                choice("Dall'app", *listOfNotNull(entry("agenda", "Agenda"), entry("pacco", "Pacco"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca")).toTypedArray()),
+                choice("Dall'app", *listOfNotNull(entry("agenda", "Agenda"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca")).toTypedArray()),
                 choice("Collega", *listOfNotNull(entry("sottonota", "Sotto-nota"), entry("collega", "Un'altra nota")).toTypedArray()),
                 // Una Raccolta dentro la nota (idee Notion, 2026-12-08): le etichette più usate, tocco = il blocco con le sue note.
                 choice(
@@ -693,13 +692,6 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     },
                     current?.let { n -> BubbleChip("Info") { save(); NotesStore.note(n.id)?.let { showNoteInfo(it) } } },
                     current?.takeIf { text.isNotBlank() }?.let { n -> BubbleChip("Rifalla") { save(); NotesStore.note(n.id)?.let { showNoteRemake(context, it) } } },
-                    nid?.takeIf { text.isNotBlank() }?.let { n ->
-                        BubbleChip("Widget") {
-                            save()
-                            com.platinum20.dashboard.widget.NoteWidget.choose(context, n)
-                            CaptureFeedback.tell(context, "Nel widget Nota", Icons.Outlined.Widgets)
-                        }
-                    },
                 ).takeIf { it.isNotEmpty() }?.let { choice("Con la nota", *it.toTypedArray()) },
                 songs.takeIf { it.isNotEmpty() }?.let { list ->
                     act(BubbleGroup.CREA, Icons.AutoMirrored.Outlined.QueueMusic, "Playlist su Spotify", "con i ${list.size} brani scritti nella nota") { songsToSpotify(list) }

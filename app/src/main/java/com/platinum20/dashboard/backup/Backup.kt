@@ -7,7 +7,6 @@ import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.settings.AppSettings
 import com.platinum20.dashboard.weather.GeoPlace
 import com.platinum20.dashboard.weather.WeatherStore
-import com.platinum20.dashboard.widget.Widgets
 import com.platinum20.dashboard.work.MorningWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,7 +25,7 @@ data class BackupContent(
 )
 
 /**
- * Backup ed esportazione: promemoria, abitudini, note, pacchi e date in un solo file JSON,
+ * Backup ed esportazione: promemoria, abitudini, note e date in un solo file JSON,
  * con le impostazioni utili. Le funzioni di [encode]/[decode] sono pure, così si provano senza telefono.
  */
 object Backup {
@@ -78,7 +77,6 @@ object Backup {
             count(d.tasks.count { !it.allDay }, "cosa da fare", "cose da fare"),
             count(d.habits.size, "abitudine", "abitudini"),
             count(d.notes.size, "nota", "note"),
-            count(d.parcels.size, "pacco", "pacchi"),
             count(d.dates.size, "data", "date"),
         ).joinToString(", ").ifEmpty { "Niente dati" }
     }
@@ -141,7 +139,6 @@ object Backup {
         if (content.place != WeatherStore.manualPlace(context)) WeatherStore.setManualPlace(context, content.place)
         // Le impostazioni della notifica del mattino sono cambiate: riprogrammarla subito, non al prossimo avvio.
         runCatching { MorningWorker.schedule(context) }
-        runCatching { Widgets.refresh(context) }
     }
 
     /** Quando è stato fatto l'ultimo backup (millisecondi), null se mai. */

@@ -1,6 +1,5 @@
 package com.platinum20.dashboard.autofill
 
-import com.platinum20.dashboard.notes.Carrier
 import com.platinum20.dashboard.notes.QuickParse
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -17,28 +16,10 @@ data class Incoming(
     val at: LocalDateTime,
 )
 
-/** Qualcosa che Canvas ha trovato da solo e che può diventare un pacco o un promemoria. */
+/** Qualcosa che Canvas ha trovato da solo e che può diventare un promemoria. */
 sealed interface Found {
-    /** Lo stesso pacco visto due volte ha la stessa chiave. */
+    /** La stessa cosa vista due volte ha la stessa chiave. */
     val key: String
-
-    data class NewParcel(
-        val title: String,
-        val code: String,
-        val expected: LocalDate?,
-        /** Lasciato in un punto di ritiro: dove, "" se non lo dice. */
-        val pickup: String? = null,
-        /** "fra le 14 e le 16", se la notifica dice la fascia. */
-        val window: String? = null,
-        /** Un reso: torna al venditore. */
-        val returning: Boolean = false,
-    ) : Found {
-        override val key get() = "p:" + code.ifEmpty { title.lowercase() }
-    }
-
-    data class Delivered(val code: String) : Found {
-        override val key get() = "c:$code"
-    }
 
     data class Deadline(val title: String, val due: LocalDateTime) : Found {
         override val key get() = "d:${title.lowercase()}:${due.toLocalDate()}"
@@ -46,7 +27,7 @@ sealed interface Found {
 }
 
 /**
- * Legge notifiche e SMS e ci trova pacchi in arrivo e scadenze.
+ * Legge notifiche e SMS e ci trova scadenze, prenotazioni e rinnovi.
  * Funzione pura, niente rete: tutto quello che legge resta sul telefono.
  * I soldi non si leggono più (1.447, Antonio): niente spese dalle notifiche e le app di banche e pagamenti si ignorano.
  */
@@ -54,22 +35,6 @@ object Extractor {
     private const val B0 = "(?<![\\p{L}\\d])"
     private const val B1 = "(?![\\p{L}\\d])"
     private fun rx(p: String) = Regex("$B0(?:$p)$B1", RegexOption.IGNORE_CASE)
-
-    // --- Pacchi ---
-
-    private val parcelWords = rx(
-        "spedit[oa]|spedizion[ei]|pacc(?:o|hi)|consegn[a-z]*|tracking|tracciament[oi]|corriere|shipped|shipment|delivery|" +
-            "out for delivery|in transito|in arrivo|arriver[àa]|locker|punto di ritiro|lettera di vettura"
-    )
-    // "Sarà consegnato" è ancora in viaggio: conta solo il passato.
-    private val deliveredWords = rx("(?<!sar[àa] |verr[àa] |essere |be |will be )(?:consegnat[oa]|delivered|ritirat[oa])|lasciato (?:in|al|presso)")
-    private val codeAfterLabel = Regex(
-        "(?:tracking(?: number| code| n\\.?)?|codice (?:di )?(?:tracciamento|spedizione|tracking)|numero (?:di )?(?:tracciamento|spedizione)|" +
-            "lettera di vettura|ldv|n\\.? ?spedizione|spedizione n\\.?|spedizione numero)\\s*[:#n.°º]*\\s*([A-Z0-9]{8,30})",
-        RegexOption.IGNORE_CASE,
-    )
-    private val expectedWords = rx("consegna (?:prevista|stimata|programmata)|arriver[àa]|in arrivo|arriving|expected|sar[àa] consegnat[oa]|in consegna")
-    private val amazonShipped = Regex("(?:spedit[oa]|in consegna(?: oggi)?|in arrivo(?: oggi| domani)?|arriver[àa][^:]{0,20}|shipped|arriving[^:]{0,20})\\s*:\\s*(.+)", RegexOption.IGNORE_CASE)
 
     // --- Scadenze e appuntamenti ---
 
@@ -98,74 +63,8 @@ object Extractor {
         if (full.isBlank()) return emptyList()
         val out = mutableListOf<Found>()
 
-        parcel(msg, full)?.let { out += it }
-        if (out.isEmpty()) deadline(msg, full)?.let { out += it }
+        deadline(msg, full)?.let { out += it }
         return out
-    }
-
-    private fun parcel(msg: Incoming, text: String): Found? {
-        val code = codeAfterLabel.find(text)?.groupValues?.get(1)?.uppercase()?.takeIf { c -> c.any { it.isDigit() } }
-            ?: Carrier.findCode(text)
-        val isAmazon = msg.app.contains("amazon", true)
-        if (code != null) {
-            // Lasciato in un locker o in un punto di ritiro non è consegnato: è da andare a prendere (idea 21).
-            val pickup = pickupPlace(text)
-            if (pickup == null && deliveredWords.containsMatchIn(text)) return Found.Delivered(code)
-            if (!parcelWords.containsMatchIn(text) && msg.kind != SourceKind.SHOP) return null
-            val carrier = Carrier.detect(code)
-            val who = if (carrier != Carrier.OTHER) carrier.label else msg.app
-            return Found.NewParcel("Pacco $who", code, expected(text, msg.at), pickup, window(text), returnWords.containsMatchIn(text))
-        }
-        // Amazon spesso non mostra il codice: basta il nome dell'articolo.
-        if (isAmazon && !deliveredWords.containsMatchIn(text)) {
-            val item = amazonShipped.find(text)?.groupValues?.get(1)?.lineSequence()?.firstOrNull()?.let(::itemName)
-            if (!item.isNullOrBlank()) return Found.NewParcel(item, "", expected(text, msg.at), window = window(text), returning = returnWords.containsMatchIn(text))
-        }
-        return null
-    }
-
-    /**
-     * Il punto di ritiro, se il pacco è lì ad aspettare: "Locker Via Roma", "" se non dice quale; null se non è
-     * in un punto di ritiro (o è già stato ritirato).
-     */
-    fun pickupPlace(text: String): String? {
-        if (!pickupWords.containsMatchIn(text) || pickedUp.containsMatchIn(text)) return null
-        return pickupName.find(text)?.value?.trim()?.trimEnd('.', ',', ';', ':')?.take(40)?.trim().orEmpty()
-    }
-
-    /** "fra le 14 e le 16", "dalle 9 alle 13", "tra le 14:00 e le 16:30": la fascia della consegna. */
-    fun window(text: String): String? {
-        val m = windowRx.find(text) ?: return null
-        fun hour(h: String, mm: String) = if (mm.isEmpty() || mm == "00") h.trimStart('0').ifEmpty { "0" } else "${h.trimStart('0').ifEmpty { "0" }}:$mm"
-        val g = m.groupValues
-        val (h1, m1, h2, m2) = if (g[1].isNotEmpty()) g.subList(1, 5) else g.subList(5, 9)
-        if ((h1.toIntOrNull() ?: 99) > 23 || (h2.toIntOrNull() ?: 99) > 23) return null
-        return "fra le ${hour(h1, m1)} e le ${hour(h2, m2)}"
-    }
-
-    private val pickupWords = rx(
-        "locker|punto di ritiro|punto ritiro|fermopoint|punto poste|in giacenza|pronto per il ritiro|disponibile per il ritiro|" +
-            "da ritirare|ritiralo|puoi ritirarlo|ritirarlo entro|pick.?up point|ready for pick.?up"
-    )
-    private val pickedUp = rx("(?<!pronto per essere |pu[oò] essere |da essere )ritirat[oa]|picked up")
-    private val pickupName = Regex(
-        "(?:amazon )?(?:locker|punto (?:di )?ritiro|fermopoint|punto poste|ufficio postale|inpost)[^\n.;]{0,30}",
-        RegexOption.IGNORE_CASE,
-    )
-    private val windowRx = Regex(
-        "(?:fra|tra) le (\\d{1,2})(?:[:.](\\d{2}))? e le (\\d{1,2})(?:[:.](\\d{2}))?|dalle (\\d{1,2})(?:[:.](\\d{2}))? alle (\\d{1,2})(?:[:.](\\d{2}))?",
-        RegexOption.IGNORE_CASE,
-    )
-    private val returnWords = rx("reso|restituzione|rimborso del reso|return(?:ed)?|etichetta di reso")
-
-    /** "Consegna prevista il 24 ottobre", "arriverà domani": la data attesa, se c'è. */
-    private fun expected(text: String, now: LocalDateTime): LocalDate? {
-        val m = expectedWords.find(text) ?: return null
-        val window = text.substring(m.range.first, minOf(text.length, m.range.last + 40))
-        if (Regex("${B0}oggi$B1|today", RegexOption.IGNORE_CASE).containsMatchIn(window) && !dateToken.containsMatchIn(window)) return now.toLocalDate()
-        if (!dateToken.containsMatchIn(window)) return null
-        return QuickParse.parse(window.replace(Regex("\\d{1,2}[:.]\\d{2}"), ""), now).due?.toLocalDate()
-            ?.takeIf { !it.isBefore(now.toLocalDate()) && it.isBefore(now.toLocalDate().plusDays(60)) }
     }
 
     private fun deadline(msg: Incoming, text: String): Found.Deadline? {
@@ -253,39 +152,6 @@ object Extractor {
         return cut.replace(dangling, "").trim()
     }
 
-    /**
-     * Il nome di un articolo come lo scrivono i negozi ("STAMPATEK Tazza Regalo Personalizzata…“") diventa
-     * corto e pulito ("Tazza regalo"): via virgolette, marca in maiuscolo e tutto quello dopo le prime parole.
-     */
-    fun itemName(raw: String): String {
-        var s = clean(raw).replace(Regex("[\"“”„«»‘’`]|…|\\.{3}"), " ").replace(Regex("\\s+"), " ").trim(' ', '.', '-', ',', ':')
-        s = s.split(Regex("\\s*[,;|(\\[/]\\s*|\\s+[-–—]\\s+|\\s+(?:con|per|with|for)\\s+", RegexOption.IGNORE_CASE))
-            .firstOrNull { it.isNotBlank() }.orEmpty().trim()
-        var words = s.split(' ').filter { it.isNotBlank() }
-        // "STAMPATEK Tazza": la marca tutta maiuscola in testa non dice cos'è.
-        if (words.size > 1 && words[0].length >= 3 && words[0].all { !it.isLetter() || it.isUpperCase() } && words[1].any { it.isLowerCase() }) {
-            words = words.drop(1)
-        }
-        // I codici dei modelli ("WH-1000XM5") e le misure non servono a riconoscerlo.
-        words = words.takeWhile { w -> w.none { it.isDigit() } }.ifEmpty { words.take(1) }
-        // Due parole che dicono cos'è bastano ("Tazza regalo", "Lampada da tavolo"): dopo di solito c'è la marca.
-        var content = 0
-        words = words.takeWhile { w -> (content < 2).also { if (it && w.lowercase() !in linkWords) content++ } }
-        return words.mapIndexed { i, w ->
-            // "Regalo" è una parola, "Sony" o "Bluetooth" sono nomi: le parole italiane finiscono quasi sempre in vocale.
-            val titleCase = w.length > 1 && w[0].isUpperCase() && w.drop(1).all { !it.isLetter() || it.isLowerCase() } &&
-                w.last().lowercaseChar() in "aeiouàèéìòù"
-            when {
-                i == 0 && w.all { !it.isLetter() || it.isUpperCase() } && w.length > 3 -> w.lowercase().replaceFirstChar { it.uppercase() }
-                i == 0 -> w.replaceFirstChar { it.uppercase() }
-                titleCase -> w.lowercase()
-                else -> w
-            }
-        }.joinToString(" ").replace(dangling, "")
-    }
-
-    private val linkWords = setOf("da", "di", "del", "della", "dei", "a", "in", "e", "of", "the")
-
     private val emoji = Regex("[\\p{So}\\p{Cs}\\uFE0F\\u200D]")
 
     private fun clean(s: String) = s.replace(emoji, " ").replace(Regex("[ \\t ]+"), " ").trim()
@@ -311,8 +177,6 @@ object Extractor {
     private val mailApps = listOf("com.google.android.gm", "com.microsoft.office.outlook", "com.yahoo.mobile.client.android.mail", "ch.protonmail", "com.samsung.android.email", "me.bluemail", "com.libero.mail", "it.italiaonline")
     private val shopApps = listOf(
         "com.amazon", "com.ebay", "com.zalando", "com.alibaba.aliexpresshd", "com.einnovation.temu", "com.zzkko", "com.vinted", "it.subito",
-        "it.poste.posteitaliane", "posteitaliane.posteapp.appposteitaliane", "com.brt", "it.brt", "com.gls", "it.gls", "com.dhl", "de.dhl", "com.ups", "com.fedex",
-        "it.sda", "com.inpost", "com.packlink", "com.parcelsapp",
     )
     private val paymentHints = listOf(
         "revolut", "satispay", "paypal", "wallet", "bank", "banca", "banco", "n26", "number26", "hype", "fineco", "intesa", "latuabanca",
@@ -328,7 +192,7 @@ object Extractor {
         return paymentHints.any { it in words }
     }
 
-    /** Il tipo di app dal nome del pacchetto: chat, banche e pagamenti si ignorano, negozi e corrieri si leggono. */
+    /** Il tipo di app dal nome del pacchetto: chat, banche e pagamenti si ignorano, i negozi si leggono. */
     fun kindOf(packageName: String): SourceKind {
         val p = packageName.lowercase()
         return when {

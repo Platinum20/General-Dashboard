@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Le parole di una riga del calendario, le stesse nell'app e nei widget (punto 15): una funzione sola,
+ * Le parole di una riga del calendario, le stesse in Agenda, nelle note e nella notifica (punto 15): una funzione sola,
  * così "Treno per Pescara" o "Turno su Debora" non cambiano da un posto all'altro. Pura, per i test.
  */
 internal object RowText {
@@ -31,7 +31,7 @@ internal object RowText {
     fun date(t: TaskItem): String = t.text
 
     /**
-     * La data su una riga sola, dove non c'è la riga sotto (i widget): "Compleanno di Marta · 34 anni".
+     * La data su una riga sola, dove non c'è la riga sotto (la notifica): "Compleanno di Marta · 34 anni".
      */
     fun dateOneLine(t: TaskItem, day: LocalDate, zone: ZoneId): String =
         date(t) + (t.yearsAtNext(day, zone)?.let { " · $it anni" } ?: "")
