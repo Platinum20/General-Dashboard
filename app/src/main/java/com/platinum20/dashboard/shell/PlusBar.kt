@@ -76,6 +76,8 @@ import kotlinx.coroutines.launch
  * La barra in basso: solo il + (tocco = riquadro per scrivere, tenuto = vocale, su = bloccato, sinistra = butta).
  * I gesti li legge tutta la barra; chi fa cosa sta in PlusVoice.kt, il riquadro del vocale in VoiceBox.kt.
  */
+
+/**
  * In basso solo il + (1.634, Antonio: "lasciamo solo la Home"): niente più pillola delle sezioni. Toccandolo il + si
  * allunga verso sinistra e diventa il riquadro per scrivere, come nell'app Claude; tenendolo premuto diventa il vocale
  * a mani libere (le parole compaiono scritte, poi ✕ butta, ■ ferma e lascia correggere, Invia salva). Finito, il
