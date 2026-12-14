@@ -1,0 +1,34 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:242)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blockArmsThenGoes(NoteEditorDeviceCheck.kt:1139)
+
+
+Time: 39.593
+There was 1 failure:
+1) blockArmsThenGoes(com.platinum20.dashboard.NoteEditorDeviceCheck)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:242)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.blockArmsThenGoes(NoteEditorDeviceCheck.kt:1139)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+
+---- log
+--------- beginning of main
+12-14 09:40:17.473  4009  4009 I NoteCheck: [say] cell focus false
+12-14 09:40:17.473  4009  4009 I NoteCheck: [say] cell focus false
+12-14 09:40:17.474  4009  4009 I NoteCheck: [say] focus piece 0 false
+12-14 09:40:17.474  4009  4009 I NoteCheck: [say] focus piece 1 false
+12-14 09:40:19.951  4009  4009 I NoteCheck: [say] focus piece 0 true
+12-14 09:40:19.955  4009  4009 I NoteCheck: [say] piece 0 local=TextRange(2, 2)/null len=5 -> g=TextRange(2, 2) was=TextRange(0, 0) same=true
+12-14 09:40:20.550  4009  4009 I NoteCheck: [say] focus piece 0 false
+12-14 09:40:28.070  4009  4009 I NoteCheck: [say] focus piece 0 true
