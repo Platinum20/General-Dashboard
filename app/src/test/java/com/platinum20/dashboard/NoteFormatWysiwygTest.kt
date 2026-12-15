@@ -41,7 +41,12 @@ class NoteFormatWysiwygTest {
         assertEquals("**a**bc**d**", NoteFormat.toggle("**abcd**", 3, 5, NoteFormat.BOLD).text)
         assertEquals("**a b c**", NoteFormat.toggle("a **b** c", 0, 9, NoteFormat.BOLD).text)
         assertEquals("**ab**\n**cd**", NoteFormat.toggle("ab\ncd", 0, 5, NoteFormat.BOLD).text)
-        assertEquals(Edit("x ab y", 3), NoteFormat.toggle("x **ab** y", 5, 5, NoteFormat.BOLD))
+        // Senza scelta, dentro un grassetto: si spegne da lì in poi, il testo che c'è resta com'è (2026-12-15).
+        val split = NoteFormat.toggle("x **ab** y", 5, 5, NoteFormat.BOLD)
+        assertEquals(Edit("x **a****b** y", 7), split)
+        assertEquals("x ab y", NoteFormat.plain(split.text))
+        assertEquals("x **a**c**b** y", type(split.text, 7, "c").text)
+        assertEquals(Edit("x **ab** y", 8), NoteFormat.toggle("x **ab** y", 6, 6, NoteFormat.BOLD))
         // Le note vecchie si leggono come prima.
         assertEquals("x", NoteFormat.plain("***x***"))
         assertEquals("a * b * c 2*3 file_name_x", NoteFormat.plain("a * b * c 2*3 file_name_x"))
@@ -67,5 +72,24 @@ class NoteFormatWysiwygTest {
         assertEquals(Edit("x\n", 2), type("x****", 3, "\n"))
         assertEquals(Edit("x  **ab**", 5), type("x **ab**", 4, " "))
         assertNull(NoteFormat.afterEdit("**ab**", 3, 3, "**azb**", 4))
+    }
+
+    @Test
+    fun colorForWhatYouTypeNext() {
+        // Senza scelta il colore vale per quello che scrivi dopo, mai per il testo che c'è (Antonio 2026-12-15).
+        val on = NoteFormat.colorMode("ciao ", 5, 'r')
+        assertEquals(Edit("ciao {r:}", 8), on)
+        assertEquals("ciao ", NoteFormat.plain(on.text))
+        assertEquals('r', NoteFormat.colorAtCursor(on.text, 8))
+        assertEquals("ciao {r:x}", type(on.text, 8, "x").text)
+        // Lo stesso colore di nuovo lo spegne; un altro lo cambia.
+        assertEquals(Edit("ciao ", 5), NoteFormat.colorMode(on.text, 8, 'r'))
+        assertEquals(Edit("ciao {b:}", 8), NoteFormat.colorMode(on.text, 8, 'b'))
+        // Dentro un testo colorato: il colore si chiude lì e il nuovo parte dal cursore.
+        assertEquals(Edit("{r:ab}{b:}{r:cd}", 9), NoteFormat.colorMode("{r:abcd}", 5, 'b'))
+        assertEquals(Edit("{r:ab}{r:cd}", 6), NoteFormat.colorMode("{r:abcd}", 5, 'r'))
+        assertEquals(Edit("{r:abcd}", 8), NoteFormat.colorMode("{r:abcd}", 7, null))
+        // Il cursore altrove: il colore vuoto sparisce.
+        assertEquals(Edit("ciao ", 0), NoteFormat.tidy(on.text, 0, 0))
     }
 }

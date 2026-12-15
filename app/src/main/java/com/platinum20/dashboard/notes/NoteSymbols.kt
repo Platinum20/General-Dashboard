@@ -14,6 +14,10 @@ object NoteSymbols {
     const val HOME = "⌂"
     const val WORK = "▤"
     const val IDEA = "✦"
+    /** I tre in più della fila (Antonio 2026-12-15): taccuino, cura personale, persone e affetti. */
+    const val NOTEBOOK = "▭"
+    const val CARE = "❀\uFE0E"
+    const val HEART = "♡\uFE0E"
     const val GIFT = "♥︎"
     const val PIN = "⚑"
     const val GUIDE = "◎"
@@ -33,8 +37,11 @@ object NoteSymbols {
     const val SHORTCUT = "▣"
     const val SETTINGS = "⚙\uFE0E"
 
-    /** La fila da scegliere nella bolla "Simbolo". */
-    val choices = listOf(NOTE, LIST, TRIP, FOOD, HEALTH, HOME, WORK, IDEA)
+    /**
+     * LA fila di simboli dell'app, uguale ovunque (nota e riquadro), 11 come i colori (Antonio 2026-12-15), a gruppi:
+     * scrivere e pensare, casa e vita, salute, fuori casa.
+     */
+    val choices = listOf(NOTE, NOTEBOOK, LIST, IDEA, HOME, FOOD, HEART, CARE, HEALTH, WORK, TRIP)
 
     private val all = (choices + listOf(GIFT, PIN, GUIDE, PLUS, CALENDAR, MUSIC, TODO, NEWS, SEARCH, MAIL, SIM, WEATHER, SHORTCUT, SETTINGS, OLD_SIM)).toSet()
 
@@ -52,8 +59,11 @@ object NoteSymbols {
         return fromEmoji[m] ?: fromEmoji[m.replace("️", "")] ?: IDEA
     }
 
-    /** I simboli del riquadro "!!" (al posto di 💡 ⚠️ 📌 ❗ ✅ 🔑 📞 ❤️). */
-    val callouts = listOf(IDEA, "⚠\uFE0E", PIN, "!", "✓", "✱", "☏", GIFT)
+    /** I segni dei riquadri "!!" di prima: chi li ha nelle note li vede ancora, ma la fila da scegliere è [choices]. */
+    private val oldCallouts = listOf(IDEA, "⚠\uFE0E", PIN, "!", "✓", "✱", "☏", GIFT)
+
+    /** I simboli del riquadro "!!": la stessa fila delle note (2026-12-15). */
+    val callouts = choices
 
     private val calloutFromEmoji = mapOf(
         "💡" to IDEA, "⚠️" to "⚠\uFE0E", "⚠" to "⚠\uFE0E", "📌" to PIN, "❗" to "!", "✅" to "✓", "🔑" to "✱",
@@ -62,7 +72,7 @@ object NoteSymbols {
 
     /** Il simbolo da disegnare per il segno scritto dopo "!!": un'emoji di prima diventa il suo simbolo. */
     fun callout(mark: String): String = when {
-        mark in callouts -> mark
+        mark in callouts || mark in oldCallouts -> mark
         else -> calloutFromEmoji[mark] ?: calloutFromEmoji[mark.replace("\uFE0F", "")] ?: IDEA
     }
 }

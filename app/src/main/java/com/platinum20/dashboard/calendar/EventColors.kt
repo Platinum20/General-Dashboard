@@ -10,10 +10,12 @@ object EventColors {
     /** Un colore che si può dare: [key] = la chiave del calendario (null = colore scritto e basta). */
     data class Choice(val name: String, val argb: Int, val key: String? = null)
 
-    /** I colori di Google nell'ordine del suo calendario: caldi, verdi, blu, grigio. */
+    /**
+     * Gli 11 colori di Google, LA fila di colori di tutta l'app (eventi, note, colore e sfondo del testo), in ordine
+     * d'arcobaleno (Antonio 2026-12-15): rosso, arancio, giallo, verdi, blu, viola, rosa, grigio per ultimo.
+     */
     val DEFAULT: List<Choice> = listOf(
         Choice("Pomodoro", 0xFFD50000.toInt()),
-        Choice("Fenicottero", 0xFFE67C73.toInt()),
         Choice("Mandarino", 0xFFF4511E.toInt()),
         Choice("Banana", 0xFFF6BF26.toInt()),
         Choice("Salvia", 0xFF33B679.toInt()),
@@ -22,6 +24,7 @@ object EventColors {
         Choice("Mirtillo", 0xFF3F51B5.toInt()),
         Choice("Lavanda", 0xFF7986CB.toInt()),
         Choice("Uva", 0xFF8E24AA.toInt()),
+        Choice("Fenicottero", 0xFFE67C73.toInt()),
         Choice("Grafite", 0xFF616161.toInt()),
     )
 
