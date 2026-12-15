@@ -88,6 +88,7 @@ internal object LaterText {
             ResumeKind.MUSIC, ResumeKind.SPOTIFY -> "Brano"
             ResumeKind.RADIO -> "Radio"
             ResumeKind.PODCAST -> "Podcast"
+            ResumeKind.READING -> "Lettura"
         }
     }
 }

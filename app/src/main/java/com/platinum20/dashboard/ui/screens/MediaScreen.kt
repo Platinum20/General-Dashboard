@@ -66,6 +66,7 @@ import com.platinum20.dashboard.media.MediaService
 import androidx.compose.runtime.LaunchedEffect
 import com.platinum20.dashboard.media.podcast.PodcastStore
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.Pause
@@ -189,7 +190,7 @@ internal fun MediaNowCard(
         thumb = {
             Box(Modifier.size(THUMB.dp).clip(MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
                 IconTile(sourceIcon(now.source), sourceAccent(now.source), size = THUMB.dp, iconSize = (THUMB / 2).dp)
-                if (now.source == PlaySource.SPEECH) SpeechCover(Modifier.matchParentSize())
+                if (now.source == PlaySource.SPEECH && now.artwork.isBlank()) SpeechCover(Modifier.matchParentSize(), now.title, now.coverLabel)
                 else if (now.artwork.isNotBlank()) {
                     AsyncImage(model = now.artwork, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 }
@@ -306,6 +307,7 @@ internal fun ResumeItem.icon(): ImageVector = when (kind) {
     ResumeKind.SPOTIFY -> Icons.Outlined.GraphicEq
     ResumeKind.RADIO -> Icons.Outlined.Radio
     ResumeKind.PODCAST -> Icons.Outlined.Mic
+    ResumeKind.READING -> Icons.Outlined.Headphones
 }
 
 internal fun ResumeItem.accent(): TileAccent = when (kind) {
@@ -313,11 +315,12 @@ internal fun ResumeItem.accent(): TileAccent = when (kind) {
     ResumeKind.YOUTUBE -> TileAccent.ORANGE
     ResumeKind.MUSIC, ResumeKind.SPOTIFY -> TileAccent.GREEN
     ResumeKind.RADIO, ResumeKind.PODCAST -> TileAccent.PURPLE
+    ResumeKind.READING -> TileAccent.BLUE
 }
 
 /** Si ascolta (musica, radio, podcast) o si guarda (video)? Decide "Ascolta di nuovo" o "Guarda di nuovo". */
 private val ResumeItem.listened: Boolean
-    get() = kind == ResumeKind.MUSIC || kind == ResumeKind.SPOTIFY || kind == ResumeKind.RADIO || kind == ResumeKind.PODCAST
+    get() = kind == ResumeKind.MUSIC || kind == ResumeKind.SPOTIFY || kind == ResumeKind.RADIO || kind == ResumeKind.PODCAST || kind == ResumeKind.READING
 
 
 /** Un errore del feed Video che si risolve solo rientrando (cookie persi, accesso scaduto), non riprovando. */

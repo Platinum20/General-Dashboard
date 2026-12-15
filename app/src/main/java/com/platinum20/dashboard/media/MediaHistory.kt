@@ -9,8 +9,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** VIDEO: video del telefono o da link; YOUTUBE: video; MUSIC: YouTube in solo audio; SPOTIFY; RADIO; PODCAST. */
-enum class ResumeKind { VIDEO, YOUTUBE, MUSIC, SPOTIFY, RADIO, PODCAST }
+/**
+ * VIDEO: video del telefono o da link; YOUTUBE: video; MUSIC: YouTube in solo audio; SPOTIFY; RADIO; PODCAST;
+ * READING: un testo letto dalla voce (notizia, nota, il punto del giorno), che sta nella stessa coda (Antonio 2026-12-15).
+ */
+enum class ResumeKind { VIDEO, YOUTUBE, MUSIC, SPOTIFY, RADIO, PODCAST, READING }
 
 /** Una cosa vista o ascoltata di recente, da riprendere in un tocco. */
 data class ResumeItem(
@@ -162,9 +165,14 @@ object Resume {
         .sortedByDescending { it.at }
         .distinctBy { it.kind to it.key }
 
-    /** La riga di "Adesso": solo un video lasciato a metà nelle ultime 24 ore. */
+    /**
+     * La card Riprendi: l'ultima cosa riprodotta nelle ultime 24 ore, di qualunque tipo (radio, lettura, video…),
+     * anche se finita (Antonio 2026-12-15: «l'ultima cosa riprodotta»). Finita riparte da capo.
+     */
     fun forAdesso(items: List<ResumeItem>, now: Long): ResumeItem? =
-        pick(items).firstOrNull { it.unfinished && now - it.at in 0 until ADESSO_MS }
+        items.filter { now - it.at in 0 until ADESSO_MS }
+            .maxByOrNull { it.at }
+            ?.let { if (it.durationMs > 0 && it.progress >= FINISHED) it.copy(positionMs = 0) else it }
 
     /** "12:30 di 45:00", "1:02:03 di 2:00:00"; vuoto se non c'è un punto da cui ripartire. */
     fun progressLabel(item: ResumeItem): String = when {

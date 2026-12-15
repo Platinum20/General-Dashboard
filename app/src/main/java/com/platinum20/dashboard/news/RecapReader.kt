@@ -115,6 +115,12 @@ object RecapSpeaker {
     private var totalMs = 0L
     private var title = ""
     private var chapters: List<SpeechChapter> = emptyList()
+    /** Chi aspetta la fine della lettura: il player unico, che passa alla voce dopo ([ReadingBackend]). */
+    private var onFinished: (() -> Unit)? = null
+    /** Deve parlare appena la voce di sistema è pronta (falso se caricata ferma). */
+    private var wanted = true
+    /** La lettura la comanda il player unico (è una voce della coda): non deve fermarlo lei. */
+    private var inQueue = false
 
     private val _state = MutableStateFlow<RecapListening?>(null)
     val state: StateFlow<RecapListening?> = _state.asStateFlow()
@@ -129,20 +135,28 @@ object RecapSpeaker {
         title: String = RecapReader.TITLE,
         labels: List<String> = emptyList(),
         fromMs: Long = 0,
+        /** Falso: pronta al punto giusto, parte col play (Riprendi caricato fermo). */
+        autoplay: Boolean = true,
+        /** Dato dal player unico quando la lettura è una voce della coda; null = lettura da sola (la prova voce). */
+        onFinished: (() -> Unit)? = null,
     ) {
         if (script.isEmpty()) return
         appContext = context.applicationContext
-        // Un solo audio alla volta: musica, radio, podcast e video si mettono in pausa.
-        CanvasPlayer.pause()
+        this.onFinished = onFinished
+        inQueue = onFinished != null
+        // Un solo audio alla volta: musica, radio, podcast e video si mettono in pausa (dalla coda lo fa già il player).
+        if (!inQueue) CanvasPlayer.pause()
         VoiceStore.ensureDownloaded(context)
         parts = script
         starts = timeline(script)
         totalMs = starts.last() + script.last().length * MS_PER_CHAR
         this.title = title
         chapters = chaptersOf(script, labels)
-        _state.value = listening(0, speaking = false, positionMs = fromMs)
+        _state.value = listening(locate(script, fromMs).first, speaking = false, positionMs = fromMs)
         // La lettura sta nel player unico: notifica, schermata di blocco e cuffie come le altre fonti.
         runCatching { context.startService(Intent(context, PlayerService::class.java)) }
+        wanted = autoplay
+        if (!autoplay) return
         if (neuralVoice() != null || ready) seekTo(fromMs) else startSystemVoice()
     }
 
@@ -180,7 +194,7 @@ object RecapSpeaker {
                 return@init
             }
             tts?.setOnUtteranceProgressListener(listener)
-            _state.value?.let { seekTo(it.positionMs) }
+            if (wanted) _state.value?.let { seekTo(it.positionMs) }
         }
     }
 
@@ -214,6 +228,7 @@ object RecapSpeaker {
     }
 
     fun pause() {
+        wanted = false
         val now = _state.value ?: return
         if (!now.speaking) return
         tts?.stop()
@@ -223,7 +238,8 @@ object RecapSpeaker {
 
     fun resume() {
         val now = _state.value ?: return
-        CanvasPlayer.pause()
+        if (!inQueue) CanvasPlayer.pause()
+        wanted = true
         seekTo(now.positionMs)
     }
 
@@ -246,9 +262,16 @@ object RecapSpeaker {
     }
 
     fun stop() {
+        onFinished = null
         tts?.stop()
         NeuralVoice.stop()
         _state.value = null
+    }
+
+    /** Letta fino in fondo: si chiude e chi aspettava (il player unico) passa alla voce dopo. */
+    private fun finished() {
+        _state.value = null
+        onFinished?.invoke()
     }
 
     private fun speakFrom(index: Int, char: Int) {
@@ -266,7 +289,7 @@ object RecapSpeaker {
                         _state.value = now.copy(part = part, positionMs = position(part, at))
                     }
                 },
-                onDone = { if (parts === script) _state.value = null },
+                onDone = { if (parts === script) Handler(Looper.getMainLooper()).post { if (parts === script) finished() } },
                 onError = {
                     brokenVoice = voice
                     // La sintesi di Android si comanda dal thread principale.
@@ -312,7 +335,7 @@ object RecapSpeaker {
 
         override fun onDone(utteranceId: String?) {
             val (part, _) = parse(utteranceId) ?: return
-            if (part >= parts.size - 1) _state.value = null
+            if (part >= parts.size - 1) Handler(Looper.getMainLooper()).post { finished() }
         }
 
         @Deprecated("Deprecated in Java")
