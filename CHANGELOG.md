@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.795.0
+**Il tieni premuto vibra sempre**
+- Tenendo premuto qualsiasi cosa che apre il fumetto delle opzioni (news, righe dell'Agenda, Appunti, media, account, blocchi delle note e il resto) il telefono fa sempre la stessa piccola vibrazione. Prima su alcune cose, come le news, non vibrava.
+
 ## 1.794.0
 **Note più compatte, colori pieni, la casella segue ogni blocco**
 - Fra un blocco e l'altro niente più spazio in più, e in fondo alla nota meno vuoto.

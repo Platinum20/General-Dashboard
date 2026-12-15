@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.semantics
 import java.time.LocalDateTime
 import java.util.Locale
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.graphicsLayer

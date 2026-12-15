@@ -60,7 +60,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Column

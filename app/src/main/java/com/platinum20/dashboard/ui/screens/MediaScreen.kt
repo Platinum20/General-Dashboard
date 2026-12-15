@@ -98,7 +98,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.runtime.remember
 import com.platinum20.dashboard.media.MediaHistory
