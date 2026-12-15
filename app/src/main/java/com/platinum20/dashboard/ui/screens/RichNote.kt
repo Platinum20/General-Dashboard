@@ -2679,7 +2679,7 @@ private fun lineActions(
     /**
      * Nell'editor con la barra in basso (Antonio 2026-12-15, «sono a doppione»): via quello che la barra o il dito fanno
      * già. Trasforma e Dentro/Fuori stanno nella barra, Su/Giù = trascinare la riga, Sotto = Invio nella casella, Colore in
-     * Aa. Restano solo Ricordamelo, Sposta in un'altra nota ed Elimina.
+     * Aa. Restano solo Su/Giù (Antonio), Ricordamelo, Sposta in un'altra nota ed Elimina.
      */
     slim: Boolean = false,
 ): List<BubbleAction> {
@@ -2699,13 +2699,13 @@ private fun lineActions(
         listOfNotNull(
             if (line.index > 0) BubbleChip("Su", icon = Icons.Outlined.ArrowUpward) { keep(NoteLines.move(text, line.index, up = true), line.index - 1) } else null,
             if (line.index < count - 1) BubbleChip("Giù", icon = Icons.Outlined.ArrowDownward) { keep(NoteLines.move(text, line.index, up = false), line.index + 1) } else null,
-            if (NoteLines.canIndent(text, line.start, -1)) BubbleChip("Fuori", icon = Icons.AutoMirrored.Outlined.FormatIndentDecrease) {
+            if (!slim && NoteLines.canIndent(text, line.start, -1)) BubbleChip("Fuori", icon = Icons.AutoMirrored.Outlined.FormatIndentDecrease) {
                 keep(NoteLines.indent(text, line.start, line.start, -1).text)
             } else null,
-            if (NoteLines.canIndent(text, line.start, 1)) BubbleChip("Dentro", icon = Icons.AutoMirrored.Outlined.FormatIndentIncrease) {
+            if (!slim && NoteLines.canIndent(text, line.start, 1)) BubbleChip("Dentro", icon = Icons.AutoMirrored.Outlined.FormatIndentIncrease) {
                 keep(NoteLines.indent(text, line.start, line.start, 1).text)
             } else null,
-        ).takeIf { it.isNotEmpty() && !slim }?.let { choice("Sposta", *it.toTypedArray()) },
+        ).takeIf { it.isNotEmpty() }?.let { choice("Sposta", *it.toTypedArray()) },
         // Come le Azioni di Notion (Antonio 2026-12-15): inserisci sotto, duplica, colore, sposta in un'altra nota, link.
         if (slim) null else choice(
             "Riga",
