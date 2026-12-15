@@ -186,7 +186,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: () -> Unit, entering: Boolean = false) {
+fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", entering: Boolean = false, onBack: () -> Unit) {
     val context = LocalContext.current
     NotesStore.init(context)
     com.platinum20.dashboard.notes.NoteSeek.init(context)
