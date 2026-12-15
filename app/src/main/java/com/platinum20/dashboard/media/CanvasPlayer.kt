@@ -180,14 +180,14 @@ object CanvasPlayer {
 
     /** In fondo alla coda. Se non suona niente (o la coda era finita), parte subito. */
     fun add(item: ResumeItem) {
-        setQueue(QueueOps.add(_queue.value, item, id()))
+        setQueue(QueueOps.add(_queue.value, item, id(), manual = true))
         val n = _now.value
         if (appContext != null && (n == null || endedId == n.entryId)) next()
     }
 
     /** Subito dopo quella che suona. */
     fun addNext(item: ResumeItem) {
-        setQueue(QueueOps.addNext(_queue.value, item, id()))
+        setQueue(QueueOps.addNext(_queue.value, item, id(), manual = true))
     }
 
     fun move(id: Long, by: Int) = setQueue(QueueOps.move(_queue.value, id, by))

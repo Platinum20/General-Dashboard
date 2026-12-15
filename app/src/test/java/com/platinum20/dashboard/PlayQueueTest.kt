@@ -60,6 +60,17 @@ class PlayQueueTest {
     }
 
     @Test
+    fun unaListaTieneQuelliMessiAMano() {
+        var s = QueueOps.playNow(QueueState(), song("now"), 1)
+        s = QueueOps.add(s, song("auto"), 2)
+        s = QueueOps.add(s, song("mano"), 3, manual = true)
+        s = QueueOps.playList(s, listOf(song("1"), song("2"), song("3")), start = 1, firstId = 10)
+        // Il toccato suona, poi quello messo a mano, poi il resto della lista; il riempitivo se ne va.
+        assertEquals(listOf("now", "1", "2", "mano", "3"), titles(s))
+        assertEquals("2", s.now?.item?.key)
+    }
+
+    @Test
     fun svuotaTieneLaCorrente() {
         var s = QueueOps.playNow(QueueState(), song("now"), 1)
         s = QueueOps.add(s, song("x"), 2)

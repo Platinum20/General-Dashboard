@@ -147,7 +147,7 @@ fun SpotifyItemScreen(item: SpItem, onBack: () -> Unit, onOpenItem: (SpItem) -> 
     }
     // Giro 2 (1.566): niente barra del titolo, il nome sta nel blocco in cima con la copertina grande.
     Column(Modifier.fillMaxSize()) {
-        ChildrenList(item, onBack = onBack, onGone = onBack, onOpen = onOpenItem, onPlay = { playSpotifyList(context, it, null) }, onPlayFrom = { child ->
+        ChildrenList(item, onBack = onBack, onGone = onBack, onOpen = onOpenItem, onPlayFrom = { child ->
             // Da un album o una playlist si continua con i brani successivi, nella coda unica.
             if (item.kind == SpKind.ALBUM || item.kind == SpKind.PLAYLIST || item.kind == SpKind.SHOW) {
                 playSpotifyList(context, item, child)
@@ -523,7 +523,7 @@ internal fun playTracks(context: android.content.Context, row: List<SpItem>, sta
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit, onOpen: (SpItem) -> Unit, onPlay: (SpItem) -> Unit, onPlayFrom: (SpItem) -> Unit) {
+private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit, onOpen: (SpItem) -> Unit, onPlayFrom: (SpItem) -> Unit) {
     val context = LocalContext.current
     val view = androidx.compose.ui.platform.LocalView.current
     val all by SpotifyStore.children.collectAsState()
@@ -594,8 +594,6 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
             }) else null,
             detail = listOf(SpotifyPlaylists.headerLine("", playable, tracks.sumOf { it.durationMs })).filter { it.isNotBlank() }.joinToString(" · "),
             description = info?.description.orEmpty(),
-            onPlay = if (!arranging) ({ onPlay(parent) }) else null,
-            onShuffle = if (!arranging) ({ playTracks(context, tracks.shuffled(), null, link = parent.uri) }) else null,
             // "Altro" = le stesse azioni della pressione lunga (regola 1.513): le tue playlist hanno Modifica/Riordina/Elimina.
             onMore = if (arranging) null else ({
                 if (isPlaylist && info != null) PlaylistManage.openMenu(context, parent, onGone)

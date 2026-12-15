@@ -66,8 +66,9 @@ import com.platinum20.dashboard.media.spotify.SpotifyStore
 
 /**
  * La pagina di un artista (1.481, Antonio: "se vado su Pink Floyd dev'essere come Spotify"): la foto grande col nome
- * sopra, follower e generi, il tasto play, i Popolari numerati (cinque, poi "Altri"), la Discografia divisa in Album e
- * Singoli e EP, Raccolte (tutte, 1.494), e dove appare; il titolo Discografia apre l'elenco intero. Ci si arriva dalle storie in cima a Media, dalla ricerca e dal nome nel player.
+ * sopra, follower e generi, i Popolari numerati (cinque, poi "Altri"), la Discografia divisa in Album e
+ * Singoli e EP, Raccolte (tutte, 1.494), e dove appare; il titolo Discografia apre l'elenco intero. Niente Riproduci né
+ * Casuale (Antonio 15 dic): si tocca un brano e il resto va in coda; Casuale sta nel player. Il canale YouTube è uguale. Ci si arriva dalle storie in cima a Media, dalla ricerca e dal nome nel player.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,8 +103,6 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     style = HeroStyle.PHOTO,
                     over = "Artista",
                     detail = page?.let { metaLine(it.copy(genres = it.genres.take(2))) }.orEmpty(),
-                    onPlay = if (popular.isNotEmpty()) ({ playTracks(context, popular, null) }) else null,
-                    onShuffle = if (popular.isNotEmpty()) ({ playTracks(context, popular.shuffled(), null) }) else null,
                     onMore = { SavedLinks.spotify(page?.artist ?: artist)?.let(SavedLinks::offer) },
                 )
             }
@@ -232,7 +231,8 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
     LaunchedEffect(list) { state.scrollToItem(0) }
     LazyRow(state = state, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(list, key = { "rel-" + it.uri }) { album ->
-            Column(Modifier.width(tile).bouncyPress(0.96f).clickable { onOpen(album) }) {
+            // Tenendo premuta una copertina: Salva, come per i brani (15 dic).
+            Column(Modifier.width(tile).bouncyPress(0.96f).tapOrSave({ SavedLinks.spotify(album) }) { onOpen(album) }) {
                 val year = album.subtitle.substringAfterLast(" · ", "")
                 CaptionedCover(album.title, if (showArtist) album.subtitle.substringBefore(" · ") else year) {
                     Cover(album.image, MaterialTheme.shapes.medium, tile, MediaMarks.of(album))

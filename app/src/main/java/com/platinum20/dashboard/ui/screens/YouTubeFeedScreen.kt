@@ -98,6 +98,7 @@ import com.platinum20.dashboard.media.youtube.YouTubeStore
 import com.platinum20.dashboard.media.youtube.YtPlaylist
 import com.platinum20.dashboard.media.youtube.YtChannel
 import com.platinum20.dashboard.media.youtube.YtVideo
+import com.platinum20.dashboard.media.youtube.player.YtPlayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Duration
@@ -142,9 +143,9 @@ internal fun pickFeed(all: List<YtVideo>, hideShorts: Boolean, hideLive: Boolean
 }
 
 /**
- * La pagina di un canale (1.481 com'era su YouTube; dal 1.563 come il resto di Canvas, strada A): titolo grande,
- * la prima card con foto, iscritti, descrizione e Iscritto, poi una card per ogni cosa che il canale ha (Video, Shorts,
- * Live, Playlist) al posto delle schede. Ci si arriva dalle storie di Media, dal canale sotto ogni video e dalla pagina del video.
+ * La pagina di un canale, fatta come quella dell'artista di Spotify (15 dic): banner (o foto) col nome sopra, la
+ * riga iscritti con la foto piccola, Iscriviti; gli Ultimi video in una fila che scorre di lato (un tocco mette in coda il resto); una fila
+ * "Dal canale" con le schede Shorts / Live / Playlist, come la Discografia. Ci si arriva dalle storie di Media, dal canale sotto ogni video e dalla pagina del video.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -178,13 +179,15 @@ fun YouTubeChannelScreen(
     LaunchedEffect(tabs) {
         tabs.map { it.first }.filter { it != org.schabi.newpipe.extractor.channel.tabs.ChannelTabs.VIDEOS }.forEach { YouTubeStore.loadChannelTab(channel, it) }
     }
-    var allVideos by rememberSaveable { mutableStateOf(false) }
     val videos = videosAll[channel.id] ?: Loadable(loading = true)
     val pick = pickFeed(videos.data.orEmpty(), hideShorts = true, hideLive = hideLive, hideMembers = hideMembers)
     val name = info?.name?.ifBlank { null } ?: channel.title
     val avatar = info?.avatar?.ifBlank { null } ?: channel.thumbnail
-    // Giro 2 (1.566): il canale come una persona, foto grande al centro, nome, iscritti e un solo tasto; poi i
-    // video sullo sfondo (il più nuovo in grande), Shorts e Playlist in file che scorrono di lato.
+    val banner = info?.banner?.ifBlank { null }
+    var shelf by rememberSaveable { mutableStateOf<String?>(null) }
+    // 15 dic (Antonio: "uguale all'artista di Spotify"): la stessa pagina dell'artista. In cima l'immagine larga col
+    // nome sopra (il banner del canale, o la sua foto), la foto piccola nella riga sotto, Iscriviti a destra; poi gli
+    // ultimi video e UNA fila di copertine con le schede Shorts / Live / Playlist, come la Discografia.
     Column(Modifier.fillMaxSize().pageFloor()) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -193,16 +196,15 @@ fun YouTubeChannelScreen(
             item(key = "head") {
                 MediaHero(
                     title = name,
-                    image = avatar,
+                    image = banner ?: avatar,
                     onBack = onBack,
-                    style = HeroStyle.ROUND,
+                    style = HeroStyle.PHOTO,
+                    photoHeight = if (banner != null) MediaPage.HERO_BANNER else MediaPage.HERO_PHOTO,
                     over = "Canale",
-                    detail = listOf(
-                        channelLine(info?.subscribers ?: -1, info?.verified == true),
-                        videos.data?.size?.takeIf { it > 0 }?.let { if (channel.id in more) "più di $it video" else "$it video" }.orEmpty(),
-                    ).filter { it.isNotBlank() }.joinToString(" · "),
+                    line = channelLine(info?.subscribers ?: -1, info?.verified == true),
+                    lineImage = avatar.takeIf { banner != null },
+                    detail = videos.data?.size?.takeIf { it > 0 }?.let { if (channel.id in more) "più di $it video" else "$it video" }.orEmpty(),
                     description = info?.description.orEmpty(),
-                    picture = { ChannelAvatar(avatar, name, MediaPage.HERO_ROUND.value.toInt()) },
                     buttons = {
                         CanvasButton(
                             if (subscribed) "Iscritto" else "Iscriviti",
@@ -219,32 +221,40 @@ fun YouTubeChannelScreen(
             }
             if (videos.data == null && videos.loading) item(key = "v-loading") { PlaceholderList(Modifier.padding(horizontal = 16.dp), rows = 3, label = "Carico i video") }
             videos.error?.takeIf { videos.data == null }?.let { e -> item(key = "v-error") { ChannelNote(e) } }
-            // VIDEO: tutti in grande, uguali (1.630, Antonio); "Altri" li apre tutti e arrivando in fondo carica i successivi.
-            val shownVideos = if (allVideos) pick.videos else pick.videos.take(CHANNEL_CARD_ROWS)
-            if (shownVideos.isNotEmpty()) mediaGroup(
-                key = "videos",
-                title = "Ultimi video",
-                items = shownVideos,
-                itemKey = { it.id },
-                trailing = { if (pick.videos.size > CHANNEL_CARD_ROWS || channel.id in more) MoreToggle(allVideos) { allVideos = !allVideos } },
-                footer = if (allVideos && channel.id in more) ({
-                    LaunchedEffect(pick.videos.size) { YouTubeStore.loadMoreChannel(channel) }
-                    PlaceholderList(Modifier.padding(vertical = 8.dp), rows = 2)
-                }) else null,
-            ) { _, v ->
-                Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { VideoCard(v, onClick = { onPlay(v.watchUrl) }) }
+            // VIDEO: in grande come nella card Video della Home, in una fila che scorre di lato (Antonio 15 dic); arrivando
+            // in fondo alla fila si caricano i successivi. Toccandone uno il resto della lista va in coda, in ordine.
+            if (pick.videos.isNotEmpty()) mediaShelf("videos", "Ultimi video") {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(pick.videos, key = { "v-" + it.id }) { v ->
+                        Box(Modifier.width(bigVideoWidth())) {
+                            VideoCard(v, onClick = { YtPlayer.playVideos(context, pick.videos, v); onPlay(v.watchUrl) })
+                        }
+                    }
+                    if (channel.id in more) item(key = "v-more") {
+                        LaunchedEffect(pick.videos.size) { YouTubeStore.loadMoreChannel(channel) }
+                        Box(Modifier.width(bigVideoWidth() * 0.4f)) { PlaceholderList(rows = 1) }
+                    }
+                }
             }
-            // SHORTS: una fila di copertine verticali.
+            // SHORTS, LIVE e PLAYLIST: una fila sola con le schede, come la Discografia dell'artista.
             val shorts = tabsState[channel.id + "/" + shortsTab]?.data?.videos.orEmpty()
-            if (shorts.isNotEmpty()) {
-                mediaShelf("shorts", "Shorts") {
-                    LazyRow(
-                        state = rememberRowAtStart(),
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(shorts, key = { "s-" + it.id }) { short ->
-                            Column(Modifier.width(108.dp).bouncyPress(0.96f).tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(short) }) { onPlay(short.watchUrl) }) {
+            val lives = tabsState[channel.id + "/" + liveTab]?.data?.videos.orEmpty()
+            val lists = tabsState[channel.id + "/" + listsTab]?.data?.playlists.orEmpty()
+            val kinds = channelShelves(shorts.isNotEmpty(), lives.isNotEmpty(), lists.isNotEmpty())
+            if (kinds.isNotEmpty()) mediaShelf("more", "Dal canale") {
+                val chosen = shelf?.takeIf { it in kinds } ?: kinds.first()
+                if (kinds.size > 1) Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    kinds.forEach { k -> CanvasChip(selected = k == chosen, onClick = { shelf = k }, label = k) }
+                }
+                val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+                LaunchedEffect(chosen) { rowState.scrollToItem(0) }
+                LazyRow(state = rowState, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    when (chosen) {
+                        SHELF_SHORTS -> items(shorts, key = { "s-" + it.id }) { short ->
+                            Column(
+                                Modifier.width(108.dp).bouncyPress(0.96f)
+                                    .tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(short) }) { YtPlayer.playVideos(context, shorts, short); onPlay(short.watchUrl) },
+                            ) {
                                 AsyncImage(
                                     model = "https://i.ytimg.com/vi/${short.id}/hqdefault.jpg",
                                     contentDescription = short.title,
@@ -255,23 +265,18 @@ fun YouTubeChannelScreen(
                                 Text(short.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                             }
                         }
-                    }
-                }
-            }
-            // LIVE in grande come i video, PLAYLIST in fila.
-            val lives = tabsState[channel.id + "/" + liveTab]?.data?.videos.orEmpty()
-            if (lives.isNotEmpty()) mediaGroup(key = "lives", title = "Live", items = lives.take(CHANNEL_CARD_ROWS), itemKey = { it.id }) { _, v ->
-                Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { VideoCard(v, onClick = { onPlay(v.watchUrl) }) }
-            }
-            val lists = tabsState[channel.id + "/" + listsTab]?.data?.playlists.orEmpty()
-            if (lists.isNotEmpty()) mediaShelf("lists", "Playlist") {
-                val tile = bigVideoWidth() * 0.62f
-                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(lists, key = { "l-" + it.id }) { p ->
-                        Column(Modifier.width(tile).bouncyPress(0.96f).clickable { onOpenPlaylist(p) }) {
-                            CaptionedCover(p.title, if (p.count > 0) "${p.count} video" else "Playlist") {
-                                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                                    AsyncImage(model = p.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                        SHELF_LIVE -> items(lives, key = { "lv-" + it.id }) { v ->
+                            Box(Modifier.width(bigVideoWidth())) {
+                                VideoCard(v, onClick = { YtPlayer.playVideos(context, lives, v); onPlay(v.watchUrl) })
+                            }
+                        }
+                        else -> items(lists, key = { "l-" + it.id }) { p ->
+                            val tile = bigVideoWidth() * 0.62f
+                            Column(Modifier.width(tile).bouncyPress(0.96f).clickable { onOpenPlaylist(p) }) {
+                                CaptionedCover(p.title, if (p.count > 0) "${p.count} video" else "Playlist") {
+                                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                                        AsyncImage(model = p.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                                    }
                                 }
                             }
                         }
@@ -282,8 +287,14 @@ fun YouTubeChannelScreen(
     }
 }
 
-/** Quante voci mostrano le card del canale prima di "Altri" (1.563). */
-private const val CHANNEL_CARD_ROWS = 5
+private const val SHELF_SHORTS = "Shorts"
+private const val SHELF_LIVE = "Live"
+private const val SHELF_LISTS = "Playlist"
+
+/** Le schede della fila "Dal canale", nell'ordine di YouTube: solo quelle che il canale ha. */
+internal fun channelShelves(shorts: Boolean, live: Boolean, lists: Boolean): List<String> =
+    listOfNotNull(SHELF_SHORTS.takeIf { shorts }, SHELF_LIVE.takeIf { live }, SHELF_LISTS.takeIf { lists })
+
 
 /** Le schede del canale, nell'ordine di YouTube; Video c'è sempre. */
 internal fun channelTabs(available: Set<String>?): List<Pair<String, String>> {
@@ -316,7 +327,11 @@ private fun PlaylistVideos(playlist: YtPlaylist, onPlay: (String) -> Unit) {
     LaunchedEffect(playlist.id) { YouTubeStore.loadPlaylist(context, playlist.id) }
     FeedList(state, empty = "Niente video · aggiungili tenendoli premuti › Playlist", emptyIcon = Icons.AutoMirrored.Outlined.PlaylistPlay) {
         items(state.data.orEmpty(), key = { it.id }) { video ->
-            VideoRow(video, onClick = { onPlay(video.watchUrl + "&list=" + playlist.id) })
+            // Il resto della playlist va in coda, in ordine (Antonio 15 dic).
+            VideoRow(video, onClick = {
+                YtPlayer.playVideos(context, state.data.orEmpty(), video)
+                onPlay(video.watchUrl)
+            })
         }
     }
 }

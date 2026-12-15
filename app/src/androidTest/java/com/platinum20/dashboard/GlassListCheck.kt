@@ -96,7 +96,7 @@ class GlassListCheck {
                                     MediaHero(
                                         title = if (p == "cover") "Discover Weekly" else "Daft Punk", image = "", onBack = {},
                                         style = if (p == "cover") HeroStyle.COVER else HeroStyle.PHOTO,
-                                        line = "Scopri", detail = "30 brani", onPlay = {}, onShuffle = {}, onMore = {},
+                                        line = "Scopri", detail = "30 brani", onPlay = {}, onMore = {},
                                     )
                                 },
                             ) {
