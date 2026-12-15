@@ -47,6 +47,13 @@ internal fun HomeResumeCard(
     modifier: Modifier = Modifier,
     /** Il titolo «Riprendi» e quando l'hai lasciata: nel player vuoto lo porta solo la prima card della fila. */
     titled: Boolean = true,
+    /**
+     * La scritta in alto: «Riprendi», o «In corso» / «In pausa» quando è quella nel player. La card resta identica
+     * negli stati, cambia solo questa parola (Antonio 2026-12-15: prima saltava da una card all'altra).
+     */
+    label: String = "Riprendi",
+    /** Tenendola premuta; null = il fumetto di Riprendi (con Ricomincia e Togli). */
+    onLongPress: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val haptic = rememberHaptic()
@@ -56,15 +63,16 @@ internal fun HomeResumeCard(
         onClick = onPlay,
         onLongClick = {
             haptic(Haptic.LONG_PRESS)
-            showResumeBubble(context, item, openRoute)
+            onLongPress?.invoke() ?: showResumeBubble(context, item, openRoute)
         },
     ) {
         // Solo testo, niente › (Antonio 2026-12-08): non c'è una pagina Riprendi dove andare.
         if (titled) CardTitle(
-            "Riprendi",
+            label,
             trailing = {
+                // Quando suona l'ora non serve: è adesso. Lo spazio resta, così nulla si sposta.
                 Text(
-                    HomeResume.whenLeft(item.at, now),
+                    if (onLongPress == null) HomeResume.whenLeft(item.at, now) else "",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

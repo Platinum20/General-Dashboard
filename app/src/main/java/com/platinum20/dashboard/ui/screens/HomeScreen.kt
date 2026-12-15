@@ -190,6 +190,7 @@ fun HomeScreen(
     val mediaHistory by MediaHistory.items.collectAsStateWithLifecycle()
     val videos by VideoLibrary.recent.collectAsStateWithLifecycle()
     val playingNow by Playback.now.collectAsStateWithLifecycle()
+    val engineNow by com.platinum20.dashboard.media.CanvasPlayer.now.collectAsStateWithLifecycle()
     val somethingPlaying = playingNow?.let { it.playing || it.loading } == true
     val dismissedResume by MediaHistory.dismissed.collectAsStateWithLifecycle()
     val resume = remember(minute, mediaHistory, videos, somethingPlaying, dismissedResume) {
@@ -334,7 +335,20 @@ fun HomeScreen(
                 },
             )
             // La stessa card di Media: quello che suona adesso oppure l'ultima cosa da riprendere.
-            HomeCard.RESUME -> playingNow?.let { playing ->
+            // Una card sola, sempre uguale: quello nel player (In corso / In pausa) o l'ultima cosa da riprendere.
+            HomeCard.RESUME -> engineNow?.let { n ->
+                HomeResumeCard(
+                    HomeResume.live(n.item, n.positionMs, n.durationMs, System.currentTimeMillis()),
+                    onPlay = {
+                        haptic(Haptic.TICK)
+                        inApp?.openRoute?.invoke(Routes.PLAYER)
+                    },
+                    openRoute = inApp?.openRoute,
+                    label = HomeResume.stateLabel(n.playing || n.loading),
+                    onLongPress = { Playback.currentAsItem()?.let { SavedLinks.offer(SavedLink.Media(it)) } },
+                )
+            } ?: playingNow?.let { playing ->
+                // La prova della voce in Impostazioni non è una voce della coda: resta la card del player.
                 MediaNowCard(playing, hero = false, onOpen = {
                     haptic(Haptic.TICK)
                     inApp?.openRoute?.invoke(Routes.PLAYER)
