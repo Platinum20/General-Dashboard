@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.797.0
+**Musica più grande, artisti e canali più chiari**
+- Le copertine e le foto della musica sono circa il 50% più grandi ovunque, anche nella card Musica in Home: ne stanno due e si vede un pezzo della terza.
+- Artisti e canali: la fotina accanto al nome è grande il doppio; a destra, centrati, il tipo (Artista o Canale), il nome e subito sotto ascoltatori o iscritti.
+- Il banner dei canali parte dal bordo in alto, dietro ← e ⋯, e mostra solo la parte centrale: niente più spazio vuoto sopra e sotto.
+- Nelle news Ascolta sta nel menu ⋯: niente più tasto e barra in basso.
+
 ## 1.796.0
 **Le note degli eventi si scrivono nell'editor nuovo**
 - Nella pagina di un evento, turno, treno o abitudine il blocco Note si legge e basta: un tocco lo apre nell'editor di tutte le note, con la casella e la barra in basso.

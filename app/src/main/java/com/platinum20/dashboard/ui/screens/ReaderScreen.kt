@@ -203,16 +203,17 @@ fun ReaderScreen(
         onEdit = null,
         onDelete = null,
         meta = meta,
-        primary = loaded?.let { article ->
-            DetailAction(Icons.Outlined.Headphones, "Ascolta") {
-                val script = RecapReader.articleScript(title, article.spokenParagraphs())
-                com.platinum20.dashboard.news.Readings.listen(
-                    context, com.platinum20.dashboard.news.ReadingKind.ARTICLE, script, title = title,
-                    labels = script.map(RecapReader::chapterLabel), detail = sourceName, image = article.leadImage.orEmpty(),
-                )
-            }
-        },
-        more = listOf(
+        // Ascolta sta in ⋯ (Antonio 2026-12-15): niente tasto e niente barra in basso.
+        more = listOfNotNull(
+            loaded?.let { article ->
+                act(BubbleGroup.METTI, Icons.Outlined.Headphones, "Ascolta", "te lo legge la voce delle news") {
+                    val script = RecapReader.articleScript(title, article.spokenParagraphs())
+                    com.platinum20.dashboard.news.Readings.listen(
+                        context, com.platinum20.dashboard.news.ReadingKind.ARTICLE, script, title = title,
+                        labels = script.map(RecapReader::chapterLabel), detail = sourceName, image = article.leadImage.orEmpty(),
+                    )
+                }
+            },
             Slot.save(saved) { if (saved) SavedLinks.remove(context, link) else SavedLinks.save(context, link) },
             // Condividi: PDF dell'articolo · Copia · Manda a…, con titolo, fonte e link (Antonio 2026-11-26).
             Slot.shareText(

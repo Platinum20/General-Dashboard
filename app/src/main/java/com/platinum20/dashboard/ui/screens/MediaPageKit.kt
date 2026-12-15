@@ -74,8 +74,29 @@ internal object MediaPage {
     val HERO_ROUND = 112.dp
     /** L'altezza della foto a tutta larghezza (artista). */
     val HERO_PHOTO = 300.dp
-    /** L'altezza del banner di un canale YouTube: è una striscia larga, più bassa della foto dell'artista. */
-    val HERO_BANNER = 260.dp
+    /**
+     * L'altezza del banner di un canale YouTube: parte dal bordo in alto dietro ← e ⋯ e si ritaglia sulla parte
+     * centrale (Antonio 15 dic: niente spazio vuoto sopra e sotto), vedi [BannerScale].
+     */
+    val HERO_BANNER = 220.dp
+}
+
+/**
+ * Il banner da TV di YouTube (2560×1440) ha il disegno vero solo nella striscia centrale (1546×423, quella che si vede
+ * su ogni schermo); sopra e sotto molti canali lasciano spazio vuoto. Ingrandisce finché quella striscia riempie la
+ * larghezza: il resto sopra e sotto finisce dietro ← ⋯ e nella sfumatura.
+ */
+internal object BannerScale : ContentScale {
+    private const val SAFE_WIDTH = 1546f / 2560f
+
+    override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
+        val s = bannerScale(srcSize.width, srcSize.height, dstSize.width, dstSize.height)
+        return androidx.compose.ui.layout.ScaleFactor(s, s)
+    }
+
+    /** Puro, per i test: il più grande fra "la striscia centrale riempie la larghezza" e "l'immagine copre il riquadro". */
+    fun bannerScale(srcW: Float, srcH: Float, dstW: Float, dstH: Float): Float =
+        if (srcW <= 0f || srcH <= 0f) 1f else maxOf(dstW / (srcW * SAFE_WIDTH), dstW / srcW, dstH / srcH)
 }
 
 /** Come si mostra l'immagine in cima: copertina quadrata, foto tonda (canale) o foto a tutta larghezza (artista). */
@@ -176,6 +197,8 @@ internal fun MediaHero(
     style: HeroStyle = HeroStyle.COVER,
     /** Con [HeroStyle.PHOTO]: quanto è alta l'immagine (il banner di un canale è più basso della foto di un artista). */
     photoHeight: androidx.compose.ui.unit.Dp = MediaPage.HERO_PHOTO,
+    /** Con [HeroStyle.PHOTO]: l'immagine è un banner YouTube da TV, ritagliato sulla sua striscia centrale. */
+    banner: Boolean = false,
     mark: MediaMark? = null,
     /** La riga piccola sopra il nome: il tipo (Radio, Podcast, Playlist…), maiuscolo come i titoli delle card. */
     over: String = "",
@@ -211,7 +234,40 @@ internal fun MediaHero(
     // foto e pagina (Antonio 15 dic, "più sopra").
     // Album, playlist, mix (COVER) come su Spotify: il tipo non sta sopra il nome ma nella riga piccola «Album · 2001».
     val cover = style == HeroStyle.COVER
-    val name: @Composable () -> Unit = {
+    // Artista e canale (Antonio 2026-12-15): la fotina grande (doppia) a sinistra e, a destra, centrati con lei, il tipo
+    // sopra, il nome e subito sotto ascoltatori o iscritti.
+    val sideAvatar = style == HeroStyle.PHOTO && !nameImage.isNullOrBlank()
+    val name: @Composable () -> Unit = if (sideAvatar) ({
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(model = nameImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(88.dp).clip(CircleShape))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                if (over.isNotBlank()) Text(
+                    over.uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (verified) {
+                        Spacer(Modifier.width(8.dp))
+                        VerifiedMark(18.dp)
+                    }
+                }
+                if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }) else ({
         if (over.isNotBlank() && !cover) Text(
             over.uppercase(),
             style = MaterialTheme.typography.labelMedium,
@@ -244,7 +300,7 @@ internal fun MediaHero(
                 VerifiedMark(18.dp)
             }
         }
-    }
+    })
     Box(modifier.fillMaxWidth()) {
         if (style == HeroStyle.PHOTO) {
             // La foto sfuma nella pagina (maschera alfa, non un colore pieno): sotto si vede lo sfondo vero, nessuno stacco.
@@ -262,7 +318,13 @@ internal fun MediaHero(
                     },
             ) {
                 // Allineata in alto: la foto parte dal suo bordo di sopra, non si taglia la testa (Antonio, casco dei Daft Punk).
-                if (image.isNotBlank()) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize())
+                if (image.isNotBlank()) AsyncImage(
+                    model = image,
+                    contentDescription = null,
+                    contentScale = if (banner) BannerScale else ContentScale.Crop,
+                    alignment = if (banner) Alignment.Center else Alignment.TopCenter,
+                    modifier = Modifier.matchParentSize(),
+                )
             }
         } else {
             // Il colore della copertina dietro al blocco, che sfuma nello sfondo prima delle righe.
@@ -298,7 +360,7 @@ internal fun MediaHero(
                         Column(Modifier.padding(start = 16.dp, end = 16.dp)) {
                             name()
                             // Subito sotto il nome, dentro la foto: ascoltatori o iscritti, come Spotify (Antonio 15 dic).
-                            if (detail.isNotBlank()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (detail.isNotBlank() && !sideAvatar) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 if (!lineImage.isNullOrBlank()) {
                                     BadgedAvatar(lineImage, lineBadge)
                                     Spacer(Modifier.width(8.dp))

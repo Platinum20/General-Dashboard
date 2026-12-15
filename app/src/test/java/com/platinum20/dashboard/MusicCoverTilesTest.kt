@@ -7,12 +7,12 @@ import org.junit.Test
 
 class MusicCoverTilesTest {
     @Test
-    fun treCopertineRiempionoLoSchermoSenzaTagli() {
+    fun dueCopertineEUnPezzoDellaTerza() {
         for (screen in listOf(360, 393, 411, 480)) {
             val w = CoverTiles.width(screen)
-            val used = 2 * CoverTiles.EDGE + 3 * w + 2 * CoverTiles.GAP
-            assertTrue("schermo $screen: $used", used <= screen && screen - used < 3)
+            val two = CoverTiles.EDGE + 2 * w + 2 * CoverTiles.GAP
+            assertTrue("schermo $screen: $two", two < screen && screen - two < w)
         }
-        assertEquals(118, CoverTiles.width(411))
+        assertEquals(177, CoverTiles.width(411))
     }
 }
