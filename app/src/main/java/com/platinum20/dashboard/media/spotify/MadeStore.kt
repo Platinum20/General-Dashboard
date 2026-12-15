@@ -228,6 +228,31 @@ object MadeStore {
         }
     }
 
+    /**
+     * I mix dalla pagina di un artista (Antonio 15 dic): la sua radio (Deezer: lui e i vicini) o lui alternato a un
+     * artista simile ([with]). Si fanno solo al tocco, così aprire la pagina non costa ricerche; poi restano in Musica.
+     */
+    fun startArtistMix(context: Context, artist: SpItem, with: SpItem?, onError: (String) -> Unit) {
+        scope.launch {
+            load()
+            val token = SpotifyAuth.token() ?: return@launch onError("Ricollega Spotify")
+            val tracks = try {
+                val dz = if (with == null) Deezer.artistRadio(artist.title, 50)
+                else MadeForYou.alternate(Deezer.artistTop(artist.title, 20), Deezer.artistTop(with.title, 20))
+                val found = resolveAll(token, dz.take(40))
+                dz.mapNotNull { found[it.key] }
+            } catch (e: Exception) {
+                return@launch onError(e.message ?: "Il mix non è partito, riprova")
+            }
+            if (tracks.isEmpty()) return@launch onError("Non ho trovato brani per questo mix")
+            val mix = MadeForYou.artistMix(artist, with, tracks)
+            radios = MadeForYou.addRadio(radios, mix)
+            publish()
+            save()
+            play(context, mix)
+        }
+    }
+
     /** Un mix nella coda unica, segnato col suo "mix:id" così la fila Musica sa quando l'hai ascoltato. */
     private fun play(context: Context, mix: SpMix) {
         val items = mix.tracks.map {

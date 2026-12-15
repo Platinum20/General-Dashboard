@@ -90,6 +90,18 @@ object Deezer {
         return DeezerParse.artists(call("artist/$id/related", "limit" to "$limit")).map { it.second }
     }
 
+    /** La radio Deezer di un artista: lui e gli artisti vicini, già mescolati (mix "Radio di …" sulla sua pagina). */
+    suspend fun artistRadio(artist: String, limit: Int): List<DzTrack> {
+        val id = artistId(artist) ?: return emptyList()
+        return DeezerParse.tracks(call("artist/$id/radio", "limit" to "$limit"))
+    }
+
+    /** I brani più ascoltati di un artista su Deezer (per i mix "lui + un simile"). */
+    suspend fun artistTop(artist: String, limit: Int): List<DzTrack> {
+        val id = artistId(artist) ?: return emptyList()
+        return DeezerParse.tracks(call("artist/$id/top", "limit" to "$limit"))
+    }
+
     /** I generi di un artista (quelli dell'album del suo brano più ascoltato), quando Spotify non li dà. */
     suspend fun artistTags(artist: String): List<String> {
         val id = artistId(artist) ?: return emptyList()

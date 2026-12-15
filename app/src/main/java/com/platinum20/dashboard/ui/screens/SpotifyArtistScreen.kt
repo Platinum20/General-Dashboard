@@ -95,7 +95,9 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
     val name = page?.artist?.title ?: artist.title
     val playingKey = rememberPlayingKey()
     // Giro 2 (1.566): la foto a tutta larghezza col nome sopra, poi tutto sullo sfondo.
-    Column(Modifier.fillMaxSize().pageFloor()) {
+    // ← e ⋯ fermi in alto mentre scorri (Antonio 15 dic, come nelle note).
+    HeroPage(Modifier.pageFloor()) {
+    Column(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = listBottom(120.dp)),
@@ -138,7 +140,8 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     )
                 }
             }
-            val groups = page?.let { p -> OWN_GROUPS.filter { it.of(p).isNotEmpty() } }.orEmpty()
+            // «Appare in» è un chip come gli altri (Antonio, 1.789), non più una fila a sé.
+            val groups = page?.let { p -> SpReleaseGroup.entries.filter { it.of(p).isNotEmpty() } }.orEmpty()
             if (page != null && groups.isNotEmpty()) {
                 // Il titolo apre l'elenco intero; la fila mostra tutto il gruppo scelto, dal più nuovo.
                 mediaShelf("disc", "Discografia", onOpen = { everything = true }) {
@@ -148,14 +151,40 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                         }
                     }
                     val chosen = groups.getOrElse(group) { groups[0] }
-                    ReleaseCovers(chosen.of(page), onOpenItem, onAll = { everything = true })
+                    ReleaseCovers(chosen.of(page), onOpenItem, showArtist = chosen == SpReleaseGroup.APPEARS, onAll = { everything = true })
                 }
-            }
-            if (page != null && page.appearsOn.isNotEmpty()) {
-                mediaShelf("appears", "Appare in") { ReleaseCovers(page.appearsOn, onOpenItem, showArtist = true) }
             }
             // Artisti simili (15 dic, Antonio): da Deezer, perché Spotify non li dà più. I fan stanno sotto il nome.
             val extra = extras[artist.id]?.data
+            // MIX (Antonio 15 dic): la radio dell'artista e lui insieme a un artista simile. Si fanno al tocco e poi
+            // restano nella fila Musica; i suoi brani migliori sono già i Popolari, quindi niente "This is".
+            val me = page?.artist ?: artist
+            val partners = extra?.similar.orEmpty().take(MIX_PARTNERS)
+            mediaShelf("mixes", "Mix") {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(listOf<SpItem?>(null) + partners, key = { "mix-" + (it?.id ?: "radio") }) { with ->
+                        Column(
+                            Modifier.width(SIMILAR_PHOTO).bouncyPress(0.96f).clip(MaterialTheme.shapes.medium).clickable {
+                                com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Preparo il mix…")
+                                com.platinum20.dashboard.media.spotify.MadeStore.startArtistMix(context, me, with) {
+                                    com.platinum20.dashboard.capture.CaptureFeedback.tell(context, it)
+                                }
+                            },
+                        ) {
+                            CaptionedCover(
+                                com.platinum20.dashboard.media.spotify.MadeForYou.artistMixTitle(name, with?.title),
+                                if (with == null) "Lui e gli artisti vicini" else "Uno e uno",
+                                titleLines = 2,
+                            ) {
+                                Cover(
+                                    (with?.image ?: page?.photo ?: artist.image).orEmpty(),
+                                    MaterialTheme.shapes.medium, SIMILAR_PHOTO, MediaMark(MediaType.MUSIC),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             if (extra != null && extra.similar.isNotEmpty()) mediaShelf("similar", "Artisti simili") {
                 LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(extra.similar, key = { "sim-" + it.id }) { other ->
@@ -167,10 +196,8 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             }
         }
     }
+    }
 }
-
-/** I gruppi dell'artista stesso (le sue uscite); "Appare in" ha la sua fila sotto. */
-private val OWN_GROUPS = listOf(SpReleaseGroup.ALBUM, SpReleaseGroup.SINGLE, SpReleaseGroup.COMPILATION)
 
 /**
  * "Tutta la discografia" (1.494, Antonio: "tutto quello che hanno pubblicato, anche gli album, tutto quanto"):
@@ -197,10 +224,10 @@ private fun DiscographyScreen(page: SpArtistPage, loading: Boolean, onBack: () -
             Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
             contentPadding = PaddingValues(bottom = listBottom(120.dp)),
         ) {
-            if (groups.size > 1) item(key = "chips") {
+            if (groups.isNotEmpty()) item(key = "chips") {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { CanvasChip(selected = only == null, onClick = { only = null }, label = "Tutto") }
-                    items(groups) { g -> CanvasChip(selected = only == g, onClick = { only = g }, label = g.label) }
+                    // Niente «Tutto» (Antonio, 1.789): senza chip scelto si vede tutto; un tocco sul chip scelto lo toglie.
+                    items(groups) { g -> CanvasChip(selected = only == g, onClick = { only = if (only == g) null else g }, label = g.label) }
                 }
             }
             // Un gruppo per anno sullo sfondo, come i mesi del Calendario (1.563, giro 2 senza card): dentro le uscite di quell'anno, dalla più nuova.
@@ -258,6 +285,9 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
 
 /** La foto tonda di un artista simile. */
 private val SIMILAR_PHOTO = 104.dp
+
+/** Quanti artisti simili hanno un mix con lui nella fila Mix. */
+private const val MIX_PARTNERS = 3
 
 /**
  * Il numero sotto il nome di artista e canale, scritto per intero come fa Spotify ("18.509.046 ascoltatori",

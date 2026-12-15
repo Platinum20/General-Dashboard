@@ -42,6 +42,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.ThumbUp
@@ -188,10 +189,13 @@ fun YouTubeChannelScreen(
     LaunchedEffect(channel.id, firstVideo) { firstVideo?.let { YouTubeStore.loadRelatedChannels(channel, it) } }
     var shelf by rememberSaveable { mutableStateOf<String?>(null) }
     var popularAll by rememberSaveable(channel.id) { mutableStateOf(false) }
+    var showAbout by rememberSaveable(channel.id) { mutableStateOf(false) }
     // 15 dic (Antonio: "uguale all'artista di Spotify"): la stessa pagina dell'artista. In cima l'immagine larga col
     // nome sopra (il banner del canale, o la sua foto), la foto piccola nella riga sotto, Iscriviti in ⋯; poi gli
     // ultimi video e UNA fila di copertine con le schede Shorts / Live / Playlist, come la Discografia.
-    Column(Modifier.fillMaxSize().pageFloor()) {
+    // ← e ⋯ fermi in alto mentre scorri (Antonio 15 dic, come nelle note).
+    HeroPage(Modifier.pageFloor()) {
+    Column(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = listBottom(120.dp)),
@@ -199,17 +203,18 @@ fun YouTubeChannelScreen(
             item(key = "head") {
                 MediaHero(
                     title = name,
-                    image = banner ?: avatar,
+                    // Come l'artista (Antonio 15 dic): la foto del canale a tutta larghezza che sfuma (il banner,
+                    // ingrandito, si vedeva male), sotto il nome solo gli iscritti, il segno di verificato accanto al nome.
+                    image = avatar.ifBlank { banner.orEmpty() },
                     onBack = onBack,
                     style = HeroStyle.PHOTO,
-                    photoHeight = if (banner != null) MediaPage.HERO_BANNER else MediaPage.HERO_PHOTO,
                     over = "Canale",
-                    // Come l'artista (Antonio 15 dic): sotto il nome, dentro l'immagine, solo gli iscritti; la fotina col
-                    // segno di verificato al posto della scritta. Niente conteggio dei video.
                     detail = channelLine(info?.subscribers ?: -1),
-                    lineImage = avatar.takeIf { banner != null },
-                    lineBadge = info?.verified == true,
-                    description = info?.description.orEmpty(),
+                    verified = info?.verified == true,
+                    // La descrizione sta in ⋯ › Descrizione: si legge qui solo dopo averla chiesta.
+                    description = if (showAbout) info?.description.orEmpty() else "",
+                    descriptionLines = 12,
+                    onDescription = { showAbout = false },
                     // ⋯ accanto al nome con tutte le opzioni, Iscriviti compreso (Antonio 2026-12-15).
                     onMore = {
                         ActionBubble.show(
@@ -222,6 +227,12 @@ fun YouTubeChannelScreen(
                                     if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
                                 },
                                 mediaShare(context, name, "", "https://www.youtube.com/channel/${channel.id}"),
+                                info?.description?.takeIf { it.isNotBlank() }?.let { about ->
+                                    BubbleAction(
+                                        Icons.Outlined.Info, "Descrizione",
+                                        detail = about.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty(),
+                                    ) { showAbout = true }
+                                },
                             ).toTypedArray(),
                         )
                     },
@@ -229,22 +240,7 @@ fun YouTubeChannelScreen(
             }
             if (videos.data == null && videos.loading) item(key = "v-loading") { PlaceholderList(Modifier.padding(horizontal = 16.dp), rows = 3, label = "Carico i video") }
             videos.error?.takeIf { videos.data == null }?.let { e -> item(key = "v-error") { ChannelNote(e) } }
-            // VIDEO: in grande come nella card Video della Home, in una fila che scorre di lato (Antonio 15 dic); arrivando
-            // in fondo alla fila si caricano i successivi. Toccandone uno il resto della lista va in coda, in ordine.
-            if (pick.videos.isNotEmpty()) mediaShelf("videos", "Ultimi video") {
-                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(pick.videos, key = { "v-" + it.id }) { v ->
-                        Box(Modifier.width(bigVideoWidth())) {
-                            VideoCard(v, onClick = { YtPlayer.playVideos(context, pick.videos, v); onPlay(v.watchUrl) })
-                        }
-                    }
-                    if (channel.id in more) item(key = "v-more") {
-                        LaunchedEffect(pick.videos.size) { YouTubeStore.loadMoreChannel(channel) }
-                        Box(Modifier.width(bigVideoWidth() * 0.4f)) { PlaceholderList(rows = 1) }
-                    }
-                }
-            }
-            // POPOLARI (15 dic): i più visti fra i video arrivati (YouTube non dà l'ordine per visualizzazioni alle app,
+            // POPOLARI (15 dic, prima degli Ultimi video come sull'artista): i più visti fra i video arrivati (YouTube non dà l'ordine per visualizzazioni alle app,
             // quindi si ordinano quelli che ci sono). Lista come i Popolari di Spotify (Antonio 15 dic): numero, anteprima,
             // titolo e visualizzazioni; niente ⋮ (opzioni sul tieni premuto); "Mostra altro" sotto.
             val popular = popularVideos(pick.videos)
@@ -264,6 +260,21 @@ fun YouTubeChannelScreen(
                         rank = i + 1,
                         click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(v) }) { YtPlayer.playVideos(context, popular, v); onPlay(v.watchUrl) },
                     )
+                }
+            }
+            // VIDEO: in grande come nella card Video della Home, in una fila che scorre di lato (Antonio 15 dic); arrivando
+            // in fondo alla fila si caricano i successivi. Toccandone uno il resto della lista va in coda, in ordine.
+            if (pick.videos.isNotEmpty()) mediaShelf("videos", "Ultimi video") {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(pick.videos, key = { "v-" + it.id }) { v ->
+                        Box(Modifier.width(bigVideoWidth())) {
+                            VideoCard(v, onClick = { YtPlayer.playVideos(context, pick.videos, v); onPlay(v.watchUrl) })
+                        }
+                    }
+                    if (channel.id in more) item(key = "v-more") {
+                        LaunchedEffect(pick.videos.size) { YouTubeStore.loadMoreChannel(channel) }
+                        Box(Modifier.width(bigVideoWidth() * 0.4f)) { PlaceholderList(rows = 1) }
+                    }
                 }
             }
             // SHORTS, LIVE e PLAYLIST: una fila sola con le schede, come la Discografia dell'artista.
@@ -334,6 +345,7 @@ fun YouTubeChannelScreen(
             }
         }
     }
+    }
 }
 
 /** I video più visti, dal primo: solo se ce ne sono abbastanza con le visualizzazioni da fare una fila. */
@@ -385,6 +397,23 @@ private fun ChannelNote(text: String) {
 
 @Composable
 fun <T> FeedList(
+    state: Loadable<T>,
+    empty: String,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
+    spacing: androidx.compose.ui.unit.Dp = 16.dp,
+    edge: androidx.compose.ui.unit.Dp = 16.dp,
+    top: androidx.compose.ui.unit.Dp = 8.dp,
+    header: (@Composable () -> Unit)? = null,
+    emptyIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    content: LazyListScope.() -> Unit,
+) {
+    // Con il blocco in cima (MediaHero) ← e ⋯ restano fermi in alto mentre si scorre (Antonio 15 dic).
+    if (header != null) HeroPage { FeedListBody(state, empty, listState, spacing, edge, top, header, emptyIcon, content) }
+    else FeedListBody(state, empty, listState, spacing, edge, top, null, emptyIcon, content)
+}
+
+@Composable
+private fun <T> FeedListBody(
     state: Loadable<T>,
     empty: String,
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
@@ -479,7 +508,6 @@ fun VideoCard(video: YtVideo, onClick: () -> Unit, first: Boolean = true) {
         Box(Modifier.clip(MaterialTheme.shapes.large)) {
             Thumbnail(video.thumbnail, Modifier.fillMaxWidth(), large = true)
             VideoBadge(video.withKnownDuration(), Modifier.align(Alignment.BottomEnd).padding(8.dp))
-            MediaMarkOverlay(MediaMark(MediaType.VIDEO), inset = 8.dp)
             WatchedBar(video, Modifier.align(Alignment.BottomCenter))
         }
         // Altezza fissa (1.442): sempre lo spazio di due righe di titolo + canale, la lista non salta da un video
@@ -583,7 +611,6 @@ fun VideoRow(video: YtVideo, onClick: () -> Unit) {
         Box(Modifier.width(150.dp).clip(MaterialTheme.shapes.medium)) {
             Thumbnail(video.thumbnail, Modifier.fillMaxWidth())
             VideoBadge(video.withKnownDuration(), Modifier.align(Alignment.BottomEnd).padding(4.dp))
-            MediaMarkOverlay(MediaMark(MediaType.VIDEO), compact = true, inset = 4.dp)
             WatchedBar(video, Modifier.align(Alignment.BottomCenter))
         }
         Spacer(Modifier.width(12.dp))

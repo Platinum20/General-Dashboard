@@ -453,7 +453,7 @@ internal fun bigVideoWidth(): Dp = CoverTiles.bigVideoWidth(LocalConfiguration.c
  * sfumato nel colore del mix, e il nome grande in basso. Ogni mix ha il suo colore, sempre lo stesso.
  */
 @Composable
-private fun MixTile(mix: SpMix, tile: Dp, onClick: () -> Unit) {
+internal fun MixTile(mix: SpMix, tile: Dp, onClick: () -> Unit) {
     val art = remember(mix.id, mix.tracks) { MixArt.images(mix) }
     val color = Color(MixArt.color(mix))
     MediaTile(

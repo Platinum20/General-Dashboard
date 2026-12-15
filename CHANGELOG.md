@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.789.0
+**Artista e canale uguali, mix dell'artista**
+- Nelle pagine di artista, canale, album, playlist, mix, radio e podcast, ← e ⋯ restano fermi in alto quando scorri giù, come nelle note.
+- Il canale è fatto come l'artista: in cima la sua foto a tutta larghezza che sfuma (il banner ingrandito si vedeva male), sotto il nome gli iscritti, un po' più in alto come gli ascoltatori.
+- Verificato è un piccolo segno accanto al nome.
+- La descrizione del canale sta in ⋯ › Descrizione: toccala per leggerla, toccala di nuovo per chiuderla.
+- Sul canale prima i Popolari, poi gli Ultimi video; righe dei Popolari tutte della stessa altezza, come sull'artista.
+- Popolari dell'artista: ora sono 5 con «Mostra altro» (prima Spotify ne dava solo 4, perché una ricerca restituisce al massimo 10 brani e molti erano doppioni).
+- In fondo alla pagina dell'artista, prima di Artisti simili, la fila Mix: la sua radio e lui insieme a 3 artisti simili. Si prepara al tocco e poi resta in Musica.
+- «Appare in» è un chip della Discografia, accanto ad Album, Singoli e EP, Raccolte.
+- Nella Discografia intera niente più «Tutto»: senza chip scelto vedi tutto, un tocco sul chip scelto lo toglie.
+- Via il simbolo ▶ sui video e ♪ sulle copertine, in alto a sinistra.
+- ← e ⋯ senza bolla, in tutta l'app; sopra le foto hanno un'ombra morbida per leggersi.
+- La foto in cima parte dal suo bordo di sopra: non taglia più le teste.
+- In album, playlist e mix la copertina parte più sotto la riga di ←, con un po' di spazio.
+- Nella pagina intera di Musica, in cima, una fila di Mix e sotto una di Playlist.
+- La Guida di Canvas lo spiega.
+
 ## 1.788.0
 **Note: barra e pannelli nuovi, si scrive con un tocco**
 - Tocchi una riga e scrivi subito, senza passare dal tasto della tastiera. Il tocco nel vuoto a destra di una riga scrive in fondo a lei; sotto l'ultima riga ne nasce una nuova.
