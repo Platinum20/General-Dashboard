@@ -553,7 +553,7 @@ object ExampleNotes {
             appendLine("## Un link a un titolo")
             appendLine("Con @ trovi anche i titoli delle altre note (Nota › Titolo): il link apre la nota proprio lì. Prova: [Agenda › Tieni premuto una riga](${NoteFormat.headingUrl(ids.getValue(GuidePage.AGENDA), "Tieni premuto una riga")})")
             appendLine("## La nota a margine")
-            appendLine("Maniglia ⋮⋮ di una riga › **A margine**: una nota solo per te, segnato con ✎ in fondo alla riga. Non va nel PDF, quando condividi né nella voce che legge.")
+            appendLine("Il segno ✎ in fondo a una riga è una nota solo per te: un tocco la apre e la cambi. Non va nel PDF, quando condividi né nella voce che legge.")
             appendLine(NoteMargins.set("Questa riga ne ha una: tocca il segno in fondo", 0, "Visto? Nel PDF questa non c'è"))
             appendLine("## Un blocco in più note")
             appendLine("Il blocco qui sotto è uguale nella pagina [Appunti e abitudini](nota:${ids.getValue(GuidePage.TODO)}): cambialo qui e cambia anche là (le spunte restano di ogni nota). Per farne uno scegli delle righe › nel menu del testo **In più note**, poi in un'altra nota scrivi @ e scegli il blocco.")
