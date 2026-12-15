@@ -1,12 +1,23 @@
 # Changelog
 
-## 1.782.0
+## 1.783.0
 **Artista, canale, album e playlist come su Spotify**
 - Il nome dell'artista (e del canale) sta dentro la foto, in basso, non più a cavallo fra foto e pagina. La foto sfuma nello sfondo senza stacco.
 - Indietro e ⋯ stanno sulla stessa riga in alto, ognuno in una bolla di vetro: si vedono su qualunque foto.
 - Sotto la foto dell'artista un numero solo, come gli ascoltatori di Spotify: i fan su Deezer (Spotify non dà gli ascoltatori alle app). Informazioni in fondo tolte.
 - Popolari come su Spotify: numero, copertina, titolo e una riga, niente ⋮ per brano; i primi 5, poi «Mostra altro». Anche sul canale YouTube, con le visualizzazioni per intero.
 - Album, playlist, mix e playlist di YouTube sono ora la stessa pagina: copertina grande al centro con indietro e ⋯ ai lati, il nome, l'artista con la sua fotina (si tocca), poi «Album · 12 mar 2001». I brani su due righe: titolo e sotto l'artista (o «Video · canale»), senza durata.
+- La Guida di Canvas lo spiega.
+
+## 1.782.0
+**⋯ sempre in alto a destra, via la riga dei conteggi**
+- In ogni pagina con la freccia il ⋯ sta in alto a destra, nella bolla di vetro, sulla stessa riga di ←: eventi, promemoria, abitudini, articoli, posta, documenti, foto delle note e player.
+- Anche nelle note: ⋯ in alto apre il fumetto con tutto quello che si fa con la nota. Il tasto «Nota» della barra in basso non c'è più.
+- Tolta la riga a destra della freccia (conteggi, date, «Versione», «WindTre», la fonte dell'articolo): ripeteva cose già nella pagina.
+- Mentre detti o registri in una nota, «Ti ascolto…» e «Registro l'audio…» compaiono sopra la barra, solo finché dura.
+- Info della nota ora dice anche se è fissata, a cosa è attaccata e quante versioni vecchie ha.
+- Nel ⋯ di un evento, in testa, da quale calendario viene («Treno · Google»).
+- In Documenti, mentre legge una foto, il segno di caricamento nella pagina.
 - La Guida di Canvas lo spiega.
 
 ## 1.781.0

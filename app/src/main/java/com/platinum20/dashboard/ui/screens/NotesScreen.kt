@@ -225,10 +225,6 @@ fun NotesScreen(
         DeletedNote.take()?.let { note -> offerUndo("Nota nel Cestino") { NotesStore.restoreNote(note) } }
     }
 
-    val endOfDay = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    val overdue = data.openTasks.count { (it.dueAt ?: Long.MAX_VALUE) < System.currentTimeMillis() }
-    val dueToday = data.openTasks.count { (it.dueAt ?: Long.MAX_VALUE) < endOfDay } - overdue
-
     // Ogni cosa si apre a schermo intero, come gli eventi del calendario.
     val openItem = rememberOpenItem()
     val haptic = rememberHaptic()
@@ -322,9 +318,6 @@ fun NotesScreen(
             TopLevelBar(
                 title = "Agenda",
                 scrollBehavior = barScroll,
-                subtitle = only?.let { k -> "Solo ${k.short}" } ?: listOfNotNull(
-                    dueToday.takeIf { it > 0 }?.let { "$it oggi" },
-                ).joinToString(" · ").ifEmpty { null }.takeIf { view == AgendaView.LIST },
                 onBack = onBack,
                 actions = {
                     AgendaViewSwitch(view, onLongPress = {

@@ -247,7 +247,7 @@ fun SettingsScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection).pageFloor(),
         // La versione nella riga sopra il titolo (1.528): si vede senza scendere in fondo.
-        topBar = { TopLevelBar(title = "Impostazioni", subtitle = "Versione ${BuildConfig.VERSION_NAME}", scrollBehavior = scrollBehavior, onBack = onBack) },
+        topBar = { TopLevelBar(title = "Impostazioni", scrollBehavior = scrollBehavior, onBack = onBack) },
     ) { inner ->
         LazyColumn(
             state = rememberTopListState(),

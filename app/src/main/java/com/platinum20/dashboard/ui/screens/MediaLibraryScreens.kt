@@ -140,7 +140,6 @@ fun MediaLikedScreen(videosOnly: Boolean, onBack: () -> Unit, onPlayVideo: (Stri
         topBar = {
             TopLevelBar(
                 title = "Mi piace",
-                subtitle = likedDetail(entries.size, videosOnly, entries.sumOf { it.durationMs() }).ifBlank { null },
                 scrollBehavior = bar, onBack = onBack,
             )
         },
@@ -504,7 +503,6 @@ fun SavedMediaScreen(video: Boolean, onBack: () -> Unit, onOpenRoute: (String) -
         topBar = {
             TopLevelBar(
                 title = "Salvati",
-                subtitle = savedCountLine(saved.size, video).takeIf { saved.isNotEmpty() },
                 scrollBehavior = bar, onBack = onBack,
             )
         },

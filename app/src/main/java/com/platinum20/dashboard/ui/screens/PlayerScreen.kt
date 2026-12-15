@@ -57,7 +57,6 @@ import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.text.withStyle
@@ -203,7 +202,7 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
         containerColor = Color.Transparent,
         topBar = {
             // In alto: ⌄ (torna al mini player), da dove arriva, ⋯ (le azioni della pressione lunga).
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Riduci") }
                 Text(
                     now?.source?.label?.uppercase().orEmpty(),
@@ -214,7 +213,7 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
                 )
                 // ⋯ = tutto il resto (Antonio 2026-12-15): Condividi, Playlist, Radio del brano e, per la musica di YouTube, il video.
                 val inApp = LocalInAppNav.current
-                IconButton(onClick = {
+                MoreButton {
                     Playback.currentAsItem()?.let { item ->
                         val ytLink = if (now?.source == PlaySource.MUSIC) YtPlayer.now.value?.link else null
                         showMediaBubble(
@@ -224,8 +223,6 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
                             }),
                         )
                     }
-                }) {
-                    Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
                 }
             }
         },
