@@ -606,7 +606,7 @@ private fun Artwork(now: Playing, modifier: Modifier = Modifier, lyrics: com.pla
     ) {
         IconTile(sourceIcon(now.source), sourceAccent(now.source), size = 96.dp, iconSize = 48.dp)
         if (now.isVideo) VideoSurface(Modifier.fillMaxSize())
-        else if (now.source == PlaySource.SPEECH) SpeechCover(Modifier.fillMaxSize())
+        else if (now.source == PlaySource.SPEECH && now.artwork.isBlank()) SpeechCover(Modifier.fillMaxSize(), now.title, now.coverLabel)
         else if (now.artwork.isNotBlank()) {
             AsyncImage(model = now.artwork, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }

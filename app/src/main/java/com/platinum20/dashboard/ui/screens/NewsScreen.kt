@@ -65,7 +65,6 @@ import com.platinum20.dashboard.news.NewsStories
 import com.platinum20.dashboard.news.NewsStory
 import com.platinum20.dashboard.news.NewsViewModel
 import com.platinum20.dashboard.news.RecapReader
-import com.platinum20.dashboard.news.RecapSpeaker
 import com.platinum20.dashboard.news.key
 import com.platinum20.dashboard.news.newest
 import com.platinum20.dashboard.settings.AppSettings
@@ -259,7 +258,8 @@ private fun SwipeToRead(story: NewsStory, content: @Composable () -> Unit) {
 @Composable
 private fun ListenBlock(feed: NewsFeed, since: Instant?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val listening by RecapSpeaker.state.collectAsStateWithLifecycle()
+    // Il punto del giorno è una voce della coda unica: «Smetti» quando è quella che suona.
+    val engine by com.platinum20.dashboard.media.CanvasPlayer.now.collectAsStateWithLifecycle()
     val fresh = feed.fresh.isNotEmpty() && since != null
     val pool = if (fresh) feed.fresh else feed.all.filter { s -> s.newest?.let { java.time.Duration.between(it, Instant.now()).toHours() < 24 } ?: true }
     val chosen = remember(pool) {
@@ -273,9 +273,12 @@ private fun ListenBlock(feed: NewsFeed, since: Instant?, modifier: Modifier = Mo
     } else null
     val script = remember(chosen, intro) { storiesScript(chosen, intro) }
     val minutes = NewsStories.minutes(script.sumOf { it.length })
-    val playing = listening != null
+    val playing = engine?.let { n ->
+        n.playing && n.item.kind == com.platinum20.dashboard.media.ResumeKind.READING &&
+            com.platinum20.dashboard.news.Readings.kindOf(n.item) == com.platinum20.dashboard.news.ReadingKind.RECAP
+    } == true
     CanvasCard(
-        onClick = { if (playing) RecapSpeaker.stop() else listenStories(context, chosen, intro) },
+        onClick = { if (playing) com.platinum20.dashboard.media.CanvasPlayer.stop() else listenStories(context, chosen, intro) },
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,

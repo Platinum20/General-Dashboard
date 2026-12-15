@@ -687,8 +687,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                 if (body.text.isBlank()) null else act(BubbleGroup.VAI, Icons.Outlined.Headphones, "Ascolta", "te la legge la voce delle news") {
                     save()
                     val script = com.platinum20.dashboard.notes.NoteSpoken.script(title.text, body.text)
-                    com.platinum20.dashboard.news.RecapSpeaker.play(
-                        context, script, title = title.text.ifBlank { "Nota" }, labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
+                    com.platinum20.dashboard.news.Readings.listen(
+                        context, com.platinum20.dashboard.news.ReadingKind.NOTE, script, title = title.text.ifBlank { "Nota" },
+                        labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
                     )
                 },
                 // Quello che si fa con la nota: nomi che si spiegano da soli, quindi chip invece di righe.

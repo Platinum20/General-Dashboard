@@ -102,6 +102,9 @@ private fun ResumeCover(item: ResumeItem) {
     val h = if (wide) 45.dp else 56.dp
     Box(Modifier.width(w).height(h).clip(MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
         IconTile(item.icon(), item.accent(), size = h, iconSize = (h.value / 2).dp)
+        if (item.kind == com.platinum20.dashboard.media.ResumeKind.READING && item.image.isBlank()) {
+            SpeechCover(Modifier.width(w).height(h), item.title, item.subtitle)
+        }
         if (item.coverImage().isNotBlank()) {
             AsyncImage(model = item.coverImage(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.width(w).height(h))
         }

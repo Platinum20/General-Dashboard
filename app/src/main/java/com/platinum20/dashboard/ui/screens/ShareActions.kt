@@ -140,4 +140,5 @@ internal fun mediaUrl(item: com.platinum20.dashboard.media.ResumeItem): String? 
     com.platinum20.dashboard.media.ResumeKind.PODCAST -> item.link.takeIf { it.startsWith("http") }
     com.platinum20.dashboard.media.ResumeKind.RADIO -> item.station?.homepage?.takeIf { it.startsWith("http") }
     com.platinum20.dashboard.media.ResumeKind.VIDEO -> item.key.takeIf { it.startsWith("http") }
+    com.platinum20.dashboard.media.ResumeKind.READING -> null
 }

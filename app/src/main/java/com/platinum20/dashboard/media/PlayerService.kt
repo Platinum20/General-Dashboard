@@ -97,7 +97,7 @@ private class SessionPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
     fun refresh() = invalidateState()
 
     override fun getState(): State {
-        Playback.now.value?.takeIf { it.source == PlaySource.SPEECH }?.let { return speechState(it) }
+        if (Playback.speechAlone()) Playback.now.value?.let { return speechState(it) }
         val now = CanvasPlayer.now.value
         val queue = CanvasPlayer.queue.value
         val current = queue.now
@@ -171,7 +171,7 @@ private class SessionPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
             .build()
     }
 
-    private fun speaking(): Boolean = Playback.now.value?.source == PlaySource.SPEECH
+    private fun speaking(): Boolean = Playback.speechAlone()
 
     private fun itemData(entry: QueueEntry, now: EngineNow?): MediaItemData {
         val item = entry.item

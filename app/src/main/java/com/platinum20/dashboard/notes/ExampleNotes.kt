@@ -565,8 +565,10 @@ object ExampleNotes {
         val media = """
             ${GuidePage.MEDIA.title}
             ## Il player
-            Uno solo per tutto: Spotify, YouTube, radio e podcast passano dalla **stessa coda**. Suona una cosa alla volta.
+            Uno solo per tutto: Spotify, YouTube, radio, podcast e le letture (notizie, note, il punto del giorno) passano dalla **stessa coda**. Suona una cosa alla volta.
             - La card Media, in Home, riparte da dove eri e dice cosa viene dopo
+            - La card Riprendi, in Home, mostra l'ultima cosa che hai sentito o visto, qualunque fosse: prova ad ascoltare una nota e chiudere il player
+            - Ogni lettura ha la sua copertina: la nota col suo titolo, la notizia con la sua foto
             - La coda è un foglio di vetro in basso: tiralo su per vederla tutta, trascina i brani per riordinarli
             - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale, Mi piace, Salva
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
