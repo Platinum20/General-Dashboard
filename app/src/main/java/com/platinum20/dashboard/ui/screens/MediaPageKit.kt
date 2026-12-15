@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,7 +73,7 @@ internal object MediaPage {
     /** L'altezza della foto a tutta larghezza (artista). */
     val HERO_PHOTO = 300.dp
     /** L'altezza del banner di un canale YouTube: è una striscia larga, più bassa della foto dell'artista. */
-    val HERO_BANNER = 200.dp
+    val HERO_BANNER = 260.dp
 }
 
 /** Come si mostra l'immagine in cima: copertina quadrata, foto tonda (canale) o foto a tutta larghezza (artista). */
@@ -84,6 +85,26 @@ private val HERO_TOP_ROW = 56.dp
 /** La riga piccola del blocco in cima: il tipo («Album») e i dettagli, col punto in mezzo. Pura. */
 internal fun heroMeta(kind: String, detail: String): String =
     listOf(kind, detail).filter { it.isNotBlank() }.joinToString(" · ")
+
+/** Il velo di ← e ⋯ sopra una foto: scuro, così si leggono anche su una foto bianca. */
+private val PHOTO_VEIL = Color.Black.copy(alpha = 0.42f)
+
+/** La fotina tonda (artista, canale) col segno di verificato in basso a destra. */
+@Composable
+private fun BadgedAvatar(image: String, verified: Boolean) {
+    Box(Modifier.size(26.dp)) {
+        AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(24.dp).clip(CircleShape))
+        if (verified) Box(
+            Modifier.align(Alignment.BottomEnd).size(12.dp).clip(CircleShape)
+                .background(MaterialTheme.colorScheme.background).padding(1.dp).clip(CircleShape)
+                // Grigio come il segno di YouTube: il blu in Canvas vuol dire "adesso" o un'azione.
+                .background(MaterialTheme.colorScheme.onSurfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Check, contentDescription = "Verificato", tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(8.dp))
+        }
+    }
+}
 
 /** Il velo delle bolle di indietro e ⋯ sulle foto: il colore della pagina, più pieno del vetro normale. */
 @Composable
@@ -110,6 +131,8 @@ internal fun MediaHero(
     over: String = "",
     line: String = "",
     lineImage: String? = null,
+    /** La fotina è di un canale verificato: un piccolo segno sopra, al posto della scritta (Antonio 15 dic). */
+    lineBadge: Boolean = false,
     onLine: (() -> Unit)? = null,
     detail: String = "",
     description: String = "",
@@ -175,13 +198,16 @@ internal fun MediaHero(
             // Indietro a sinistra e ⋯ a destra sulla STESSA riga in alto (Antonio 15 dic): dentro ⋯ tutte le opzioni.
             val topRow = onBack != null || onMore != null
             val top: @Composable () -> Unit = { Row(
-                Modifier.fillMaxWidth().height(HERO_TOP_ROW).padding(horizontal = 4.dp),
+                // 16 dp dal bordo come il resto della pagina (i tasti hanno già 2-4 dp loro).
+                Modifier.fillMaxWidth().height(HERO_TOP_ROW).padding(start = 12.dp, end = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Una bolla di vetro dietro a ciascuno: sulla foto si vedono sempre, chiara o scura che sia (Antonio 15 dic).
-                if (onBack != null) BackArrow(onBack, fill = heroFill())
+                // Sulla foto (che può essere bianca) velo scuro e inchiostro bianco, come sopra il video (Antonio 15 dic).
+                val photo = style == HeroStyle.PHOTO
+                if (onBack != null) BackArrow(onBack, tint = if (photo) Color.White else Color.Unspecified, fill = if (photo) PHOTO_VEIL else heroFill())
                 Spacer(Modifier.weight(1f))
-                if (onMore != null) MoreButton(fill = heroFill()) { onMore() }
+                if (onMore != null) MoreButton(tint = if (photo) Color.White else Color.Unspecified, fill = if (photo) PHOTO_VEIL else heroFill()) { onMore() }
             } }
             // Con la copertina i tasti stanno ai suoi lati, sulla stessa riga del suo bordo in alto (come Spotify).
             if (topRow && !cover) top()
@@ -191,7 +217,17 @@ internal fun MediaHero(
                     val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                     val room = (photoHeight - status - (if (topRow) HERO_TOP_ROW else 0.dp)).coerceAtLeast(0.dp)
                     Box(Modifier.fillMaxWidth().heightIn(min = room), contentAlignment = Alignment.BottomStart) {
-                        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp)) { name() }
+                        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
+                            name()
+                            // Subito sotto il nome, dentro la foto: ascoltatori o iscritti, come Spotify (Antonio 15 dic).
+                            if (detail.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (!lineImage.isNullOrBlank()) {
+                                    BadgedAvatar(lineImage, lineBadge)
+                                    Spacer(Modifier.width(8.dp))
+                                }
+                                Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
                     }
                 }
                 HeroStyle.ROUND -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -210,14 +246,14 @@ internal fun MediaHero(
             ) {
                 if (style != HeroStyle.PHOTO) name()
                 // Come Spotify: sotto il nome chi è (con la sua fotina tonda, si tocca), poi una riga piccola grigia
-                // col tipo e i dettagli («Album · 12 mar 2001», «18.509.046 fan su Deezer»).
+                // col tipo e i dettagli («Album · 12 mar 2001», «Playlist · 24 video»).
                 if (line.isNotBlank()) Row(
                     Modifier.padding(top = 8.dp).clip(MaterialTheme.shapes.small)
                         .then(if (onLine != null) Modifier.clickable { haptic(Haptic.TICK); onLine() } else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!lineImage.isNullOrBlank()) {
-                        AsyncImage(model = lineImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(24.dp).clip(CircleShape))
+                        BadgedAvatar(lineImage, lineBadge)
                         Spacer(Modifier.width(8.dp))
                     }
                     Text(
@@ -228,7 +264,7 @@ internal fun MediaHero(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                val meta = heroMeta(if (cover) over else "", detail)
+                val meta = if (style == HeroStyle.PHOTO) "" else heroMeta(if (cover) over else "", detail)
                 if (meta.isNotBlank()) Text(
                     meta,
                     style = MaterialTheme.typography.bodyMedium,

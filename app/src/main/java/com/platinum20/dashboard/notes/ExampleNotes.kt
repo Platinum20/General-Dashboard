@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v68"
+    private const val GUIDE_V2_KEY = "guide_v70"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -578,9 +578,9 @@ object ExampleNotes {
             La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima la foto (o il banner del canale) col nome dentro, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
             - **⋯ in alto a destra**, sulla riga di indietro, tutti e due in una bolla (anche in radio, podcast, playlist): lì dentro ci sono tutte le opzioni, Iscriviti e Segui compresi
             - **Popolari** come su Spotify: numero, copertina, titolo; i primi 5, poi **Mostra altro**. Prova: tieni premuto un brano per le opzioni
-            - Sotto il nome dell'artista, dentro la foto, i suoi fan; in fondo Artisti simili
+            - Sotto il nome, dentro la foto, gli ascoltatori dell'artista o gli iscritti del canale (la fotina del canale ha il segno se è verificato); in fondo Artisti simili
             - **Album, playlist e mix** sono la stessa pagina: copertina al centro, sotto il nome l'artista con la sua fotina (toccala per aprirlo) e «Album · anno»
-            - Sul canale: Popolari, e in fondo Canali consigliati con Iscriviti
+            - Sul canale: Popolari, e in fondo Canali consigliati (toccane uno per aprirlo)
             ## La Home di Spotify e di YouTube
             Il titolo delle card Musica o Video, in Home, apre la loro **Home**. In cima tre banner uno accanto all'altro (la Cronologia si apre solo da qui):
             | Banner | Cosa c'è |

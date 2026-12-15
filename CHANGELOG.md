@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.786.0
+**Artista e canale: stessi numeri, bolle leggibili sulle foto chiare**
+- Sopra la foto di un artista o di un canale, ← e ⋯ hanno un velo scuro con l'inchiostro bianco: si leggono anche su una foto bianca. Stanno a 16 dp dal bordo, come il resto della pagina.
+- Subito sotto il nome, dentro la foto: gli ascoltatori dell'artista o gli iscritti del canale, scritti per intero allo stesso modo.
+- Sul canale niente più «Verificato» scritto e niente «più di N video»: se è verificato c'è un piccolo segno sulla fotina.
+- Il banner dei canali è più alto: non era più una striscia sottile.
+- Canali consigliati senza il tasto Iscriviti: si toccano per aprirli.
+- La Guida di Canvas lo spiega.
+
 ## 1.784.0
 **Anche la freccia indietro nella bolla**
 - La freccia e il nome della pagina dove torni («← Agenda») stanno in una bolla di vetro, come ⋯ dall'altra parte. Si tocca tutta la bolla.
