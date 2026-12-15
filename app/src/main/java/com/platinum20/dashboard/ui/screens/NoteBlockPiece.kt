@@ -375,17 +375,32 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
             }
             // La casella in basso (Antonio 2026-12-15): una scheda è una riga della nota, un tocco la sceglie e si scrive giù.
             val boardSheet = if (readOnly) null else LocalNoteSheet.current
+            // Le schede sono righe nascoste: la casella le scrive come una casella (Invio = una scheda nuova sotto).
             fun pickCardLine(index: Int) {
-                val now = host.value().text
-                val l = NoteLines.parse(now).getOrNull(index) ?: return
-                host.set(TextFieldValue(now, TextRange(l.end)))
-                boardSheet?.pickLine()
-                boardSheet?.write()
+                val s0 = boardSheet ?: return
+                val start0 = NoteLines.parse(host.value().text).getOrNull(index)?.start ?: return
+                fun cardLine(t: String) = NoteLines.parse(t).firstOrNull { it.start == start0 && it.kind == NoteLines.Kind.CHECK }
+                s0.pickCell(NoteSheet.Cell(
+                    table = start0, r = 0, c = 0,
+                    read = { val t = host.value().text; cardLine(t)?.let { NoteLines.content(t, it) }.orEmpty() },
+                    write = { v ->
+                        val t = host.value().text
+                        cardLine(t)?.let { l -> host.set(TextFieldValue(NoteLines.setContent(t, l.index, v), host.value().selection)) }
+                    },
+                    next = {
+                        val t = host.value().text
+                        val next = NoteLines.boardAdd(t, line.index, "")
+                        host.set(TextFieldValue(next, host.value().selection))
+                        NoteLines.boardItems(next, line.index).lastOrNull()?.let { pickCardLine(it.index) }
+                    },
+                    label = "Scheda",
+                ))
+                s0.write()
             }
-            val cursorLine = host.value().let { v -> NoteLines.lineAt(v.text, v.selection.end.coerceIn(0, v.text.length)).index }
+            val pickedCard = boardSheet?.cell?.takeIf { it.label == "Scheda" }?.table
             NoteBoard(
                 cards = cards, readOnly = readOnly, modifier = place,
-                picked = if (boardSheet?.line == true) cursorLine.takeIf { i -> cards.any { it.line == i } } else null,
+                picked = pickedCard?.let { st -> NoteLines.parse(text).firstOrNull { it.start == st }?.index },
                 onPick = boardSheet?.let { { c: BoardCard -> haptic(Haptic.TICK); pickCardLine(c.line) } },
                 onCard = { c ->
                     haptic(Haptic.LONG_PRESS)
