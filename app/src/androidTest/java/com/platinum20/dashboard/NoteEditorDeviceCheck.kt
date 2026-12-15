@@ -154,20 +154,36 @@ class NoteEditorDeviceCheck {
     }
     private val pieceField = hasSetTextAction() and (inPiece or hasAnyAncestor(inPiece))
 
-    /** Il campo che scrive adesso; se nessuno, il primo pezzo di testo. */
-    private fun field(): SemanticsNodeInteraction =
-        if (compose.onAllNodes(pieceField and isFocused()).fetchSemanticsNodes().isNotEmpty()) compose.onAllNodes(pieceField and isFocused()).onFirst()
-        else compose.onAllNodes(pieceField).onFirst()
+    /** La casella in basso (2026-12-15, come Fogli): la riga scelta si scrive lì. */
+    private val boxField = hasSetTextAction() and hasAnyAncestor(androidx.compose.ui.test.hasTestTag("noteSheetBox"))
 
-    /** Il cursore in fondo alla nota: nell'ultimo pezzo di testo (sotto l'ultimo blocco), in fondo. */
+    private fun has(m: SemanticsMatcher) = compose.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+
+    /** Il campo che scrive adesso: la casella se c'è, se no il pezzo col fuoco, se no il primo pezzo di testo. */
+    private fun field(): SemanticsNodeInteraction = when {
+        has(boxField and isFocused()) -> compose.onAllNodes(boxField and isFocused()).onFirst()
+        has(pieceField and isFocused()) -> compose.onAllNodes(pieceField and isFocused()).onFirst()
+        has(boxField) -> compose.onAllNodes(boxField).onFirst()
+        else -> compose.onAllNodes(pieceField).onFirst()
+    }
+
+    /** Scrivere come Antonio: un tocco sceglie la riga, un tocco sulla casella apre la tastiera. */
+    private fun writeInBox() {
+        if (!has(boxField)) return
+        compose.onAllNodes(boxField).onFirst().performClick()
+        settle(300)
+    }
+
+    /** Il cursore in fondo alla nota: sceglie l'ultima riga dell'ultimo pezzo e scrive nella casella, in fondo. */
     private fun toEnd() {
         val last = compose.onAllNodes(pieceField).onLast()
-        val len = last.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text?.length ?: 0
-        if (compose.onAllNodes(pieceField and isFocused()).fetchSemanticsNodes().none { it.id == last.fetchSemanticsNode().id }) {
-            last.performClick()
-            settle(400)
-        }
-        last.performTextInputSelection(TextRange(len))
+        last.performTouchInput { click(Offset(40f, height - 12f)) }
+        settle(300)
+        writeInBox()
+        if (!imeOpen()) runCatching { compose.waitUntil(8_000) { imeOpen() } }
+        val f = field()
+        val len = f.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text?.length ?: 0
+        f.performTextInputSelection(TextRange(len))
     }
 
     /** Un comando come da adb: i tasti passano dalla tastiera vera del telefono, come quando scrive Antonio. */
@@ -233,10 +249,13 @@ class NoteEditorDeviceCheck {
 
     /** [top] = tocco sulla prima riga a sinistra (al centro può esserci un blocco, che prende il tocco per sé). */
     private fun focusBody(top: Boolean = false) {
-        if (top) field().performTouchInput { click(Offset(40f, 20f)) } else field().performClick()
+        val piece = compose.onAllNodes(pieceField).onFirst()
+        if (top) piece.performTouchInput { click(Offset(40f, 20f)) } else piece.performClick()
+        settle(300)
+        writeInBox()
         // La prima volta la tastiera dell'emulatore può metterci di più: un secondo tocco e più pazienza.
         runCatching { compose.waitUntil(8_000) { imeOpen() } }.onFailure {
-            if (top) field().performTouchInput { click(Offset(40f, 20f)) } else field().performClick()
+            writeInBox()
             compose.waitUntil(20_000) { imeOpen() }
         }
         compose.waitForIdle()
