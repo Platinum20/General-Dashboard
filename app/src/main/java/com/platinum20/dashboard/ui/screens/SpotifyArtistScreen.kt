@@ -76,6 +76,11 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
     val context = LocalContext.current
     val pages by SpotifyStore.artistPages.collectAsState()
     LaunchedEffect(artist.id) { SpotifyStore.loadArtist(artist) }
+    val extras by com.platinum20.dashboard.media.spotify.ArtistExtras.all.collectAsState()
+    val loadedName = pages[artist.id]?.data?.artist?.title
+    LaunchedEffect(artist.id, loadedName) {
+        com.platinum20.dashboard.media.spotify.ArtistExtras.load(context, artist.copy(title = loadedName ?: artist.title))
+    }
     val state = pages[artist.id] ?: Loadable(loading = true)
     val page = state.data
     var showAll by rememberSaveable { mutableStateOf(false) }
@@ -147,6 +152,21 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             }
             if (page != null && page.appearsOn.isNotEmpty()) {
                 mediaShelf("appears", "Appare in") { ReleaseCovers(page.appearsOn, onOpenItem, showArtist = true) }
+            }
+            // Artisti simili e Informazioni (15 dic, Antonio): da Last.fm, perché Spotify non li dà più.
+            val extra = extras[artist.id]?.data
+            if (extra != null && extra.similar.isNotEmpty()) mediaShelf("similar", "Artisti simili") {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(extra.similar, key = { "sim-" + it.id }) { other ->
+                        Column(Modifier.width(SIMILAR_PHOTO).bouncyPress(0.96f).tapOrSave({ SavedLinks.spotify(other) }) { onOpenItem(other) }) {
+                            CaptionedCover(other.title, null, titleLines = 1, centered = true) { Cover(other.image, CircleShape, SIMILAR_PHOTO) }
+                        }
+                    }
+                }
+            }
+            val info = extra?.info
+            if (info != null && (info.bio.isNotBlank() || info.listeners > 0)) mediaShelf("info", "Informazioni") {
+                ArtistInfoBlock(info)
             }
         }
     }
@@ -241,6 +261,39 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
         }
         if (onAll != null && list.size > ALL_AFTER) item(key = "all") { AllTile(tile, "Tutta la discografia", releasesLine(list.size), images = list.take(4).map { it.image }, onClick = onAll) }
     }
+}
+
+/** La foto tonda di un artista simile. */
+private val SIMILAR_PHOTO = 104.dp
+
+/**
+ * Informazioni dell'artista da Last.fm: una riga coi numeri, sotto la biografia in breve. Tre righe; un tocco la
+ * apre tutta e la richiude.
+ */
+@Composable
+private fun ArtistInfoBlock(info: com.platinum20.dashboard.media.lastfm.FmArtistInfo) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        val numbers = artistNumbers(info.listeners, info.plays)
+        if (numbers.isNotBlank()) Text(numbers, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (info.bio.isNotBlank()) Text(
+            info.bio,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = if (open) Int.MAX_VALUE else 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp).clip(MaterialTheme.shapes.small).clickable { open = !open },
+        )
+    }
+}
+
+/** "2,1 Mln di ascoltatori · 95 Mln di ascolti su Last.fm"; vuota senza numeri. */
+internal fun artistNumbers(listeners: Long, plays: Long): String {
+    val parts = listOfNotNull(
+        listeners.takeIf { it > 0 }?.let { "${compactCount(it)} ascoltatori" },
+        plays.takeIf { it > 0 }?.let { "${compactCount(it)} ascolti" },
+    )
+    return if (parts.isEmpty()) "" else parts.joinToString(" · ") + " su Last.fm"
 }
 
 /** Con poche uscite la fila basta da sola; oltre, in fondo c'è la discografia intera. */

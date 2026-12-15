@@ -184,6 +184,9 @@ fun YouTubeChannelScreen(
     val name = info?.name?.ifBlank { null } ?: channel.title
     val avatar = info?.avatar?.ifBlank { null } ?: channel.thumbnail
     val banner = info?.banner?.ifBlank { null }
+    val relatedAll by YouTubeStore.relatedChannels.collectAsState()
+    val firstVideo = pick.videos.firstOrNull()?.id
+    LaunchedEffect(channel.id, firstVideo) { firstVideo?.let { YouTubeStore.loadRelatedChannels(channel, it) } }
     var shelf by rememberSaveable { mutableStateOf<String?>(null) }
     // 15 dic (Antonio: "uguale all'artista di Spotify"): la stessa pagina dell'artista. In cima l'immagine larga col
     // nome sopra (il banner del canale, o la sua foto), la foto piccola nella riga sotto, Iscriviti a destra; poi gli
@@ -236,6 +239,18 @@ fun YouTubeChannelScreen(
                     }
                 }
             }
+            // POPOLARI (15 dic): i più visti fra i video arrivati, in fila come gli ultimi. YouTube non dà l'ordine per
+            // visualizzazioni alle app, quindi si ordinano quelli che ci sono.
+            val popular = popularVideos(pick.videos)
+            if (popular.isNotEmpty()) mediaShelf("popular", "Popolari") {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(popular, key = { "p-" + it.id }) { v ->
+                        Box(Modifier.width(bigVideoWidth())) {
+                            VideoCard(v, onClick = { YtPlayer.playVideos(context, popular, v); onPlay(v.watchUrl) })
+                        }
+                    }
+                }
+            }
             // SHORTS, LIVE e PLAYLIST: una fila sola con le schede, come la Discografia dell'artista.
             val shorts = tabsState[channel.id + "/" + shortsTab]?.data?.videos.orEmpty()
             val lives = tabsState[channel.id + "/" + liveTab]?.data?.videos.orEmpty()
@@ -283,9 +298,53 @@ fun YouTubeChannelScreen(
                     }
                 }
             }
+            // CANALI CONSIGLIATI (15 dic): foto tonde con Iscriviti, presi dai video proposti accanto al suo ultimo video.
+            val others = relatedAll[channel.id]?.data.orEmpty()
+            if (others.isNotEmpty()) mediaShelf("related", "Canali consigliati") {
+                val open = LocalInAppNav.current?.openRoute
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(others, key = { "c-" + it.id }) { other ->
+                        val isIn = YtRatings.isSubscribed(other.id, changedSubs, channels.data)
+                        Column(Modifier.width(RELATED_PHOTO + 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Column(
+                                Modifier.bouncyPress(0.96f).clip(MaterialTheme.shapes.medium)
+                                    .clickable(enabled = open != null) { open?.invoke(com.platinum20.dashboard.Routes.youtubeChannel(other)) },
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                ChannelAvatar(other.thumbnail, other.title, RELATED_PHOTO.value.toInt())
+                                Text(other.title, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+                            }
+                            CanvasChip(
+                                // Blu = azione (Iscriviti), come il tasto in cima; già iscritto resta neutro.
+                                selected = !isIn,
+                                onClick = {
+                                    val ok = YtRatings.toggleSubscribe(context, other.id, isIn) {
+                                        CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
+                                    }
+                                    if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
+                                },
+                                label = if (isIn) "Iscritto" else "Iscriviti",
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
+
+/** I video più visti, dal primo: solo se ce ne sono abbastanza con le visualizzazioni da fare una fila. */
+internal fun popularVideos(videos: List<YtVideo>, max: Int = 10): List<YtVideo> {
+    val counted = videos.filter { it.views > 0 && !it.live }
+    if (counted.size < POPULAR_MIN) return emptyList()
+    return counted.sortedByDescending { it.views }.take(max)
+}
+
+private const val POPULAR_MIN = 6
+
+/** La foto tonda di un canale consigliato. */
+private val RELATED_PHOTO = 72.dp
 
 private const val SHELF_SHORTS = "Shorts"
 private const val SHELF_LIVE = "Live"
