@@ -103,7 +103,7 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         // Il blocco Adesso della Home si allarga fino a diventare questa pagina (1.357).
-        modifier = Modifier.sharedItem(SharedKeys.WEATHER, rounded = true).nestedScroll(barScroll.nestedScrollConnection).pageFloor(),
+        modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection).pageFloor(),
         topBar = {
             // Il titolo è la città: toccandola si cambia (revisione Meteo 2026-11-22, al posto di "ADESSO · ROMA").
             TopLevelBar(

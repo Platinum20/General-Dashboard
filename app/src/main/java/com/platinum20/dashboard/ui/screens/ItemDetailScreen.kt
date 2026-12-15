@@ -210,7 +210,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         }
         // Si modifica tutto qui, senza dialogo (Antonio): il titolo si scrive, le righe si toccano.
         EditableDetailTitle(
-            "$kind-$id", detail.title, dotColor, sharedKey = SharedKeys.item(kind, id),
+            "$kind-$id", detail.title, dotColor,
             onDot = {
                 haptic(Haptic.TICK)
                 showItemColorBubble(context, kind.colorKey(id), kind.metaLabel(task), detail.title, dotColor.toArgb())

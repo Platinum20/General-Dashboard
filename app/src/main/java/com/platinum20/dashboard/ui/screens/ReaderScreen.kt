@@ -230,7 +230,6 @@ fun ReaderScreen(
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = (26 * TEXT_SCALE).sp, lineHeight = 1.25.em),
             modifier = Modifier
                 .padding(horizontal = 4.dp)
-                .sharedItem(newsSharedKey(url))
                 .pointerInput(url) { detectTapGestures(onLongPress = { SavedLinks.offer(link) }) },
         )
         when (val s = state) {

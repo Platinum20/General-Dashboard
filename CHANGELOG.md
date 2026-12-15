@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.773.0
+**Pagine che scorrono, senza card che si allargano**
+- Toccando una card della Home (Agenda, Meteo, SIM, News, Appunti, Musica, Video, Documenti) la pagina si apre e basta: niente più bolla che si allarga e rimbalza.
+- Ogni pagina si apre scorrendo da destra verso sinistra e si chiude scorrendo verso destra, come indica la freccia in alto a sinistra; col gesto Indietro la pagina segue il dito.
+- Anche i titoli di righe, note e notizie non volano più nella pagina che apri.
+
 ## 1.772.0
 **Canvas rifatta sotto: Agenda, player, note e app più leggera**
 - **Agenda rifatta sotto**: eventi, turni, treni, promemoria, date, note con scadenza e rinnovo SIM passano da un modello solo; Lista, Settimana, Mese, Anno, card Agenda della Home, Cerca e «Agenda del giorno» leggono le stesse righe e non possono più dire cose diverse.
