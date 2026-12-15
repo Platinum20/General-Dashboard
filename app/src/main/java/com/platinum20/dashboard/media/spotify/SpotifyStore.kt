@@ -518,7 +518,19 @@ object SpotifyStore {
                 }
             }
             _children.update { it + (parent.id to childrenState(state?.data, result, locked)) }
+            if (parent.kind == SpKind.ALBUM) loadAlbumHead(parent.id)
         }
+    }
+
+    private val _albumHeads = MutableStateFlow<Map<String, SpAlbumHead>>(emptyMap())
+    /** In cima alla pagina dell'album: l'artista con la sua foto e «Album · 2001» (Antonio 15 dic, come Spotify). */
+    val albumHeads: StateFlow<Map<String, SpAlbumHead>> = _albumHeads.asStateFlow()
+
+    private suspend fun loadAlbumHead(albumId: String) {
+        val head = SpotifyApi.albumHeads[albumId] ?: return
+        val photo = photos[head.artistId] ?: call { token -> SpotifyApi.artistPhoto(token, head.artistId) }.data.orEmpty()
+        if (photo.isNotBlank()) photos[head.artistId] = photo
+        _albumHeads.update { it + (albumId to head.copy(photo = photo)) }
     }
 
     /**

@@ -107,7 +107,9 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     onBack = onBack,
                     style = HeroStyle.PHOTO,
                     over = "Artista",
-                    detail = page?.let { metaLine(it.copy(genres = it.genres.take(2))) }.orEmpty(),
+                    // Un numero solo, subito sotto la foto come gli ascoltatori mensili di Spotify (Antonio 15 dic). Spotify
+                    // non dà gli ascoltatori alle app: sono i fan su Deezer, e lo dice.
+                    detail = artistFans(extras[artist.id]?.data?.info?.fans ?: 0),
                     onMore = { SavedLinks.spotify(page?.artist ?: artist)?.let(SavedLinks::offer) },
                 )
             }
@@ -152,7 +154,7 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             if (page != null && page.appearsOn.isNotEmpty()) {
                 mediaShelf("appears", "Appare in") { ReleaseCovers(page.appearsOn, onOpenItem, showArtist = true) }
             }
-            // Artisti simili e Informazioni (15 dic, Antonio): da Deezer, perché Spotify non li dà più.
+            // Artisti simili (15 dic, Antonio): da Deezer, perché Spotify non li dà più. I fan stanno sotto il nome.
             val extra = extras[artist.id]?.data
             if (extra != null && extra.similar.isNotEmpty()) mediaShelf("similar", "Artisti simili") {
                 LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -163,17 +165,9 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     }
                 }
             }
-            val info = extra?.info
-            if (info != null && artistNumbers(info.fans, info.albums).isNotBlank()) mediaShelf("info", "Informazioni") {
-                ArtistInfoBlock(info)
-            }
         }
     }
 }
-
-/** "1,2 Mln di follower · rock, prog": quello che Spotify dice dell'artista, in una riga. */
-internal fun metaLine(page: SpArtistPage): String =
-    listOf(SpotifyArtist.followersLine(page.followers), page.genres.joinToString(", ")).filter { it.isNotBlank() }.joinToString(" · ")
 
 /** I gruppi dell'artista stesso (le sue uscite); "Appare in" ha la sua fila sotto. */
 private val OWN_GROUPS = listOf(SpReleaseGroup.ALBUM, SpReleaseGroup.SINGLE, SpReleaseGroup.COMPILATION)
@@ -265,24 +259,9 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
 /** La foto tonda di un artista simile. */
 private val SIMILAR_PHOTO = 104.dp
 
-/** Informazioni dell'artista da Deezer: una riga coi numeri (Deezer non dà la biografia). */
-@Composable
-private fun ArtistInfoBlock(info: com.platinum20.dashboard.media.deezer.DzArtistInfo) {
-    Text(
-        artistNumbers(info.fans, info.albums),
-        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    )
-}
-
-/** "18,5 Mln di fan · 124 album su Deezer"; vuota senza numeri. */
-internal fun artistNumbers(fans: Long, albums: Int): String {
-    val parts = listOfNotNull(
-        fans.takeIf { it > 0 }?.let { "${compactCount(it)} fan" },
-        albums.takeIf { it > 0 }?.let { "$it album" },
-    )
-    return if (parts.isEmpty()) "" else parts.joinToString(" · ") + " su Deezer"
-}
+/** "18.509.046 fan su Deezer", per intero come gli ascoltatori di Spotify; vuota senza numero. Pura, nei test. */
+internal fun artistFans(fans: Long): String =
+    if (fans <= 0) "" else java.text.NumberFormat.getIntegerInstance(java.util.Locale.ITALY).format(fans) + " fan su Deezer"
 
 /** Con poche uscite la fila basta da sola; oltre, in fondo c'è la discografia intera. */
 private const val ALL_AFTER = 6

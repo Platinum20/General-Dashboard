@@ -42,7 +42,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.ThumbUp
@@ -397,23 +396,6 @@ internal fun channelLine(subscribers: Long, verified: Boolean): String =
 @Composable
 private fun ChannelNote(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
-}
-
-@Composable
-private fun PlaylistVideos(playlist: YtPlaylist, onPlay: (String) -> Unit) {
-    val context = LocalContext.current
-    val all by YouTubeStore.playlistItems.collectAsState()
-    val state = all[playlist.id] ?: Loadable(loading = true)
-    LaunchedEffect(playlist.id) { YouTubeStore.loadPlaylist(context, playlist.id) }
-    FeedList(state, empty = "Niente video · aggiungili tenendoli premuti › Playlist", emptyIcon = Icons.AutoMirrored.Outlined.PlaylistPlay) {
-        items(state.data.orEmpty(), key = { it.id }) { video ->
-            // Il resto della playlist va in coda, in ordine (Antonio 15 dic).
-            VideoRow(video, onClick = {
-                YtPlayer.playVideos(context, state.data.orEmpty(), video)
-                onPlay(video.watchUrl)
-            })
-        }
-    }
 }
 
 @Composable
@@ -796,15 +778,44 @@ private fun Thumbnail(url: String, modifier: Modifier, large: Boolean = false) {
 }
 
 
-/** Una playlist di YouTube come pagina sua (1.357): prima si apriva dentro la pagina Video. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Una playlist di YouTube come pagina sua (1.357). Dal 15 dic è la stessa pagina di album, playlist e mix di Spotify
+ * (Antonio: "unifichiamo"): copertina al centro con indietro ai lati, nome, «Playlist · 24 video», righe su due righe.
+ */
 @Composable
 fun YouTubePlaylistScreen(playlist: YtPlaylist, onBack: () -> Unit, onPlay: (String) -> Unit) {
-    Scaffold(
-        modifier = Modifier.pageFloor(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        topBar = { TopLevelBar(title = playlist.title, subtitle = if (playlist.count > 0) "${playlist.count} video" else null, onBack = onBack) },
-    ) { inner ->
-        Column(Modifier.fillMaxSize().padding(inner)) { PlaylistVideos(playlist, onPlay) }
+    val context = LocalContext.current
+    val all by YouTubeStore.playlistItems.collectAsState()
+    val state = all[playlist.id] ?: Loadable(loading = true)
+    LaunchedEffect(playlist.id) { YouTubeStore.loadPlaylist(context, playlist.id) }
+    val videos = state.data.orEmpty()
+    val count = playlist.count.takeIf { it > 0 } ?: videos.size
+    val hero: @Composable () -> Unit = {
+        MediaHero(
+            title = playlist.title,
+            image = playlist.thumbnail.ifBlank { videos.firstOrNull()?.thumbnail.orEmpty() },
+            onBack = onBack,
+            over = "Playlist",
+            line = videos.map { it.channel }.distinct().singleOrNull().orEmpty(),
+            detail = if (count > 0) "$count video" else "",
+        )
+    }
+    Column(Modifier.fillMaxSize().pageFloor()) {
+        FeedList(state, empty = "Niente video · aggiungili tenendoli premuti › Playlist", spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
+            if (videos.isNotEmpty()) mediaGroup(key = "videos", title = "", items = videos, itemKey = { it.id }) { _, video ->
+                // Il resto della playlist va in coda, in ordine (Antonio 15 dic).
+                CollectionRow(
+                    title = video.title,
+                    by = video.channel,
+                    image = video.thumbnail,
+                    video = true,
+                    click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(video) }) {
+                        YtPlayer.playVideos(context, videos, video)
+                        onPlay(video.watchUrl)
+                    },
+                )
+            }
+        }
     }
 }
 

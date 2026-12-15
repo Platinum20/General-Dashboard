@@ -220,7 +220,7 @@ fun MixScreen(mixId: String, onBack: () -> Unit) {
                     image = mix?.image.orEmpty(),
                     onBack = onBack,
                     mark = MediaMark(MediaType.MUSIC),
-                    over = "Mix per te",
+                    over = "Mix",
                     line = mix?.badge.orEmpty(),
                     detail = listOfNotNull("${tracks.size} brani".takeIf { tracks.isNotEmpty() }, MediaMarks.clock(tracks.sumOf { it.durationMs })).joinToString(" · "),
                     description = mix?.subtitle.orEmpty(),
@@ -233,13 +233,12 @@ fun MixScreen(mixId: String, onBack: () -> Unit) {
                     title = "",
                     items = tracks,
                     itemKey = { it.uri },
-                    trailing = { Text("${tracks.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 ) { _, track ->
-                    MediaRow(
+                    // La stessa riga di album e playlist (Antonio 15 dic: una pagina sola per tutte le raccolte).
+                    CollectionRow(
                         title = track.title,
-                        line = track.subtitle,
+                        by = track.subtitle,
                         image = track.image,
-                        trailing = track.durationMs.takeIf { it > 0 }?.let(com.platinum20.dashboard.media.spotify.SpotifyPlaylists::clock),
                         now = track.uri == playingKey,
                         click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.spotify(track) }) {
                             playTracks(context, tracks, track, mix?.let(::mixLink).orEmpty())

@@ -66,7 +66,7 @@ internal object MediaPage {
     /** Lo spazio fra un gruppo e l'altro. */
     val GAP = 12.dp
     /** La copertina quadrata del blocco in cima (album, playlist, mix). */
-    val HERO_COVER = 200.dp
+    val HERO_COVER = 240.dp
     /** La foto tonda (canale). */
     val HERO_ROUND = 112.dp
     /** L'altezza della foto a tutta larghezza (artista). */
@@ -80,6 +80,10 @@ internal enum class HeroStyle { COVER, ROUND, PHOTO }
 
 /** La riga in alto del blocco: indietro a sinistra, ⋯ a destra. */
 private val HERO_TOP_ROW = 56.dp
+
+/** La riga piccola del blocco in cima: il tipo («Album») e i dettagli, col punto in mezzo. Pura. */
+internal fun heroMeta(kind: String, detail: String): String =
+    listOf(kind, detail).filter { it.isNotBlank() }.joinToString(" · ")
 
 /** La bolla di vetro di indietro e ⋯ in cima: il colore della pagina velato, col filo di luce delle card. */
 @Composable
@@ -130,8 +134,10 @@ internal fun MediaHero(
     val centered = style == HeroStyle.ROUND
     // La riga piccola sopra e il nome: nella foto (PHOTO) stanno DENTRO l'immagine, sopra al bordo, non a metà fra
     // foto e pagina (Antonio 15 dic, "più sopra").
+    // Album, playlist, mix (COVER) come su Spotify: il tipo non sta sopra il nome ma nella riga piccola «Album · 2001».
+    val cover = style == HeroStyle.COVER
     val name: @Composable () -> Unit = {
-        if (over.isNotBlank()) Text(
+        if (over.isNotBlank() && !cover) Text(
             over.uppercase(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
@@ -142,7 +148,11 @@ internal fun MediaHero(
         )
         Text(
             title,
-            style = if (style == HeroStyle.PHOTO) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall,
+            style = when (style) {
+                HeroStyle.PHOTO -> MaterialTheme.typography.headlineLarge
+                HeroStyle.COVER -> MaterialTheme.typography.headlineMedium
+                HeroStyle.ROUND -> MaterialTheme.typography.headlineSmall
+            },
             fontWeight = FontWeight.ExtraBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -169,7 +179,7 @@ internal fun MediaHero(
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
             // Indietro a sinistra e ⋯ a destra sulla STESSA riga in alto (Antonio 15 dic): dentro ⋯ tutte le opzioni.
             val topRow = onBack != null || onMore != null
-            if (topRow) Row(
+            val top: @Composable () -> Unit = { Row(
                 Modifier.fillMaxWidth().height(HERO_TOP_ROW).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -183,7 +193,9 @@ internal fun MediaHero(
                         Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
-            }
+            } }
+            // Con la copertina i tasti stanno ai suoi lati, sulla stessa riga del suo bordo in alto (come Spotify).
+            if (topRow && !cover) top()
             when (style) {
                 HeroStyle.PHOTO -> {
                     // Il nome in fondo alla foto, 20 dp sopra il suo bordo.
@@ -196,44 +208,46 @@ internal fun MediaHero(
                 HeroStyle.ROUND -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     if (picture != null) picture() else Cover(image, CircleShape, MediaPage.HERO_ROUND, mark)
                 }
-                HeroStyle.COVER -> Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.shadow(18.dp, MaterialTheme.shapes.large)) {
+                HeroStyle.COVER -> Box(Modifier.fillMaxWidth()) {
+                    Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp).shadow(18.dp, MaterialTheme.shapes.large)) {
                         if (picture != null) picture() else Cover(image, MaterialTheme.shapes.large, MediaPage.HERO_COVER, mark)
                     }
+                    if (topRow) top()
                 }
             }
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = if (style == HeroStyle.PHOTO) 0.dp else 14.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = if (style == HeroStyle.PHOTO) 0.dp else 18.dp),
                 horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
             ) {
                 if (style != HeroStyle.PHOTO) name()
-                // Una riga sola sotto il nome: chi (si tocca) · i dettagli.
-                if (line.isNotBlank() || detail.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (line.isNotBlank()) Row(
-                        Modifier.clip(MaterialTheme.shapes.small)
-                            .then(if (onLine != null) Modifier.clickable { haptic(Haptic.TICK); onLine() } else Modifier),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (!lineImage.isNullOrBlank()) {
-                            AsyncImage(model = lineImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(22.dp).clip(CircleShape))
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Text(
-                            if (onLine != null) "$line ›" else line,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                // Come Spotify: sotto il nome chi è (con la sua fotina tonda, si tocca), poi una riga piccola grigia
+                // col tipo e i dettagli («Album · 12 mar 2001», «18.509.046 fan su Deezer»).
+                if (line.isNotBlank()) Row(
+                    Modifier.padding(top = 8.dp).clip(MaterialTheme.shapes.small)
+                        .then(if (onLine != null) Modifier.clickable { haptic(Haptic.TICK); onLine() } else Modifier),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (!lineImage.isNullOrBlank()) {
+                        AsyncImage(model = lineImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(24.dp).clip(CircleShape))
+                        Spacer(Modifier.width(8.dp))
                     }
-                    if (detail.isNotBlank()) Text(
-                        if (line.isNotBlank()) " · $detail" else detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                val meta = heroMeta(if (cover) over else "", detail)
+                if (meta.isNotBlank()) Text(
+                    meta,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = if (line.isNotBlank()) 8.dp else 4.dp),
+                )
                 if (description.isNotBlank()) Text(
                     description,
                     style = MaterialTheme.typography.bodySmall,
@@ -452,6 +466,37 @@ internal fun MediaRow(
         }
     }
 }
+
+/**
+ * La riga di un brano o di un video dentro una raccolta (album, playlist, mix, playlist di YouTube): UNA sola riga per
+ * tutte, come Spotify (Antonio 15 dic). Su due righe: il titolo e sotto chi è; un video lo dice («Video · canale»).
+ * Niente durata a destra e niente ⋮: le opzioni stanno sul tieni premuto.
+ */
+@Composable
+internal fun CollectionRow(
+    title: String,
+    by: String,
+    click: Modifier,
+    image: String? = null,
+    video: Boolean = false,
+    round: Boolean = false,
+    mark: MediaMark? = null,
+    now: Boolean = false,
+) = MediaRow(
+    title = title,
+    line = collectionLine(by, video),
+    click = click,
+    image = image,
+    wide = video,
+    round = round,
+    mark = mark,
+    now = now,
+    rank = null,
+)
+
+/** «Video · Daft Punk» per un video, l'artista per un brano. Pura, nei test. */
+internal fun collectionLine(by: String, video: Boolean): String =
+    if (video) listOf("Video", by).filter { it.isNotBlank() }.joinToString(" · ") else by
 
 /** La colonna del numero in classifica (fino a 10). */
 private val RANK_WIDTH = 28.dp
