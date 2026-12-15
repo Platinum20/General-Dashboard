@@ -1,0 +1,29 @@
+
+com.platinum20.dashboard.ColoreEventoCheck:.
+
+Time: 32.859
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.ColoreEventoCheck:.
+
+Time: 30.573
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-15 06:55:52.489  3643  4124 I AgendaCheck: subito bubble=[Apri, Condividi, Elimina, Colore[11]]
+12-15 06:55:55.490  3643  4124 I AgendaCheck: dopo 3s bubble=[Apri, Condividi, Elimina, Colore[11]]
+12-15 06:55:57.989  3643  4124 I AgendaCheck: shot colore-1-tieni-premuto
+12-15 06:56:06.529  3643  4124 I AgendaCheck: altro bubble=[Condividi, Colore[11], Elimina]
+12-15 06:56:08.432  3643  4124 I AgendaCheck: shot colore-2-altro
+12-15 06:56:29.457  4974  5049 I AgendaCheck: subito bubble=[Apri, Condividi, Elimina, Colore[11]]
+12-15 06:56:32.465  4974  5049 I AgendaCheck: dopo 3s bubble=[Apri, Condividi, Elimina, Colore[11]]
+12-15 06:56:35.149  4974  5049 I AgendaCheck: shot colore-1-tieni-premuto
+12-15 06:56:42.889  4974  5049 I AgendaCheck: altro bubble=[Condividi, Colore[11], Elimina]
+12-15 06:56:44.859  4974  5049 I AgendaCheck: shot colore-2-altro
