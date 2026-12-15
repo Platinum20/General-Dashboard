@@ -22,7 +22,7 @@ class VideoShapeTest {
         val (vw, vh) = VideoShape.mini(9f / 16f, 200f, 170f)
         assertEquals(170f, vh, 0.01f)
         assertEquals(95.6f, vw, 0.1f)
-        assertEquals(112.5f, VideoShape.mini(null, 200f, 170f).second, 0.1f)
+        assertEquals(113f, VideoShape.mini(null, 200f, 170f).second, 0.01f)
     }
 
     @Test

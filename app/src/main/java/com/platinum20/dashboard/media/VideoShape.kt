@@ -22,7 +22,8 @@ object VideoShape {
      * quelli verticali, sempre con la forma del video; senza video (audio) il 16:9 di sempre.
      */
     fun mini(ratio: Float?, wide: Float, tall: Float): Pair<Float, Float> {
-        val r = ratio ?: return wide to wide / DEFAULT
+        // Senza video: il riquadro di sempre, 200 × 113 dp.
+        val r = ratio ?: return wide to (wide / DEFAULT + 0.5f).toInt().toFloat()
         return if (r >= 1f) wide to wide / r else tall * r to tall
     }
 }
