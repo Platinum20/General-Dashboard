@@ -1,7 +1,10 @@
 package com.platinum20.dashboard.media
 
-/** Una voce della coda: [id] resta lo stesso anche se la voce si sposta, così la lista anima bene. */
-data class QueueEntry(val id: Long, val item: ResumeItem)
+/**
+ * Una voce della coda: [id] resta lo stesso anche se la voce si sposta, così la lista anima bene. [manual] = messa a
+ * mano ("Subito dopo", "In fondo"): una lista nuova non la cancella.
+ */
+data class QueueEntry(val id: Long, val item: ResumeItem, val manual: Boolean = false)
 
 /** "Ripeti" del player (1.563): spento, tutta la coda, solo questo brano. Un tocco passa al successivo. */
 enum class Repeat {
@@ -48,20 +51,28 @@ object QueueOps {
         return QueueState(list, at)
     }
 
-    fun add(state: QueueState, item: ResumeItem, id: Long): QueueState =
-        state.copy(entries = state.entries + QueueEntry(id, item))
+    fun add(state: QueueState, item: ResumeItem, id: Long, manual: Boolean = false): QueueState =
+        state.copy(entries = state.entries + QueueEntry(id, item, manual))
 
     /** Subito dopo quella che suona. */
-    fun addNext(state: QueueState, item: ResumeItem, id: Long): QueueState {
+    fun addNext(state: QueueState, item: ResumeItem, id: Long, manual: Boolean = false): QueueState {
         val at = (state.current + 1).coerceAtMost(state.entries.size)
-        return state.copy(entries = state.entries.toMutableList().apply { add(at, QueueEntry(id, item)) })
+        return state.copy(entries = state.entries.toMutableList().apply { add(at, QueueEntry(id, item, manual)) })
     }
 
-    /** Una lista (un album, i brani di una ricerca) che parte da [start]: sostituisce quello che veniva dopo. */
+    /**
+     * Una lista (un album, una playlist, i video di un canale) che parte da [start]: quella toccata suona, il resto
+     * della lista la segue in ordine e sostituisce quello che veniva dopo. Le voci messe a mano restano (Antonio
+     * 15 dic): suonano subito dopo quella toccata, prima del resto della lista.
+     */
     fun playList(state: QueueState, items: List<ResumeItem>, start: Int, firstId: Long): QueueState {
-        val kept = if (state.current < 0) emptyList() else state.entries.take(state.current + 1)
+        if (items.isEmpty()) return state
+        val past = if (state.current < 0) emptyList() else state.entries.take(state.current + 1)
+        val manual = state.upcoming.filter { it.manual }
+        val at = start.coerceIn(0, items.size - 1)
         val added = items.mapIndexed { i, it -> QueueEntry(firstId + i, it) }
-        return QueueState(kept + added, kept.size + start.coerceIn(0, (items.size - 1).coerceAtLeast(0)))
+        val entries = past + added.take(at + 1) + manual + added.drop(at + 1)
+        return QueueState(entries, past.size + at)
     }
 
     fun remove(state: QueueState, id: Long): QueueState {

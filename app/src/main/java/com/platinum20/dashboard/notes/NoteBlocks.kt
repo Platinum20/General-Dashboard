@@ -83,9 +83,6 @@ object NoteBlocks {
         return rows.map { prefix + it }
     }
 
-    /** Una riga del pulsante, leggibile fuori dall'editor (PDF, Cerca): il suo nome. */
-    fun buttonLabel(line: String): String = buttonRx.find(line)?.groupValues?.get(1).orEmpty()
-
     /** Le righe del pulsante in una frase: «la data di oggi + Panca, Trazioni». */
     fun summary(b: Button): String {
         val names = plainLines(b).filter { it.isNotBlank() }.map { it.substringBefore(' ').ifEmpty { it } }

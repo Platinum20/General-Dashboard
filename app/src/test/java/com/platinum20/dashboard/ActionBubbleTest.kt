@@ -60,4 +60,14 @@ class BubbleLayoutTest {
         assertEquals(listOf("Segna", "Metti"), layout.rows.map { it.title })
         assertEquals(listOf("Coda"), layout.chips.map { it.title })
     }
+
+    /** Antonio 2026-12-15: Mi piace sta in barra fra Riproduci e Salva, e con Togli i tasti restano tutti. */
+    @Test
+    fun likeSitsBetweenPlayAndSave() {
+        val s = com.platinum20.dashboard.ui.screens.Slot
+        val layout = com.platinum20.dashboard.ui.screens.bubbleLayout(
+            listOf(s.remove {}, s.share {}, s.save(false) {}, s.like(false) {}, s.play {}),
+        )
+        assertEquals(listOf("Riproduci", "Mi piace", "Salva", "Condividi", "Togli"), layout.bar.map { it.title })
+    }
 }

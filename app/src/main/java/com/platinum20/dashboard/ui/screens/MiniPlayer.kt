@@ -156,6 +156,11 @@ fun MiniPlayerLayer(
 
     var screenBelow by remember { mutableFloatStateOf(0f) }
     var origin by remember { mutableStateOf<Offset?>(null) }
+    // La forma del riquadro è quella del video (21:9, 16:9, verticale); senza video il 16:9 di sempre.
+    val videoRatio by com.platinum20.dashboard.media.CanvasPlayer.videoRatio.collectAsState()
+    val (wantW, wantH) = com.platinum20.dashboard.media.VideoShape.mini(videoRatio.takeIf { now.isVideo }, MiniTuck.BOX_W, MiniTuck.BOX_TALL)
+    val boxWdp by androidx.compose.animation.core.animateFloatAsState(wantW, Motion.settle(), label = "miniW")
+    val boxHdp by androidx.compose.animation.core.animateFloatAsState(wantH, Motion.settle(), label = "miniH")
     BoxWithConstraints(
         modifier
             .fillMaxSize()
@@ -169,13 +174,13 @@ fun MiniPlayerLayer(
         val d = density.density
         val maxH = constraints.maxHeight.toFloat()
         val maxW = constraints.maxWidth.toFloat().coerceAtLeast(1f)
-        val boxH = MiniTuck.BOX_H * d
+        val boxH = boxHdp * d
         val topGap = (MiniTuck.TOP_GAP * d).coerceAtMost((maxH - boxH).coerceAtLeast(0f))
         val navInset = WindowInsets.navigationBars.getBottom(density).toFloat()
         val space = MiniSpace(
             maxW = maxW,
             maxH = maxH,
-            boxW = MiniTuck.BOX_W * d,
+            boxW = boxWdp * d,
             boxH = boxH,
             edgePad = 16f * d,
             topGap = topGap,
@@ -259,7 +264,7 @@ private fun BoxScope.MiniBox(now: Playing, space: MiniSpace, onExpand: () -> Uni
         color = Color.Transparent,
         border = cardBorder(),
         modifier = Modifier
-            .size(MiniTuck.BOX_W.dp, MiniTuck.BOX_H.dp)
+            .size((space.boxW / space.density).dp, (space.boxH / space.density).dp)
             .offset {
                 IntOffset(
                     (space.base(atRight) + x.value).roundToInt(),
@@ -408,7 +413,7 @@ private fun BoxScope.MiniTabLayer(now: Playing, space: MiniSpace, close: () -> U
         yPx = { space.topGap + MiniDock.tabFrac * space.range + space.boxH / 2f + tabDy.value + pull.value },
         xPx = { tabDx.value },
         maxW = space.maxW,
-        height = MiniTuck.BOX_H.dp,
+        height = (space.boxH / space.density).dp,
         gestures = Modifier.pointerInput(space.maxW, space.range, space.magnetAt) {
             val tracker = VelocityTracker()
             var travelled = Offset.Zero
@@ -664,7 +669,7 @@ private fun MiniContent(now: Playing, onExpand: () -> Unit) {
     ) {
         if (!now.isVideo) {
             // Sfondo: la copertina sfocata (la sfocatura c'è da Android 12; prima la copertina scurita).
-            if (now.source == PlaySource.SPEECH && now.artwork.isBlank()) SpeechCover(Modifier.fillMaxSize(), now.title, now.coverLabel)
+            if (now.source == PlaySource.SPEECH && now.artwork.isBlank()) SpeechCover(Modifier.fillMaxSize(), now.title, now.coverLabel, artOnly = true)
             else if (now.artwork.isNotBlank()) {
                 AsyncImage(model = now.artwork, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(24.dp))
             }

@@ -224,8 +224,6 @@ fun MixScreen(mixId: String, onBack: () -> Unit) {
                     line = mix?.badge.orEmpty(),
                     detail = listOfNotNull("${tracks.size} brani".takeIf { tracks.isNotEmpty() }, MediaMarks.clock(tracks.sumOf { it.durationMs })).joinToString(" · "),
                     description = mix?.subtitle.orEmpty(),
-                    onPlay = mix?.let { m -> { playTracks(context, tracks, null, mixLink(m)) } },
-                    onShuffle = mix?.let { m -> { playTracks(context, tracks.shuffled(), null, mixLink(m)) } },
                     onMore = mix?.let { m -> { com.platinum20.dashboard.capture.SavedLinks.offer(com.platinum20.dashboard.capture.SavedLinks.mix(m.id, m.title, m.subtitle, m.image)) } },
                 )
             }

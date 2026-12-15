@@ -247,6 +247,22 @@ fun EventDetailScreen(
             else -> null
         }
     }
+    // I pallini del colore anche in Altro (Antonio 2026-12-15), come nel tieni premuto.
+    val calendarPalette by androidx.compose.runtime.produceState(emptyList<com.platinum20.dashboard.calendar.EventColors.Choice>(), current?.accountName, current?.accountType, writable, pageId) {
+        val ev = current
+        value = if (ev != null && writable && pageId > 0 && ownKey == null) CalendarRepository.eventColors(context, ev.accountName, ev.accountType) else emptyList()
+    }
+    val colorRow: List<BubbleAction> = current?.let { ev ->
+        when {
+            ownKey != null -> itemColorRow(context, ownKey)
+            calendarPalette.isNotEmpty() -> eventColorActions(
+                calendarPalette,
+                com.platinum20.dashboard.calendar.EventColors.current(calendarPalette, ev.colorKey, ev.eventColor),
+                title = "Colore", removable = false,
+            ) { choice -> change(null) { CalendarRepository.setColor(context, ev.id, choice) } }
+            else -> emptyList()
+        }
+    }.orEmpty()
     DetailPage(
         onBack = onBack,
         // Il tipo e da dove viene (idea R1-5): "Treno · Google", "Evento · Sul telefono"; il turno da Creators Pro.
@@ -273,7 +289,7 @@ fun EventDetailScreen(
                 trip != null -> trainShare(context, trip, ev.begin, ev.end)
                 else -> eventShare(context, ev.id, ev.title, from, to, ev.allDay, ev.location)
             }
-        }),
+        }) + colorRow,
         onEdit = null,
         onDelete = if (writable) ({
             current?.let { ev ->

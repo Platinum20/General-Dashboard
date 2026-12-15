@@ -597,21 +597,6 @@ object NotesStore {
         return task
     }
 
-    /** Aggiunge le date scelte dalla rubrica come date "ogni anno"; restituisce le nuove, per "Annulla". */
-    fun importContactDates(picked: List<ContactDate>, today: LocalDate = LocalDate.now()): List<TaskItem> {
-        val base = newId()
-        val added = picked.mapIndexed { i, c -> TaskItem.date(base + i, c.title, c.date(today), yearly = true) }
-        if (added.isNotEmpty()) update { d -> d.copy(tasks = d.tasks + added) }
-        added.forEach { syncReminder(it.id) }
-        return added
-    }
-
-    /** Toglie le date appena importate: serve ad "Annulla". */
-    fun removeTasks(ids: Set<Long>) {
-        update { d -> d.copy(tasks = d.tasks.filter { it.id !in ids }) }
-        ids.forEach(::syncReminder)
-    }
-
     /** Salva una nota (nuova se [id] è null) e ne restituisce l'id. Una nota vuota viene eliminata. */
     fun saveNote(id: Long?, text: String): Long? {
         // Una foto senza testo resta una nota: si cancella solo con Elimina.
@@ -688,15 +673,6 @@ object NotesStore {
         val next = change(n.text)
         if (next == n.text) return@update d
         d.copy(notes = d.notes.map { if (it.id == id) it.copy(text = next, updatedAt = System.currentTimeMillis()) else it })
-    }
-
-    /** "Duplica" (2026-11-23, idea 15): una nota nuova uguale, spunte da rifare, con la stessa emoji. Restituisce l'id. */
-    fun duplicateNote(id: Long): Long? {
-        val n = note(id) ?: return null
-        val now = System.currentTimeMillis()
-        val copy = Note(newId(), NoteLists.duplicate(n.text), now, createdAt = now, emoji = n.emoji)
-        update { d -> d.copy(notes = listOf(copy) + d.notes) }
-        return copy.id
     }
 
     fun togglePin(id: Long) = update { d ->

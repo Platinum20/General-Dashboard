@@ -97,10 +97,19 @@ object Deezer {
         return DeezerParse.genres(call("album/$album"))
     }
 
+    /** Fan su Deezer e numero di album di un artista (Informazioni nella sua pagina). */
+    suspend fun artistInfo(artist: String): DzArtistInfo? {
+        val id = artistId(artist) ?: return null
+        return DeezerParse.info(call("artist/$id"))
+    }
+
     suspend fun topItaly(limit: Int = 50): List<DzTrack> = DeezerParse.tracks(call("playlist/$TOP_ITALY/tracks", "limit" to "$limit"))
 
     suspend fun topWorld(limit: Int = 50): List<DzTrack> = DeezerParse.tracks(call("playlist/$TOP_WORLD/tracks", "limit" to "$limit"))
 }
+
+/** Quello che Deezer sa di un artista: [fans] persone che lo seguono, [albums] uscite. */
+data class DzArtistInfo(val fans: Long, val albums: Int)
 
 /** Lettura delle risposte di Deezer, separata per i test. */
 object DeezerParse {
@@ -126,6 +135,11 @@ object DeezerParse {
     fun artistId(json: JSONObject?, name: String): Long? {
         val found = artists(json)
         return (found.firstOrNull { norm(it.second) == norm(name) } ?: found.firstOrNull())?.first
+    }
+
+    fun info(json: JSONObject?): DzArtistInfo? {
+        if (json == null || json.has("error") || json.optLong("id") <= 0) return null
+        return DzArtistInfo(fans = json.optLong("nb_fan"), albums = json.optInt("nb_album"))
     }
 
     fun firstAlbum(json: JSONObject?): Long? =
