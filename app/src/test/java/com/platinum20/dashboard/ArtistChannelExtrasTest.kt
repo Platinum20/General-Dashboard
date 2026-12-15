@@ -12,8 +12,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** Informazioni e Artisti simili da Last.fm, Popolari del canale (15 dic). */
+@RunWith(RobolectricTestRunner::class)
 class ArtistChannelExtrasTest {
     @Test fun biografiaSenzaLinkNeTag() {
         val raw = "I <b>Daft Punk</b> sono un duo francese &amp; altro. <a href=\"https://www.last.fm/music/Daft+Punk\">Read more on Last.fm</a>"
