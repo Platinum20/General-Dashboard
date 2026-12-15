@@ -5,6 +5,7 @@ import com.platinum20.dashboard.media.podcast.Episode
 import com.platinum20.dashboard.media.youtube.YouTubeStore
 import com.platinum20.dashboard.media.youtube.YtVideo
 import com.platinum20.dashboard.ui.screens.videoBadgeText
+import com.platinum20.dashboard.ui.screens.videoStateText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -38,7 +39,9 @@ class MediaRowsTest {
         val feed = listOf(YtVideo("l", "Live del venerdì", "Breaking Italy", "bi", null, durationSec = 5301, uploadedText = "Trasmesso in live streaming 57 minuti fa"))
         val out = YouTubeStore.withFeedDetails(rss, feed)
         assertEquals(listOf(true, false), out.map { it.liveEnded })
-        assertEquals("Diretta terminata · 1:28:21", videoBadgeText(out[0]))
+        // La diretta finita in basso a sinistra, la durata a destra: non più unite (Antonio 15 dic).
+        assertEquals("Diretta terminata", videoStateText(out[0]))
+        assertEquals("1:28:21", videoBadgeText(out[0]))
     }
 
     @Test fun quandoEUscitoUnEpisodio() {

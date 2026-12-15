@@ -1,8 +1,10 @@
 # Changelog
 
 ## 1.798.0
-**Il banner dei canali senza bordi vuoti**
+**Banner dei canali pieno, date sulle copertine**
 - Il banner di un canale mostra solo il suo disegno, ingrandito fino a riempire tutto lo spazio in alto: niente più fascia sfocata sopra o vuota sotto (si perde un po' ai lati).
+- Video: quando è uscito sta in una schedina in basso a sinistra sulla copertina, come la durata a destra. Lo stato della diretta (in diretta, anteprima, terminata) sta lì, separato dalla durata.
+- Musica: anche nelle Ultime uscite la data sta in basso a sinistra sulla copertina.
 
 ## 1.797.0
 **Musica più grande, artisti e canali più chiari**

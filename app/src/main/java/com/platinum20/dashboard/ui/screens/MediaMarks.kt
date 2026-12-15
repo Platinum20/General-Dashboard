@@ -50,6 +50,8 @@ data class MediaMark(
     val seen: Boolean = false,
     /** Scaricato sul telefono: «⤓» in alto a destra (R3-16). */
     val saved: Boolean = false,
+    /** In basso a sinistra: lo stato della diretta o quando è uscito (Antonio 15 dic, come la durata a destra). */
+    val corner: String? = null,
 )
 
 /**
@@ -172,19 +174,20 @@ fun BoxScope.MediaMarkOverlay(mark: MediaMark?, compact: Boolean = false, inset:
     ) {
         Box(Modifier.fillMaxWidth(mark.progress).height(3.dp).background(MaterialTheme.colorScheme.primary))
     }
-    (if (mark.seen) MediaMarks.seenLabel(mark.type) else mark.duration)?.let { text ->
-        Text(
-            text,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 9.sp else 11.sp),
-            color = Color.White,
-            maxLines = 1,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(inset)
-                .background(if (mark.live) LiveBlue else badge, MaterialTheme.shapes.extraSmall)
-                .padding(horizontal = if (compact) 3.dp else 5.dp, vertical = 1.dp),
-        )
-    }
+    @Composable
+    fun chip(text: String, align: Alignment, blue: Boolean) = Text(
+        text,
+        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 9.sp else 11.sp),
+        color = Color.White,
+        maxLines = 1,
+        modifier = Modifier
+            .align(align)
+            .padding(inset)
+            .background(if (blue) LiveBlue else badge, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = if (compact) 3.dp else 5.dp, vertical = 1.dp),
+    )
+    (if (mark.seen) MediaMarks.seenLabel(mark.type) else mark.duration)?.let { chip(it, Alignment.BottomEnd, blue = false) }
+    mark.corner?.takeIf { it.isNotBlank() }?.let { chip(it, Alignment.BottomStart, blue = mark.live) }
 }
 
 /**
@@ -215,7 +218,7 @@ internal fun MediaTile(
             .then(click),
         horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
     ) {
-        CaptionedCover(title, author, centered = round, trailing = date) {
+        CaptionedCover(title, author, centered = round) {
             Box(
                 Modifier.width(width).height(height).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
@@ -232,6 +235,8 @@ internal fun MediaTile(
                     )
                 }
                 if (round) MediaMarkOverlay(mark, inset = height * 0.1f) else MediaMarkOverlay(mark)
+                // Quando è uscito: una schedina in basso a sinistra sulla copertina, non più sotto (Antonio 15 dic).
+                if (mark?.corner.isNullOrBlank()) CoverChip(date, Modifier.align(Alignment.BottomStart).padding(6.dp))
                 overlay()
             }
         }
