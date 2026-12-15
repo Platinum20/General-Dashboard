@@ -123,8 +123,8 @@ class MediaOneFeedTest {
         )
         assertEquals(listOf("Video", "Shorts", "Playlist"), com.platinum20.dashboard.ui.screens.channelTabs(all).map { it.second })
         assertEquals(listOf("Video"), com.platinum20.dashboard.ui.screens.channelTabs(null).map { it.second })
-        assertEquals("", com.platinum20.dashboard.ui.screens.channelLine(-1, false))
-        assertTrue(com.platinum20.dashboard.ui.screens.channelLine(15_300, true).endsWith("iscritti · Verificato"))
+        assertEquals("", com.platinum20.dashboard.ui.screens.channelLine(-1))
+        assertEquals("15.300 iscritti", com.platinum20.dashboard.ui.screens.channelLine(15_300))
     }
 
     @Test fun filaDalCanaleComeLaDiscografia() {

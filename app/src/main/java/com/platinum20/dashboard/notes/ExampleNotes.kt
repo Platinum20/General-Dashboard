@@ -578,7 +578,7 @@ object ExampleNotes {
             La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima la foto (o il banner del canale) col nome dentro, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
             - **⋯ in alto a destra**, sulla riga di indietro, tutti e due in una bolla (anche in radio, podcast, playlist): lì dentro ci sono tutte le opzioni, Iscriviti e Segui compresi
             - **Popolari** come su Spotify: numero, copertina, titolo; i primi 5, poi **Mostra altro**. Prova: tieni premuto un brano per le opzioni
-            - Sotto la foto dell'artista i suoi fan su Deezer; in fondo Artisti simili
+            - Sotto il nome dell'artista, dentro la foto, i suoi fan; in fondo Artisti simili
             - **Album, playlist e mix** sono la stessa pagina: copertina al centro, sotto il nome l'artista con la sua fotina (toccala per aprirlo) e «Album · anno»
             - Sul canale: Popolari, e in fondo Canali consigliati con Iscriviti
             ## La Home di Spotify e di YouTube

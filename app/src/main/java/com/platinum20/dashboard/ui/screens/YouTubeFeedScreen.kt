@@ -204,9 +204,11 @@ fun YouTubeChannelScreen(
                     style = HeroStyle.PHOTO,
                     photoHeight = if (banner != null) MediaPage.HERO_BANNER else MediaPage.HERO_PHOTO,
                     over = "Canale",
-                    line = channelLine(info?.subscribers ?: -1, info?.verified == true),
+                    // Come l'artista (Antonio 15 dic): sotto il nome, dentro l'immagine, solo gli iscritti; la fotina col
+                    // segno di verificato al posto della scritta. Niente conteggio dei video.
+                    detail = channelLine(info?.subscribers ?: -1),
                     lineImage = avatar.takeIf { banner != null },
-                    detail = videos.data?.size?.takeIf { it > 0 }?.let { if (channel.id in more) "più di $it video" else "$it video" }.orEmpty(),
+                    lineBadge = info?.verified == true,
                     description = info?.description.orEmpty(),
                     // ⋯ accanto al nome con tutte le opzioni, Iscriviti compreso (Antonio 2026-12-15).
                     onMore = {
@@ -317,7 +319,6 @@ fun YouTubeChannelScreen(
                 val open = LocalInAppNav.current?.openRoute
                 LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(others, key = { "c-" + it.id }) { other ->
-                        val isIn = YtRatings.isSubscribed(other.id, changedSubs, channels.data)
                         Column(Modifier.width(RELATED_PHOTO + 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Column(
                                 Modifier.bouncyPress(0.96f).clip(MaterialTheme.shapes.medium)
@@ -327,18 +328,6 @@ fun YouTubeChannelScreen(
                                 ChannelAvatar(other.thumbnail, other.title, RELATED_PHOTO.value.toInt())
                                 Text(other.title, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
                             }
-                            CanvasChip(
-                                // Blu = azione (Iscriviti), come il tasto in cima; già iscritto resta neutro.
-                                selected = !isIn,
-                                onClick = {
-                                    val ok = YtRatings.toggleSubscribe(context, other.id, isIn) {
-                                        CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
-                                    }
-                                    if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
-                                },
-                                label = if (isIn) "Iscritto" else "Iscriviti",
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
                         }
                     }
                 }
@@ -387,11 +376,7 @@ internal fun channelTabs(available: Set<String>?): List<Pair<String, String>> {
 }
 
 /** "1,2 Mln di iscritti · Verificato"; vuoto se il canale nasconde gli iscritti e non è verificato. */
-internal fun channelLine(subscribers: Long, verified: Boolean): String =
-    listOfNotNull(
-        subscribers.takeIf { it >= 0 }?.let { "${compactCount(it)} iscritti" },
-        "Verificato".takeIf { verified },
-    ).joinToString(" · ")
+internal fun channelLine(subscribers: Long): String = audienceLine(subscribers, "iscritti")
 
 @Composable
 private fun ChannelNote(text: String) {
