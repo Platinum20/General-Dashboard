@@ -865,7 +865,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(start = 4.dp, end = 24.dp, top = 4.dp),
+                        .padding(start = 4.dp, end = 6.dp, top = 4.dp),
                 ) {
                     // Col nome della pagina dove si torna; mentre si cerca nella nota la casella prende il posto.
                     if (finding != null) IconButton(onClick = onBack) {
@@ -899,7 +899,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     // In alto solo ← e ⋯ (Antonio 2026-12-15): la riga info è tolta, il ⋯ sale qui dalla barra.
                     if (finding == null) Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp, end = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                     ) {
                         BackArrow(onBack)
                         Spacer(Modifier.weight(1f))
@@ -1474,11 +1474,9 @@ private fun PhotoViewer(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(start = 4.dp, end = 12.dp, top = 4.dp),
+                .padding(start = 4.dp, end = 6.dp, top = 4.dp),
         ) {
-            IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Says.BACK, tint = Color.White)
-            }
+            BackArrow(onClose, tint = Color.White)
             Spacer(Modifier.weight(1f))
             // ⋯ in alto a destra come in tutta l'app (2026-12-15); quante foto lo dicono i pallini in basso.
             MoreButton(tint = Color.White) { photos.getOrNull(page)?.let(onMore) }
