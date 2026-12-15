@@ -78,25 +78,26 @@ internal object MediaPage {
      * L'altezza del banner di un canale YouTube: parte dal bordo in alto dietro ← e ⋯ e si ritaglia sulla parte
      * centrale (Antonio 15 dic: niente spazio vuoto sopra e sotto), vedi [BannerScale].
      */
-    val HERO_BANNER = 220.dp
+    val HERO_BANNER = 190.dp
 }
 
 /**
  * Il banner da TV di YouTube (2560×1440) ha il disegno vero solo nella striscia centrale (1546×423, quella che si vede
- * su ogni schermo); sopra e sotto molti canali lasciano spazio vuoto. Ingrandisce finché quella striscia riempie la
- * larghezza: il resto sopra e sotto finisce dietro ← ⋯ e nella sfumatura.
+ * su ogni schermo); sopra e sotto molti canali hanno uno sfondo sfocato o vuoto. Ingrandisce finché quella striscia
+ * copre tutto il riquadro (Antonio 15 dic, ChippyGaming: si vedevano ancora sopra e sotto): si perdono un po' i lati.
  */
 internal object BannerScale : ContentScale {
     private const val SAFE_WIDTH = 1546f / 2560f
+    private const val SAFE_HEIGHT = 423f / 1440f
 
     override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
         val s = bannerScale(srcSize.width, srcSize.height, dstSize.width, dstSize.height)
         return androidx.compose.ui.layout.ScaleFactor(s, s)
     }
 
-    /** Puro, per i test: il più grande fra "la striscia centrale riempie la larghezza" e "l'immagine copre il riquadro". */
+    /** Puro, per i test: la striscia centrale copre il riquadro in larghezza E in altezza. */
     fun bannerScale(srcW: Float, srcH: Float, dstW: Float, dstH: Float): Float =
-        if (srcW <= 0f || srcH <= 0f) 1f else maxOf(dstW / (srcW * SAFE_WIDTH), dstW / srcW, dstH / srcH)
+        if (srcW <= 0f || srcH <= 0f) 1f else maxOf(dstW / (srcW * SAFE_WIDTH), dstH / (srcH * SAFE_HEIGHT))
 }
 
 /** Come si mostra l'immagine in cima: copertina quadrata, foto tonda (canale) o foto a tutta larghezza (artista). */

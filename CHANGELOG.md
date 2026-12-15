@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.798.0
+**Il banner dei canali senza bordi vuoti**
+- Il banner di un canale mostra solo il suo disegno, ingrandito fino a riempire tutto lo spazio in alto: niente più fascia sfocata sopra o vuota sotto (si perde un po' ai lati).
+
 ## 1.797.0
 **Musica più grande, artisti e canali più chiari**
 - Le copertine e le foto della musica sono circa il 50% più grandi ovunque, anche nella card Musica in Home: ne stanno due e si vede un pezzo della terza.
