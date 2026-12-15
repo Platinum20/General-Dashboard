@@ -528,9 +528,6 @@ private fun WeatherCard(
             ActionBubble.show(
                 BubbleHead("Meteo"),
                 act(BubbleGroup.CAMBIA, Icons.Outlined.Refresh, "Aggiorna adesso", "rilegge il meteo") { WeatherStore.refresh(context, force = true) },
-                act(BubbleGroup.CAMBIA, Icons.Outlined.LocationOn, "Cambia località", "la tua posizione o una città") {
-                    inApp?.openRoute?.invoke(Routes.WEATHER_PLACE)
-                },
                 Slot.open(onClick),
             )
         },
