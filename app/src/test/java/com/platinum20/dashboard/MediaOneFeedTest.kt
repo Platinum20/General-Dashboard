@@ -128,7 +128,7 @@ class MediaOneFeedTest {
     }
 
     @Test fun filaDalCanaleComeLaDiscografia() {
-        val shelves = com.platinum20.dashboard.ui.screens::channelShelves
+        fun shelves(a: Boolean, b: Boolean, c: Boolean) = com.platinum20.dashboard.ui.screens.channelShelves(a, b, c)
         assertEquals(listOf("Shorts", "Live", "Playlist"), shelves(true, true, true))
         assertEquals(listOf("Playlist"), shelves(false, false, true))
         assertEquals(emptyList<String>(), shelves(false, false, false))
