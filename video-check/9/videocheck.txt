@@ -1,0 +1,56 @@
+
+com.platinum20.dashboard.VideoStageCheck:..
+Error in miniTakesVideoShape(com.platinum20.dashboard.VideoStageCheck):
+java.lang.IllegalStateException: Player is accessed on the wrong thread.
+Current thread: 'Instr: androidx.test.runner.AndroidJUnitRunner'
+Expected thread: 'main'
+See https://developer.android.com/guide/topics/media/issues/player-accessed-on-wrong-thread
+	at androidx.media3.exoplayer.ExoPlayerImpl.verifyApplicationThread(ExoPlayerImpl.java:2891)
+	at androidx.media3.exoplayer.ExoPlayerImpl.getVideoSize(ExoPlayerImpl.java:1351)
+	at com.platinum20.dashboard.VideoStageCheck.miniTakesVideoShape(VideoStageCheck.kt:81)
+
+
+Time: 130.289
+There was 1 failure:
+1) miniTakesVideoShape(com.platinum20.dashboard.VideoStageCheck)
+java.lang.IllegalStateException: Player is accessed on the wrong thread.
+Current thread: 'Instr: androidx.test.runner.AndroidJUnitRunner'
+Expected thread: 'main'
+See https://developer.android.com/guide/topics/media/issues/player-accessed-on-wrong-thread
+	at androidx.media3.exoplayer.ExoPlayerImpl.verifyApplicationThread(ExoPlayerImpl.java:2891)
+	at androidx.media3.exoplayer.ExoPlayerImpl.getVideoSize(ExoPlayerImpl.java:1351)
+	at com.platinum20.dashboard.VideoStageCheck.miniTakesVideoShape(VideoStageCheck.kt:81)
+
+FAILURES!!!
+Tests run: 3,  Failures: 1
+
+
+
+---- log
+--------- beginning of main
+12-15 06:54:45.691  1084  1844 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:54:45.994   831   882 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:54:46.047  1084  1844 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:54:49.697  1084  1844 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:54:49.731  1084  1844 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:54:50.289   831   882 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:54:56.048  1084  1844 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:54:58.597  1084  1844 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:55:01.079   831   882 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:55:45.283  3569  3815 I VideoCheck: shot 11-mini host=null mini=Rect.fromLTRB(513.0, 1856.4, 1038.0, 2153.0) flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=Non riesco ad aprirlo, riprova più tardi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Non riesco ad aprirlo, riprova più tardi, live=false, isVideo=true, coverLabel=)
+12-15 06:55:45.283  3569  3815 I VideoCheck: mini rect Rect.fromLTRB(513.0, 1856.4, 1038.0, 2153.0) frame=Rect.fromLTRB(42.0, 144.0, 1038.0, 2153.0)
+12-15 06:55:48.076  3569  3815 I VideoCheck: shot 13-apre-0 host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=true now=Playing(source=VIDEO, title=YouTube, subtitle=Non riesco ad aprirlo, riprova più tardi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=Non riesco ad aprirlo, riprova più tardi, live=false, isVideo=true, coverLabel=)
+12-15 06:55:48.768  3569  3815 I VideoCheck: shot 13-apre-1 host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:55:49.821  3569  3815 I VideoCheck: shot 13-apre-2 host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:55:50.431  3569  3815 I VideoCheck: shot 13-apre-3 host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:55:53.669  3569  3815 I VideoCheck: shot 14-pagina host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:55:53.688  3569  3815 I VideoCheck: slot rect Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0)
+12-15 06:55:56.309  3569  3815 I VideoCheck: shot 15-tornato-su host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:55:58.307  3569  3815 I VideoCheck: shot 16-vola-0 host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:55:59.742  3569  3815 I VideoCheck: shot 16-vola-1 host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:56:00.553  3569  3815 I VideoCheck: shot 16-vola-2 host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:56:01.746  3569  3815 I VideoCheck: shot 16-vola-3 host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:56:05.621  3569  3815 I VideoCheck: shot 17-nel-mini host=Rect.fromLTRB(0.0, 128.0, 1080.0, 736.0) mini=null flying=false now=Playing(source=VIDEO, title=YouTube, subtitle=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, artwork=, playing=false, loading=false, positionMs=0, durationMs=0, error=YouTube blocca questa rete per un po': riprova o passa al Wi-Fi, live=false, isVideo=true, coverLabel=)
+12-15 06:56:05.634  3569  3815 I VideoCheck: done
+12-15 06:56:40.134  3569  3815 I VideoCheck: shot 01-mini-locale host=null mini=Rect.fromLTRB(513.0, 1857.7, 1038.0, 2153.0) flying=false now=Playing(source=LOCAL, title=Clip di prova, subtitle=, artwork=, playing=true, loading=false, positionMs=3644, durationMs=20000, error=null, live=false, isVideo=true, coverLabel=)
+12-15 06:56:44.802  3569  3815 I VideoCheck: shot 02-mini-in-alto host=null mini=Rect.fromLTRB(42.0, 396.0, 567.0, 691.3) flying=false now=Playing(source=LOCAL, title=Clip di prova, subtitle=, artwork=, playing=true, loading=false, positionMs=7915, durationMs=20000, error=null, live=false, isVideo=true, coverLabel=)
