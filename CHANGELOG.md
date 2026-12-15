@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.789.0
+**Le note si aprono con la stessa animazione delle altre pagine**
+- Aprendo una nota la pagina entra da destra, come si chiude: il testo arriva un attimo dopo, così l'animazione non salta più.
+
 ## 1.788.0
 **Note: barra e pannelli nuovi, si scrive con un tocco**
 - Tocchi una riga e scrivi subito, senza passare dal tasto della tastiera. Il tocco nel vuoto a destra di una riga scrive in fondo a lei; sotto l'ultima riga ne nasce una nuova.
