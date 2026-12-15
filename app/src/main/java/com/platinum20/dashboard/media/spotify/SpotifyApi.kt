@@ -46,6 +46,35 @@ object SpMarks {
 
 enum class SpKind { TRACK, ALBUM, PLAYLIST, ARTIST, SHOW, EPISODE }
 
+/** In cima alla pagina di un album, come Spotify: l'artista (con la sua foto) e «Album · 12 mar 2001». */
+data class SpAlbumHead(val artistId: String, val artist: String, val type: String, val date: String, val photo: String = "") {
+    /** «Album · 12 mar 2001», «Singolo · 2001»: il tipo e la data per quanto Spotify la sa. Pura. */
+    val meta: String get() = listOf(typeLabel(type), dateLabel(date)).filter { it.isNotBlank() }.joinToString(" · ")
+
+    companion object {
+        fun typeLabel(type: String): String = when (type) {
+            "album" -> "Album"
+            "single" -> "Singolo"
+            "compilation" -> "Raccolta"
+            else -> ""
+        }
+
+        /** "2001-03-12" → "12 mar 2001", "2001-03" → "mar 2001", "2001" → "2001". */
+        fun dateLabel(date: String): String {
+            val parts = date.split("-")
+            val month = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 }
+                ?.let { java.time.Month.of(it).getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ITALIAN).trimEnd('.') }
+            val day = parts.getOrNull(2)?.toIntOrNull()
+            return listOfNotNull(day?.toString(), month, parts.getOrNull(0)?.takeIf { it.isNotBlank() }).joinToString(" ")
+        }
+
+        fun of(album: JSONObject): SpAlbumHead? {
+            val first = album.optJSONArray("artists")?.optJSONObject(0) ?: return null
+            return SpAlbumHead(first.optString("id"), first.optString("name"), album.optString("album_type"), album.optString("release_date"))
+        }
+    }
+}
+
 /** Un elemento di Spotify da mostrare in lista: brano, album, playlist, artista o podcast. */
 data class SpItem(
     val id: String,
@@ -94,6 +123,9 @@ class PlaylistLockedException : IOException(
 
 /** Web API di Spotify: libreria, ascolti e, con Premium, comandi della riproduzione. */
 object SpotifyApi {
+    /** L'artista e la data di ogni album aperto, presi dalla stessa risposta dei brani (nessuna richiesta in più). */
+    val albumHeads = java.util.concurrent.ConcurrentHashMap<String, SpAlbumHead>()
+
     private const val BASE = "https://api.spotify.com/v1/"
 
     /** Chi sei su Spotify, per dire «tua» sulle tue playlist; null finché il profilo non arriva. */
@@ -370,6 +402,7 @@ object SpotifyApi {
         }
         SpKind.ALBUM -> {
             val album = request(token, "albums/${parent.id}") ?: JSONObject()
+            SpAlbumHead.of(album)?.let { albumHeads[parent.id] = it }
             val image = album.image()
             album.optJSONObject("tracks")?.optJSONArray("items").objects()
                 .mapNotNull { it.toItem()?.copy(image = image) }

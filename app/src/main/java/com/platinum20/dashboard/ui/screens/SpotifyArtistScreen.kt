@@ -107,7 +107,9 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     onBack = onBack,
                     style = HeroStyle.PHOTO,
                     over = "Artista",
-                    detail = page?.let { metaLine(it.copy(genres = it.genres.take(2))) }.orEmpty(),
+                    // Un numero solo, subito sotto la foto come gli ascoltatori mensili di Spotify (Antonio 15 dic). Spotify
+                    // non dà gli ascoltatori alle app: sono i fan su Deezer, e lo dice.
+                    detail = artistFans(extras[artist.id]?.data?.info?.fans ?: 0),
                     onMore = { SavedLinks.spotify(page?.artist ?: artist)?.let(SavedLinks::offer) },
                 )
             }
@@ -117,21 +119,20 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             }
             if (popular.isNotEmpty()) {
                 val shown = if (showAll) popular else popular.take(SpotifyArtist.POPULAR_SHORT)
+                // Come i Popolari di Spotify (Antonio 15 dic): numero, copertina, titolo e una riga; niente ⋮ per brano
+                // (le opzioni restano sul tieni premuto). Sotto, "Mostra altro" al centro.
                 mediaGroup(
                     key = "popular",
                     title = "Popolari",
                     items = shown,
                     itemKey = { it.uri },
-                    trailing = { if (popular.size > SpotifyArtist.POPULAR_SHORT) MoreToggle(showAll) { showAll = !showAll } },
+                    footer = if (popular.size > SpotifyArtist.POPULAR_SHORT) ({ ShowMoreButton(showAll) { showAll = !showAll } }) else null,
                 ) { i, track ->
-                    // Con altri artisti si vede con chi è; da solo basta il titolo.
-                    val others = track.subtitle.substringBefore(" · ").split(", ").filter { it.isNotBlank() && !it.equals(name, ignoreCase = true) }
-                    // I Popolari vengono da album diversi: ognuno con la sua copertina (giro 2).
                     MediaRow(
                         title = track.title,
-                        line = if (others.isEmpty()) "" else "con " + others.joinToString(", "),
+                        line = popularLine(track, name),
                         image = track.image,
-                        trailing = track.durationMs.takeIf { it > 0 }?.let(::duration),
+                        rank = i + 1,
                         now = track.uri == playingKey,
                         click = Modifier.tapOrSave({ SavedLinks.spotify(track) }) { playTracks(context, popular, track) },
                     )
@@ -153,7 +154,7 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             if (page != null && page.appearsOn.isNotEmpty()) {
                 mediaShelf("appears", "Appare in") { ReleaseCovers(page.appearsOn, onOpenItem, showArtist = true) }
             }
-            // Artisti simili e Informazioni (15 dic, Antonio): da Deezer, perché Spotify non li dà più.
+            // Artisti simili (15 dic, Antonio): da Deezer, perché Spotify non li dà più. I fan stanno sotto il nome.
             val extra = extras[artist.id]?.data
             if (extra != null && extra.similar.isNotEmpty()) mediaShelf("similar", "Artisti simili") {
                 LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -164,17 +165,9 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     }
                 }
             }
-            val info = extra?.info
-            if (info != null && artistNumbers(info.fans, info.albums).isNotBlank()) mediaShelf("info", "Informazioni") {
-                ArtistInfoBlock(info)
-            }
         }
     }
 }
-
-/** "1,2 Mln di follower · rock, prog": quello che Spotify dice dell'artista, in una riga. */
-internal fun metaLine(page: SpArtistPage): String =
-    listOf(SpotifyArtist.followersLine(page.followers), page.genres.joinToString(", ")).filter { it.isNotBlank() }.joinToString(" · ")
 
 /** I gruppi dell'artista stesso (le sue uscite); "Appare in" ha la sua fila sotto. */
 private val OWN_GROUPS = listOf(SpReleaseGroup.ALBUM, SpReleaseGroup.SINGLE, SpReleaseGroup.COMPILATION)
@@ -266,24 +259,24 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
 /** La foto tonda di un artista simile. */
 private val SIMILAR_PHOTO = 104.dp
 
-/** Informazioni dell'artista da Deezer: una riga coi numeri (Deezer non dà la biografia). */
-@Composable
-private fun ArtistInfoBlock(info: com.platinum20.dashboard.media.deezer.DzArtistInfo) {
-    Text(
-        artistNumbers(info.fans, info.albums),
-        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    )
-}
-
-/** "18,5 Mln di fan · 124 album su Deezer"; vuota senza numeri. */
-internal fun artistNumbers(fans: Long, albums: Int): String {
-    val parts = listOfNotNull(
-        fans.takeIf { it > 0 }?.let { "${compactCount(it)} fan" },
-        albums.takeIf { it > 0 }?.let { "$it album" },
-    )
-    return if (parts.isEmpty()) "" else parts.joinToString(" · ") + " su Deezer"
-}
+/** "18.509.046 fan su Deezer", per intero come gli ascoltatori di Spotify; vuota senza numero. Pura, nei test. */
+internal fun artistFans(fans: Long): String =
+    if (fans <= 0) "" else java.text.NumberFormat.getIntegerInstance(java.util.Locale.ITALY).format(fans) + " fan su Deezer"
 
 /** Con poche uscite la fila basta da sola; oltre, in fondo c'è la discografia intera. */
 private const val ALL_AFTER = 6
+
+/**
+ * La riga sotto un brano dei Popolari: con chi è (se non è solo l'artista della pagina), poi la durata. Spotify mostra
+ * gli ascolti, che alle app non dà: la durata è quello che c'è. Funzione pura, provata nei test.
+ */
+internal fun popularLine(track: com.platinum20.dashboard.media.spotify.SpItem, artist: String): String {
+    val others = track.subtitle.substringBefore(" · ").split(", ")
+        .filter { it.isNotBlank() && !it.equals(artist, ignoreCase = true) }
+    val explicit = track.subtitle.endsWith(" · E")
+    return listOfNotNull(
+        "E".takeIf { explicit },
+        others.takeIf { it.isNotEmpty() }?.let { "con " + it.joinToString(", ") },
+        track.durationMs.takeIf { it > 0 }?.let(::duration),
+    ).joinToString(" · ")
+}
