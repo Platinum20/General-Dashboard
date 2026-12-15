@@ -1,0 +1,44 @@
+
+com.platinum20.dashboard.GlassListCheck:.
+
+Time: 23.459
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.GlassDeviceCheck:..
+
+Time: 111.01
+
+OK (2 tests)
+
+
+
+---- log
+--------- beginning of main
+12-15 04:35:58.048  1092  1876 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 04:36:01.683  1092  1876 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 04:36:10.282   835   905 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 04:36:14.384  4097  4130 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 04:36:14.688  4097  4130 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 04:36:17.399  4097  4130 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 04:36:25.321  4129  4298 I GlassCheck: shot a-1-in-cima
+12-15 04:36:27.771  4129  4298 I GlassCheck: shot a-2-scorsa
+12-15 04:36:30.420  4129  4298 I GlassCheck: shot b-1-in-cima
+12-15 04:36:32.323  4129  4298 I GlassCheck: shot b-2-scorsa
+12-15 04:36:34.999  4129  4298 I GlassCheck: shot c-1-in-cima
+12-15 04:36:37.232  4129  4298 I GlassCheck: shot c-2-scorsa
+12-15 04:36:38.348  4129  4298 I GlassCheck: list done
+12-15 04:37:16.456  5003  5086 I GlassCheck: shot 10-plus-vuoto-a
+12-15 04:37:23.440  5003  5086 I GlassCheck: shot 10-plus-vuoto
+12-15 04:37:34.089  5003  5086 I GlassCheck: shot 11-plus-prova-a
+12-15 04:37:40.974  5003  5086 I GlassCheck: shot 11-plus-prova
+12-15 04:37:57.998  5003  5086 I GlassCheck: shot 12-plus-evento-a
+12-15 04:38:02.457  5003  5086 I GlassCheck: shot 12-plus-evento
+12-15 04:38:04.072  5003  5086 I GlassCheck: composer done
+12-15 04:38:27.432  5003  5086 I GlassCheck: shot 01-home
+12-15 04:38:32.052  5003  5086 I GlassCheck: shot 02-bubble
+12-15 04:38:32.054  5003  5086 I GlassCheck: bubble shown, app alive
+12-15 04:38:34.482  5003  5086 I GlassCheck: shot 03-after
+12-15 04:38:34.487  5003  5086 I GlassCheck: done
