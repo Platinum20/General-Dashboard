@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.779.0
+**Il vetro della barra delle note si vede**
+- La nota ora arriva fino in fondo, dietro la barra: il vetro lascia vedere il testo e l'alone della pagina, invece di un fondo pieno che copriva tutto.
+
 ## 1.778.0
 **Note come Fogli: si sceglie una riga, si scrive nella casella in basso**
 - Un tocco su una riga o su una casella di una tabella la sceglie senza aprire la tastiera: in basso compare la casella con solo quella riga. Tocca la casella e scrivi lì, la nota cambia mentre scrivi; Invio passa alla riga sotto.
