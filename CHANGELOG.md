@@ -1,15 +1,18 @@
 # Changelog
 
+## 1.775.0
+**Riprendi sempre uguale, video della forma giusta, mini player più pulito**
+- Ascoltando una nota o una notizia, lo sfondo del mini player non riscrive più il titolo: restano solo i colori.
+- Sotto il titolo, all'inizio della lettura, c'è cosa stai ascoltando («Nota», «Notizia · ANSA») invece del titolo ripetuto.
+- **Riprendi** in Home è sempre la stessa card: mentre ascolti o guardi qualcosa cambia solo la scritta in alto, «In corso» o «In pausa», e nulla si sposta.
+- **Video della forma giusta**: il mini player prende la forma del video (21:9 più basso, verticale più stretto) e la pagina del video in verticale non ha più barre nere sopra e sotto.
+- Nei video non si va più avanti e indietro trascinando di lato: resta il doppio tocco (±10 s) e la barra del tempo.
+
 ## 1.774.0
 **Pagine che scorrono, senza card che si allargano**
 - Toccando una card della Home (Agenda, Meteo, SIM, News, Appunti, Musica, Video, Documenti) la pagina si apre e basta: niente più bolla che si allarga e rimbalza.
 - Ogni pagina si apre scorrendo da destra verso sinistra e si chiude scorrendo verso destra, come indica la freccia in alto a sinistra; col gesto Indietro la pagina segue il dito.
 - Anche i titoli di righe, note e notizie non volano più nella pagina che apri.
-
-## 1.774.0
-**Mini player più pulito durante le letture**
-- Ascoltando una nota o una notizia, lo sfondo del mini player non riscrive più il titolo: restano solo i colori.
-- Sotto il titolo, all'inizio della lettura, c'è cosa stai ascoltando («Nota», «Notizia · ANSA») invece del titolo ripetuto.
 
 ## 1.773.0
 **Una coda sola per tutto, anche per le letture**

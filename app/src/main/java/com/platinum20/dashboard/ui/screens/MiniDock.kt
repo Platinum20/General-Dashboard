@@ -80,8 +80,12 @@ object MiniDock {
 
     /** Dove sta il video nel mini player, in px: tutto il riquadro, nell'angolo dove sta davvero. */
     fun thumb(frame: Rect, atTop: Boolean, atRight: Boolean, density: Float): Rect {
-        val w = MiniTuck.BOX_W * density
-        val h = MiniTuck.BOX_H * density
+        // Il riquadro ha la forma del video che suona (come lo disegna MiniPlayerLayer).
+        val (wDp, hDp) = com.platinum20.dashboard.media.VideoShape.mini(
+            com.platinum20.dashboard.media.CanvasPlayer.videoRatio.value, MiniTuck.BOX_W, MiniTuck.BOX_TALL,
+        )
+        val w = wDp * density
+        val h = hDp * density
         val gap = MiniTuck.TOP_GAP * density
         val top = if (atTop) frame.top + minOf(gap, (frame.height - h).coerceAtLeast(0f)) else frame.bottom - h
         val left = if (atRight) frame.right - w else frame.left
