@@ -95,7 +95,7 @@ internal fun DetailPage(
                 Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(start = 4.dp, end = 12.dp, top = 4.dp),
+                    .padding(start = 4.dp, end = 6.dp, top = 4.dp),
             ) {
                 // Accanto alla freccia il nome della pagina dove si torna (idea R3-29): "‹ Agenda", "‹ Cerca".
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
