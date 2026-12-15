@@ -73,7 +73,8 @@ object Playback {
                 else -> source.label
             },
             subtitle = n.error ?: when {
-                reading -> speech?.chapter?.label?.takeIf { it != item.title } ?: item.subtitle
+                // La prima parte è il titolo: sotto, invece di ripeterlo, cosa si legge ("Notizia · ANSA").
+                reading -> speech?.takeIf { it.part > 0 }?.chapter?.label ?: item.subtitle
                 item.kind == ResumeKind.RADIO -> n.streamTitle.ifBlank { if (n.loading) "Collegamento…" else "In diretta" }
                 n.loading && item.subtitle.isBlank() -> "Caricamento…"
                 else -> item.subtitle

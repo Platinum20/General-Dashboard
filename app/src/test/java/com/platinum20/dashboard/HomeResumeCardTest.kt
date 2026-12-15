@@ -54,4 +54,16 @@ class HomeResumeCardTest {
         val again = first.copy(at = ms(8, 18, 30))
         assertEquals(again, HomeResume.pick(listOf(again), now, false, gone))
     }
+
+    @Test
+    fun laStessaCardInCorsoEInPausa() {
+        assertEquals("In corso", HomeResume.stateLabel(true))
+        assertEquals("In pausa", HomeResume.stateLabel(false))
+        val live = HomeResume.live(item(0, 0), 13 * min, 45 * min, now = ms(8, 19, 0))
+        assertEquals("mancano 32 min · Geopop", HomeResume.detail(live))
+        assertEquals(ms(8, 19, 0), live.at)
+        // La radio non ha un punto né una durata.
+        val radio = HomeResume.live(item(0, 0, kind = ResumeKind.RADIO), 5 * min, 0, now = 1)
+        assertEquals("", HomeResume.left(radio))
+    }
 }

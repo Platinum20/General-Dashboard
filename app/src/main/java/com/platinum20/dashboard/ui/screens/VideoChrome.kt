@@ -165,7 +165,7 @@ import androidx.compose.foundation.layout.BoxScope
 /**
  * I comandi sopra il video della pagina (riscritti da capo, 1.771): il video vero lo disegna [VideoStageLayer],
  * qui solo quello che gli sta sopra. Tocco = mostra/nasconde i tasti, doppio tocco a sinistra/destra = ∓10 s,
- * e UN solo gesto di trascinamento ([VideoSlide]): di lato scorre nel video, giù lo porta nel mini player,
+ * e UN solo gesto di trascinamento ([VideoSlide]): giù lo porta nel mini player (di lato non salta più nel video),
  * su apre lo schermo intero, a schermo intero su/giù è il volume e due dita riempiono lo schermo.
  */
 @OptIn(UnstableApi::class)
@@ -294,7 +294,8 @@ internal fun BoxScope.VideoChrome(
                     val h = size.height.toFloat()
                     val start = root(down.position)
                     val upright = VideoSwipe.volumeCanStart(down.position.y, h, gestureTop + edgeY, gestureBottom + edgeY)
-                    val seekOk = !isLive && SeekSwipe.canStart(down.position.x, w, gestureLeft + edgeX, gestureRight + edgeX) && (!fullscreen || upright)
+                    // Niente più trascinare di lato per andare avanti e indietro (Antonio 2026-12-15): solo doppio tocco e barra.
+                    val seekOk = false
                     val volumeOk = fullscreen && upright
                     var kind = VideoSlide.Kind.WAIT
                     var zoom = 1f

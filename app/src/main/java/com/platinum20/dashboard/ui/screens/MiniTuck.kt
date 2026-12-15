@@ -61,6 +61,8 @@ object MiniTuck {
     /** Il riquadro del mini player (1.546, Antonio): circa il doppio del video di prima (84 × 48), 16:9. */
     const val BOX_W = 200f
     const val BOX_H = 113f
+    /** L'altezza del riquadro per un video verticale (la larghezza segue la sua forma). */
+    const val BOX_TALL = 170f
 
     /** In alto il riquadro sta sotto il titolo grande delle pagine, non sopra (dp dal bordo alto). */
     const val TOP_GAP = 96f

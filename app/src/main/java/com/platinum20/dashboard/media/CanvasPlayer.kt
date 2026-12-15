@@ -125,6 +125,13 @@ object CanvasPlayer {
     private val _now = MutableStateFlow<EngineNow?>(null)
     val now: StateFlow<EngineNow?> = _now.asStateFlow()
 
+    private val _videoRatio = MutableStateFlow<Float?>(null)
+    /**
+     * Larghezza / altezza del video che suona (21:9 = 2.33, 16:9 = 1.78, verticale < 1); null finché non si sa o se è
+     * solo audio. Il mini player e la pagina del video prendono questa forma: niente barre nere (Antonio 2026-12-15).
+     */
+    val videoRatio: StateFlow<Float?> = _videoRatio.asStateFlow()
+
     private val _autoFill = MutableStateFlow(true)
     /** "Riempi in automatico": a coda di Spotify quasi finita si aggiungono altri tuoi brani. */
     val autoFill: StateFlow<Boolean> = _autoFill.asStateFlow()
@@ -412,6 +419,7 @@ object CanvasPlayer {
         if (wasExternal != null && wasExternal !== backendFor(item.kind)) wasExternal.stop()
         if (item.kind != ResumeKind.YOUTUBE && item.kind != ResumeKind.MUSIC) YtPlayer.detach()
         endedId = -1
+        _videoRatio.value = null
         if (autoplay) pauseOthers()
         val p = player(context)
         p.stop()
@@ -535,6 +543,10 @@ object CanvasPlayer {
             player.addAnalyticsListener(com.platinum20.dashboard.diag.DiagExo)
             player.addListener(object : Player.Listener {
                 override fun onEvents(player: Player, events: Player.Events) = publish()
+
+                override fun onVideoSizeChanged(size: androidx.media3.common.VideoSize) {
+                    _videoRatio.value = VideoShape.ratio(size.width, size.height, size.pixelWidthHeightRatio)
+                }
 
                 override fun onPlaybackStateChanged(state: Int) {
                     if (state == Player.STATE_ENDED) ended()
