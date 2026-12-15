@@ -1,0 +1,38 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:.
+Error in boxFollowsBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: Prima riga
+‖ Ciao ‖ DestraX ‖
+[bacheca]
+[ ] scheda
+Yfine
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.boxFollowsBlocks(NoteEditorDeviceCheck.kt:1230)
+
+
+Time: 45.212
+There was 1 failure:
+1) boxFollowsBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: Prima riga
+‖ Ciao ‖ DestraX ‖
+[bacheca]
+[ ] scheda
+Yfine
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.boxFollowsBlocks(NoteEditorDeviceCheck.kt:1230)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+
+---- log
+--------- beginning of main
+12-15 15:27:50.803  3770  4201 I NoteCheck: [tasto_tastiera/tastiera_giu] ime=false body=ciao bello
+12-15 15:27:53.001  3770  4201 I NoteCheck: [tasto_tastiera/riaperta] ime=true body=ciao bello
+12-15 15:28:11.177  3770  4201 I NoteCheck: [blocchi_casella/colonna_scelta] ime=true body=Prima riga⏎‖ Ciao ‖ Destra ‖⏎[bacheca]⏎[ ] scheda⏎fine
+12-15 15:28:13.721  3770  4201 I NoteCheck: [blocchi_casella/colonna_scritta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] scheda⏎fine
+12-15 15:28:17.595  3770  4201 I NoteCheck: [blocchi_casella/scheda_scelta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] scheda⏎fine
+12-15 15:28:19.962  3770  4201 I NoteCheck: [blocchi_casella/scheda_scritta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] scheda⏎Yfine
