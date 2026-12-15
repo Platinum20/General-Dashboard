@@ -1,9 +1,17 @@
 # Changelog
 
-## 1.784.0
+## 1.785.0
 **Le bolle stanno in fondo**
 - Le bolle delle opzioni (e le finestre) compaiono in fondo allo schermo, sopra il «+», non più a metà con un vuoto sotto.
 - Se c'è il mini player in basso, sale sopra la bolla e torna giù quando la chiudi.
+
+## 1.784.0
+**Note: la casella scrive una riga alla volta, menu più corti**
+- Quando il testo arriva in fondo alla casella in basso, continui sulla riga sotto: niente più riga infinita.
+- Il riquadro della riga scelta è centrato sul testo, con lo stesso margine sopra, sotto e ai lati.
+- Tieni premuta una riga e muovi subito il dito: la riga si sposta e il menu non compare. Il menu si apre se tieni fermo il dito un attimo in più.
+- Menu di una riga: solo Su · Giù, Ricordamelo (Stasera · Domani 9 · Scegli · Posto, su una fila) e Togli. Trasforma, Dentro e Fuori sono nella barra; il colore è in Aa e, senza testo scelto, colora tutta la riga.
+- ⋯ della nota: nuova fila Lista (Ricomincia · Fatte giù · A-Z · Togli fatte). Versioni si apre da Info.
 
 ## 1.783.0
 **Artista, canale, album e playlist come su Spotify**

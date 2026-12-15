@@ -210,6 +210,14 @@ private fun androidx.compose.foundation.layout.RowScope.SheetLine(
                 lineMore = lineMore,
                 slashExtras = slashExtras,
                 piece = makeLink { pieceNow },
+                // Una riga alla volta (Antonio 2026-12-15): arrivati in fondo alla casella, si continua sulla riga sotto.
+                onWrap = { at ->
+                    val link = makeLink { pieceNow }
+                    val now = link.globalValue()
+                    NoteLines.wrapAt(now.text, pieceNow.start + at, now.selection.end)?.let { e ->
+                        link.globalSet(TextFieldValue(e.text, TextRange(e.start)))
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().testTag("noteSheetLine"),
             )
         }

@@ -138,6 +138,37 @@ object NoteLines {
         return lines.firstOrNull { offset >= it.start && offset <= it.end } ?: lines.last()
     }
 
+    /**
+     * La casella in basso scrive una riga alla volta (Antonio 2026-12-15): quando il testo arriva in fondo alla casella, da
+     * [at] in poi va su una riga nuova sotto, come su un quaderno. La riga nuova è testo, allineata al testo della voce
+     * (un livello più dentro sotto punti, spunte e numeri; una citazione resta citazione). Null = niente da spostare.
+     */
+    fun wrapAt(text: String, at: Int, cursor: Int): Edit? {
+        if (at <= 0 || at >= text.length) return null
+        val line = lineAt(text, at)
+        if (line.isBlock || at <= line.contentStart || at >= line.end) return null
+        var cut = at
+        while (cut > line.contentStart && text[cut - 1] == ' ') cut--
+        if (cut <= line.contentStart) return null
+        var rest = at
+        while (rest < line.end && text[rest] == ' ') rest++
+        val lead = text.substring(line.start, line.end).takeWhile { it == ' ' || it == '\t' }
+        val more = when (line.kind) {
+            Kind.BULLET, Kind.CHECK, Kind.NUMBER -> "  "
+            Kind.QUOTE -> QUOTE
+            else -> ""
+        }
+        val glue = "\n" + lead + more
+        val next = text.substring(0, cut) + glue + text.substring(rest)
+        val shift = glue.length - (rest - cut)
+        val c = when {
+            cursor >= rest -> cursor + shift
+            cursor > cut -> cut + glue.length
+            else -> cursor
+        }
+        return Edit(next, c.coerceIn(0, next.length))
+    }
+
     /** Il testo della riga senza il segno davanti. */
     fun content(text: String, line: Line): String = text.substring(line.contentStart, line.end)
 

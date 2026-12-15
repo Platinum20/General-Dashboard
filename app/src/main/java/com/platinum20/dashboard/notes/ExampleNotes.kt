@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v68"
+    private const val GUIDE_V2_KEY = "guide_v69"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -393,7 +393,7 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## Si scrive nella casella in basso")
-            appendLine("Come su Fogli: **tocca una riga** e si colora di blu, ma la tastiera non si apre. In basso compare la **casella** con solo quella riga. **Tocca la casella** e scrivi lì: la nota cambia mentre scrivi, Invio passa alla riga sotto.")
+            appendLine("Come su Fogli: **tocca una riga** e si colora di blu, ma la tastiera non si apre. In basso compare la **casella** con solo quella riga. **Tocca la casella** e scrivi lì: la nota cambia mentre scrivi, Invio passa alla riga sotto. Si scrive una riga alla volta: quando arrivi in fondo alla casella, continui da solo sulla riga sotto.")
             appendLine("Con la tastiera già aperta, tocca un'altra riga: la casella passa a lei. Indietro toglie la casella.")
             appendLine("_Prova:_ tocca questa riga, poi la casella, e aggiungi una parola.")
             appendLine("## La barra, sempre in basso")
@@ -420,7 +420,7 @@ object ExampleNotes {
             appendLine("Questa è una **Linea**: si mette da **+** › Linea.")
             appendLine("## Le righe si spostano")
             appendLine("**Tieni premuta una riga** (o un blocco) e trascinala: una lineetta blu mostra dove finisce. Di lato diventa una sotto-voce o torna fuori.")
-            appendLine("Tieni premuto e lascia senza muovere: il fumetto **Azioni** con Trasforma, Colore, Sotto, Duplica, Sposta in un'altra nota, Copia il link ed Elimina.")
+            appendLine("Tieni premuto e comincia subito a muovere: la riga si sposta e il fumetto non si apre. Tieni fermo il dito un attimo in più: il fumetto con Su e Giù, Ricordamelo ed Elimina. Quello che fa la barra (Trasforma, Dentro, Fuori, Colore in Aa) non c'è due volte; ordinare o ricominciare una lista sta in **⋯** › Lista.")
             appendLine("_Prova:_ porta questa riga sopra il titolo «Le righe si spostano».")
             appendLine("Scegli del testo: nel menu ci sono anche **Link** (scrivi l'indirizzo e il testo diventa un link), **Sotto-nota** (diventa una nota sua) e **In più note**.")
             appendLine("Un sito con la sua anteprima: **+** › **Anteprima**.")
@@ -490,10 +490,12 @@ object ExampleNotes {
             appendLine("| Voce | Cosa fa |")
             appendLine("| Cerca nella nota | le parole trovate si colorano |")
             appendLine("| Ascolta | te la legge la voce delle News |")
-            appendLine("| Copertina, Versioni, Duplica, Info, Rifalla | i gettoni «Con la nota» |")
+            appendLine("| Archivia, Blocca | fuori dalla card, solo da leggere |")
+            appendLine("| Copertina, Duplica, Info, Rifalla | i gettoni «Con la nota»; le versioni vecchie sono in Info |")
+            appendLine("| Lista | Ricomincia, Fatte giù, A-Z, Togli fatte: su tutte le voci della nota |")
             appendLine("| Chiudi tutto, Apri tutto | i titoli e le voci con la freccia |")
             appendLine("| Vai a un titolo | salta a un titoletto |")
-            appendLine("| Archivia, Blocca, Simbolo | fuori dalla card, solo da leggere, l'icona |")
+            appendLine("| Simbolo | l'icona della nota |")
             appendLine("| Fissa, Condividi, Elimina | i tasti grandi in fondo |")
             appendLine("!!✦ Prova: tocca ⋯ qui in alto.")
             appendLine("## Nota nuova da un modello")
@@ -553,7 +555,7 @@ object ExampleNotes {
             appendLine("## Un link a un titolo")
             appendLine("Con @ trovi anche i titoli delle altre note (Nota › Titolo): il link apre la nota proprio lì. Prova: [Agenda › Tieni premuto una riga](${NoteFormat.headingUrl(ids.getValue(GuidePage.AGENDA), "Tieni premuto una riga")})")
             appendLine("## La nota a margine")
-            appendLine("Maniglia ⋮⋮ di una riga › **A margine**: una nota solo per te, segnato con ✎ in fondo alla riga. Non va nel PDF, quando condividi né nella voce che legge.")
+            appendLine("Il segno ✎ in fondo a una riga è una nota solo per te: un tocco la apre e la cambi. Non va nel PDF, quando condividi né nella voce che legge.")
             appendLine(NoteMargins.set("Questa riga ne ha una: tocca il segno in fondo", 0, "Visto? Nel PDF questa non c'è"))
             appendLine("## Un blocco in più note")
             appendLine("Il blocco qui sotto è uguale nella pagina [Appunti e abitudini](nota:${ids.getValue(GuidePage.TODO)}): cambialo qui e cambia anche là (le spunte restano di ogni nota). Per farne uno scegli delle righe › nel menu del testo **In più note**, poi in un'altra nota scrivi @ e scegli il blocco.")

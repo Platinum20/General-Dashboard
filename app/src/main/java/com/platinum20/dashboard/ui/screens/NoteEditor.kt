@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Link
@@ -667,6 +668,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         ActionBubble.show(
             BubbleHead("Nota", listOfNotNull(current?.emoji, title.text.ifBlank { "Nuova nota" }).joinToString(" ")),
             *listOfNotNull(
+                // Righe intere (Antonio 2026-12-15: «c'è spazio», ora che il resto è più corto).
                 if (body.text.isBlank()) null else act(BubbleGroup.VAI, Icons.Outlined.Search, "Cerca nella nota", "le parole trovate si colorano") {
                     findAt = 0
                     finding = ""
@@ -679,11 +681,17 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
                     )
                 },
+                nid?.let { n ->
+                    if (current?.archivedAt == null) act(BubbleGroup.METTI, Icons.Outlined.Archive, "Archivia", "esce dalla card, resta nell'archivio") {
+                        NotesStore.toggleNoteArchive(n)
+                        CaptureFeedback.tell(context, "Archiviata", Icons.Outlined.Archive, "Annulla") { NotesStore.toggleNoteArchive(n) }
+                    } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti in Appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n) }
+                },
+                current?.let { n -> noteLockAction(context, n) },
                 // Quello che si fa con la nota: nomi che si spiegano da soli, quindi chip invece di righe.
                 listOfNotNull(
-                    nid?.let { BubbleChip("Copertina") { pickCover() } },
-                    id?.takeIf { NoteVersions.of(it).isNotEmpty() }?.let { BubbleChip("Versioni") { versions() } },
-                    if (text.isBlank()) null else BubbleChip("Duplica") {
+                    nid?.let { BubbleChip("Copertina", icon = Icons.Outlined.Image) { pickCover() } },
+                    if (text.isBlank()) null else BubbleChip("Duplica", icon = Icons.Outlined.ContentCopy) {
                         save()
                         val copy = NoteText.join(NoteText.copyTitle(title.text), NoteLines.uncheckAll(body.text))
                         NotesStore.saveNote(null, copy)?.let { made ->
@@ -691,12 +699,14 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             inApp?.openRoute(Routes.noteEdit(made))
                         }
                     },
-                    current?.let { n -> BubbleChip("Info") { save(); NotesStore.note(n.id)?.let { showNoteInfo(it) } } },
-                    current?.takeIf { text.isNotBlank() }?.let { n -> BubbleChip("Rifalla") { save(); NotesStore.note(n.id)?.let { showNoteRemake(context, it) } } },
+                    current?.let { n -> BubbleChip("Info", icon = Icons.Outlined.Info) { save(); NotesStore.note(n.id)?.let { showNoteInfo(it, onVersions = { versions() }) } } },
+                    current?.takeIf { text.isNotBlank() }?.let { n -> BubbleChip("Rifalla", icon = Icons.Outlined.Autorenew) { save(); NotesStore.note(n.id)?.let { showNoteRemake(context, it) } } },
                 ).takeIf { it.isNotEmpty() }?.let { choice("Con la nota", *it.toTypedArray()) },
                 songs.takeIf { it.isNotEmpty() }?.let { list ->
                     act(BubbleGroup.CREA, Icons.AutoMirrored.Outlined.QueueMusic, "Playlist su Spotify", "con i ${list.size} brani scritti nella nota") { songsToSpotify(list) }
                 },
+                // Le voci della nota tutte insieme (2026-12-15, erano nel fumetto di ogni riga).
+                noteListActions(context, body) { v -> body = v; save() },
                 // Le parti che si chiudono (2026-12-08): titoli e voci con sotto-voci, tutte insieme.
                 NoteLines.foldKeys(body.text).takeIf { it.isNotEmpty() }?.let {
                     choice(
@@ -711,13 +721,6 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         BubbleChip(name.take(18)) { haptic(Haptic.TICK); reveal = at to ((reveal?.second ?: 0) + 1) }
                     }.toTypedArray())
                 },
-                nid?.let { n ->
-                    if (current?.archivedAt == null) act(BubbleGroup.METTI, Icons.Outlined.Archive, "Archivia", "esce dalla card, resta nell'archivio") {
-                        NotesStore.toggleNoteArchive(n)
-                        CaptureFeedback.tell(context, "Archiviata", Icons.Outlined.Archive, "Annulla") { NotesStore.toggleNoteArchive(n) }
-                    } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti in Appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n) }
-                },
-                current?.let { n -> noteLockAction(context, n) },
                 nid?.let { emojiAction(it, current?.emoji) },
                 // Barra: Fissa · Condividi · Elimina.
                 nid?.let { n ->
