@@ -214,7 +214,7 @@ internal fun showNoteBubble(context: android.content.Context, n: Note, openRoute
             *com.platinum20.dashboard.notes.ItemColors.note(n.id).let { key ->
                 com.platinum20.dashboard.notes.ItemColors.init(context)
                 val now = com.platinum20.dashboard.calendar.EventColors.current(com.platinum20.dashboard.calendar.EventColors.DEFAULT, null, com.platinum20.dashboard.notes.ItemColors.of(key))
-                eventColorActions(com.platinum20.dashboard.calendar.EventColors.DEFAULT, now, title = "Colore in Agenda", removable = false) { c ->
+                eventColorActions(com.platinum20.dashboard.calendar.EventColors.DEFAULT, now, title = "Colore", removable = false) { c ->
                     com.platinum20.dashboard.notes.ItemColors.set(context, key, c?.argb)
                 }.toTypedArray()
             },

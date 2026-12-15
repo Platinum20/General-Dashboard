@@ -154,20 +154,54 @@ class NoteEditorDeviceCheck {
     }
     private val pieceField = hasSetTextAction() and (inPiece or hasAnyAncestor(inPiece))
 
-    /** Il campo che scrive adesso; se nessuno, il primo pezzo di testo. */
-    private fun field(): SemanticsNodeInteraction =
-        if (compose.onAllNodes(pieceField and isFocused()).fetchSemanticsNodes().isNotEmpty()) compose.onAllNodes(pieceField and isFocused()).onFirst()
-        else compose.onAllNodes(pieceField).onFirst()
+    /** La casella in basso (2026-12-15, come Fogli): la riga scelta si scrive lì. */
+    private val boxField = hasSetTextAction() and hasAnyAncestor(androidx.compose.ui.test.hasTestTag("noteSheetBox"))
 
-    /** Il cursore in fondo alla nota: nell'ultimo pezzo di testo (sotto l'ultimo blocco), in fondo. */
+    private fun has(m: SemanticsMatcher) = compose.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+
+    /** Il campo che scrive adesso: la casella se c'è, se no il pezzo col fuoco, se no il primo pezzo di testo. */
+    private fun field(): SemanticsNodeInteraction = when {
+        has(boxField and isFocused()) -> compose.onAllNodes(boxField and isFocused()).onFirst()
+        has(pieceField and isFocused()) -> compose.onAllNodes(pieceField and isFocused()).onFirst()
+        has(boxField) -> compose.onAllNodes(boxField).onFirst()
+        else -> compose.onAllNodes(pieceField).onFirst()
+    }
+
+    /** Scrivere come Antonio: un tocco sceglie la riga, un tocco sulla casella apre la tastiera. */
+    private fun writeInBox() {
+        if (!has(boxField)) return
+        compose.onAllNodes(boxField).onFirst().performClick()
+        settle(300)
+    }
+
+    /** Trasforma la riga dalla barra: il tasto apre il pannello al posto della tastiera, poi il nome. */
+    private fun transform(name: String) {
+        tap("Trasforma in")
+        runCatching { compose.waitUntil(6_000) { compose.onAllNodesWithText(name, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }
+        tapText(name)
+        // Si stava scrivendo: la tastiera torna sulla casella.
+        runCatching { compose.waitUntil(8_000) { imeOpen() } }
+        settle(300)
+    }
+
+    /** Dal + della barra (a destra): il pannello al posto della tastiera, poi il nome del pezzo. */
+    private fun plus(name: String) {
+        tap("Aggiungi")
+        runCatching { compose.waitUntil(6_000) { compose.onAllNodesWithText(name, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }
+        tapText(name)
+    }
+
+    /** Il cursore in fondo alla nota: sceglie l'ultima riga dell'ultimo pezzo e scrive nella casella, in fondo. */
     private fun toEnd() {
         val last = compose.onAllNodes(pieceField).onLast()
-        val len = last.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text?.length ?: 0
-        if (compose.onAllNodes(pieceField and isFocused()).fetchSemanticsNodes().none { it.id == last.fetchSemanticsNode().id }) {
-            last.performClick()
-            settle(400)
-        }
-        last.performTextInputSelection(TextRange(len))
+        // A metà riga, non a sinistra: lì ci sono le spunte, che un tocco segna.
+        last.performTouchInput { click(Offset(width * 0.55f, height - 12f)) }
+        settle(300)
+        writeInBox()
+        if (!imeOpen()) runCatching { compose.waitUntil(8_000) { imeOpen() } }
+        val f = field()
+        val len = f.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text?.length ?: 0
+        f.performTextInputSelection(TextRange(len))
     }
 
     /** Un comando come da adb: i tasti passano dalla tastiera vera del telefono, come quando scrive Antonio. */
@@ -233,10 +267,13 @@ class NoteEditorDeviceCheck {
 
     /** [top] = tocco sulla prima riga a sinistra (al centro può esserci un blocco, che prende il tocco per sé). */
     private fun focusBody(top: Boolean = false) {
-        if (top) field().performTouchInput { click(Offset(40f, 20f)) } else field().performClick()
+        val piece = compose.onAllNodes(pieceField).onFirst()
+        if (top) piece.performTouchInput { click(Offset(width * 0.55f, 20f)) } else piece.performClick()
+        settle(300)
+        writeInBox()
         // La prima volta la tastiera dell'emulatore può metterci di più: un secondo tocco e più pazienza.
         runCatching { compose.waitUntil(8_000) { imeOpen() } }.onFailure {
-            if (top) field().performTouchInput { click(Offset(40f, 20f)) } else field().performClick()
+            writeInBox()
             compose.waitUntil(20_000) { imeOpen() }
         }
         compose.waitForIdle()
@@ -302,7 +339,7 @@ class NoteEditorDeviceCheck {
     fun bulletsContinueAndEnterOnEmptyExits() {
         open("Lista\n", "punti")
         focusBody()
-        tap("Elenco puntato")
+        transform("Elenco puntato")
         type("uno"); key(Key.Enter); type("due"); key(Key.Enter)
         shot("due_punti_e_vuoto")
         key(Key.Enter)
@@ -361,10 +398,8 @@ class NoteEditorDeviceCheck {
         assertEquals("[ ] maglie\n  [ ] calze\n[ ] scarpe", body())
         // Rientro di una voce spuntata.
         compose.onAllNodes(clickLabel("Spunta"))[2].performClick()
-        focusBody()
-        // Come col dito: il cursore in fondo all'ultima riga con i tasti freccia (giù, giù, giù, fine riga).
-        repeat(3) { shell("input keyevent 20") }
-        shell("input keyevent 123")
+        // Come col dito: un tocco sceglie l'ultima riga.
+        toEnd()
         settle(500)
         note("spunte: prima di Sotto-voce -> ${body()}")
         // Il rientro sta nel fumetto della voce (2026-11-24): tieni premuto il segno dell'ultima.
@@ -411,7 +446,7 @@ class NoteEditorDeviceCheck {
         key(Key.Enter)
         type("scarpe")
         note("barra: scritto -> ${body()}")
-        tap("Elenco numerato")
+        transform("Elenco numerato")
         note("barra: subito dopo Numeri -> ${body()}")
         settle(1200)
         shot("numeri")
@@ -422,7 +457,7 @@ class NoteEditorDeviceCheck {
         assertTrue(body(), body().endsWith("scarpex"))
         key(Key.Enter)
         type("pane")
-        tap("Elenco puntato")
+        transform("Elenco puntato")
         settle(800)
         shot("punti")
         note("barra: Punti dopo pane -> ${body()}")
@@ -463,10 +498,13 @@ class NoteEditorDeviceCheck {
         toEnd()
         settle(400)
         shot("maniglia")
-        compose.onNode(clickLabel("Scelte della riga")).performClick()
+        // Niente maniglia (2026-12-15): tieni premuta la riga e lascia, arriva il fumetto Azioni.
+        compose.onAllNodes(pieceField).onFirst().performTouchInput { longClick(Offset(width * 0.3f, 20f)) }
         compose.waitForIdle()
+        settle(400)
         shot("fumetto_riga")
-        compose.onNodeWithText("Manda in Da fare", useUnmergedTree = true).assertExists()
+        // Le Azioni: Sotto, Duplica, Colore (Sposta in un'altra nota c'è solo se ci sono altre note).
+        assertTrue("niente fumetto Azioni", compose.onAllNodesWithText("Duplica", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
 
     /** 2026-11-24 (proposte 1 e 2): il + è nella barra, e l'ultimo tasto chiude la tastiera. */
@@ -520,8 +558,7 @@ class NoteEditorDeviceCheck {
     fun subNoteFromPlus() {
         open("Casa\n", "sottonota")
         focusBody()
-        tap("Aggiungi")
-        tapText("Sotto-nota")
+        plus("Sotto-nota")
         compose.waitForIdle()
         shot("sottonota")
         assertTrue(body(), NoteLines.Kind.PAGE in kinds())
@@ -541,7 +578,7 @@ class NoteEditorDeviceCheck {
         val b = body()
         field().performTextInputSelection(TextRange(b.indexOf("importante"), b.indexOf("importante") + 10))
         compose.waitForIdle()
-        tap("Colore del testo o dello sfondo")
+        tap("Colore")
         shot("colori")
         tapText("Rosso", 0)
         shot("rosso")
@@ -549,13 +586,14 @@ class NoteEditorDeviceCheck {
         // Tasto Aa senza testo scelto e X per tornare.
         toEnd()
         compose.waitForIdle()
-        tap("Formati, colori, link, titolo, citazione, riquadro")
+        tap("Formati")
         shot("aa_aperto")
-        // La barra resta uguale sotto la fila dei formati (2026-11-24): Aa di nuovo la chiude.
-        compose.onNodeWithContentDescription("Elenco puntato", useUnmergedTree = true).assertExists()
+        // Aa cambia la fila (2026-12-15): i formati, con la freccia ferma a sinistra che torna indietro.
         compose.onNodeWithContentDescription("Grassetto", useUnmergedTree = true).assertExists()
-        tap("Formati, colori, link, titolo, citazione, riquadro")
+        compose.onAllNodes(clickLabel("Indietro")).onLast().performClick()
+        compose.waitForIdle()
         compose.onNodeWithContentDescription("Grassetto", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Trasforma in", useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -568,13 +606,14 @@ class NoteEditorDeviceCheck {
         tapText("Numeri")
         shot("numeri")
         assertEquals(NoteLines.Kind.NUMBER, kinds()[0])
-        // Dalla barra Aa.
+        compose.runOnUiThread { ActionBubble.dismiss() }
+        compose.waitForIdle()
+        // Dalla barra: Trasforma.
         focusBody()
-        tap("Formati, colori, link, titolo, citazione, riquadro")
-        shot("fila_aa")
-        tap("Citazione")
+        transform("Citazione")
+        shot("citazione")
         assertEquals(NoteLines.Kind.QUOTE, kinds()[0])
-        tap("Riquadro con emoji")
+        transform("Riquadro")
         shot("riquadro")
         assertEquals(NoteLines.Kind.CALLOUT, kinds()[0])
     }
@@ -783,26 +822,26 @@ class NoteEditorDeviceCheck {
     @Test
     fun tappedLineStaysInView() {
         open("Lunga\n" + (1..40).joinToString("\n") { "riga numero $it" }, "tocco_in_cima")
-        // Tastiera chiusa: tocco a metà schermo.
+        // Come Fogli (2026-12-15): il tocco sceglie la riga, la tastiera non si apre; in basso la casella.
         val nodeTop = field().fetchSemanticsNode().boundsInWindow.top
         field().performTouchInput { click(Offset(centerX, screenHeight() * 0.6f - nodeTop)) }
-        compose.waitUntil(8_000) { imeOpen() }
-        settle(1500)
+        settle(800)
         shot("primo_tocco")
-        val first = cursorBottom()
-        note("primo tocco: cursore fondo=$first schermo=${screenHeight()}")
-        assertTrue("la riga toccata ($first) è sotto la barra (${barTop()})", first <= barTop() - 10)
-        // Tastiera aperta: tocco più in basso, appena sopra la barra.
-        val top2 = field().fetchSemanticsNode().boundsInWindow.top
-        field().performTouchInput { click(Offset(centerX, barTop() - 260f - top2)) }
-        settle(1500)
-        shot("secondo_tocco")
-        val second = cursorBottom()
-        note("secondo tocco: cursore fondo=$second")
-        assertTrue("la tastiera si è chiusa", imeOpen())
-        assertTrue("la seconda riga toccata ($second) è sotto la barra (${barTop()})", second <= barTop() - 10)
-        // Si vedeva già: la pagina non salta in cima.
-        assertTrue("la seconda riga toccata ($second) è saltata in cima", second > screenHeight() * 0.35f)
+        assertTrue("la tastiera si è aperta col tocco", !imeOpen())
+        compose.onNode(androidx.compose.ui.test.hasTestTag("noteSheetBox")).assertExists()
+        // Tocco sulla casella: la tastiera, e la casella resta sopra la tastiera.
+        writeInBox()
+        compose.waitUntil(8_000) { imeOpen() }
+        settle(1200)
+        shot("casella")
+        val box = compose.onNode(androidx.compose.ui.test.hasTestTag("noteSheetBox")).fetchSemanticsNode().boundsInWindow
+        assertTrue("la casella (${box.bottom}) è sotto la tastiera (${imeTop()})", box.bottom <= imeTop())
+        // Scorrere la nota col dito: la casella se ne va, la tastiera si chiude, la barra resta.
+        compose.onNode(hasTestTag("noteBody")).performTouchInput { swipeDown(startY = centerY - 200f, endY = centerY + 300f) }
+        settle(1200)
+        shot("scorsa")
+        compose.onNode(androidx.compose.ui.test.hasTestTag("noteSheetBox")).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Annulla", useUnmergedTree = true).assertExists()
     }
 
     private fun screenHeight(): Float {
@@ -962,15 +1001,13 @@ class NoteEditorDeviceCheck {
     @Test
     fun blocksFromPlusThenTypeBelow() {
         val wrong = mutableListOf<String>()
-        listOf("Colonne", "Bacheca", "Tabella", "Agenda", "Abitudine", "Sotto-nota").forEach { chip ->
+        listOf("Colonne", "Bacheca", "Tabella", "Agenda del giorno", "Abitudine", "Sotto-nota").forEach { chip ->
             open("Blocco\nsopra", "piu_$chip")
             focusBody(top = true)
             settle(2800)
             toEnd()
             settle(300)
-            compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
-            compose.waitForIdle()
-            tapText(chip)
+            plus(chip)
             settle(800)
             shot("messo")
             val after = body()
@@ -1001,9 +1038,7 @@ class NoteEditorDeviceCheck {
         settle(2800)
         toEnd()
         settle(300)
-        compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
-        compose.waitForIdle()
-        tapText("Linea")
+        plus("Linea")
         settle(800)
         shot("messa")
         compose.onNode(hasTestTag("noteBody")).performTouchInput { click(Offset(centerX, bottom - 4f)) }
@@ -1042,10 +1077,8 @@ class NoteEditorDeviceCheck {
             open("Blocchi\n", "tabella_dopo_bacheca")
             for (entry in listOf("Colonne", "Bacheca", "Tabella")) {
                 toEnd()
-                compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
-                compose.waitForIdle()
                 log += "---- $entry"
-                compose.onAllNodesWithText(entry, useUnmergedTree = true)[0].performClick()
+                plus(entry)
                 // Niente waitForIdle: se non si ferma, qui si vede chi si rimisura.
                 Thread.sleep(3000)
                 val n = log.size
@@ -1134,10 +1167,9 @@ class NoteEditorDeviceCheck {
         open("Bordo\nsopra\n‖ a ‖ b ‖\nsotto", "acceso")
         focusBody(top = true)
         settle(1500)
-        val last = compose.onAllNodes(pieceField).onLast()
-        last.performClick()
+        toEnd()
         settle(400)
-        last.performTextInputSelection(TextRange(0))
+        field().performTextInputSelection(TextRange(0))
         settle(300)
         key(Key.Backspace)
         settle(400)

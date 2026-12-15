@@ -441,9 +441,6 @@ object NoteLines {
         return out.joinToString("\n")
     }
 
-    /** La nota ha almeno un elenco (punti, numeri o spunte): solo allora "Ordina la lista". */
-    fun hasList(text: String): Boolean = parse(text).any { it.isList }
-
     /**
      * "Dalla A alla Z" (1.586): in ogni elenco le voci si mettono in ordine alfabetico, ognuna con le sue sotto-voci;
      * le spuntate restano in fondo. I numeri si rifanno.

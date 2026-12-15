@@ -1,6 +1,22 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import com.platinum20.dashboard.notes.NoteMove
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -80,6 +96,8 @@ internal fun NoteBody(
     onFolded: ((Set<String>) -> Unit)? = null,
     foldAll: Pair<Boolean, Int>? = null,
     slashExtras: List<SlashItem> = emptyList(),
+    /** Mentre si sposta una riga col dito: il dito (y sullo schermo) vicino al bordo fa scorrere la pagina. */
+    edgeScroll: ((Float) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -143,8 +161,17 @@ internal fun NoteBody(
         withFrameNanos { }
         runCatching { requesters[want]?.requestFocus() }
     }
+    val sheetFocus = if (readOnly) null else LocalNoteSheet.current
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val imeNow = WindowInsets.isImeVisible
     LaunchedEffect(focus.asked) {
         if (focus.asked == 0) return@LaunchedEffect
+        // Con la casella (come Sheets): la riga del cursore va nella casella e si scrive lì, non nel pezzo.
+        if (sheetFocus != null) {
+            sheetFocus.pickLine()
+            sheetFocus.write()
+            return@LaunchedEffect
+        }
         // Il pezzo giusto può nascere solo al disegno dopo (una riga nuova fra i blocchi): si riprova qualche fotogramma.
         repeat(6) {
             withFrameNanos { }
@@ -205,6 +232,83 @@ internal fun NoteBody(
     )
     val lastText = pieces.indexOfLast { !it.block }
 
+    // La casella in basso, come Sheets (2026-12-15): un tocco su una riga la sceglie senza tastiera e si scrive nella casella.
+    val sheet = if (readOnly) null else LocalNoteSheet.current
+    fun restoreSnap(s: NoteHistory.Snap) {
+        armed = null
+        emit(TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length))))
+    }
+    if (sheet != null) {
+        sheet.editPiece = { pp, lv ->
+            val g = NotePieces.replace(current.text, pp, lv.text)
+            fun G(x: Int) = NotePieces.toGlobal(pp, x).coerceIn(0, g.length)
+            armed = null
+            val comp = lv.composition?.let { TextRange(G(it.start), G(it.end)) }
+            // I numeri della lista si rifanno sulla nota intera: la casella vede una riga sola.
+            val r = NoteLines.renumber(NoteLines.Edit(g, G(lv.selection.start), G(lv.selection.end)))
+            if (r.text != g && (comp == null || r.text.length == g.length)) emit(TextFieldValue(r.text, TextRange(r.start, r.end), comp))
+            else emit(TextFieldValue(g, TextRange(G(lv.selection.start), G(lv.selection.end)), comp))
+        }
+        sheet.linkFor = { pieceOf ->
+            PieceLink(
+                history = history,
+                tick = { tick },
+                bump = { tick++ },
+                global = { lv ->
+                    val pp = pieceOf()
+                    NoteHistory.Snap(NotePieces.replace(current.text, pp, lv.text), NotePieces.toGlobal(pp, lv.selection.start), NotePieces.toGlobal(pp, lv.selection.end))
+                },
+                globalValue = { current },
+                globalSet = { setGlobal(it) },
+                restore = { s -> restoreSnap(s) },
+                // Indietro all'inizio della casella: la riga si unisce a quella sopra, come nella nota. Sopra un blocco vale
+                // la regola di sempre: il primo Indietro lo accende (bordo blu), il secondo lo toglie.
+                backAtStart = {
+                    val pp = pieceOf()
+                    val t = current.text
+                    val b = if (pp.start > 0) NotePieces.split(t).lastOrNull { it.block && it.start < pp.start && pp.start - it.end <= 1 } else null
+                    when {
+                        pp.start == 0 -> haptic(Haptic.TICK)
+                        b == null -> setGlobal(TextFieldValue(t.removeRange(pp.start - 1, pp.start), TextRange(pp.start - 1)))
+                        armed == b.start -> {
+                            armed = null
+                            val e = NotePieces.removeBlock(t, b)
+                            setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+                            CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
+                        }
+                        else -> { haptic(Haptic.TICK); armed = b.start }
+                    }
+                },
+                hidden = emptyList(),
+                renumber = false,
+            )
+        }
+        sheet.target = RichBar.Target(
+            sheet, { current }, { setGlobal(it) },
+            canUndo = { tick; history.canUndo },
+            canRedo = { tick; history.canRedo },
+            undo = { history.undo(snap(current))?.let(::restoreSnap); tick++ },
+            redo = { history.redo(snap(current))?.let(::restoreSnap); tick++ },
+            extras = slashExtras,
+            add = onAdd,
+            photoToTop = onPhotoToTop,
+        )
+        // Si scrive nella nota (testo scelto tenendo premuto): la casella sparisce, una cosa sola alla volta.
+        LaunchedEffect(focusedOrd) { if (focusedOrd != null) sheet.clear() }
+    }
+    /** Il tocco su un pezzo di testo: la riga toccata diventa quella della casella; la tastiera, se c'era, passa lì. */
+    fun pickIn(p: NotePieces.Piece, local: Int) {
+        val s = sheet ?: return
+        haptic(Haptic.TICK)
+        var t = current.text
+        val at = if (p.virtual) { t = t + "\n"; t.length } else NotePieces.toGlobal(p, local).coerceIn(0, t.length)
+        // Con la tastiera aperta (anche su una casella di un blocco) si continua a scrivere, nella casella.
+        val wasWriting = focusedOrd != null || s.writing || imeNow
+        if (t != current.text) setGlobal(TextFieldValue(t, TextRange(at))) else { armed = null; emit(TextFieldValue(t, TextRange(at))) }
+        s.pickLine()
+        if (wasWriting) s.write()
+    }
+
     val colors = MaterialTheme.colorScheme
 
     // Il testo scelto (2026-12-09): «Sotto-nota» e «In più note» stanno nel menu del testo, non più in chip sopra la barra.
@@ -233,7 +337,140 @@ internal fun NoteBody(
             onDismiss = { linkAsk = null },
         )
     }
-    WithTextExtras(extras) { Column(modifier) {
+    // Spostare righe e blocchi col dito (Antonio 2026-12-15): tieni premuto e trascina, una lineetta blu dice dove va;
+    // di lato cambia il livello delle voci. Un gestore solo per tutta la nota: righe, voci con sotto-voci e blocchi.
+    val rowsByOrd = remember { HashMap<Int, () -> List<RowAt>>() }
+    val blockAt = remember { HashMap<Int, androidx.compose.ui.layout.LayoutCoordinates>() }
+    var bodyAt by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    var drag by remember { mutableStateOf<BodyDrag?>(null) }
+    var finger by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var gap by remember { mutableStateOf<BodyGap?>(null) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val indentPx = with(density) { 30.sp.toPx() }
+
+    /** Ogni riga e ogni blocco visibile, dall'alto in basso: (prima riga, ultima riga, alto, basso) sullo schermo. */
+    fun units(): List<BodyUnit> {
+        val text = current.text
+        val lines = NoteLines.parse(text)
+        val out = mutableListOf<BodyUnit>()
+        var t = 0
+        NotePieces.split(text).forEach { p ->
+            if (p.block) {
+                val c = blockAt[p.start]
+                if (c != null && c.isAttached) {
+                    val r = c.boundsInRoot()
+                    val first = lines.indexOfFirst { it.start >= p.start }
+                    val last = lines.indexOfLast { it.start <= p.end }
+                    if (first >= 0 && last >= first) out += BodyUnit(first, last, r.top, r.bottom)
+                }
+            } else {
+                val ord = t++
+                if (!p.virtual) rowsByOrd[ord]?.invoke()?.forEach { row ->
+                    val idx = NoteLines.lineAt(text, (p.start + row.start).coerceIn(0, text.length)).index
+                    out += BodyUnit(idx, idx, row.top, row.bottom)
+                }
+            }
+        }
+        return out.sortedBy { it.top }
+    }
+
+    fun aim() {
+        val d = drag ?: return
+        val text = current.text
+        val us = units().filter { it.first !in d.span && it.last !in d.span }
+        if (us.isEmpty()) return
+        val i = NoteMove.nearest(us.map { it.top }, us.last().bottom, finger.y)
+        val before = if (i < us.size) us[i].first else NoteLines.parse(text).size
+        val y = if (i < us.size) us[i].top else us.last().bottom
+        val level = if (d.list) {
+            val r = NoteMove.levels(text, d.span, before)
+            (d.level0 + kotlin.math.round((finger.x - d.x0) / indentPx).toInt()).coerceIn(r.first, r.last)
+        } else null
+        val next = BodyGap(before, y, level)
+        if (gap?.before != next.before || gap?.level != next.level) haptic(Haptic.TICK)
+        gap = next
+    }
+
+    fun startDrag(at: androidx.compose.ui.geometry.Offset): Boolean {
+        if (readOnly) return false
+        val us = units()
+        val hit = us.firstOrNull { at.y >= it.top && at.y <= it.bottom } ?: us.minByOrNull { minOf(kotlin.math.abs(it.top - at.y), kotlin.math.abs(it.bottom - at.y)) }?.takeIf {
+            minOf(kotlin.math.abs(it.top - at.y), kotlin.math.abs(it.bottom - at.y)) < with(density) { 24.dp.toPx() }
+        } ?: return false
+        val text = current.text
+        val span = NoteMove.span(text, hit.first)
+        val lines = NoteLines.parse(text)
+        val first = lines.getOrNull(span.first) ?: return false
+        val inSpan = us.filter { it.first in span }
+        ActionBubble.dismiss()
+        haptic(Haptic.LONG_PRESS)
+        drag = BodyDrag(
+            span = span,
+            x0 = at.x,
+            level0 = first.level,
+            list = first.isList,
+            label = if (first.isBlock) "Blocco" else NoteLines.plainLine(text.substring(first.start, first.end)).ifBlank { "Riga vuota" },
+            top = inSpan.minOfOrNull { it.top } ?: hit.top,
+            bottom = inSpan.maxOfOrNull { it.bottom } ?: hit.bottom,
+        )
+        finger = at
+        gap = null
+        aim()
+        return true
+    }
+
+    fun endDrag(drop: Boolean) {
+        val d = drag
+        val g = gap
+        drag = null
+        gap = null
+        if (!drop || d == null || g == null) return
+        val text = current.text
+        if (NoteMove.same(text, d.span, g.before, g.level)) return
+        val e = NoteMove.move(text, d.span, g.before, g.level)
+        haptic(Haptic.CONFIRM)
+        setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+    }
+
+    // Vicino ai bordi la pagina scorre da sola, e la lineetta si rifà su quello che si vede adesso.
+    val edge by rememberUpdatedState(edgeScroll)
+    LaunchedEffect(drag != null) {
+        while (drag != null) {
+            withFrameNanos { }
+            edge?.invoke(finger.y)
+            aim()
+        }
+    }
+
+    val dragColor = MaterialTheme.colorScheme.primary
+    WithTextExtras(extras) { Box(
+        modifier
+            .onGloballyPositioned { bodyAt = it }
+            .holdToMove(
+                enabled = !readOnly,
+                toRoot = { p -> bodyAt?.localToRoot(p) ?: p },
+                onStart = { p -> startDrag(p) },
+                onMove = { p -> finger = p; aim() },
+                onEnd = { drop -> endDrag(drop) },
+            )
+            .drawWithContent {
+                drawContent()
+                val d = drag ?: return@drawWithContent
+                val origin = bodyAt?.takeIf { it.isAttached }?.positionInRoot() ?: return@drawWithContent
+                // Quello che si sposta, velato; e la lineetta blu dove andrà.
+                drawRoundRect(
+                    dragColor.copy(alpha = 0.10f),
+                    androidx.compose.ui.geometry.Offset(-6.dp.toPx(), d.top - origin.y),
+                    androidx.compose.ui.geometry.Size(size.width + 12.dp.toPx(), d.bottom - d.top),
+                    androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()),
+                )
+                val g = gap ?: return@drawWithContent
+                val y = g.y - origin.y
+                val x = (g.level ?: 0) * indentPx
+                drawLine(dragColor, androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Offset(size.width, y), 2.5.dp.toPx())
+                drawCircle(dragColor, 4.5.dp.toPx(), androidx.compose.ui.geometry.Offset(x, y))
+            },
+    ) { Column(Modifier.fillMaxWidth()) {
         // Ogni pezzo nel suo gruppo con chiave, senza uscite a metà giro (2026-12-14): con i "return" dentro il giro
         // i ricordi dei pezzi si scambiavano quando un blocco entrava o usciva, e l'editor si ridisegnava all'infinito.
         pieces.forEachIndexed { i, p ->
@@ -248,6 +485,7 @@ internal fun NoteBody(
                         Box(
                             Modifier
                                 .fillMaxWidth()
+                                .onGloballyPositioned { blockAt[p.start] = it }
                                 .padding(vertical = BLOCK_GAP)
                                 .then(
                                     if (on) Modifier
@@ -350,12 +588,92 @@ internal fun NoteBody(
                         onFolded = { f -> folded = f },
                         slashExtras = slashExtras,
                         piece = link,
+                        onPick = sheet?.let { { local: Int -> pickIn(pieceNow, local) } },
+                        pickedAt = if (sheet?.line == true && focusedOrd == null) loc(sel.end) else null,
+                        onRows = { f -> rowsByOrd[ord] = f },
                         modifier = Modifier.fillMaxWidth().testTag("notePiece$ord"),
                     )
                 }
             }
         }
+    }
+        // Il nome di quello che si sposta segue il dito, un filo sopra.
+        drag?.let { d ->
+            val origin = bodyAt?.takeIf { it.isAttached }?.positionInRoot()
+            if (origin != null) androidx.compose.material3.Text(
+                d.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .offset { androidx.compose.ui.unit.IntOffset(0, (finger.y - origin.y - 56.dp.toPx()).toInt()) }
+                    .fillMaxWidth(0.75f)
+                    .shadow(8.dp, RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .border(glassRim(), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+            )
+        }
     } }
+}
+
+/** Una riga o un blocco della nota sullo schermo (per spostarli col dito). */
+internal class BodyUnit(val first: Int, val last: Int, val top: Float, val bottom: Float)
+
+/** Quello che si sta spostando: le righe, da dove è partito il dito, il livello di prima, il nome da mostrare. */
+internal class BodyDrag(val span: IntRange, val x0: Float, val level0: Int, val list: Boolean, val label: String, val top: Float, val bottom: Float)
+
+/** Dove andrà: prima della riga [before], la lineetta all'altezza [y], al livello [level] (null = non è una voce). */
+internal class BodyGap(val before: Int, val y: Float, val level: Int?)
+
+/**
+ * Tieni premuto e trascina (2026-12-15): guarda il dito senza toccare niente finché non passa il tempo del tieni premuto e
+ * poi il dito si muove; da lì il trascinamento è suo (la pagina non scorre, il fumetto aperto si chiude). Un dito che si
+ * muove prima scorre la pagina come sempre; tieni premuto e lasci = il fumetto, di chi sta sotto.
+ */
+private fun Modifier.holdToMove(
+    enabled: Boolean,
+    toRoot: (androidx.compose.ui.geometry.Offset) -> androidx.compose.ui.geometry.Offset,
+    onStart: (androidx.compose.ui.geometry.Offset) -> Boolean,
+    onMove: (androidx.compose.ui.geometry.Offset) -> Unit,
+    onEnd: (Boolean) -> Unit,
+): Modifier = if (!enabled) this else pointerInput(Unit) {
+    val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
+        val slop = viewConfiguration.touchSlop
+        // Prima il tempo del tieni premuto, senza muoversi.
+        val early = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+            while (true) {
+                val ev = awaitPointerEvent(pass)
+                val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                if (!ch.pressed || (ch.position - down.position).getDistance() > slop) return@withTimeoutOrNull true
+            }
+            @Suppress("UNREACHABLE_CODE") true
+        }
+        if (early != null) return@awaitEachGesture
+        // Poi il dito deve muoversi: fermo e lasciato = era solo il tieni premuto.
+        var start: androidx.compose.ui.input.pointer.PointerInputChange
+        while (true) {
+            val ev = awaitPointerEvent(pass)
+            val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+            if (!ch.pressed) return@awaitEachGesture
+            if ((ch.position - down.position).getDistance() > slop) { start = ch; break }
+        }
+        if (!onStart(toRoot(down.position))) return@awaitEachGesture
+        start.consume()
+        onMove(toRoot(start.position))
+        while (true) {
+            val ev = awaitPointerEvent(pass)
+            val ch = ev.changes.firstOrNull { it.id == down.id }
+            if (ch == null) { onEnd(false); return@awaitEachGesture }
+            ch.consume()
+            if (!ch.pressed) { onEnd(true); return@awaitEachGesture }
+            onMove(toRoot(ch.position))
+        }
+    }
 }
 
 /** Annulla dopo un blocco tolto con Indietro: il passo prima, se c'è. */

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.778.0
+**Note come Fogli: si sceglie una riga, si scrive nella casella in basso**
+- Un tocco su una riga o su una casella di una tabella la sceglie senza aprire la tastiera: in basso compare la casella con solo quella riga. Tocca la casella e scrivi lì, la nota cambia mentre scrivi; Invio passa alla riga sotto.
+- Una barra sola, sempre in basso e in vetro: Annulla, Ripeti, Aa, Trasforma, Dentro, Fuori, Nota e il + a destra, accanto al tasto della tastiera. +, Trasforma e Nota aprono un pannello al posto della tastiera; Aa cambia la fila con la freccia ferma a sinistra per tornare.
+- Scorrendo la nota col dito la casella sparisce e la tastiera si chiude; la barra resta.
+- Tieni premuta una riga o un blocco e trascinalo: una lineetta blu mostra dove finisce, di lato diventa una sotto-voce. Tenuto e lasciato, arriva il fumetto Azioni: Trasforma, Colore, Sotto, Duplica, Sposta in un'altra nota, Copia il link, Elimina.
+- Con @ si apre una lista: Oggi, Ricordamelo (domani alle 9), le cose che corrispondono e una sotto-nota nuova.
+- Tabelle: le caselle non vanno più a capo, la tabella si allarga e scorre di lato.
+- In Appunti, tenendo premuta una nota: «Colore» al posto di «Colore in Agenda», e l'icona della nota prende quel colore.
+- La Guida di Canvas spiega tutto questo, con cose da provare.
+
 ## 1.777.0
 **Mi piace accanto a Riproduci, colore degli eventi a portata di mano**
 - Nei fumetti di brani, video e radio «Mi piace» è un tasto in basso, fra Riproduci e Salva.
