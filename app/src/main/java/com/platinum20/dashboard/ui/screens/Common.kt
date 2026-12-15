@@ -644,12 +644,12 @@ fun RoundIconButton(icon: ImageVector, contentDescription: String, enabled: Bool
  * tasti tondi. Apre il fumetto con tutto il resto. Un posto solo in tutta l'app, così si impara subito.
  */
 @Composable
-fun MoreButton(contentDescription: String = "Altro", tint: Color = Color.Unspecified, onClick: () -> Unit) {
+fun MoreButton(contentDescription: String = "Altro", tint: Color = Color.Unspecified, fill: Color? = null, onClick: () -> Unit) {
     val haptic = rememberHaptic()
     OutlinedIconButton(
         onClick = { haptic(Haptic.LONG_PRESS); onClick() },
         border = glassRim(),
-        colors = IconButtonDefaults.outlinedIconButtonColors(containerColor = MaterialTheme.colorScheme.glassTile),
+        colors = IconButtonDefaults.outlinedIconButtonColors(containerColor = fill ?: MaterialTheme.colorScheme.glassTile),
         modifier = Modifier.padding(horizontal = 2.dp).size(40.dp).bouncyPress(0.9f),
     ) {
         Icon(Icons.Outlined.MoreHoriz, contentDescription = contentDescription, modifier = Modifier.size(20.dp), tint = if (tint == Color.Unspecified) androidx.compose.material3.LocalContentColor.current else tint)

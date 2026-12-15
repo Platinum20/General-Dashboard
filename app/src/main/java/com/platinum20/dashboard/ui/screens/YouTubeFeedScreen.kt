@@ -42,7 +42,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.ThumbUp
@@ -188,6 +187,7 @@ fun YouTubeChannelScreen(
     val firstVideo = pick.videos.firstOrNull()?.id
     LaunchedEffect(channel.id, firstVideo) { firstVideo?.let { YouTubeStore.loadRelatedChannels(channel, it) } }
     var shelf by rememberSaveable { mutableStateOf<String?>(null) }
+    var popularAll by rememberSaveable(channel.id) { mutableStateOf(false) }
     // 15 dic (Antonio: "uguale all'artista di Spotify"): la stessa pagina dell'artista. In cima l'immagine larga col
     // nome sopra (il banner del canale, o la sua foto), la foto piccola nella riga sotto, Iscriviti in ⋯; poi gli
     // ultimi video e UNA fila di copertine con le schede Shorts / Live / Playlist, come la Discografia.
@@ -242,16 +242,26 @@ fun YouTubeChannelScreen(
                     }
                 }
             }
-            // POPOLARI (15 dic): i più visti fra i video arrivati, in fila come gli ultimi. YouTube non dà l'ordine per
-            // visualizzazioni alle app, quindi si ordinano quelli che ci sono.
+            // POPOLARI (15 dic): i più visti fra i video arrivati (YouTube non dà l'ordine per visualizzazioni alle app,
+            // quindi si ordinano quelli che ci sono). Lista come i Popolari di Spotify (Antonio 15 dic): numero, anteprima,
+            // titolo e visualizzazioni; niente ⋮ (opzioni sul tieni premuto); "Mostra altro" sotto.
             val popular = popularVideos(pick.videos)
-            if (popular.isNotEmpty()) mediaShelf("popular", "Popolari") {
-                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(popular, key = { "p-" + it.id }) { v ->
-                        Box(Modifier.width(bigVideoWidth())) {
-                            VideoCard(v, onClick = { YtPlayer.playVideos(context, popular, v); onPlay(v.watchUrl) })
-                        }
-                    }
+            if (popular.isNotEmpty()) {
+                mediaGroup(
+                    key = "popular",
+                    title = "Popolari",
+                    items = if (popularAll) popular else popular.take(POPULAR_SHORT),
+                    itemKey = { it.id },
+                    footer = if (popular.size > POPULAR_SHORT) ({ ShowMoreButton(popularAll) { popularAll = !popularAll } }) else null,
+                ) { i, v ->
+                    MediaRow(
+                        title = v.title,
+                        line = viewsFull(v.views),
+                        image = v.thumbnail,
+                        wide = true,
+                        rank = i + 1,
+                        click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(v) }) { YtPlayer.playVideos(context, popular, v); onPlay(v.watchUrl) },
+                    )
                 }
             }
             // SHORTS, LIVE e PLAYLIST: una fila sola con le schede, come la Discografia dell'artista.
@@ -346,6 +356,13 @@ internal fun popularVideos(videos: List<YtVideo>, max: Int = 10): List<YtVideo> 
 
 private const val POPULAR_MIN = 6
 
+/** I Popolari mostrati prima di "Mostra altro", come su Spotify. */
+private const val POPULAR_SHORT = 5
+
+/** Le visualizzazioni per intero, coi punti delle migliaia come le scrive Spotify ("1.021.526.663"). Pura, nei test. */
+internal fun viewsFull(views: Long): String =
+    if (views < 0) "" else java.text.NumberFormat.getIntegerInstance(java.util.Locale.ITALY).format(views) + " visualizzazioni"
+
 /** La foto tonda di un canale consigliato. */
 private val RELATED_PHOTO = 72.dp
 
@@ -379,23 +396,6 @@ internal fun channelLine(subscribers: Long, verified: Boolean): String =
 @Composable
 private fun ChannelNote(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
-}
-
-@Composable
-private fun PlaylistVideos(playlist: YtPlaylist, onPlay: (String) -> Unit) {
-    val context = LocalContext.current
-    val all by YouTubeStore.playlistItems.collectAsState()
-    val state = all[playlist.id] ?: Loadable(loading = true)
-    LaunchedEffect(playlist.id) { YouTubeStore.loadPlaylist(context, playlist.id) }
-    FeedList(state, empty = "Niente video · aggiungili tenendoli premuti › Playlist", emptyIcon = Icons.AutoMirrored.Outlined.PlaylistPlay) {
-        items(state.data.orEmpty(), key = { it.id }) { video ->
-            // Il resto della playlist va in coda, in ordine (Antonio 15 dic).
-            VideoRow(video, onClick = {
-                YtPlayer.playVideos(context, state.data.orEmpty(), video)
-                onPlay(video.watchUrl)
-            })
-        }
-    }
 }
 
 @Composable
@@ -778,15 +778,44 @@ private fun Thumbnail(url: String, modifier: Modifier, large: Boolean = false) {
 }
 
 
-/** Una playlist di YouTube come pagina sua (1.357): prima si apriva dentro la pagina Video. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Una playlist di YouTube come pagina sua (1.357). Dal 15 dic è la stessa pagina di album, playlist e mix di Spotify
+ * (Antonio: "unifichiamo"): copertina al centro con indietro ai lati, nome, «Playlist · 24 video», righe su due righe.
+ */
 @Composable
 fun YouTubePlaylistScreen(playlist: YtPlaylist, onBack: () -> Unit, onPlay: (String) -> Unit) {
-    Scaffold(
-        modifier = Modifier.pageFloor(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        topBar = { TopLevelBar(title = playlist.title, onBack = onBack) },
-    ) { inner ->
-        Column(Modifier.fillMaxSize().padding(inner)) { PlaylistVideos(playlist, onPlay) }
+    val context = LocalContext.current
+    val all by YouTubeStore.playlistItems.collectAsState()
+    val state = all[playlist.id] ?: Loadable(loading = true)
+    LaunchedEffect(playlist.id) { YouTubeStore.loadPlaylist(context, playlist.id) }
+    val videos = state.data.orEmpty()
+    val count = playlist.count.takeIf { it > 0 } ?: videos.size
+    val hero: @Composable () -> Unit = {
+        MediaHero(
+            title = playlist.title,
+            image = playlist.thumbnail.ifBlank { videos.firstOrNull()?.thumbnail.orEmpty() },
+            onBack = onBack,
+            over = "Playlist",
+            line = videos.map { it.channel }.distinct().singleOrNull().orEmpty(),
+            detail = if (count > 0) "$count video" else "",
+        )
+    }
+    Column(Modifier.fillMaxSize().pageFloor()) {
+        FeedList(state, empty = "Niente video · aggiungili tenendoli premuti › Playlist", spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
+            if (videos.isNotEmpty()) mediaGroup(key = "videos", title = "", items = videos, itemKey = { it.id }) { _, video ->
+                // Il resto della playlist va in coda, in ordine (Antonio 15 dic).
+                CollectionRow(
+                    title = video.title,
+                    by = video.channel,
+                    image = video.thumbnail,
+                    video = true,
+                    click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(video) }) {
+                        YtPlayer.playVideos(context, videos, video)
+                        onPlay(video.watchUrl)
+                    },
+                )
+            }
+        }
     }
 }
 

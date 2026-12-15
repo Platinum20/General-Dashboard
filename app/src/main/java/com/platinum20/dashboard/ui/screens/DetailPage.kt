@@ -164,7 +164,7 @@ val LocalNavController = androidx.compose.runtime.staticCompositionLocalOf<andro
  * bolla si tocca. [tint] per le pagine su fondo scuro (video).
  */
 @Composable
-fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, fill: Color? = null) {
     val back = rememberBackLabel()
     val ink = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint
     val pill = androidx.compose.foundation.shape.CircleShape
@@ -176,7 +176,7 @@ fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: android
             .bouncyPress(0.95f)
             .clip(pill)
             // Sul video (inchiostro bianco) un velo scuro, se no di giorno il vetro chiaro coprirebbe la scritta.
-            .background(if (tint == Color.Unspecified) MaterialTheme.colorScheme.glassTile else Color.Black.copy(alpha = 0.32f), pill)
+            .background(fill ?: if (tint == Color.Unspecified) MaterialTheme.colorScheme.glassTile else Color.Black.copy(alpha = 0.32f), pill)
             .border(glassRim(), pill)
             .clickable(onClickLabel = Says.backTo(back), role = androidx.compose.ui.semantics.Role.Button, onClick = onBack)
             .padding(start = 10.dp, end = if (back != null) 14.dp else 10.dp),

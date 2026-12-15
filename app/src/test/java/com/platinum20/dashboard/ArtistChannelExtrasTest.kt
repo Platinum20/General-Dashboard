@@ -5,7 +5,7 @@ import com.platinum20.dashboard.media.spotify.ArtistExtras
 import com.platinum20.dashboard.media.spotify.SpItem
 import com.platinum20.dashboard.media.spotify.SpKind
 import com.platinum20.dashboard.media.youtube.YtVideo
-import com.platinum20.dashboard.ui.screens.artistNumbers
+import com.platinum20.dashboard.ui.screens.artistFans
 import com.platinum20.dashboard.ui.screens.popularVideos
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -23,8 +23,8 @@ class ArtistChannelExtrasTest {
         assertEquals(18_509_046L, info.fans)
         assertEquals(124, info.albums)
         assertNull(DeezerParse.info(JSONObject("""{"error":{"code":800}}""")))
-        assertTrue(artistNumbers(info.fans, info.albums).endsWith("124 album su Deezer"))
-        assertEquals("", artistNumbers(0, 0))
+        assertEquals("18.509.046 fan su Deezer", artistFans(info.fans))
+        assertEquals("", artistFans(0))
     }
 
     @Test fun simileSoloColNomeUguale() {

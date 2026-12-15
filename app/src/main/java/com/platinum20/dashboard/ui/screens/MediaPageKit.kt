@@ -1,6 +1,7 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -58,7 +66,7 @@ internal object MediaPage {
     /** Lo spazio fra un gruppo e l'altro. */
     val GAP = 12.dp
     /** La copertina quadrata del blocco in cima (album, playlist, mix). */
-    val HERO_COVER = 200.dp
+    val HERO_COVER = 240.dp
     /** La foto tonda (canale). */
     val HERO_ROUND = 112.dp
     /** L'altezza della foto a tutta larghezza (artista). */
@@ -69,6 +77,17 @@ internal object MediaPage {
 
 /** Come si mostra l'immagine in cima: copertina quadrata, foto tonda (canale) o foto a tutta larghezza (artista). */
 internal enum class HeroStyle { COVER, ROUND, PHOTO }
+
+/** La riga in alto del blocco: indietro a sinistra, ⋯ a destra. */
+private val HERO_TOP_ROW = 56.dp
+
+/** La riga piccola del blocco in cima: il tipo («Album») e i dettagli, col punto in mezzo. Pura. */
+internal fun heroMeta(kind: String, detail: String): String =
+    listOf(kind, detail).filter { it.isNotBlank() }.joinToString(" · ")
+
+/** Il velo delle bolle di indietro e ⋯ sulle foto: il colore della pagina, più pieno del vetro normale. */
+@Composable
+private fun heroFill(): Color = MaterialTheme.colorScheme.background.copy(alpha = 0.6f)
 
 /**
  * Il blocco in cima di ogni pagina di Media, con le stesse righe del blocco colorato ([HeroCard]): una riga piccola
@@ -108,87 +127,116 @@ internal fun MediaHero(
     val tint = rememberCoverTint(image)
     val bg = MaterialTheme.colorScheme.background
     val centered = style == HeroStyle.ROUND
+    // La riga piccola sopra e il nome: nella foto (PHOTO) stanno DENTRO l'immagine, sopra al bordo, non a metà fra
+    // foto e pagina (Antonio 15 dic, "più sopra").
+    // Album, playlist, mix (COVER) come su Spotify: il tipo non sta sopra il nome ma nella riga piccola «Album · 2001».
+    val cover = style == HeroStyle.COVER
+    val name: @Composable () -> Unit = {
+        if (over.isNotBlank() && !cover) Text(
+            over.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+        Text(
+            title,
+            style = when (style) {
+                HeroStyle.PHOTO -> MaterialTheme.typography.headlineLarge
+                HeroStyle.COVER -> MaterialTheme.typography.headlineMedium
+                HeroStyle.ROUND -> MaterialTheme.typography.headlineSmall
+            },
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+        )
+    }
     Box(modifier.fillMaxWidth()) {
         if (style == HeroStyle.PHOTO) {
-            Box(Modifier.fillMaxWidth().height(photoHeight).background(MaterialTheme.colorScheme.surfaceVariant)) {
+            // La foto sfuma nella pagina (maschera alfa, non un colore pieno): sotto si vede lo sfondo vero, nessuno stacco.
+            Box(
+                Modifier.fillMaxWidth().height(photoHeight)
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(Brush.verticalGradient(0.35f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                    },
+            ) {
                 if (image.isNotBlank()) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-                Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to bg)))
             }
         } else {
             // Il colore della copertina dietro al blocco, che sfuma nello sfondo prima delle righe.
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf((tint ?: bg).copy(alpha = 0.55f), Color.Transparent))))
         }
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-            if (onBack != null) Box(Modifier.padding(start = 4.dp, top = 4.dp)) {
-                BackArrow(onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack)
-            }
+            // Indietro a sinistra e ⋯ a destra sulla STESSA riga in alto (Antonio 15 dic): dentro ⋯ tutte le opzioni.
+            val topRow = onBack != null || onMore != null
+            val top: @Composable () -> Unit = { Row(
+                Modifier.fillMaxWidth().height(HERO_TOP_ROW).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Una bolla di vetro dietro a ciascuno: sulla foto si vedono sempre, chiara o scura che sia (Antonio 15 dic).
+                if (onBack != null) BackArrow(onBack, fill = heroFill())
+                Spacer(Modifier.weight(1f))
+                if (onMore != null) MoreButton(fill = heroFill()) { onMore() }
+            } }
+            // Con la copertina i tasti stanno ai suoi lati, sulla stessa riga del suo bordo in alto (come Spotify).
+            if (topRow && !cover) top()
             when (style) {
-                HeroStyle.PHOTO -> Spacer(Modifier.height((photoHeight - 150.dp).coerceAtLeast(0.dp)))
+                HeroStyle.PHOTO -> {
+                    // Il nome in fondo alla foto, 20 dp sopra il suo bordo.
+                    val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                    val room = (photoHeight - status - (if (topRow) HERO_TOP_ROW else 0.dp)).coerceAtLeast(0.dp)
+                    Box(Modifier.fillMaxWidth().heightIn(min = room), contentAlignment = Alignment.BottomStart) {
+                        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp)) { name() }
+                    }
+                }
                 HeroStyle.ROUND -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     if (picture != null) picture() else Cover(image, CircleShape, MediaPage.HERO_ROUND, mark)
                 }
-                HeroStyle.COVER -> Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.shadow(18.dp, MaterialTheme.shapes.large)) {
+                HeroStyle.COVER -> Box(Modifier.fillMaxWidth()) {
+                    Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp).shadow(18.dp, MaterialTheme.shapes.large)) {
                         if (picture != null) picture() else Cover(image, MaterialTheme.shapes.large, MediaPage.HERO_COVER, mark)
                     }
+                    if (topRow) top()
                 }
             }
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 14.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = if (style == HeroStyle.PHOTO) 0.dp else 18.dp),
                 horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
             ) {
-                if (over.isNotBlank()) Text(
-                    over.uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-                // ⋯ a destra del nome, sulla stessa riga (Antonio 2026-12-15): dentro tutte le opzioni, anche Segui/Iscriviti.
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    if (centered && onMore != null) Spacer(Modifier.width(48.dp))
+                if (style != HeroStyle.PHOTO) name()
+                // Come Spotify: sotto il nome chi è (con la sua fotina tonda, si tocca), poi una riga piccola grigia
+                // col tipo e i dettagli («Album · 12 mar 2001», «18.509.046 fan su Deezer»).
+                if (line.isNotBlank()) Row(
+                    Modifier.padding(top = 8.dp).clip(MaterialTheme.shapes.small)
+                        .then(if (onLine != null) Modifier.clickable { haptic(Haptic.TICK); onLine() } else Modifier),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (!lineImage.isNullOrBlank()) {
+                        AsyncImage(model = lineImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(24.dp).clip(CircleShape))
+                        Spacer(Modifier.width(8.dp))
+                    }
                     Text(
-                        title,
-                        style = if (style == HeroStyle.PHOTO) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (onMore != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onMore() }) {
-                        Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
-                    }
-                }
-                // Una riga sola sotto il nome: chi (si tocca) · i dettagli.
-                if (line.isNotBlank() || detail.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (line.isNotBlank()) Row(
-                        Modifier.clip(MaterialTheme.shapes.small)
-                            .then(if (onLine != null) Modifier.clickable { haptic(Haptic.TICK); onLine() } else Modifier),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (!lineImage.isNullOrBlank()) {
-                            AsyncImage(model = lineImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(22.dp).clip(CircleShape))
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Text(
-                            if (onLine != null) "$line ›" else line,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (detail.isNotBlank()) Text(
-                        if (line.isNotBlank()) " · $detail" else detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        line,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                val meta = heroMeta(if (cover) over else "", detail)
+                if (meta.isNotBlank()) Text(
+                    meta,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = if (line.isNotBlank()) 8.dp else 4.dp),
+                )
                 if (description.isNotBlank()) Text(
                     description,
                     style = MaterialTheme.typography.bodySmall,
@@ -353,6 +401,8 @@ internal fun MediaRow(
     mark: MediaMark? = null,
     trailing: String? = null,
     now: Boolean = false,
+    /** La posizione in classifica davanti alla copertina, come i Popolari di Spotify (1, 2, 3…). */
+    rank: Int? = null,
 ) {
     val accent = MaterialTheme.colorScheme.primary
     // Misure della riga Canvas (revisione congrua 8): stessi margini, stessa colonna a sinistra, stesse altezze.
@@ -362,6 +412,12 @@ internal fun MediaRow(
             .padding(horizontal = RowSpec.H_PAD, vertical = size.vertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (rank != null) {
+            Box(Modifier.width(RANK_WIDTH), contentAlignment = Alignment.CenterStart) {
+                if (now) Icon(Icons.Outlined.GraphicEq, contentDescription = "Suona adesso", tint = accent, modifier = Modifier.size(16.dp))
+                else Text("$rank", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         when {
             number != null -> Box(Modifier.width(RowSpec.LEAD), contentAlignment = Alignment.Center) {
                 if (now) Icon(Icons.Outlined.GraphicEq, contentDescription = "Suona adesso", tint = accent, modifier = Modifier.size(18.dp))
@@ -382,7 +438,7 @@ internal fun MediaRow(
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (now) accent else MaterialTheme.colorScheme.onSurface,
                 fontWeight = if (now) FontWeight.SemiBold else null,
-                maxLines = if (wide) 2 else 1,
+                maxLines = if (wide && rank == null) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (line.isNotBlank()) Text(
@@ -400,23 +456,62 @@ internal fun MediaRow(
     }
 }
 
+/**
+ * La riga di un brano o di un video dentro una raccolta (album, playlist, mix, playlist di YouTube): UNA sola riga per
+ * tutte, come Spotify (Antonio 15 dic). Su due righe: il titolo e sotto chi è; un video lo dice («Video · canale»).
+ * Niente durata a destra e niente ⋮: le opzioni stanno sul tieni premuto.
+ */
+@Composable
+internal fun CollectionRow(
+    title: String,
+    by: String,
+    click: Modifier,
+    image: String? = null,
+    video: Boolean = false,
+    round: Boolean = false,
+    mark: MediaMark? = null,
+    now: Boolean = false,
+) = MediaRow(
+    title = title,
+    line = collectionLine(by, video),
+    click = click,
+    image = image,
+    wide = video,
+    round = round,
+    mark = mark,
+    now = now,
+    rank = null,
+)
+
+/** «Video · Daft Punk» per un video, l'artista per un brano. Pura, nei test. */
+internal fun collectionLine(by: String, video: Boolean): String =
+    if (video) listOf("Video", by).filter { it.isNotBlank() }.joinToString(" · ") else by
+
+/** La colonna del numero in classifica (fino a 10). */
+private val RANK_WIDTH = 28.dp
+
+/**
+ * "Mostra altro" / "Mostra meno" sotto una lista corta, al centro, come sotto i Popolari di Spotify (Antonio 15 dic).
+ */
+@Composable
+internal fun ShowMoreButton(open: Boolean, onToggle: () -> Unit) {
+    val haptic = rememberHaptic()
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.material3.OutlinedButton(
+            onClick = { haptic(Haptic.TICK); onToggle() },
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.bouncyPress(0.96f),
+        ) {
+            Text(if (open) "Mostra meno" else "Mostra altro", color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
 /** La chiave di quello che suona adesso (per Spotify l'uri del brano): la riga uguale si colora. */
 @Composable
 internal fun rememberPlayingKey(): String? {
     val now by CanvasPlayer.now.collectAsState()
     return now?.item?.key
-}
-
-/** Il testo a destra del titolo di una card che si allarga ("Altri" / "Meno"), come "Mostra altri" della ricerca. */
-@Composable
-internal fun MoreToggle(open: Boolean, onToggle: () -> Unit) {
-    val haptic = rememberHaptic()
-    Text(
-        if (open) "Meno" else "Altri",
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.clip(MaterialTheme.shapes.small).clickable { haptic(Haptic.TICK); onToggle() }.padding(horizontal = 6.dp, vertical = 4.dp),
-    )
 }
 
 /**
