@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.785.0
+**Le bolle stanno in fondo**
+- Le bolle delle opzioni (e le finestre) compaiono in fondo allo schermo, sopra il «+», non più a metà con un vuoto sotto.
+- Se c'è il mini player in basso, sale sopra la bolla e torna giù quando la chiudi.
+
 ## 1.784.0
 **Note: la casella scrive una riga alla volta, menu più corti**
 - Quando il testo arriva in fondo alla casella in basso, continui sulla riga sotto: niente più riga infinita.
