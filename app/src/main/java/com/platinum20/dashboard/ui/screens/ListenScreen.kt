@@ -29,11 +29,14 @@ fun ListenScreen(onBack: () -> Unit) {
     val recent by RadioStore.recent.collectAsState()
     LaunchedEffect(Unit) { RadioStore.loadPopular() }
     var genre by rememberSaveable { mutableStateOf<String?>(null) }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        // Il blocco in cima va a tutta larghezza; le righe portano il loro margine, come nelle pagine di Spotify.
-        contentPadding = PaddingValues(bottom = listBottom(96.dp)),
-    ) {
-        radioSections(popular, favorites, recent, radio, genre, onGenre = { genre = it }, onBack = onBack)
+    // ← e ⋯ fermi in alto mentre scorri (Antonio 15 dic, come nelle note).
+    HeroPage {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            // Il blocco in cima va a tutta larghezza; le righe portano il loro margine, come nelle pagine di Spotify.
+            contentPadding = PaddingValues(bottom = listBottom(96.dp)),
+        ) {
+            radioSections(popular, favorites, recent, radio, genre, onGenre = { genre = it }, onBack = onBack)
+        }
     }
 }

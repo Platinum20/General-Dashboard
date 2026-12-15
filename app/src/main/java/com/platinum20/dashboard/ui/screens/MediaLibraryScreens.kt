@@ -308,7 +308,7 @@ fun MediaNewsScreen(onBack: () -> Unit, onPlayVideo: (String) -> Unit) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
+fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit, onOpenMix: (com.platinum20.dashboard.media.spotify.SpMix) -> Unit = {}) {
     val context = LocalContext.current
     SpotifyAuth.init(context)
     val releases by SpotifyStore.releases.collectAsState()
@@ -326,6 +326,10 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
     val today = rememberToday()
     val fresh = MediaShelves.freshFirst(releases.data.orEmpty()) { it.item.id !in seen }
     val rows = discover.data.orEmpty()
+    // In cima i mix, poi le playlist, ognuno in una fila di lato (Antonio 15 dic), dall'ultimo ascoltato.
+    val perTe = rememberPerTe().first
+    val mixes = perTe.filterIsInstance<PerTe.Mix>()
+    val lists = perTe.filterIsInstance<PerTe.Item>().filter { it.item.kind == com.platinum20.dashboard.media.spotify.SpKind.PLAYLIST }
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -333,7 +337,7 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
         topBar = { TopLevelBar(title = "Home", scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         val tile = coverTileWidth()
-        val empty = fresh.isEmpty() && rows.isEmpty() && similarArtists.isEmpty() && similarTracks.isEmpty()
+        val empty = mixes.isEmpty() && lists.isEmpty() && fresh.isEmpty() && rows.isEmpty() && similarArtists.isEmpty() && similarTracks.isEmpty()
         androidx.compose.foundation.lazy.LazyColumn(
             Modifier.fillMaxSize().padding(inner),
             contentPadding = PaddingValues(top = 8.dp, bottom = listBottom(96.dp)),
@@ -347,6 +351,22 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
                     discover.error ?: "Ascolta un po' di musica: la Home parte da lì",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp),
                 )
+            }
+            if (mixes.isNotEmpty()) item(key = "mixes") {
+                DiscoverRow("Mix", "Fatti per te, dall'ultimo ascoltato") {
+                    items(mixes, key = { it.key }) { m -> MixTile(m.mix, tile) { onOpenMix(m.mix) } }
+                }
+            }
+            if (lists.isNotEmpty()) item(key = "playlists") {
+                DiscoverRow("Playlist", "Le tue, dall'ultima ascoltata") {
+                    items(lists, key = { it.key }) { e ->
+                        MediaTile(
+                            tile, wide = false, image = e.item.image, title = e.item.title, author = e.item.subtitle.substringBefore(" · "),
+                            date = null, mark = MediaMarks.of(e.item),
+                            click = Modifier.tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.spotify(e.item) }) { onOpen(e.item) },
+                        )
+                    }
+                }
             }
             if (fresh.isNotEmpty()) item(key = "releases") {
                 DiscoverRow("Nuove uscite", "Degli artisti che segui") {
