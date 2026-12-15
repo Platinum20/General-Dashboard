@@ -8,6 +8,7 @@
 - Via i tasti Riproduci e Casuale da artista, album, playlist e mix: basta toccare un brano. Casuale resta nel player.
 - Toccando un brano o un video di una lista (album, playlist, artista, canale, playlist YouTube) il resto della lista va in coda in ordine. Prima su YouTube partiva solo quel video.
 - Una lista nuova non cancella più i brani che avevi messo tu con Subito dopo o In fondo: suonano subito dopo quello toccato.
+- Nella coda le cose che hai messo tu hanno una manina blu sull'angolo della copertina; quelle arrivate da sole non hanno niente.
 - Tenendo premuta una copertina della Discografia la puoi salvare.
 
 ## 1.773.0

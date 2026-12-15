@@ -560,7 +560,7 @@ object ExampleNotes {
             - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale, Mi piace, Salva
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti (un brano o tutta la coda) stanno nel player
-            - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo
+            - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo; nella coda hanno una manina blu sull'angolo della copertina
             ## Artisti e canali
             La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima la foto (o il banner del canale) col nome, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
             ## La Home di Spotify e di YouTube

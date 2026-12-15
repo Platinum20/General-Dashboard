@@ -94,6 +94,7 @@ object CanvasPlayer {
     private const val PREFS = "play_queue"
     private const val KEY = "queue"
     private const val KEY_CURRENT = "queue_current"
+    private const val KEY_MANUAL = "manual"
     private const val KEY_AUTOFILL = "queue_autofill"
     private const val KEY_SHUFFLE = "queue_shuffle"
     private const val KEY_REPEAT = "queue_repeat"
@@ -146,8 +147,10 @@ object CanvasPlayer {
         prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { p ->
             val entries = runCatching {
                 val array = JSONArray(p.getString(KEY, "[]"))
-                (0 until array.length()).mapNotNull { i -> runCatching { ResumeItem.fromJson(array.getJSONObject(i)) }.getOrNull() }
-            }.getOrDefault(emptyList()).mapIndexed { i, it -> QueueEntry(i + 1L, it) }
+                (0 until array.length()).mapNotNull { i ->
+                    runCatching { array.getJSONObject(i).let { o -> ResumeItem.fromJson(o) to o.optBoolean(KEY_MANUAL) } }.getOrNull()
+                }
+            }.getOrDefault(emptyList()).mapIndexed { i, (item, manual) -> QueueEntry(i + 1L, item, manual) }
             nextId = entries.size + 1L
             _queue.value = QueueState(entries, p.getInt(KEY_CURRENT, -1).coerceIn(-1, entries.size - 1))
             _autoFill.value = p.getBoolean(KEY_AUTOFILL, true)
@@ -304,7 +307,8 @@ object CanvasPlayer {
         val trimmed = QueueOps.trim(state)
         _queue.value = trimmed
         val array = JSONArray()
-        trimmed.entries.forEach { array.put(it.item.toJson()) }
+        // "manual" = messa a mano: resta dopo un riavvio, la coda la segna col suo simbolo.
+        trimmed.entries.forEach { e -> array.put(e.item.toJson().apply { if (e.manual) put(KEY_MANUAL, true) }) }
         prefs?.edit()?.putString(KEY, array.toString())?.putInt(KEY_CURRENT, trimmed.current)?.apply()
         topUp()
     }
