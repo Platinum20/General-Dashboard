@@ -209,6 +209,9 @@ fun YouTubeChannelScreen(
                     nameImage = if (banner != null) YtImages.avatar(avatar) else null,
                     onBack = onBack,
                     style = HeroStyle.PHOTO,
+                    // Dal bordo in alto, a misura fissa, solo la parte centrale del banner (Antonio 15 dic).
+                    banner = banner != null,
+                    photoHeight = if (banner != null) MediaPage.HERO_BANNER else MediaPage.HERO_PHOTO,
                     over = "Canale",
                     detail = channelLine(info?.subscribers ?: -1),
                     verified = info?.verified == true,

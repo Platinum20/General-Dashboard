@@ -431,8 +431,11 @@ internal object CoverTiles {
     const val EDGE = 16
     const val GAP = 12
 
-    /** Tre copertine più i margini e gli spazi tra loro riempiono esattamente lo schermo. */
-    fun width(screenDp: Int): Int = (screenDp - 2 * EDGE - (PER_SCREEN - 1) * GAP) / PER_SCREEN
+    /**
+     * La metà più grande di quando ne stavano tre per schermo (Antonio 15 dic: "la musica circa il 50% più grande,
+     * ovunque"): ne stanno due e si vede un pezzo della terza, che dice che la fila scorre.
+     */
+    fun width(screenDp: Int): Int = (screenDp - 2 * EDGE - (PER_SCREEN - 1) * GAP) / PER_SCREEN * 3 / 2
 
     /** Quanto si vede della scheda video successiva: dice che la fila scorre di lato. */
     const val PEEK = 40
