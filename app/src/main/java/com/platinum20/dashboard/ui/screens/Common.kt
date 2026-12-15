@@ -84,6 +84,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Cloud
@@ -405,6 +406,7 @@ fun AutoRefresh(everyMs: Long = 5 * 60_000L, refresh: suspend () -> Unit) {
 @Composable
 fun TopLevelBar(
     title: String,
+    /** La riga sotto il titolo grande: solo nelle pagine senza freccia (la Home). Con la freccia non si mostra. */
     subtitle: String? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
     /** Per le pagine aperte da una sezione (Impostazioni): la freccia indietro. */
@@ -457,28 +459,13 @@ fun TopLevelBar(
     if (onBack != null) {
         // Niente da restringere: lo scorrimento va tutto alla pagina.
         if (state != null) androidx.compose.runtime.SideEffect { state.heightOffsetLimit = 0f; state.heightOffset = 0f }
-        // Una riga sola (Antonio 2 dic): a sinistra la freccia col nome di dove torni, a destra i numeri e lo stato
-        // («2 oggi · 1 scaduta») o, nel Meteo, la città da toccare per cambiarla.
+        // Una riga sola: a sinistra la freccia col nome di dove torni, a destra le azioni (⋯ per ultimo) o, nel Meteo,
+        // la città da toccare per cambiarla.
         TopAppBar(
             modifier = (if (transparent) Modifier else Modifier.pageFloor()).then(topTap),
             navigationIcon = { BackArrow(onBack) },
-            // I numeri stanno nel posto del titolo, allineati a destra (2026-12-08): lì hanno solo lo spazio che
-            // avanza fra la freccia e i tasti e si accorciano con «…». Fra le azioni finivano sopra «← Nota» quando
-            // a destra c'era un tasto largo (le quattro viste della pagina di un'etichetta).
-            title = {
-                if (onTitleClick == null && !subtitle.isNullOrBlank()) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        Text(
-                            subtitle,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 8.dp, end = 8.dp),
-                        )
-                    }
-                }
-            },
+            // Niente riga info a destra (Antonio 2026-12-15: conteggi e stato "poco utili"): solo ← e le azioni.
+            title = {},
             actions = {
                 if (onTitleClick != null) {
                     Row(
@@ -649,6 +636,23 @@ fun RoundIconButton(icon: ImageVector, contentDescription: String, enabled: Bool
         modifier = Modifier.padding(horizontal = 2.dp).size(40.dp).bouncyPress(0.9f),
     ) {
         Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(20.dp))
+    }
+}
+
+/**
+ * IL ⋯ di ogni pagina (Antonio 2026-12-15): sempre in alto a destra, sulla riga della freccia, nella bolla di vetro dei
+ * tasti tondi. Apre il fumetto con tutto il resto. Un posto solo in tutta l'app, così si impara subito.
+ */
+@Composable
+fun MoreButton(contentDescription: String = "Altro", tint: Color = Color.Unspecified, onClick: () -> Unit) {
+    val haptic = rememberHaptic()
+    OutlinedIconButton(
+        onClick = { haptic(Haptic.LONG_PRESS); onClick() },
+        border = glassRim(),
+        colors = IconButtonDefaults.outlinedIconButtonColors(containerColor = MaterialTheme.colorScheme.glassTile),
+        modifier = Modifier.padding(horizontal = 2.dp).size(40.dp).bouncyPress(0.9f),
+    ) {
+        Icon(Icons.Outlined.MoreHoriz, contentDescription = contentDescription, modifier = Modifier.size(20.dp), tint = if (tint == Color.Unspecified) androidx.compose.material3.LocalContentColor.current else tint)
     }
 }
 

@@ -21,6 +21,9 @@ import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,7 +66,11 @@ internal fun showNoteInfo(n: Note, now: Long = System.currentTimeMillis()) {
             row(Icons.AutoMirrored.Outlined.Notes, "Lunghezza", NoteLife.lengthLine(n.text)),
             NoteLife.insideLine(n.text, n.photos.size)?.let { row(Icons.Outlined.Inventory2, "Dentro", it) },
             n.remake?.let { row(Icons.Outlined.Autorenew, "Si rifà da sola", it.label) },
-            if (n.locked) row(Icons.Outlined.Lock, "Bloccata", "Altro › Sblocca per scriverci") else null,
+            if (n.locked) row(Icons.Outlined.Lock, "Bloccata", "⋯ › Sblocca per scriverci") else null,
+            // Quello che diceva la riga in alto, tolta il 2026-12-15: fissata, di chi è, quante versioni vecchie.
+            if (n.pinned) row(Icons.Outlined.PushPin, "Fissata", "in cima agli Appunti") else null,
+            NoteOrigin.about(n.about)?.let { row(Icons.Outlined.Link, "Attaccata", it) },
+            NoteOrigin.versions(com.platinum20.dashboard.notes.NoteVersions.of(n.id).size)?.let { row(Icons.Outlined.History, "Versioni", "$it, in ⋯ › Versioni") },
             BubbleAction(Icons.Outlined.Check, "Fatto", slot = BubbleSlot.MAIN),
         ).toTypedArray(),
     )

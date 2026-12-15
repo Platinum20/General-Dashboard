@@ -19,7 +19,7 @@ are pages pushed over Home (`switchTab`), predictive back, PullToSearch. Agenda 
 **Shared UI (`ui/screens/`, always reuse)**
 - `Common.kt`: `TopLevelBar` (collapses with scroll), `CanvasCard`, `CardSection`/`CardTitle(opens=)` (Home card title
   INSIDE the card, "DA FARE ›"), `SectionHeader`, `OpenableHeader`, `RowDivider`, `CanvasChip`, `RoundIconButton`,
-  `IconTile`, `CanvasButton` (`ButtonLevel`), `CanvasCheck` (CanvasCheck.kt = THE square tick, never circles), `bouncyPress`, haptics, `RollingText`, `LoadingPulse`/`Placeholder`
+  `IconTile`, `MoreButton` (THE ⋯: always top-right on the back-arrow row, glass round key; pages with ← show no info/count line), `CanvasButton` (`ButtonLevel`), `CanvasCheck` (CanvasCheck.kt = THE square tick, never circles), `bouncyPress`, haptics, `RollingText`, `LoadingPulse`/`Placeholder`
   (no spinners), `Clip.copy`, `relativeTime`, `rememberRowAtStart` (Media LazyRows), `PlusAction`.
 - `KeyboardDismiss.kt`: root nestedScroll in AppShell = a finger drag on any page hides the keyboard (code scrolls don't).
 - `Motion.kt`: only `Motion.settle()`, `Motion.lively()`, `Motion.gesture()` + `Motion.fling`; `Modifier.entrance()`.
@@ -31,7 +31,7 @@ are pages pushed over Home (`switchTab`), predictive back, PullToSearch. Agenda 
 - `Timeline.kt`: `TimelineRow` (line on the left, `RowDot`, `TripBlock` for timed events/trains/shifts), day/month
   markers, `TimelineNowMarker` + `PastBarrier`, `RowFlash`/`FlashNewRows`. Page transitions = `Motion.pushEnter/pushExit/popEnter/popExit` only (open = new page slides in fully from the right, back = it slides out to the right; no shared elements, cards never grow into pages).
 - `StatusLine.kt` `LinkStatus` (old data says so + "Rientra"/"Aggiorna"), `net/Online.kt` connectivity.
-- `DetailPage.kt` = THE detail scaffold (back + meta line, bottom `primary` + "Altro"); `WhenHero.kt` first block.
+- `DetailPage.kt` = THE detail scaffold (← + ⋯ top row, bottom `primary`); `WhenHero.kt` first block.
 - `HomeScreen.kt` `Urgent.color()` = the attention orange in every theme (don't use `colorScheme.tertiary` for it).
 - `PageFloor.kt` `Modifier.pageFloor()` = THE page background (theme color + `Glow` blobs; `AppSettings.glowMode` Spento/Fisso/Vivo: Vivo = time of day + sky + parallax, Fisso on battery saver; rainy = slate), drawn in screen coords: every Scaffold uses `containerColor = Transparent` + `.pageFloor()` (TopLevelBar too). Cards = `glassCard` fill + `glassRim()`; hero blocks `heroBrush`.
 
@@ -58,7 +58,7 @@ event/shift/train/habit pages (`AttachedNotesBlock`; the event's calendar descri
 `NoteNotify.kt` (leftovers after an event, notification buttons), `NotePlaces.kt` (note → place proximity alert),
 `LineReminder` + `NoteExtrasUi.kt` (editor "Altro": Ricordamelo on the cursor line, place).
 
-**Notes editor** (Sheets-style): a tap on a line/cell only picks it (`NoteSheet.kt`: `NoteSheet` state via `LocalNoteSheet`, `NoteSheetBox` = the box where you write, `hideSheetOnDrag`); `NoteBar.kt` `NoteBar` = the one glass bar always at the bottom (Annulla, Ripeti, +, Aa, Trasforma, Dentro, Fuori, Nota, keyboard key fixed right; +/Trasforma/Nota = `BarPanel` in place of the keyboard, sections from `panelSections` in NoteEditor); drag a line/block by long press = `holdToMove` in NoteBody, pure `notes/NoteMove.kt`; table columns never wrap (`NoteTable.widths`, row scrolls sideways). `NoteEditor.kt` › `NoteBody.kt` = the note in pieces (pure `notes/NotePieces.kt`: text pieces = one
+**Notes editor** (Sheets-style): a tap on a line/cell only picks it (`NoteSheet.kt`: `NoteSheet` state via `LocalNoteSheet`, `NoteSheetBox` = the box where you write, `hideSheetOnDrag`); `NoteBar.kt` `NoteBar` = the one glass bar always at the bottom (Annulla, Ripeti, Aa, Trasforma, Dentro, Fuori, +, keyboard key fixed right; +/Trasforma = `BarPanel` in place of the keyboard; note-wide actions = ⋯ top-right `more()`; status (dictation, recording) = a line above the bar, sections from `panelSections` in NoteEditor); drag a line/block by long press = `holdToMove` in NoteBody, pure `notes/NoteMove.kt`; table columns never wrap (`NoteTable.widths`, row scrolls sideways). `NoteEditor.kt` › `NoteBody.kt` = the note in pieces (pure `notes/NotePieces.kt`: text pieces = one
 `RichNoteField` each with a `PieceLink` to the global text/history; block pieces = real composables in `NoteBlockPiece.kt`
 (`BlockHost`); each piece in its own `key` group, no early returns in the loop (slot mix-up = endless redraw); Backspace at the
 start of the piece under a block arms it (`armed`, blue border) then removes it after focus moves up; `NoteBodyFocus.request()`

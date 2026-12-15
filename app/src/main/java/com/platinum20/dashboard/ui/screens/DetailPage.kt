@@ -35,7 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -64,11 +63,11 @@ internal fun DetailPage(
     onBack: () -> Unit,
     onEdit: (() -> Unit)?,
     onDelete: (() -> Unit)?,
-    /** La riga piccola sopra il titolo ("PROMEMORIA", "EVENTO"), come la data di modifica delle note. */
+    /** Che cosa è ("Promemoria", "Treno · Google"): la testata del fumetto di ⋯ quando manca [head]. */
     meta: String? = null,
     primary: DetailAction? = null,
     more: List<BubbleAction> = emptyList(),
-    /** La testata del fumetto di "Altro" (lo stesso del tieni premuto, senza Apri); senza, la riga [meta]. */
+    /** La testata del fumetto di "Altro" (lo stesso del tieni premuto, senza Apri); senza, [meta]. */
     head: BubbleHead? = null,
     /** Per ciò che non si può annullare: Elimina si tocca due volte e mostra questa riga. */
     deleteConfirm: String? = null,
@@ -94,21 +93,17 @@ internal fun DetailPage(
                 Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(start = 4.dp, end = 24.dp, top = 4.dp),
+                    .padding(start = 4.dp, end = 12.dp, top = 4.dp),
             ) {
                 // Accanto alla freccia il nome della pagina dove si torna (idea R3-29): "‹ Agenda", "‹ Cerca".
-                // La riga di cosa è («TRENO · DALLA MAIL») sta a destra sulla riga della freccia (Antonio 2 dic).
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     BackArrow(onBack)
-                    Text(
-                        meta?.uppercase().orEmpty(),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.weight(1f).padding(start = 12.dp),
-                    )
+                    // Niente riga info accanto (Antonio 2026-12-15: "poco utile"): solo ← e ⋯.
+                    Spacer(Modifier.weight(1f))
+                    // ⋯ in alto a destra, sulla riga della freccia (Antonio 2026-12-15), come in tutta l'app.
+                    if (extra.isNotEmpty()) MoreButton {
+                        ActionBubble.show(head ?: meta?.let { BubbleHead(it) }, *extra.toTypedArray())
+                    }
                 }
                 topExtra?.invoke()
             }
@@ -117,7 +112,7 @@ internal fun DetailPage(
             // Si scrive nel campo Note: la barra delle righe sopra la tastiera al posto dei tasti (1.555), che sfumano uno
             // nell'altro (2026-11-24, proposta 3).
             val writing = richBarShown()
-            if (writing || left != null || extra.isNotEmpty()) KeyboardBarSwap(
+            if (writing || left != null) KeyboardBarSwap(
                 Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -141,12 +136,8 @@ internal fun DetailPage(
                         maxLines = 1,
                         modifier = Modifier.weight(1f),
                     )
-                    if (extra.isNotEmpty()) {
-                        RoundIconButton(Icons.Outlined.MoreHoriz, "Altro") {
-                            haptic(Haptic.LONG_PRESS)
-                            ActionBubble.show(head ?: meta?.let { BubbleHead(it) }, *extra.toTypedArray())
-                        }
-                    }
+                    // Il posto del ⋯ (salito in alto): la scritta resta al centro.
+                    Spacer(Modifier.width(44.dp))
                 }
             }
         },

@@ -494,6 +494,10 @@ fun MailScreen(id: String, onBack: () -> Unit) {
                     Text(mail.fromAddress, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+            // Quando è arrivata, a destra di chi la manda (era la riga in alto, tolta il 2026-12-15).
+            when_?.let {
+                Text(mailMoment(it.toLocalDateTime(), java.time.LocalDateTime.now()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+            }
         }
         SelectionContainer {
             Text(

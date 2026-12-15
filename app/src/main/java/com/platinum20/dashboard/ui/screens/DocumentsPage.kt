@@ -151,7 +151,6 @@ internal fun DocumentsPage(onBack: () -> Unit, onOpen: (Long) -> Unit) {
         topBar = {
             TopLevelBar(
                 title = "Documenti",
-                subtitle = if (reading) "Leggo la foto…" else DocWallet.line(docs, today).takeIf { docs.isNotEmpty() },
                 scrollBehavior = bar,
                 onBack = onBack,
             )
@@ -164,6 +163,11 @@ internal fun DocumentsPage(onBack: () -> Unit, onOpen: (Long) -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = listBottom(120.dp)),
         ) {
+            // Mentre legge la foto di un documento: il segno di caricamento (era la riga info in alto, tolta 2026-12-15).
+            if (reading) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                LoadingPulse()
+                Text("Leggo la foto…", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 10.dp))
+            }
             if (wallet.isEmpty()) {
                 DetailMissing(Icons.Outlined.Badge, "Fotografa un documento col +")
                 return@Column
