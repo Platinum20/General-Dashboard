@@ -481,8 +481,6 @@ internal fun NoteBody(
                 val kind = NoteLines.lineAt(value.text, p.start).kind
                 key("b$ord:$kind") {
                     if (globalFolds.none { p.start in it }) {
-                        // Lo spazio fra due blocchi attaccati (e sopra un blocco in cima): un tocco = una riga vuota lì.
-                        if (i == 0 && !readOnly) LineGap { newLineAt(p, below = false) }
                         val on = armed == p.start
                         Box(
                             Modifier
@@ -499,7 +497,6 @@ internal fun NoteBody(
                         ) {
                             NoteBlockPiece(value.text, p.start, host)
                         }
-                        if (pieces.getOrNull(i + 1)?.block == true && !readOnly) LineGap { newLineAt(p, below = true) }
                     }
                 }
             } else key("t$ord") {
@@ -713,20 +710,11 @@ private fun snapBack(history: NoteHistory, now: TextFieldValue): TextFieldValue 
     return TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length)))
 }
 
-/** Lo spazio toccabile fra due blocchi: il tocco fa una riga vuota per scriverci. */
-@Composable
-private fun LineGap(onTap: () -> Unit) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(18.dp)
-            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onTap)
-            .semantics { contentDescription = "Scrivi qui" },
-    )
-}
-
-/** Lo spazio sopra e sotto ogni blocco. */
-private val BLOCK_GAP = 8.dp
+/**
+ * Lo spazio sopra e sotto ogni blocco: poco (Antonio 2026-12-15). Lo spazio in più fra due blocchi attaccati, da toccare
+ * per scriverci, non serve più: la casella in basso scrive dove vuoi.
+ */
+private val BLOCK_GAP = 3.dp
 
 /** Quanto aspetta prima di dire che nessun pezzo scrive più (il fuoco che passa da un pezzo all'altro). */
 private const val FOCUS_GAP_MS = 120L

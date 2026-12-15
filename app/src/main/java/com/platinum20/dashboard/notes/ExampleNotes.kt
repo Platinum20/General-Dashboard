@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v73"
+    private const val GUIDE_V2_KEY = "guide_v74"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -421,7 +421,7 @@ object ExampleNotes {
             appendLine("Questa è una **Linea**: si mette da **+** › Linea.")
             appendLine("## Le righe si spostano")
             appendLine("**Tieni premuta una riga** (o un blocco) e trascinala: una lineetta blu mostra dove finisce. Di lato diventa una sotto-voce o torna fuori.")
-            appendLine("Tieni premuto e comincia subito a muovere: la riga si sposta e il fumetto non si apre. Tieni fermo il dito un attimo in più: il fumetto con Su e Giù, Ricordamelo ed Elimina. Quello che fa la barra (Trasforma, Dentro, Fuori, Colore in Aa) non c'è due volte; ordinare o ricominciare una lista sta in **⋯** › Lista.")
+            appendLine("Tieni premuto e comincia subito a muovere: la riga si sposta e il fumetto non si apre. Tieni fermo il dito un attimo in più: il fumetto con Su e Giù, Ricordamelo ed Elimina. Quello che fa la barra (Trasforma, Dentro, Fuori, Colore in Aa) non c'è due volte.")
             appendLine("_Prova:_ porta questa riga sopra il titolo «Le righe si spostano».")
             appendLine("Scegli del testo: nel menu ci sono anche **Link** (scrivi l'indirizzo e il testo diventa un link), **Sotto-nota** (diventa una nota sua) e **In più note**.")
             appendLine("Un sito con la sua anteprima: **+** › **Sito**.")
@@ -492,11 +492,9 @@ object ExampleNotes {
             appendLine("| Cerca nella nota | le parole trovate si colorano |")
             appendLine("| Ascolta | te la legge la voce delle News |")
             appendLine("| Archivia, Blocca | fuori dalla card, solo da leggere |")
-            appendLine("| Copertina, Duplica, Info, Rifalla | i gettoni «Con la nota»; le versioni vecchie sono in Info |")
-            appendLine("| Lista | Ricomincia, Fatte giù, A-Z, Togli fatte: su tutte le voci della nota |")
-            appendLine("| Chiudi tutto, Apri tutto | i titoli e le voci con la freccia |")
-            appendLine("| Vai a un titolo | salta a un titoletto |")
-            appendLine("| Simbolo | l'icona della nota |")
+            appendLine("| Info, Copertina | la prima fila di gettoni; le versioni vecchie sono in Info |")
+            appendLine("| Duplica, Rifalla | la seconda fila: una copia, o una copia ogni giorno, settimana o mese |")
+            appendLine("| Simbolo | l'icona della nota, fra 11 uguali in tutta l'app |")
             appendLine("| Fissa, Condividi, Elimina | i tasti grandi in fondo |")
             appendLine("!!✦ Prova: tocca ⋯ qui in alto.")
             appendLine("## Nota nuova da un modello")
@@ -542,7 +540,7 @@ object ExampleNotes {
             appendLine(Collections.blockLine("guida"))
             // Sotto-voci, sotto-note e collegamenti (idee da Notion, 2026-12-08): ognuna con la sua prova.
             appendLine("## Sotto-voci che si chiudono")
-            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino al posto del puntino: ▾ aperta, ▸ chiusa (spunte e numeri lo hanno a sinistra). Restano chiuse anche quando riapri la nota; in **⋯** ci sono **Chiudi tutto** e **Apri tutto**. Queste tre sono chiuse, aprile:")
+            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino al posto del puntino: ▾ aperta, ▸ chiusa (spunte e numeri lo hanno a sinistra). Restano chiuse anche quando riapri la nota. Queste tre sono chiuse, aprile:")
             FOLDED_TRY.forEachIndexed { i, v ->
                 appendLine("- $v")
                 FOLDED_INSIDE[i].forEach { appendLine("  - $it") }
@@ -552,7 +550,6 @@ object ExampleNotes {
             appendLine("Fammi diventare una sotto-nota")
             appendLine("- Questa riga viene con me")
             appendLine("- E anche questa")
-            appendLine("In fondo a una nota con delle sotto-note c'è l'indice **Sotto-note**, con quante cose aperte ha ognuna: guarda in fondo alla [Guida di Canvas](nota:${ids.getValue(GuidePage.HUB)}).")
             appendLine("## Un link a un titolo")
             appendLine("Con @ trovi anche i titoli delle altre note (Nota › Titolo): il link apre la nota proprio lì. Prova: [Agenda › Tieni premuto una riga](${NoteFormat.headingUrl(ids.getValue(GuidePage.AGENDA), "Tieni premuto una riga")})")
             appendLine("## La nota a margine")

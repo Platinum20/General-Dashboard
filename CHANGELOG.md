@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.791.0
+**Note più compatte, colori pieni, ⋯ più semplice**
+- Fra un blocco e l'altro niente più spazio in più, e in fondo alla nota meno vuoto.
+- In fondo alle note non c'è più l'elenco delle sotto-note.
+- Le tabelle più larghe dello schermo sfumano sul bordo dove continuano.
+- Colore del testo e sfondo sono pieni, uguali al pallino scelto: non si mischiano più con lo sfondo della pagina. Sullo sfondo colorato le lettere diventano bianche o nere per leggersi bene.
+- ⋯ della nota: sotto Cerca, Ascolta, Archivia e Blocca ci sono Info e Copertina, poi Duplica e Rifalla. Via Lista, Parti e Vai a un titolo.
+
 ## 1.790.0
 **Note: si aprono scorrendo, colori e simboli uguali ovunque**
 - Aprendo una nota la pagina entra da destra, come quando si chiude: il testo arriva un attimo dopo, così l'animazione non salta più.
