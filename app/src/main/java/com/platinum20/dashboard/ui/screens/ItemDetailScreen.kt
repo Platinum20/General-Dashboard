@@ -202,7 +202,7 @@ fun ItemDetailScreen(kind: ItemKind, id: Long, onBack: () -> Unit) {
         more = listOfNotNull(
             task?.let { snoozeAction(it) },
             share,
-        ),
+        ) + (if (detail != null) itemColorRow(context, kind.colorKey(id)) else emptyList()),
     ) {
         if (detail == null) {
             DetailMissing(Icons.Outlined.EventBusy, "Questa cosa non c'è più")
