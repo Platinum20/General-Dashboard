@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -45,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,6 +91,44 @@ internal fun heroMeta(kind: String, detail: String): String =
 
 /** Il velo di ← e ⋯ sopra una foto: scuro, così si leggono anche su una foto bianca. */
 private val PHOTO_VEIL = Color.Black.copy(alpha = 0.42f)
+
+/** Dove una pagina di Media tiene ← e ⋯ fermi in alto: [MediaHero] ci scrive i suoi, [HeroPage] li disegna. */
+internal class HeroKeys {
+    var back by androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
+    var more by androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
+    var photo by androidx.compose.runtime.mutableStateOf(false)
+}
+
+internal val LocalHeroKeys = androidx.compose.runtime.staticCompositionLocalOf<HeroKeys?> { null }
+
+/**
+ * La pagina di Media con ← e ⋯ FERMI in alto mentre la lista scorre sotto, come nelle note (Antonio 15 dic).
+ * Il [MediaHero] dentro lascia il loro posto vuoto e passa qui i tasti.
+ */
+@Composable
+internal fun HeroPage(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val keys = androidx.compose.runtime.remember { HeroKeys() }
+    Box(modifier.fillMaxSize()) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalHeroKeys provides keys) { content() }
+        if (keys.back != null || keys.more != null) Box(Modifier.statusBarsPadding()) {
+            HeroKeysRow(keys.back, keys.more, keys.photo)
+        }
+    }
+}
+
+/** ← e ⋯ nella bolla di vetro; sopra una foto (che può essere bianca) velo scuro e inchiostro bianco. */
+@Composable
+private fun HeroKeysRow(onBack: (() -> Unit)?, onMore: (() -> Unit)?, photo: Boolean) {
+    Row(
+        // 16 dp dal bordo come il resto della pagina (i tasti hanno già 2-4 dp loro).
+        Modifier.fillMaxWidth().height(HERO_TOP_ROW).padding(start = 12.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) BackArrow(onBack, tint = if (photo) Color.White else Color.Unspecified, fill = if (photo) PHOTO_VEIL else heroFill())
+        Spacer(Modifier.weight(1f))
+        if (onMore != null) MoreButton(tint = if (photo) Color.White else Color.Unspecified, fill = if (photo) PHOTO_VEIL else heroFill()) { onMore() }
+    }
+}
 
 /** La fotina tonda (artista, canale) col segno di verificato in basso a destra. */
 @Composable
@@ -197,18 +238,18 @@ internal fun MediaHero(
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
             // Indietro a sinistra e ⋯ a destra sulla STESSA riga in alto (Antonio 15 dic): dentro ⋯ tutte le opzioni.
             val topRow = onBack != null || onMore != null
-            val top: @Composable () -> Unit = { Row(
-                // 16 dp dal bordo come il resto della pagina (i tasti hanno già 2-4 dp loro).
-                Modifier.fillMaxWidth().height(HERO_TOP_ROW).padding(start = 12.dp, end = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // Una bolla di vetro dietro a ciascuno: sulla foto si vedono sempre, chiara o scura che sia (Antonio 15 dic).
-                // Sulla foto (che può essere bianca) velo scuro e inchiostro bianco, come sopra il video (Antonio 15 dic).
-                val photo = style == HeroStyle.PHOTO
-                if (onBack != null) BackArrow(onBack, tint = if (photo) Color.White else Color.Unspecified, fill = if (photo) PHOTO_VEIL else heroFill())
-                Spacer(Modifier.weight(1f))
-                if (onMore != null) MoreButton(tint = if (photo) Color.White else Color.Unspecified, fill = if (photo) PHOTO_VEIL else heroFill()) { onMore() }
-            } }
+            // Dentro una [HeroPage] la riga la disegna la pagina, ferma in alto mentre si scorre (come nelle note,
+            // Antonio 15 dic); qui resta solo il suo posto.
+            val host = LocalHeroKeys.current
+            if (host != null) SideEffect {
+                host.back = onBack
+                host.more = onMore
+                host.photo = style == HeroStyle.PHOTO
+            }
+            val top: @Composable () -> Unit = {
+                if (host != null) Spacer(Modifier.fillMaxWidth().height(HERO_TOP_ROW))
+                else HeroKeysRow(onBack, onMore, photo = style == HeroStyle.PHOTO)
+            }
             // Prima la riga dei tasti, poi un piccolo spazio e la pagina: niente sotto le bolle di ← e ⋯ (Antonio 15 dic,
             // la copertina ci finiva sotto). Solo la foto/il banner (PHOTO) resta dietro, come sfondo.
             if (topRow) top()
@@ -219,10 +260,10 @@ internal fun MediaHero(
                     val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                     val room = (photoHeight - status - (if (topRow) HERO_TOP_ROW else 0.dp)).coerceAtLeast(0.dp)
                     Box(Modifier.fillMaxWidth().heightIn(min = room), contentAlignment = Alignment.BottomStart) {
-                        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
+                        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 28.dp)) {
                             name()
                             // Subito sotto il nome, dentro la foto: ascoltatori o iscritti, come Spotify (Antonio 15 dic).
-                            if (detail.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (detail.isNotBlank()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 if (!lineImage.isNullOrBlank()) {
                                     BadgedAvatar(lineImage, lineBadge)
                                     Spacer(Modifier.width(8.dp))

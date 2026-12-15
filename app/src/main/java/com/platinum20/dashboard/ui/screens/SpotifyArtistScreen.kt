@@ -95,7 +95,9 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
     val name = page?.artist?.title ?: artist.title
     val playingKey = rememberPlayingKey()
     // Giro 2 (1.566): la foto a tutta larghezza col nome sopra, poi tutto sullo sfondo.
-    Column(Modifier.fillMaxSize().pageFloor()) {
+    // ← e ⋯ fermi in alto mentre scorri (Antonio 15 dic, come nelle note).
+    HeroPage(Modifier.pageFloor()) {
+    Column(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = listBottom(120.dp)),
@@ -166,6 +168,7 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                 }
             }
         }
+    }
     }
 }
 

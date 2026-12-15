@@ -191,7 +191,9 @@ fun YouTubeChannelScreen(
     // 15 dic (Antonio: "uguale all'artista di Spotify"): la stessa pagina dell'artista. In cima l'immagine larga col
     // nome sopra (il banner del canale, o la sua foto), la foto piccola nella riga sotto, Iscriviti in ⋯; poi gli
     // ultimi video e UNA fila di copertine con le schede Shorts / Live / Playlist, come la Discografia.
-    Column(Modifier.fillMaxSize().pageFloor()) {
+    // ← e ⋯ fermi in alto mentre scorri (Antonio 15 dic, come nelle note).
+    HeroPage(Modifier.pageFloor()) {
+    Column(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = listBottom(120.dp)),
@@ -334,6 +336,7 @@ fun YouTubeChannelScreen(
             }
         }
     }
+    }
 }
 
 /** I video più visti, dal primo: solo se ce ne sono abbastanza con le visualizzazioni da fare una fila. */
@@ -385,6 +388,23 @@ private fun ChannelNote(text: String) {
 
 @Composable
 fun <T> FeedList(
+    state: Loadable<T>,
+    empty: String,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
+    spacing: androidx.compose.ui.unit.Dp = 16.dp,
+    edge: androidx.compose.ui.unit.Dp = 16.dp,
+    top: androidx.compose.ui.unit.Dp = 8.dp,
+    header: (@Composable () -> Unit)? = null,
+    emptyIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    content: LazyListScope.() -> Unit,
+) {
+    // Con il blocco in cima (MediaHero) ← e ⋯ restano fermi in alto mentre si scorre (Antonio 15 dic).
+    if (header != null) HeroPage { FeedListBody(state, empty, listState, spacing, edge, top, header, emptyIcon, content) }
+    else FeedListBody(state, empty, listState, spacing, edge, top, null, emptyIcon, content)
+}
+
+@Composable
+private fun <T> FeedListBody(
     state: Loadable<T>,
     empty: String,
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),

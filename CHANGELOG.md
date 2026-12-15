@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.788.0
+**Media: ← e ⋯ restano in alto mentre scorri**
+- Nelle pagine di artista, canale, album, playlist, mix, radio e podcast, ← e ⋯ restano fermi in alto quando scorri giù, come nelle note.
+- Ascoltatori e iscritti sono un po' più in alto, subito sotto il nome.
+
 ## 1.787.0
 **Niente sotto ← e ⋯**
 - Su album, playlist, artisti, canali, radio e podcast la pagina comincia sotto le bolle di Indietro e ⋯, con un piccolo spazio: la copertina non ci finisce più sotto. Solo la foto dell'artista o il banner del canale restano dietro, come sfondo.
