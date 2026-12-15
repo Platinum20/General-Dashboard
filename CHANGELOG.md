@@ -1,9 +1,22 @@
 # Changelog
 
-## 1.775.0
+## 1.776.0
 **Mi piace accanto a Riproduci, colore degli eventi a portata di mano**
 - Nei fumetti di brani, video e radio «Mi piace» è un tasto in basso, fra Riproduci e Salva.
 - Il colore di un evento (anche turni e treni) si cambia tenendolo premuto nell'Agenda o dalla card in Home, e da «Altro» dentro la sua pagina: gli stessi pallini del titolo.
+
+## 1.775.0
+**Artista di Spotify e canale YouTube fatti uguali**
+- La pagina di un canale YouTube è ora come quella di un artista: in cima il banner del canale (o la sua foto) col nome sopra, sotto gli iscritti con la foto piccola, a destra Iscriviti.
+- Ultimi video del canale in grande, in una fila che scorre di lato come nella card Video della Home; arrivando in fondo arrivano i successivi.
+- Shorts, Live e Playlist del canale stanno in una fila sola con le schede, come la Discografia dell'artista.
+- Canale: nuova fila **Popolari** (i più visti fra i suoi video) e in fondo **Canali consigliati**, con Iscriviti sotto ogni foto.
+- Artista: in fondo **Artisti simili** (foto tonde, si aprono) e **Informazioni** con ascoltatori e biografia, presi da Last.fm. Tocca la biografia per leggerla tutta.
+- Via i tasti Riproduci e Casuale da artista, album, playlist e mix: basta toccare un brano. Casuale resta nel player.
+- Toccando un brano o un video di una lista (album, playlist, artista, canale, playlist YouTube) il resto della lista va in coda in ordine. Prima su YouTube partiva solo quel video.
+- Una lista nuova non cancella più i brani che avevi messo tu con Subito dopo o In fondo: suonano subito dopo quello toccato.
+- Nella coda le cose che hai messo tu hanno una manina blu sull'angolo della copertina; quelle arrivate da sole non hanno niente.
+- Tenendo premuta una copertina della Discografia la puoi salvare.
 
 ## 1.774.0
 **Pagine che scorrono, senza card che si allargano**
