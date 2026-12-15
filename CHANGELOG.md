@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.786.0
+**Niente sotto ← e ⋯**
+- Su album, playlist, artisti, canali, radio e podcast la pagina comincia sotto le bolle di Indietro e ⋯, con un piccolo spazio: la copertina non ci finisce più sotto. Solo la foto dell'artista o il banner del canale restano dietro, come sfondo.
+
 ## 1.785.0
 **Le bolle stanno in fondo**
 - Le bolle delle opzioni (e le finestre) compaiono in fondo allo schermo, sopra il «+», non più a metà con un vuoto sotto.

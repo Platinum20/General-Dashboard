@@ -194,8 +194,10 @@ internal fun MediaHero(
                     }
                 }
             } }
-            // Con la copertina i tasti stanno ai suoi lati, sulla stessa riga del suo bordo in alto (come Spotify).
-            if (topRow && !cover) top()
+            // Prima la riga dei tasti, poi un piccolo spazio e la pagina: niente sotto le bolle di ← e ⋯ (Antonio 15 dic,
+            // la copertina ci finiva sotto). Solo la foto/il banner (PHOTO) resta dietro, come sfondo.
+            if (topRow) top()
+            if (topRow && style != HeroStyle.PHOTO) Spacer(Modifier.height(8.dp))
             when (style) {
                 HeroStyle.PHOTO -> {
                     // Il nome in fondo alla foto, 20 dp sopra il suo bordo.
@@ -209,10 +211,9 @@ internal fun MediaHero(
                     if (picture != null) picture() else Cover(image, CircleShape, MediaPage.HERO_ROUND, mark)
                 }
                 HeroStyle.COVER -> Box(Modifier.fillMaxWidth()) {
-                    Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp).shadow(18.dp, MaterialTheme.shapes.large)) {
+                    Box(Modifier.align(Alignment.TopCenter).shadow(18.dp, MaterialTheme.shapes.large)) {
                         if (picture != null) picture() else Cover(image, MaterialTheme.shapes.large, MediaPage.HERO_COVER, mark)
                     }
-                    if (topRow) top()
                 }
             }
             Column(
