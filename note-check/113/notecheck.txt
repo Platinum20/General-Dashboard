@@ -1,0 +1,70 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:
+Error in keyboardKeyToggles(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of '(SetText is defined) && ((pezzo di testo) || (hasAnyAncestorThat(pezzo di testo)))'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:271)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody$default(NoteEditorDeviceCheck.kt:269)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.keyboardKeyToggles(NoteEditorDeviceCheck.kt:1190)
+
+Error in boxFollowsBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck):
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription contains 'Prima riga' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:242)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:236)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.boxFollowsBlocks(NoteEditorDeviceCheck.kt:1214)
+
+
+Time: 31.598
+There were 2 failures:
+1) keyboardKeyToggles(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of '(SetText is defined) && ((pezzo di testo) || (hasAnyAncestorThat(pezzo di testo)))'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody(NoteEditorDeviceCheck.kt:271)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.focusBody$default(NoteEditorDeviceCheck.kt:269)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.keyboardKeyToggles(NoteEditorDeviceCheck.kt:1190)
+2) boxFollowsBlocks(com.platinum20.dashboard.NoteEditorDeviceCheck)
+java.lang.AssertionError: Failed to inject touch input.
+Can't retrieve node at index '0' of 'ContentDescription contains 'Prima riga' (ignoreCase: false)'
+There are no existing nodes for that selector.
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText(NoteEditorDeviceCheck.kt:242)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.tapText$default(NoteEditorDeviceCheck.kt:236)
+	at com.platinum20.dashboard.NoteEditorDeviceCheck.boxFollowsBlocks(NoteEditorDeviceCheck.kt:1214)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+
+---- log
