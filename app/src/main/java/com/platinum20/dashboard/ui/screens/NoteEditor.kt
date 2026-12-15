@@ -186,7 +186,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: () -> Unit) {
+fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: () -> Unit, entering: Boolean = false) {
     val context = LocalContext.current
     NotesStore.init(context)
     com.platinum20.dashboard.notes.NoteSeek.init(context)
@@ -257,10 +257,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     }
     // La pagina entra da destra (Motion.pushEnter): il testo, pesante da disegnare, arriva subito dopo, se no i primi
     // fotogrammi saltano e la nota sembra aprirsi senza animazione (Antonio 2026-12-15). Tornando indietro c'è già.
-    var bodyReady by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (!bodyReady) { kotlinx.coroutines.delay(Motion.ENTER_MS.toLong()); bodyReady = true }
-    }
+    // [entering] = la pagina sta ancora entrando (lo dice la navigazione); fuori dalla navigazione (prove) subito.
+    var bodyReady by rememberSaveable { mutableStateOf(!entering) }
+    LaunchedEffect(entering) { if (!entering) bodyReady = true }
     // Le parti chiuse (2026-12-08): restano chiuse alla prossima apertura; «Chiudi tutto» / «Apri tutto» da Altro.
     val foldedStart = remember(noteId) { com.platinum20.dashboard.notes.NoteFolds.get(context, noteId) }
     var foldAll by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }

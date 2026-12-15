@@ -285,6 +285,9 @@ internal fun NavGraphBuilder.canvasPages(
             find = entry.arguments?.getString("find").orEmpty(),
             at = entry.arguments?.getString("at").orEmpty(),
             onBack = { navController.popBackStack() },
+            // Mentre la pagina entra da destra il testo aspetta (NoteEditor): così la slide non salta.
+            entering = transition.currentState != androidx.compose.animation.EnterExitState.Visible &&
+                transition.targetState == androidx.compose.animation.EnterExitState.Visible,
         )
     }
     composable(
