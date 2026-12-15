@@ -117,21 +117,20 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             }
             if (popular.isNotEmpty()) {
                 val shown = if (showAll) popular else popular.take(SpotifyArtist.POPULAR_SHORT)
+                // Come i Popolari di Spotify (Antonio 15 dic): numero, copertina, titolo e una riga; niente ⋮ per brano
+                // (le opzioni restano sul tieni premuto). Sotto, "Mostra altro" al centro.
                 mediaGroup(
                     key = "popular",
                     title = "Popolari",
                     items = shown,
                     itemKey = { it.uri },
-                    trailing = { if (popular.size > SpotifyArtist.POPULAR_SHORT) MoreToggle(showAll) { showAll = !showAll } },
+                    footer = if (popular.size > SpotifyArtist.POPULAR_SHORT) ({ ShowMoreButton(showAll) { showAll = !showAll } }) else null,
                 ) { i, track ->
-                    // Con altri artisti si vede con chi è; da solo basta il titolo.
-                    val others = track.subtitle.substringBefore(" · ").split(", ").filter { it.isNotBlank() && !it.equals(name, ignoreCase = true) }
-                    // I Popolari vengono da album diversi: ognuno con la sua copertina (giro 2).
                     MediaRow(
                         title = track.title,
-                        line = if (others.isEmpty()) "" else "con " + others.joinToString(", "),
+                        line = popularLine(track, name),
                         image = track.image,
-                        trailing = track.durationMs.takeIf { it > 0 }?.let(::duration),
+                        rank = i + 1,
                         now = track.uri == playingKey,
                         click = Modifier.tapOrSave({ SavedLinks.spotify(track) }) { playTracks(context, popular, track) },
                     )
@@ -287,3 +286,18 @@ internal fun artistNumbers(fans: Long, albums: Int): String {
 
 /** Con poche uscite la fila basta da sola; oltre, in fondo c'è la discografia intera. */
 private const val ALL_AFTER = 6
+
+/**
+ * La riga sotto un brano dei Popolari: con chi è (se non è solo l'artista della pagina), poi la durata. Spotify mostra
+ * gli ascolti, che alle app non dà: la durata è quello che c'è. Funzione pura, provata nei test.
+ */
+internal fun popularLine(track: com.platinum20.dashboard.media.spotify.SpItem, artist: String): String {
+    val others = track.subtitle.substringBefore(" · ").split(", ")
+        .filter { it.isNotBlank() && !it.equals(artist, ignoreCase = true) }
+    val explicit = track.subtitle.endsWith(" · E")
+    return listOfNotNull(
+        "E".takeIf { explicit },
+        others.takeIf { it.isNotEmpty() }?.let { "con " + it.joinToString(", ") },
+        track.durationMs.takeIf { it > 0 }?.let(::duration),
+    ).joinToString(" · ")
+}
