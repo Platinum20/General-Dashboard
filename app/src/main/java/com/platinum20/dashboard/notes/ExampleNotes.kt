@@ -563,6 +563,8 @@ object ExampleNotes {
             - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo; nella coda hanno una manina blu sull'angolo della copertina
             ## Artisti e canali
             La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima la foto (o il banner del canale) col nome, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
+            - Sull'artista, in fondo: Artisti simili e Informazioni (servono la chiave Last.fm)
+            - Sul canale: Popolari, e in fondo Canali consigliati con Iscriviti
             ## La Home di Spotify e di YouTube
             Il titolo delle card Musica o Video, in Home, apre la loro **Home**. In cima tre banner uno accanto all'altro (la Cronologia si apre solo da qui):
             | Banner | Cosa c'è |
