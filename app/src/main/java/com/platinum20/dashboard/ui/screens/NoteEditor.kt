@@ -826,7 +826,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         )
                     },
                     nid?.let { n ->
-                        BarKey(if (pinned) PushPinFilled else Icons.Outlined.PushPin, if (pinned) "Fissata" else "Fissa", on = pinned) {
+                        BarKey(if (pinned) Icons.Filled.PushPinFilled else Icons.Outlined.PushPin, if (pinned) "Fissata" else "Fissa", on = pinned) {
                             haptic(if (pinned) Haptic.TOGGLE_OFF else Haptic.TOGGLE_ON)
                             NotesStore.togglePin(n)
                         }

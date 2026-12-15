@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v58"
+    private const val GUIDE_V2_KEY = "guide_v59"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -393,11 +393,21 @@ object ExampleNotes {
         val notes = buildString {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
-            appendLine("## La barra sopra la tastiera")
-            appendLine("1. **+** aggiunge i blocchi, sempre tutti e sempre nello stesso ordine: foto e voce, poi tabella, colonne, bacheca e codice, poi file, disegno e pulsante, poi i pezzi dell'app (Agenda, abitudine, quanto manca), sotto-nota, un'altra nota e le raccolte")
-            appendLine("2. Annulla e rifai")
-            appendLine("3. Elenco puntato, numerato e spunte")
-            appendLine("4. **Aa** apre la riga dei formati; l'ultimo tasto chiude la tastiera, e se è chiusa la riapre")
+            appendLine("## Si scrive nella casella in basso")
+            appendLine("Come su Fogli: **tocca una riga** e si colora di blu, ma la tastiera non si apre. In basso compare la **casella** con solo quella riga. **Tocca la casella** e scrivi lì: la nota cambia mentre scrivi, Invio passa alla riga sotto.")
+            appendLine("Con la tastiera già aperta, tocca un'altra riga: la casella passa a lei. Indietro toglie la casella.")
+            appendLine("_Prova:_ tocca questa riga, poi la casella, e aggiungi una parola.")
+            appendLine("## La barra, sempre in basso")
+            appendLine("Una barra sola con tutto: **Annulla**, **Ripeti**, **Righe**, **Testo**, **Foto**, **Blocchi**, **App** e **Nota**. Un gruppo si apre al posto della barra; la **freccia a sinistra**, ferma, torna indietro.")
+            appendLine("A destra, sempre ferma, la **tastiera**: chiusa la apre e scrivi nella casella, aperta la chiude.")
+            appendLine("| Gruppo | Cosa c'è |")
+            appendLine("| Righe | spunta, punti, numeri, titolo, citazione, riquadro, dentro e fuori |")
+            appendLine("| Testo | grassetto, corsivo, barrato, evidenzia, colore, link |")
+            appendLine("| Foto | foto, scatta, disegno, vocale, detta, file |")
+            appendLine("| Blocchi | tabella, colonne, bacheca, codice, linea, pulsante, anteprima |")
+            appendLine("| App | agenda, abitudine, quanto manca, sotto-nota, collega, raccolta |")
+            appendLine("| Nota | cerca, condividi, fissa, ascolta, titoli, duplica, blocca, elimina e il resto |")
+            appendLine("Scegli del testo (tieni premuto) e la barra passa da sola a **Testo**.")
             appendLine("## I formati")
             appendLine("- **Grassetto**, _corsivo_, ~~barrato~~ ed ==evidenziato==")
             appendLine("- Testo colorato: {r:rosso}, {b:blu}, {v:verde}, {p:viola}; oppure lo sfondo: {A:arancio}, {G:giallo}")
@@ -407,11 +417,11 @@ object ExampleNotes {
             appendLine("> La citazione, per una frase da tenere a mente.")
             appendLine("!!✦ Il riquadro: un simbolo davanti e il testo in evidenza.")
             appendLine("---")
-            appendLine("Questa è una **Linea**: si mette dal **+** › Blocchi › Linea.")
+            appendLine("Questa è una **Linea**: si mette dalla barra › **Blocchi** › Linea.")
             appendLine("## Le righe si spostano")
             appendLine("Tieni la maniglia ⋮⋮ accanto alla riga: su e giù la sposti, di lato la rientri. Un tocco sulla maniglia: Su, Giù, Fuori e Dentro in una fila sola.")
             appendLine("Scegli del testo: nel menu ci sono anche **Link** (scrivi l'indirizzo e il testo diventa un link), **Sotto-nota** (diventa una nota sua) e **In più note**.")
-            appendLine("Un sito con la sua anteprima: **+** › Altri pezzi › **Anteprima**.")
+            appendLine("Un sito con la sua anteprima: barra › **Blocchi** › **Anteprima**.")
             appendLine("## Le parti che si toccano")
             appendLine("- Una data a parole, come domani alle 9: un tocco e va in Agenda")
             appendLine("- Un codice come wifi: CanvasCasa24 si copia con un tocco")
@@ -430,13 +440,13 @@ object ExampleNotes {
         }
         val noteBlocks = buildString {
             appendLine(GuidePage.NOTE_BLOCKS.title)
-            appendLine("I pezzi che si mettono dal **+** della barra: ognuno con qualcosa da provare qui.")
+            appendLine("I pezzi che si mettono dalla barra (**Blocchi** e **App**): ognuno con qualcosa da provare qui.")
             appendLine("Per scrivere fra due pezzi attaccati: tocca lo spazio fra loro, oppure tieni premuto un pezzo › **Riga vuota** › Sopra o Sotto.")
             appendLine("!!✦ Ogni pezzo è un blocco vero, fra una riga e l'altra. Per toglierlo, uguale per tutti: all'inizio della riga sotto **Indietro** lo accende con un bordo blu, un altro **Indietro** lo toglie. Oppure tienilo premuto › **Togli**. Nello stesso fumetto **Su** e **Giù** lo spostano.")
             // Idee Notion, gruppo B (2026-12-08): ogni pezzo nuovo con qualcosa da provare qui.
             appendLine("## Il pulsante")
             appendLine(NoteBlocks.buttonLine(NoteBlocks.Button("Allenamento di oggi", listOf("[ ] Panca 3×10", "[ ] Trazioni 3×8", "[ ] Corsa 20 min"))))
-            appendLine("_Prova:_ tocca il tasto qui sopra: sotto arrivano la data di oggi e le righe pronte da spuntare. Tienilo premuto per cambiare cosa scrive, se va sotto il tasto o in fondo, con o senza la data. Si mette dal **+** › Pulsante.")
+            appendLine("_Prova:_ tocca il tasto qui sopra: sotto arrivano la data di oggi e le righe pronte da spuntare. Tienilo premuto per cambiare cosa scrive, se va sotto il tasto o in fondo, con o senza la data. Si mette da **Blocchi** › Pulsante.")
             appendLine("## Le tabelle che sanno fare i conti")
             appendLine("| Film | ☐ Visto | ◷ Quando | ★ Voto |")
             appendLine("| Interstellar | ✓ |  | ★★★★★ |")
@@ -454,13 +464,13 @@ object ExampleNotes {
             if (pdf.isNotEmpty()) {
                 appendLine("## Un file dentro la nota")
                 appendLine(NoteBlocks.fileLine("Prova di Canvas.pdf", pdf))
-                appendLine("Un PDF o un altro file, dal **+** › File: si apre qui in Canvas e il suo testo si trova con Cerca. _Prova:_ aprilo, poi cerca «girasole».")
+                appendLine("Un PDF o un altro file, da **Foto** › File: si apre qui in Canvas e il suo testo si trova con Cerca. _Prova:_ aprilo, poi cerca «girasole».")
             }
             appendLine("## L'Agenda di un giorno")
             appendLine(NoteBlocks.dayLine(today))
-            appendLine("Per i diari e i resoconti: le cose di quel giorno, con l'ora. Un tocco apre l'evento, il titolo col › apre l'Agenda su quel giorno; tienila premuta per cambiare giorno. Dal **+** › Agenda.")
+            appendLine("Per i diari e i resoconti: le cose di quel giorno, con l'ora. Un tocco apre l'evento, il titolo col › apre l'Agenda su quel giorno; tienila premuta per cambiare giorno. Da **App** › Agenda.")
             appendLine("## Pezzi dell'app dentro la nota")
-            appendLine("Dal **+** › riga **Dall'app**: blocchi che si aggiornano da soli. Un tocco apre la cosa, tieni premuto per cambiarla o toglierla.")
+            appendLine("Da **App** nella barra: blocchi che si aggiornano da soli. Un tocco apre la cosa, tieni premuto per cambiarla o toglierla.")
             appendLine(AppBlocks.countLine(today.plusDays(7)))
             appendLine("**Quanto manca**: i giorni che mancano, in arancio gli ultimi tre. _Prova:_ toccalo e scegli un altro giorno. Oppure tieni premuta una data scritta in una nota › Conta i giorni.")
             appendLine(AppBlocks.habitLine())
@@ -471,14 +481,14 @@ object ExampleNotes {
         }
         val noteMore = buildString {
             appendLine(GuidePage.NOTE_MORE.title)
-            appendLine("Quello che c'è in **Altro**, in basso nella nota, e come una nota nasce, si ripete e finisce.")
-            appendLine("## Altro, in basso")
+            appendLine("Quello che c'è in **Nota**, l'ultimo gruppo della barra, e come una nota nasce, si ripete e finisce.")
+            appendLine("## Nota, nella barra")
             appendLine("| Voce | Cosa fa |")
             appendLine("| Ricordamelo | un avviso sulla riga dove sei |")
             appendLine("| Il posto | quando ci arrivi, la notifica con la lista |")
             appendLine("| Cerca nella nota | le parole trovate si colorano |")
-            appendLine("| Chiudi tutto, Apri tutto | i titoli e le voci con la freccia |")
-            appendLine("| Vai a un titolo | salta a un titoletto |")
+            appendLine("| Chiudi, Apri | i titoli e le voci con la freccia |")
+            appendLine("| Titoli | salta a un titoletto |")
             appendLine("| Ascolta | te la legge la voce delle News |")
             appendLine("| Versioni | i testi di prima, da rimettere |")
             appendLine("| Duplica, Archivia | una copia nuova, o fuori dalla card |")
@@ -488,13 +498,13 @@ object ExampleNotes {
             appendLine("Apri una nota nuova: finché è vuota, sotto il cursore c'è **Parti da un modello**: Viaggio, Ricetta, Riunione, Diario, Libro, Lavori. Un tocco riempie titolo e testo.")
             appendLine("Scrivi #modello in una tua nota e diventa uno dei tuoi modelli: compare per primo in quella fila (la copia arriva senza #modello e con le spunte vuote).")
             appendLine("## Rifalla da sola")
-            appendLine("Altro › **Rifalla**: scegli il giorno (ogni lunedì, ogni giorno, ogni mese). La nota va nell'archivio e fa da modello; quel giorno in Appunti arriva una copia nuova con le spunte vuote, e quella di prima va in archivio. In cima alla nota la riga dice «si rifà ogni lunedì».")
+            appendLine("**Nota** › **Rifalla**: scegli il giorno (ogni lunedì, ogni giorno, ogni mese). La nota va nell'archivio e fa da modello; quel giorno in Appunti arriva una copia nuova con le spunte vuote, e quella di prima va in archivio. In cima alla nota la riga dice «si rifà ogni lunedì».")
             appendLine("> Per la spesa, la valigia del weekend, le pulizie.")
             appendLine("## Blocca")
-            appendLine("Altro › **Blocca** (o tieni premuta la nota in Appunti): la nota si legge e si spunta, i link e i codici si toccano, ma la tastiera non si apre. In basso al posto di + c'è il lucchetto: un tocco la sblocca.")
+            appendLine("**Nota** › **Blocca** (o tieni premuta la nota in Appunti): la nota si legge e si spunta, i link e i codici si toccano, ma la tastiera non si apre. In basso al posto della barra c'è il lucchetto: un tocco la sblocca.")
             appendLine("!!✦ Prova: blocca questa pagina e tocca il testo.")
             appendLine("## Info")
-            appendLine("Altro › **Info**: quando l'hai creata e cambiata, quante parole e minuti di lettura, cosa c'è dentro (foto, tabelle, sotto-note, spunte).")
+            appendLine("**Nota** › **Info**: quando l'hai creata e cambiata, quante parole e minuti di lettura, cosa c'è dentro (foto, tabelle, sotto-note, spunte).")
             appendLine("## Il Cestino")
             appendLine("Una nota eliminata non sparisce: va nel **Cestino** e ci resta 30 giorni. Lo trovi in fondo alla pagina Appunti (la riga c'è solo se dentro c'è qualcosa): un tocco la apre da leggere com'era, **Rimetti** la riporta, tenendo premuto la elimini per sempre. Per svuotarlo tutto tieni premuta la riga in alto › **Svuota**.")
             appendLine("## Simboli da soli")
@@ -522,18 +532,18 @@ object ExampleNotes {
             appendLine("- Tabella: tocchi Nome, Stato o Data e si mette in ordine")
             appendLine("- Una nota con la data compare in Agenda quel giorno")
             appendLine("- Dentro una nota della raccolta, sotto il titolo: l'etichetta, lo stato e la data, da toccare")
-            appendLine("- Con **+** › Raccolta la metti dentro un'altra nota, sempre aggiornata")
+            appendLine("- Con **App** › Raccolta la metti dentro un'altra nota, sempre aggiornata")
             appendLine("!!✦ Prova: qui sotto c'è la raccolta delle pagine di questa guida. Tocca il suo titolo e scegli la Bacheca in alto.")
             appendLine(Collections.blockLine("guida"))
             // Sotto-voci, sotto-note e collegamenti (idee da Notion, 2026-12-08): ognuna con la sua prova.
             appendLine("## Sotto-voci che si chiudono")
-            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino al posto del puntino: ▾ aperta, ▸ chiusa (spunte e numeri lo hanno a sinistra). Restano chiuse anche quando riapri la nota; in Altro ci sono **Chiudi tutto** e **Apri tutto**. Queste tre sono chiuse, aprile:")
+            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino al posto del puntino: ▾ aperta, ▸ chiusa (spunte e numeri lo hanno a sinistra). Restano chiuse anche quando riapri la nota; in **Nota** ci sono **Chiudi** e **Apri** (tutto). Queste tre sono chiuse, aprile:")
             FOLDED_TRY.forEachIndexed { i, v ->
                 appendLine("- $v")
                 FOLDED_INSIDE[i].forEach { appendLine("  - $it") }
             }
             appendLine("## Un pezzo diventa una sotto-nota")
-            appendLine("Scegli delle righe: sopra la tastiera compare **Sotto-nota** e quel pezzo diventa una pagina dentro questa nota. La prima riga è il titolo, al suo posto resta la riga che la apre. Prova con le tre righe qui sotto:")
+            appendLine("Scegli delle righe: nel menu del testo c'è **Sotto-nota** e quel pezzo diventa una pagina dentro questa nota. La prima riga è il titolo, al suo posto resta la riga che la apre. Prova con le tre righe qui sotto:")
             appendLine("Fammi diventare una sotto-nota")
             appendLine("- Questa riga viene con me")
             appendLine("- E anche questa")

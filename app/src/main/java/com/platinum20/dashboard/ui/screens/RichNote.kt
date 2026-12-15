@@ -2067,6 +2067,7 @@ internal fun RichNoteField(
                         onFooter = { c -> footerBubble(c) },
                         grid = grid,
                         heights = heights.dropLast(1).map { with(density) { it.toDp() } } + with(density) { lastH.toDp() },
+                        widths = null,
                         total = with(density) { (bottoms.last() - tops.first() - air).coerceAtLeast(1f).toDp() },
                         active = active,
                         readOnly = readOnly,

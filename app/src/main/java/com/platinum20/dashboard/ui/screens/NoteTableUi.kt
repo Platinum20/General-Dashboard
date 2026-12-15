@@ -61,7 +61,7 @@ internal fun NoteTableBlock(
     grid: List<List<String>>,
     heights: List<Dp>,
     /** La larghezza di ogni colonna ([com.platinum20.dashboard.notes.NoteTable.widths]): le caselle non vanno a capo. */
-    widths: List<Dp>,
+    widths: List<Dp>?,
     total: Dp,
     active: Boolean,
     readOnly: Boolean,
@@ -89,10 +89,13 @@ internal fun NoteTableBlock(
     val colors = MaterialTheme.colorScheme
     val tableH = heights.fold(0.dp) { a, b -> a + b }
     val line = colors.outlineVariant.copy(alpha = 0.6f)
+    // Senza larghezze (le note di eventi e promemoria): colonne uguali, larghe quanto la pagina.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    val widths = widths ?: grid.firstOrNull().orEmpty().let { cols -> List(cols.size) { (maxWidth - (if (active && !readOnly) 28.dp else 0.dp)) / cols.size.coerceAtLeast(1) } }
     val tableW = widths.fold(0.dp) { a, b -> a + b }
     // Più larga della pagina: si scorre di lato (2026-12-15), il + della colonna nuova sta in fondo a destra.
     val side = androidx.compose.foundation.rememberScrollState()
-    Box(modifier.height(total)) {
+    Box(Modifier.fillMaxWidth().height(total)) {
         Row(Modifier.fillMaxWidth().height(tableH).horizontalScroll(side), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(
                 Modifier
@@ -141,6 +144,7 @@ internal fun NoteTableBlock(
                 onAddRow,
             )
         }
+    }
     }
 }
 
