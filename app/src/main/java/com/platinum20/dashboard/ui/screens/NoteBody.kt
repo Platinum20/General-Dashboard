@@ -159,8 +159,15 @@ internal fun NoteBody(
         withFrameNanos { }
         runCatching { requesters[want]?.requestFocus() }
     }
+    val sheetFocus = if (readOnly) null else LocalNoteSheet.current
     LaunchedEffect(focus.asked) {
         if (focus.asked == 0) return@LaunchedEffect
+        // Con la casella (come Sheets): la riga del cursore va nella casella e si scrive lì, non nel pezzo.
+        if (sheetFocus != null) {
+            sheetFocus.pickLine()
+            sheetFocus.write()
+            return@LaunchedEffect
+        }
         // Il pezzo giusto può nascere solo al disegno dopo (una riga nuova fra i blocchi): si riprova qualche fotogramma.
         repeat(6) {
             withFrameNanos { }
@@ -232,7 +239,11 @@ internal fun NoteBody(
             val g = NotePieces.replace(current.text, pp, lv.text)
             fun G(x: Int) = NotePieces.toGlobal(pp, x).coerceIn(0, g.length)
             armed = null
-            emit(TextFieldValue(g, TextRange(G(lv.selection.start), G(lv.selection.end)), lv.composition?.let { TextRange(G(it.start), G(it.end)) }))
+            val comp = lv.composition?.let { TextRange(G(it.start), G(it.end)) }
+            // I numeri della lista si rifanno sulla nota intera: la casella vede una riga sola.
+            val r = NoteLines.renumber(NoteLines.Edit(g, G(lv.selection.start), G(lv.selection.end)))
+            if (r.text != g && (comp == null || r.text.length == g.length)) emit(TextFieldValue(r.text, TextRange(r.start, r.end), comp))
+            else emit(TextFieldValue(g, TextRange(G(lv.selection.start), G(lv.selection.end)), comp))
         }
         sheet.linkFor = { pieceOf ->
             PieceLink(
@@ -246,16 +257,26 @@ internal fun NoteBody(
                 globalValue = { current },
                 globalSet = { setGlobal(it) },
                 restore = { s -> restoreSnap(s) },
-                // Indietro all'inizio della casella: la riga si unisce a quella sopra, come nella nota. Sopra un blocco no:
-                // il blocco si toglie tenendolo premuto (Togli).
+                // Indietro all'inizio della casella: la riga si unisce a quella sopra, come nella nota. Sopra un blocco vale
+                // la regola di sempre: il primo Indietro lo accende (bordo blu), il secondo lo toglie.
                 backAtStart = {
                     val pp = pieceOf()
                     val t = current.text
-                    if (pp.start > 0 && !NoteLines.lineAt(t, pp.start - 1).isBlock) {
-                        setGlobal(TextFieldValue(t.removeRange(pp.start - 1, pp.start), TextRange(pp.start - 1)))
-                    } else haptic(Haptic.TICK)
+                    val b = if (pp.start > 0) NotePieces.split(t).lastOrNull { it.block && it.start < pp.start && pp.start - it.end <= 1 } else null
+                    when {
+                        pp.start == 0 -> haptic(Haptic.TICK)
+                        b == null -> setGlobal(TextFieldValue(t.removeRange(pp.start - 1, pp.start), TextRange(pp.start - 1)))
+                        armed == b.start -> {
+                            armed = null
+                            val e = NotePieces.removeBlock(t, b)
+                            setGlobal(TextFieldValue(e.text, TextRange(e.start)))
+                            CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
+                        }
+                        else -> { haptic(Haptic.TICK); armed = b.start }
+                    }
                 },
                 hidden = emptyList(),
+                renumber = false,
             )
         }
         sheet.target = RichBar.Target(

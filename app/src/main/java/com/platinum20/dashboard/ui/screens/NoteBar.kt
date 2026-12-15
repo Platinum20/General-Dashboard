@@ -126,6 +126,7 @@ internal fun NoteBar(
     var formats by remember { mutableStateOf(false) }
     var panel by remember { mutableStateOf<BarPanel?>(null) }
     var linkAsk by remember { mutableStateOf<TextRange?>(null) }
+    var backToKeys by remember { mutableStateOf(false) }
     val imeOpen = WindowInsets.isImeVisible
     // Il pannello prende il posto della tastiera, alto uguale: la pagina non salta.
     val imeNow = WindowInsets.ime.getBottom(density) - WindowInsets.navigationBars.getBottom(density)
@@ -147,6 +148,8 @@ internal fun NoteBar(
         haptic(Haptic.TICK)
         formats = false
         if (panel == p) { panel = null; return }
+        // Si stava scrivendo: dopo Trasforma si torna a scrivere nella casella, con la tastiera.
+        backToKeys = imeOpen && p == BarPanel.TRASFORMA
         panel = p
         keyboard?.hide()
     }
@@ -268,7 +271,7 @@ internal fun NoteBar(
             ) {
                 val p = shown ?: BarPanel.ADD
                 val h = if (keyboardH > 0) with(density) { keyboardH.toDp() } else 290.dp
-                BarPanelView(p, panelFor(p) { panel = null }, h.coerceIn(220.dp, 420.dp))
+                BarPanelView(p, panelFor(p) { panel = null; if (backToKeys) { backToKeys = false; onKeyboard(true) } }, h.coerceIn(220.dp, 420.dp))
             }
         }
     }

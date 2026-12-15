@@ -269,6 +269,8 @@ internal class PieceLink(
     val restore: (NoteHistory.Snap) -> Unit,
     val backAtStart: (() -> Unit)?,
     val hidden: List<IntRange>,
+    /** False nella casella in basso: vede una riga sola, i numeri della lista li rifà la nota intera. */
+    val renumber: Boolean = true,
 )
 
 /** Una riga del campo sullo schermo: dove comincia nel testo del campo, il bordo alto e basso (in coordinate dello schermo). */
@@ -638,8 +640,10 @@ internal fun RichNoteField(
         NoteFormat.tidy(next.text, next.selection.start, next.selection.end)?.let { next = TextFieldValue(it.text, TextRange(it.start, it.end)) }
         // Le liste numerate restano 1, 2, 3 (1.579).
         if (next.text != old.text) {
-            val r = NoteLines.renumber(NoteLines.Edit(next.text, next.selection.start, next.selection.end))
-            if (r.text != next.text) next = TextFieldValue(r.text, TextRange(r.start, r.end))
+            if (piece?.renumber != false) {
+                val r = NoteLines.renumber(NoteLines.Edit(next.text, next.selection.start, next.selection.end))
+                if (r.text != next.text) next = TextFieldValue(r.text, TextRange(r.start, r.end))
+            }
             if (piece != null) { history.record(piece.global(old), piece.global(next), System.currentTimeMillis()); piece.bump() }
             else history.record(snap(old), snap(next), System.currentTimeMillis())
             historyTick++
