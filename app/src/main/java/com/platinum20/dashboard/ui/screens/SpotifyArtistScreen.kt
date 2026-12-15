@@ -77,6 +77,7 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
     val pages by SpotifyStore.artistPages.collectAsState()
     LaunchedEffect(artist.id) { SpotifyStore.loadArtist(artist) }
     val extras by com.platinum20.dashboard.media.spotify.ArtistExtras.all.collectAsState()
+    val made by com.platinum20.dashboard.media.spotify.MadeStore.mixes.collectAsState()
     val loadedName = pages[artist.id]?.data?.artist?.title
     LaunchedEffect(artist.id, loadedName) {
         com.platinum20.dashboard.media.spotify.ArtistExtras.load(context, artist.copy(title = loadedName ?: artist.title))
@@ -157,26 +158,18 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             // restano nella fila Musica; i suoi brani migliori sono già i Popolari, quindi niente "This is".
             val me = page?.artist ?: artist
             val partners = extra?.similar.orEmpty().take(MIX_PARTNERS)
+            // Copertina dinamica come i mix di Musica (Antonio 15 dic): stesso MixTile, mosaico dei brani quando è già fatto.
             mediaShelf("mixes", "Mix") {
+                val mixTile = coverTileWidth()
                 LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(listOf<SpItem?>(null) + partners, key = { "mix-" + (it?.id ?: "radio") }) { with ->
-                        Column(
-                            Modifier.width(SIMILAR_PHOTO).bouncyPress(0.96f).clip(MaterialTheme.shapes.medium).clickable {
-                                com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Preparo il mix…")
-                                com.platinum20.dashboard.media.spotify.MadeStore.startArtistMix(context, me, with) {
-                                    com.platinum20.dashboard.capture.CaptureFeedback.tell(context, it)
-                                }
-                            },
-                        ) {
-                            CaptionedCover(
-                                com.platinum20.dashboard.media.spotify.MadeForYou.artistMixTitle(name, with?.title),
-                                if (with == null) "Lui e gli artisti vicini" else "Uno e uno",
-                                titleLines = 2,
-                            ) {
-                                Cover(
-                                    (with?.image ?: page?.photo ?: artist.image).orEmpty(),
-                                    MaterialTheme.shapes.medium, SIMILAR_PHOTO, MediaMark(MediaType.MUSIC),
-                                )
+                        val shown = com.platinum20.dashboard.media.spotify.MadeForYou.artistMixShown(
+                            me.copy(image = page?.photo?.ifBlank { null } ?: me.image), with, made,
+                        )
+                        MixTile(shown, mixTile) {
+                            com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Preparo il mix…")
+                            com.platinum20.dashboard.media.spotify.MadeStore.startArtistMix(context, me, with) {
+                                com.platinum20.dashboard.capture.CaptureFeedback.tell(context, it)
                             }
                         }
                     }
