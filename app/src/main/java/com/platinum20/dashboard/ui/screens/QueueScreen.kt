@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ClearAll
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.OndemandVideo
@@ -98,6 +99,7 @@ private fun ResumeItem.queueIcon(): ImageVector = when (kind) {
     ResumeKind.SPOTIFY -> Icons.Outlined.GraphicEq
     ResumeKind.RADIO -> Icons.Outlined.Radio
     ResumeKind.PODCAST -> Icons.Outlined.Mic
+    ResumeKind.READING -> Icons.Outlined.Headphones
 }
 
 private fun ResumeItem.sourceLabel(): String = when (kind) {
@@ -107,6 +109,7 @@ private fun ResumeItem.sourceLabel(): String = when (kind) {
     ResumeKind.SPOTIFY -> "Spotify"
     ResumeKind.RADIO -> "Radio"
     ResumeKind.PODCAST -> "Podcast"
+    ResumeKind.READING -> "Lettura"
 }
 
 private fun ResumeItem.queueLine(): String = QueueLook.line(subtitle, sourceLabel(), durationMs)
@@ -124,6 +127,8 @@ private fun QueueCover(item: ResumeItem, width: Dp, modifier: Modifier = Modifie
         contentAlignment = Alignment.Center,
     ) {
         Icon(item.queueIcon(), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+        // Una lettura senza immagine ha la sua copertina (nota, notizia, il punto del giorno).
+        if (item.kind == ResumeKind.READING && item.image.isBlank()) SpeechCover(Modifier.fillMaxSize(), item.title, item.subtitle)
         if (item.image.isNotBlank()) {
             AsyncImage(model = item.image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
@@ -244,20 +249,29 @@ private fun UpcomingList(now: QueueEntry?, upcoming: List<QueueEntry>, modifier:
                     handle = Modifier.reorderHandle(reorder, entry.id) { view.haptic(Haptic.GRAB) },
                 )
             }
-        } else if (now != null) {
-            item(key = "nothing-next") { NothingNext() }
         }
     }
 }
 
+/** Solo quella che suona: in alto la voce, sotto, al centro dello spazio che resta, che non c'è altro (Antonio 2026-12-15). */
 @Composable
-private fun NothingNext() {
-    Text(
-        "Dopo questo non c'è altro. Tieni premuto qualcosa e scegli \"Aggiungi alla coda\".",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
-    )
+private fun NowAndNothing(now: QueueEntry, modifier: Modifier, contentPadding: PaddingValues) {
+    Column(modifier.padding(contentPadding)) {
+        NowPlayingHero(now, stacked = false, modifier = Modifier.padding(bottom = 8.dp))
+        NothingNext(Modifier.fillMaxWidth().weight(1f))
+    }
+}
+
+@Composable
+private fun NothingNext(modifier: Modifier = Modifier) {
+    Box(modifier.padding(horizontal = 24.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
+        Text(
+            "Dopo questo non c'è altro. Tieni premuto qualcosa e scegli \"Aggiungi alla coda\".",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 /**
@@ -295,7 +309,11 @@ internal fun QueueLayer(drawer: Boolean = false) {
 /** La lista della coda (o "vuota"), la stessa nel pannello e nel foglio del player. */
 @Composable
 internal fun QueueList(now: QueueEntry?, upcoming: List<QueueEntry>, modifier: Modifier, contentPadding: PaddingValues) {
-    if (now == null && upcoming.isEmpty()) EmptyQueue(modifier) else UpcomingList(now, upcoming, modifier, contentPadding)
+    when {
+        now == null && upcoming.isEmpty() -> EmptyQueue(modifier)
+        now != null && upcoming.isEmpty() -> NowAndNothing(now, modifier, contentPadding)
+        else -> UpcomingList(now, upcoming, modifier, contentPadding)
+    }
 }
 
 @Composable
@@ -330,13 +348,13 @@ internal fun QueuePopup(open: Boolean, onClose: () -> Unit, bottomExtra: Dp = 0.
                 }
                 Box(Modifier.weight(0.58f).fillMaxHeight()) {
                     if (upcoming.isEmpty()) {
-                        NothingNext()
+                        NothingNext(Modifier.fillMaxSize())
                     } else {
                         UpcomingList(null, upcoming, Modifier.fillMaxSize(), listPadding)
                     }
                 }
             }
-            else -> UpcomingList(now, upcoming, Modifier.fillMaxWidth().weight(1f), listPadding)
+            else -> QueueList(now, upcoming, Modifier.fillMaxWidth().weight(1f), listPadding)
         }
     }
 }

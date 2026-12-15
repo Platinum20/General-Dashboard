@@ -46,12 +46,17 @@ class ResumeTest {
     }
 
     @Test
-    fun inAdessoSoloVideoAMetaDelleUltime24Ore() {
-        assertNull(Resume.forAdesso(listOf(radio(now - hour)), now))
+    fun riprendiEIlUltimoRiprodottoDelleUltime24Ore() {
+        // Fuori dalle 24 ore: niente.
         assertNull(Resume.forAdesso(listOf(yt("aaaaaaaaaaa", now - 25 * hour, 30_000, 900_000)), now))
-        assertNull(Resume.forAdesso(listOf(yt("aaaaaaaaaaa", now - hour)), now))
+        // La radio e la lettura contano come un video: vince la più recente, di qualunque tipo.
         val half = yt("aaaaaaaaaaa", now - 2 * hour, 750_000, 2_700_000)
-        assertEquals(half, Resume.forAdesso(listOf(radio(now - hour), half), now))
+        assertEquals(ResumeKind.RADIO, Resume.forAdesso(listOf(radio(now - hour), half), now)?.kind)
+        val reading = ResumeItem(ResumeKind.READING, "lettura-1", "Una notizia", "Notizia", positionMs = 5_000, durationMs = 60_000, at = now - 10)
+        assertEquals(reading, Resume.forAdesso(listOf(radio(now - hour), half, reading), now))
+        // Finito: resta l'ultimo, ma riparte da capo.
+        val finished = yt("bbbbbbbbbbb", now - 5, 890_000, 900_000)
+        assertEquals(0L, Resume.forAdesso(listOf(half, finished), now)?.positionMs)
     }
 
     @Test
