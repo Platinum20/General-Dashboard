@@ -1,12 +1,16 @@
 # Changelog
 
-## 1.779.0
+## 1.780.0
 **La radio di un brano funziona di nuovo, senza chiavi**
 - Last.fm ora chiede l'abbonamento Pro, quindi Canvas prende i brani simili da Deezer, gratis e senza chiave: tieni premuto un brano › Radio e parte subito.
 - La radio mescola l'artista del brano con gli artisti simili, così è più varia.
 - Anche Discover Weekly, i Daily Mix, Artisti e Brani simili, le Top 50 Italia e mondo e, nella pagina di un artista, Artisti simili e Informazioni vengono da Deezer.
 - Informazioni dell'artista ora mostra i fan e gli album su Deezer (la biografia di Last.fm non c'è più).
 - Tolta da Impostazioni la voce "Musica simile" con la chiave di Last.fm: non serve più.
+
+## 1.779.0
+**Il vetro della barra delle note si vede**
+- La nota ora arriva fino in fondo, dietro la barra: il vetro lascia vedere il testo e l'alone della pagina, invece di un fondo pieno che copriva tutto.
 
 ## 1.778.0
 **Note come Fogli: si sceglie una riga, si scrive nella casella in basso**
