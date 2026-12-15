@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -94,6 +95,7 @@ internal fun appuntiStart(body: String, tail: String): Pair<String, Int> = when 
  * tenendola premuta, il fumetto con le sue scelte. Vuota è una riga sola, "Scrivi un appunto": toccandola diventa la
  * card con la tastiera aperta.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun AppuntiCard(
     stateKey: String,
@@ -112,7 +114,8 @@ internal fun AppuntiCard(
     var writing by rememberSaveable(stateKey) { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     if (value.isBlank() && tail.isBlank() && !writing && photos.isEmpty()) {
-        CanvasCard(Modifier.fillMaxWidth().padding(top = 12.dp), onClick = { haptic(Haptic.TICK); writing = true }) {
+        // Con la nota intera ([onOpen]) si scrive nel suo editor, lo stesso di tutte le note (Antonio 2026-12-15).
+        CanvasCard(Modifier.fillMaxWidth().padding(top = 12.dp), onClick = { haptic(Haptic.TICK); if (onOpen != null) onOpen() else writing = true }) {
             // Le stesse misure delle righe della scheda sopra: icona e testo in colonna con loro.
             Row(DetailRowPad, verticalAlignment = Alignment.Top) {
                 DetailLead(Icons.Outlined.EditNote)
@@ -157,17 +160,42 @@ internal fun AppuntiCard(
             )
         },
     ) {
-        RichNoteField(
-            value = field,
-            onValueChange = { field = it },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-            placeholder = "Scrivi una nota…",
-            focusRequester = focus,
-            onFocusChange = { typing = it },
-            sendToTodo = true,
-            firstAir = false,
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = if (photos.isEmpty()) 14.dp else 8.dp),
-        )
+        // Le note di eventi, turni, treni e abitudini (Antonio 2026-12-15: «c'è ancora l'editor vecchio»): qui si legge e
+        // basta; un tocco apre la nota nell'editor di tutte le note, con la casella e la barra in basso.
+        androidx.compose.foundation.layout.Box {
+            RichNoteField(
+                value = field,
+                onValueChange = { field = it },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                placeholder = "Scrivi una nota…",
+                focusRequester = focus,
+                onFocusChange = { typing = it },
+                readOnly = onOpen != null,
+                sendToTodo = true,
+                firstAir = false,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = if (photos.isEmpty()) 14.dp else 8.dp),
+            )
+            if (onOpen != null) androidx.compose.foundation.layout.Box(
+                Modifier
+                    .matchParentSize()
+                    .combinedClickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                        onClick = { haptic(Haptic.TICK); onOpen() },
+                        onLongClick = {
+                            haptic(Haptic.LONG_PRESS)
+                            ActionBubble.show(
+                                BubbleHead(label, headName),
+                                *listOfNotNull(
+                                    Slot.open { onOpen() },
+                                    Slot.shareText(context, com.platinum20.dashboard.share.ShareTexts.note(field.text), copyTitle = "Copia il testo"),
+                                    onClear?.let { clear -> Slot.clear(confirm = "Tocca ancora: la nota si cancella") { clear(); field = TextFieldValue("") } },
+                                ).toTypedArray(),
+                            )
+                        },
+                    ),
+            )
+        }
         if (photos.isNotEmpty()) Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),

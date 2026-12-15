@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.796.0
+**Le note degli eventi si scrivono nell'editor nuovo**
+- Nella pagina di un evento, turno, treno o abitudine il blocco Note si legge e basta: un tocco lo apre nell'editor di tutte le note, con la casella e la barra in basso.
+
+## 1.796.0
 **Il tieni premuto vibra sempre**
 - Tenendo premuto qualsiasi cosa che apre il fumetto delle opzioni (news, righe dell'Agenda, Appunti, media, account, blocchi delle note e il resto) il telefono fa sempre la stessa piccola vibrazione. Prima su alcune cose, come le news, non vibrava.
 
