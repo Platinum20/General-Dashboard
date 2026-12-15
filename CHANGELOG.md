@@ -8,6 +8,7 @@
 - Evento senza note: «Scrivi una nota» ora apre l'editor (prima non succedeva niente).
 - Note: Cancella all'inizio della riga sotto un blocco non toglie più il blocco; un blocco si toglie tenendolo premuto › Togli.
 - Note: la citazione resta un blocco unico quando il testo va a capo, con una sola barra.
+- Note: la casella e la barra sono sempre insieme. Scorrendo in avanti scendono via tutte e due per leggere a tutto schermo; risalendo un po', fermandoti un attimo o toccando una riga tornano su.
 
 ## 1.797.0
 **Musica più grande, artisti e canali più chiari**

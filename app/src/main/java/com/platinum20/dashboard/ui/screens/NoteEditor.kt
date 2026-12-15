@@ -235,7 +235,6 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", entering
     // Il vetro della barra sfoca la nota che le passa sotto (la sorgente è il testo, non la pagina intera: niente giri).
     val editorHaze = remember { dev.chrisbanes.haze.HazeState() }
     val editorBackdrop = remember { Backdrop() }
-    BackHandler(enabled = sheet.picked && !sheet.writing) { sheet.clear() }
     // "Cerca nella nota" (1.579): null = chiuso.
     // Aperta da Cerca ovunque (2026-11-23, idea 9): la ricerca nella nota parte già con la parola trovata.
     var finding by remember { mutableStateOf(find.takeIf { it.isNotBlank() }) }
@@ -934,7 +933,13 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", entering
                 // quasi nello stesso punto: diventa il primo tasto della barra (2026-11-24, proposta 3).
                 // La barra unica (2026-12-15): sempre lì, con sopra la casella della riga o della casella scelta. Mentre
                 // registri o detti, o con la nota bloccata, al suo posto il tasto per fermare o sbloccare.
-                androidx.compose.foundation.layout.Column(place) {
+                // Scorrendo in avanti casella e barra scendono via insieme, e tornano insieme (Antonio 15 dic).
+                val awayNow = sheet.away && status == null && !locked && recordingSince == null && !dictation.listening
+                val awayShift by androidx.compose.animation.core.animateFloatAsState(if (awayNow) 1f else 0f, Motion.settle(), label = "barAway")
+                androidx.compose.foundation.layout.Column(place.graphicsLayer {
+                    translationY = awayShift * (size.height + 32.dp.toPx())
+                    alpha = 1f - awayShift * 0.6f
+                }) {
                     status?.let { line ->
                         Text(
                             line,
@@ -980,7 +985,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", entering
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            if (sheet.picked && !locked) NoteSheetBox(
+                            // Casella e barra sempre insieme (Antonio 15 dic): senza riga scelta, quella del cursore.
+                            if (!locked) NoteSheetBox(
                                 sheet = sheet,
                                 body = body,
                                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface, lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified),
