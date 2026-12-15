@@ -1113,7 +1113,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                                 title = TextFieldValue(v.text.substring(0, cut))
                                 val joined = if (body.text.isEmpty()) rest else rest + "\n" + body.text
                                 body = TextFieldValue(joined, TextRange(rest.length))
-                                bodyFocus.request()
+                                // Si continua a scrivere nella casella, sulla prima riga del testo.
+                                if (!locked) { sheet.pickLine(); sheet.write() } else bodyFocus.request()
                             }
                             // Salva alla prima pausa: niente perso se l'app viene chiusa (si salva anche uscendo).
                             if (cut < 0) typed() else save()
@@ -1189,6 +1190,17 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     onFolded = { f -> com.platinum20.dashboard.notes.NoteFolds.set(context, id, f) },
                     foldAll = foldAll,
                     slashExtras = slashExtras,
+                    // Spostando una riga col dito vicino al bordo, la pagina scorre (più veloce più sei vicino).
+                    edgeScroll = { y ->
+                        val zone = lineRoom * 3
+                        val bottom = minOf(viewBottom, barTop)
+                        val d = when {
+                            y > bottom - zone -> (y - (bottom - zone)) / zone * 22f
+                            y < viewTop + zone -> -((viewTop + zone) - y) / zone * 22f
+                            else -> 0f
+                        }
+                        if (d != 0f) pageScroll.dispatchRawDelta(d)
+                    },
                     // Con la tastiera aperta niente altezza minima: se no la pagina scorre per mostrarla tutta e titolo e foto
                     // finiscono fuori dallo schermo (1.559).
                     modifier = Modifier

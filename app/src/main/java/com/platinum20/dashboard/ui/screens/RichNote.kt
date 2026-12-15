@@ -261,6 +261,9 @@ internal class PieceLink(
     val hidden: List<IntRange>,
 )
 
+/** Una riga del campo sullo schermo: dove comincia nel testo del campo, il bordo alto e basso (in coordinate dello schermo). */
+internal class RowAt(val start: Int, val top: Float, val bottom: Float)
+
 /** Una voce del menu "/" (1.584): scrivendo "/" a inizio riga. */
 class SlashItem(val icon: ImageVector, val label: String, val detail: String, val run: () -> Unit)
 
@@ -467,6 +470,8 @@ internal fun RichNoteField(
     onPick: ((Int) -> Unit)? = null,
     /** La riga scelta per la casella in basso (un punto della riga, nel campo): ha il bordo blu e resta in vista. */
     pickedAt: Int? = null,
+    /** Dove stanno le righe sullo schermo, chieste al momento (per spostarle col dito, [NoteBody]). */
+    onRows: ((() -> List<RowAt>) -> Unit)? = null,
 ) {
     // Un passo solo per tutte le note (2026-11-30): l'aria fra le righe la fa il carattere invisibile in cima a ogni riga, e con
     // un'altezza di riga fissa (Appunti di eventi e promemoria) non si vedeva: le righe lì erano più strette che nell'editor.
@@ -932,6 +937,25 @@ internal fun RichNoteField(
         RichBar.openTable = null
         wantCell = Triple(at, 0, 0)
     }
+    // Dove stanno le righe, sullo schermo (2026-12-15): chi sposta le righe col dito lo chiede mentre il dito si muove.
+    if (onRows != null) {
+        fun rowsNow(): List<RowAt> {
+            val l = layout ?: return emptyList()
+            val where = fieldAt ?: return emptyList()
+            if (!where.isAttached) return emptyList()
+            val text = current.text
+            val shown = editorShown(text, folds)
+            val drawn = l.layoutInput.text.length
+            return shown.lines.filter { !hiddenLine(it) && shown.toShown(it.start) <= drawn }.map { line ->
+                val a = l.getLineForOffset(shown.toShown(line.start).coerceAtMost(drawn))
+                val b = l.getLineForOffset(shown.toShown(line.end).coerceAtMost(drawn))
+                val top = where.localToRoot(androidx.compose.ui.geometry.Offset(0f, l.getLineTop(a))).y
+                val bottom = where.localToRoot(androidx.compose.ui.geometry.Offset(0f, l.getLineBottom(b))).y
+                RowAt(line.start, top, bottom)
+            }
+        }
+        androidx.compose.runtime.SideEffect { onRows { rowsNow() } }
+    }
     Box(modifier) {
         // Lo sfondo dei riquadri "da non dimenticare", sotto il testo (1.584).
         layout?.let { l ->
@@ -1130,7 +1154,6 @@ internal fun RichNoteField(
                         style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()),
                     )
                 }
-                .sheetTap { p -> val f = pick; if (f != null) { f(p); true } else false }
                 .tapWatch(
                     onDown = { p -> tapDown(p) },
                     onTap = { tapAt = android.os.SystemClock.uptimeMillis(); tapCount++ },
@@ -1148,6 +1171,23 @@ internal fun RichNoteField(
                 .onFocusChanged {
                     focused = it.isFocused
                     onFocusChange(it.isFocused)
+                },
+        )
+        // Come Sheets (2026-12-15): sopra il testo un velo che prende i tocchi. Tocco = la riga va nella casella in basso,
+        // tieni premuto = il fumetto della riga (e se trascini, la nota la sposta). Il campo non riceve niente: niente
+        // cursore, niente tastiera. Link, date, etichette, segni e frecce stanno sopra il velo e si toccano come prima.
+        if (onPick != null) Box(
+            Modifier
+                .matchParentSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onTap = { p -> tapAt = android.os.SystemClock.uptimeMillis(); tapCount++; pick?.invoke(p) },
+                        onLongPress = { p ->
+                            val at = offsetAt(p) ?: return@detectTapGestures
+                            haptic(Haptic.LONG_PRESS)
+                            lineBubble(current, NoteLines.lineAt(current.text, at))
+                        },
+                    )
                 },
         )
         /**
@@ -1275,7 +1315,7 @@ internal fun RichNoteField(
                         // Tieni premuto e trascina: su e giù sposta la voce, di lato la rientra (2026-11-24, proposta 4).
                         // Dopo il clic, così il trascinamento riceve il dito per primo: prima il tieni premuto del clic lo
                         // prendeva e la voce non si muoveva.
-                        .lineDrag({ lineNow }, rowPx, afterLongPress = true),
+                        .then(if (onPick == null) Modifier.lineDrag({ lineNow }, rowPx, afterLongPress = true) else Modifier),
                 ) {
                     // Il segno nel suo posto largo quanto il cerchio, sul bordo sinistro del rientro.
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.width(MARK_SLOT).fillMaxHeight()) {
