@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.787.0
+**Niente sotto ← e ⋯**
+- Su album, playlist, artisti, canali, radio e podcast la pagina comincia sotto le bolle di Indietro e ⋯, con un piccolo spazio: la copertina non ci finisce più sotto. Solo la foto dell'artista o il banner del canale restano dietro, come sfondo.
+
 ## 1.786.0
 **Artista e canale: stessi numeri, bolle leggibili sulle foto chiare**
 - Sopra la foto di un artista o di un canale, ← e ⋯ hanno un velo scuro con l'inchiostro bianco: si leggono anche su una foto bianca. Stanno a 16 dp dal bordo, come il resto della pagina.
