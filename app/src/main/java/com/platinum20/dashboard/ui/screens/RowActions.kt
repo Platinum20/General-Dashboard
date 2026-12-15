@@ -199,7 +199,7 @@ internal fun showNoteBubble(context: android.content.Context, n: Note, openRoute
     fun undo(message: String, icon: androidx.compose.ui.graphics.vector.ImageVector, restore: () -> Unit) =
         CaptureFeedback.tell(context, message, icon, "Annulla") { restore() }
     ActionBubble.show(
-        BubbleHead(if (list != null) "Lista" else "Nota", listOfNotNull(n.emoji, n.title).joinToString(" ") + if (list != null) " · $done di ${list.total}" else ""),
+        BubbleHead(if (list != null) "Lista" else "Nota", n.plainTitle.ifEmpty { "Nota" } + if (list != null) " · $done di ${list.total}" else ""),
         *listOfNotNull(
             // L'archivio di Appunti (Antonio, 2026-11-20): la nota esce dalla card senza perdersi.
             if (n.archivedAt == null) act(BubbleGroup.METTI, Icons.Outlined.Archive, "Archivia", "esce dalla card, resta nell'archivio") {

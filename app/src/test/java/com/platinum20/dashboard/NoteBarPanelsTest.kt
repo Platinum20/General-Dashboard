@@ -3,6 +3,8 @@ package com.platinum20.dashboard
 import com.platinum20.dashboard.notes.NoteFormat
 import com.platinum20.dashboard.ui.screens.BAR_ORDER
 import com.platinum20.dashboard.ui.screens.tileRows
+import com.platinum20.dashboard.ui.screens.tileRowsBy
+import com.platinum20.dashboard.ui.screens.TRANSFORM_ROWS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,6 +18,9 @@ class NoteBarPanelsTest {
         assertEquals(listOf(listOf(1, 2, 3), listOf(4, 5, 6)), tileRows((1..6).toList()))
         assertEquals(listOf(listOf(1, 2, 3)), tileRows((1..3).toList()))
         assertEquals(listOf(listOf(1, 2, 3, 4), listOf(5)), tileRows((1..5).toList()))
+        // Trasforma: 2 + 2 + 3 (Antonio 2026-12-15).
+        assertEquals(listOf(listOf(1, 2), listOf(3, 4), listOf(5, 6, 7)), tileRowsBy((1..7).toList(), TRANSFORM_ROWS))
+        assertEquals(listOf(listOf(1, 2), listOf(3, 4, 5, 6), listOf(7)), tileRowsBy((1..7).toList(), listOf(2)))
         assertTrue(tileRows(emptyList<Int>()).isEmpty())
     }
 

@@ -101,7 +101,7 @@ class ExampleNotesTest {
             val emoji = shown.codePoints().toArray().filter { c -> c in 0x1F000..0x1FAFF || c == 0xFE0F }
             assertTrue("${n.plainTitle}: ${emoji.joinToString { Integer.toHexString(it) }}", emoji.isEmpty())
             n.text.lines().filter { it.startsWith("!!") }.forEach { line ->
-                assertTrue(line, line.substring(2).substringBefore(' ') in com.platinum20.dashboard.notes.NoteSymbols.callouts)
+                assertTrue(line, line.substring(2).substringBefore(' ').let { m -> com.platinum20.dashboard.notes.NoteSymbols.callout(m) == m })
             }
         }
         assertEquals(emptyList<Pair<Long, String>>(), ExampleNotes.symbolSwaps(guide))

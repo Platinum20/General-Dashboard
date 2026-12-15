@@ -34,11 +34,11 @@ class BubbleWordsTest {
         assertEquals(ms(17, 30), t.copy(alert = Alert.HOUR_1).alertAt(today, zone))
     }
 
-    @Test fun emojiSempreOttoConQuellaDiAdesso() {
-        assertEquals(8, noteEmojiRow(null).size)
+    @Test fun simboliSempreUndiciConQuelloDiAdesso() {
+        assertEquals(11, noteEmojiRow(null).size)
         assertEquals(noteEmojiRow(null), noteEmojiRow("☰"))
         val r = noteEmojiRow("🐶")
-        assertEquals(8, r.size)
+        assertEquals(11, r.size)
         assertEquals("🐶", r.last())
     }
 

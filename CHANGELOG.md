@@ -1,8 +1,14 @@
 # Changelog
 
 ## 1.789.0
-**Le note si aprono con la stessa animazione delle altre pagine**
-- Aprendo una nota la pagina entra da destra, come si chiude: il testo arriva un attimo dopo, così l'animazione non salta più.
+**Note: si aprono scorrendo, colori e simboli uguali ovunque**
+- Aprendo una nota la pagina entra da destra, come quando si chiude: il testo arriva un attimo dopo, così l'animazione non salta più.
+- Gli 11 colori sono gli stessi ovunque (note, eventi, colore del testo, sfondo), in ordine d'arcobaleno.
+- 11 simboli uguali ovunque, anche nel riquadro: in più il taccuino, il cuore e la cura personale.
+- Il fumetto di una nota non ripete più il simbolo nel titolo: è già nella fila Simbolo.
+- Nell'editor, Colore del testo e Sfondo alzano la barra con gli 11 pallini; anche il Link e il Sito si scrivono dentro la barra. Niente più pop-up.
+- I formati valgono per quello che scrivi dopo: premi il tasto e scrivi. Per cambiare del testo che c'è già, sceglilo prima.
+- Trasforma: Testo e Titolo in alto, sotto Citazione e Riquadro, poi Punti, Numeri e Spunta.
 
 ## 1.788.0
 **Note: barra e pannelli nuovi, si scrive con un tocco**

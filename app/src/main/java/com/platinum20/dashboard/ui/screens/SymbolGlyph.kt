@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Key
@@ -92,6 +95,9 @@ internal fun symbolIcon(symbol: String): ImageVector? = when (symbol.trim()) {
     NoteSymbols.HOME -> Icons.Outlined.Home
     NoteSymbols.WORK -> Icons.Outlined.Work
     NoteSymbols.IDEA -> Icons.Outlined.Lightbulb
+    NoteSymbols.NOTEBOOK -> Icons.Outlined.Book
+    NoteSymbols.CARE -> Icons.Outlined.Spa
+    NoteSymbols.HEART -> Icons.Outlined.FavoriteBorder
     NoteSymbols.GIFT -> Icons.Outlined.CardGiftcard
     NoteSymbols.PIN -> Icons.Outlined.PushPin
     NoteSymbols.GUIDE -> Icons.Outlined.Explore

@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v71"
+    private const val GUIDE_V2_KEY = "guide_v72"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -406,11 +406,12 @@ object ExampleNotes {
             appendLine("| + | il pannello con foto, blocchi, cose dall'app, collegamenti e raccolte |")
             appendLine("| Nota | cerca, condividi, fissa, ascolta, blocca, versioni, elimina e il resto |")
             appendLine("Il **+** sta a destra, accanto al tasto della **tastiera** (sempre fermo in fondo), come il + dell'app. + e Trasforma aprono un **pannello al posto della tastiera**, con i tasti come nelle bolle delle opzioni. Aa cambia la fila: la **freccia a sinistra**, ferma, torna indietro.")
-            appendLine("Scegli del testo (tieni premuto) e la barra passa da sola ai formati. Il **Link** sta in Trasforma: scegli il testo, poi Trasforma › Link.")
+            appendLine("Scegli del testo (tieni premuto) e la barra passa da sola ai formati. Il **Link** sta in Trasforma: scegli il testo, poi Trasforma › Link; l'indirizzo si scrive dentro la barra, che si alza.")
+            appendLine("Un formato tocca solo quello che scrivi dopo: premi **G** e scrivi, il testo nasce in grassetto. Per cambiare del testo che c'è già, prima sceglilo. Colore del testo e Sfondo alzano la barra con gli **11 colori**, gli stessi di tutta l'app.")
             appendLine("_Prova:_ tocca questa riga, poi Trasforma › Spunta.")
             appendLine("## I formati")
             appendLine("- **Grassetto**, _corsivo_, ~~barrato~~ e ++sottolineato++")
-            appendLine("- Testo colorato: {r:rosso}, {b:blu}, {v:verde}, {p:viola}; oppure lo sfondo: {A:arancio}, {G:giallo}")
+            appendLine("- Testo colorato: {r:rosso}, {b:blu}, {v:verde}, {p:viola}; oppure lo sfondo: {A:mandarino}, {G:giallo}")
             appendLine("- I titoletti, come \"I formati\" qui sopra")
             appendLine("  - Le righe rientrano fino a quattro livelli")
             appendLine("    - Così")

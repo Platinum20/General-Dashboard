@@ -6,11 +6,13 @@ import com.platinum20.dashboard.ui.screens.colorPick
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Il fumetto Colore (2026-11-24): sette colori in ordine, niente tasto per togliere. */
+/** Il fumetto Colore (2026-11-24): undici colori in ordine, niente tasto per togliere. */
 class NoteColorPickTest {
     @Test
-    fun sevenColorsInChromaticOrder() {
-        assertEquals(listOf("Rosso", "Arancio", "Giallo", "Verde", "Blu", "Viola", "Rosa"), NOTE_COLORS.map { it.second })
+    fun elevenColorsLikeTheRestOfTheApp() {
+        // Gli stessi 11 colori di eventi e note, in ordine d'arcobaleno (2026-12-15).
+        assertEquals(com.platinum20.dashboard.calendar.EventColors.DEFAULT.map { it.name }, NOTE_COLORS.map { it.second })
+        assertEquals(listOf("Pomodoro", "Mandarino", "Banana", "Salvia", "Basilico", "Pavone", "Mirtillo", "Lavanda", "Uva", "Fenicottero", "Grafite"), NOTE_COLORS.map { it.second })
         assertEquals(NoteFormat.COLORS, NOTE_COLORS.map { it.first }.joinToString(""))
     }
 
