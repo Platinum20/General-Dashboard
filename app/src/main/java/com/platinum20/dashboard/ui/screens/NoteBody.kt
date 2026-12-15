@@ -14,6 +14,8 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import com.platinum20.dashboard.notes.NoteMove
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -161,7 +163,7 @@ internal fun NoteBody(
     }
     val sheetFocus = if (readOnly) null else LocalNoteSheet.current
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-    val imeNow = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+    val imeNow = WindowInsets.isImeVisible
     LaunchedEffect(focus.asked) {
         if (focus.asked == 0) return@LaunchedEffect
         // Con la casella (come Sheets): la riga del cursore va nella casella e si scrive lì, non nel pezzo.
