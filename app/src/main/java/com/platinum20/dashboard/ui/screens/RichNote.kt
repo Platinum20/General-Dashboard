@@ -2748,7 +2748,7 @@ private fun lineActions(
         if (slim || noteId == null || words.isEmpty() || line.isBlock) null else act(BubbleGroup.VAI, Icons.Outlined.Link, "Copia il link alla riga", "incollato in un'altra nota, apre qui questa riga") {
             Clip.copy(context, "Link", NoteFormat.headingUrl(noteId, words), "Link copiato")
         },
-        if (sendToTodo && words.isNotEmpty()) act(BubbleGroup.METTI, Icons.Outlined.TaskAlt, "Manda in Da fare", "la trovi nella card della Home") {
+        if (!slim && sendToTodo && words.isNotEmpty()) act(BubbleGroup.METTI, Icons.Outlined.TaskAlt, "Manda in Da fare", "la trovi nella card della Home") {
             NotesStore.addTodo(words)?.let { task ->
                 set(NoteLines.remove(text, line.index))
                 CaptureFeedback.tell(context, "In Da fare", Icons.Outlined.TaskAlt, "Annulla") {
