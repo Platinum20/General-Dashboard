@@ -272,4 +272,16 @@ object NoteTable {
         ColType.DATE -> listOf(Fn.COUNT, Fn.MIN, Fn.MAX)
         else -> Fn.entries
     }
+
+    /**
+     * Quanto è larga ogni colonna (Antonio 2026-12-15: le caselle non vanno più a capo, la tabella si allarga a destra e
+     * scorre di lato). [natural] = quanto serve al testo più lungo di ogni colonna; nessuna sotto [min]. Se tutte insieme
+     * non riempiono [avail], lo spazio che avanza si divide in parti uguali: una tabella corta resta larga quanto la pagina.
+     */
+    fun widths(natural: List<Float>, avail: Float, min: Float): List<Float> {
+        if (natural.isEmpty()) return emptyList()
+        val w = natural.map { maxOf(it, min) }
+        val extra = avail - w.sum()
+        return if (extra > 0f) w.map { it + extra / w.size } else w
+    }
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -459,6 +460,13 @@ internal fun RichNoteField(
     foldAll: Pair<Boolean, Int>? = null,
     /** Un pezzo di testo della nota a pezzi (2026-12-09, [NoteBody]): annulla, barra e blocchi lavorano sulla nota intera. */
     piece: PieceLink? = null,
+    /**
+     * Come Sheets (Antonio 2026-12-15): un tocco sul testo non apre la tastiera, sceglie la riga (il punto toccato, nel
+     * campo) e si scrive nella casella in basso. Null = il tocco mette il cursore, come sempre.
+     */
+    onPick: ((Int) -> Unit)? = null,
+    /** La riga scelta per la casella in basso (un punto della riga, nel campo): ha il bordo blu e resta in vista. */
+    pickedAt: Int? = null,
 ) {
     // Un passo solo per tutte le note (2026-11-30): l'aria fra le righe la fa il carattere invisibile in cima a ogni riga, e con
     // un'altezza di riga fissa (Appunti di eventi e promemoria) non si vedeva: le righe lì erano più strette che nell'editor.
@@ -742,10 +750,11 @@ internal fun RichNoteField(
         }
     }
     var seenBelow by remember { mutableStateOf(tappedBelow) }
-    LaunchedEffect(value.text, value.selection, focused, imeBottom, tapCount, tappedBelow, RichBar.floatPx) {
+    LaunchedEffect(value.text, value.selection, focused, imeBottom, tapCount, tappedBelow, RichBar.floatPx, pickedAt) {
         val below = tappedBelow != seenBelow
         if (below) { seenBelow = tappedBelow; tapAt = android.os.SystemClock.uptimeMillis() }
-        if (!focused || readOnly) return@LaunchedEffect
+        // La riga scelta per la casella in basso resta in vista come quella in cui si scrive.
+        if ((!focused && pickedAt == null) || readOnly) return@LaunchedEffect
         val typing = value.text != followedText && !below
         val moved = value.selection != followedSelection || below
         followedText = value.text
@@ -1070,7 +1079,19 @@ internal fun RichNoteField(
             return if (goal == raw) null else TapEnd(raw, goal, android.os.SystemClock.uptimeMillis())
         }
         // Il gesto resta lo stesso fra una composizione e l'altra: legge sempre il testo e il disegno di adesso.
-        val tapDown by rememberUpdatedState<(androidx.compose.ui.geometry.Offset) -> Unit> { p -> tapEnd = if (readOnly) null else tapTarget(p) }
+        val tapDown by rememberUpdatedState<(androidx.compose.ui.geometry.Offset) -> Unit> { p -> tapEnd = if (readOnly || onPick != null) null else tapTarget(p) }
+        /** Dove cade un tocco in [p], nel testo del campo (dopo la fine di una riga = la sua fine). */
+        fun offsetAt(p: androidx.compose.ui.geometry.Offset): Int? {
+            val l = layout ?: return null
+            val text = current.text
+            if (l.lineCount == 0) return 0
+            val map = transformation.filter(AnnotatedString(text)).offsetMapping
+            val row = l.getLineForVerticalPosition(p.y)
+            val shown = if (p.x > l.getLineRight(row)) rowEnd(l.layoutInput.text, l.getLineEnd(row)) else l.getOffsetForPosition(p)
+            return NoteLines.outOfPrefix(text, map.transformedToOriginal(shown).coerceIn(0, text.length))
+        }
+        val pick by rememberUpdatedState(onPick?.let { cb -> { p: androidx.compose.ui.geometry.Offset -> offsetAt(p)?.let(cb); Unit } })
+        val pickBand = colors.primary
         BasicTextField(
             value = value,
             onValueChange = { change(it) },
@@ -1090,6 +1111,26 @@ internal fun RichNoteField(
             modifier = Modifier
                 .fillMaxWidth()
                 .onGloballyPositioned { fieldAt = it }
+                // La riga scelta per la casella in basso: un riquadro blu leggero intorno a tutta la riga (anche se va a capo).
+                .drawBehind {
+                    val at = pickedAt ?: return@drawBehind
+                    val l = layout ?: return@drawBehind
+                    val line = NoteLines.lineAt(current.text, at.coerceIn(0, current.text.length))
+                    val map = transformation.filter(AnnotatedString(current.text)).offsetMapping
+                    val shownLen = l.layoutInput.text.length
+                    val a = l.getLineForOffset(map.originalToTransformed(line.start).coerceIn(0, shownLen))
+                    val b = l.getLineForOffset(map.originalToTransformed(line.end).coerceIn(0, shownLen))
+                    val pad = 4.dp.toPx()
+                    val top = l.getLineTop(a) - pad / 2
+                    val bottom = l.getLineBottom(b) + pad / 2
+                    val r = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+                    drawRoundRect(pickBand.copy(alpha = 0.10f), androidx.compose.ui.geometry.Offset(-pad * 2, top), androidx.compose.ui.geometry.Size(size.width + pad * 3, bottom - top), r)
+                    drawRoundRect(
+                        pickBand, androidx.compose.ui.geometry.Offset(-pad * 2, top), androidx.compose.ui.geometry.Size(size.width + pad * 3, bottom - top), r,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()),
+                    )
+                }
+                .sheetTap { p -> val f = pick; if (f != null) { f(p); true } else false }
                 .tapWatch(
                     onDown = { p -> tapDown(p) },
                     onTap = { tapAt = android.os.SystemClock.uptimeMillis(); tapCount++ },
@@ -2647,8 +2688,14 @@ internal fun KeyboardBarSwap(modifier: Modifier, writing: Boolean, buttons: @Com
 }
 
 @Composable
-internal fun RichToolbar(modifier: Modifier = Modifier) {
-    val target = RichBar.target ?: return
+internal fun RichToolbar(
+    modifier: Modifier = Modifier,
+    /** Il testo su cui lavorare quando nessun campo ha il fuoco (la nota con la casella in basso, 2026-12-15). */
+    fallback: RichBar.Target? = null,
+    /** Al posto degli otto tasti: la barra unica dell'editor delle note ([NoteBar]), con i formati nel suo sottomenu. */
+    keys: (@Composable () -> Unit)? = null,
+) {
+    val target = RichBar.target ?: fallback ?: return
     val haptic = rememberHaptic()
     val v = target.value()
     var formats by remember(target.owner) { mutableStateOf(false) }
@@ -2730,7 +2777,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
             choice("Collega", *listOfNotNull(chip("sottonota", "Sotto-nota"), chip("collega", "Un'altra nota")).toTypedArray()),
         )
     }
-    val showFormats = selecting || formats
+    val showFormats = keys == null && (selecting || formats)
     // Il pezzo scelto (2026-12-08): solo nell'editor della nota (che ha il suo +) e con qualcosa di scritto.
     // Quello che galleggia sopra la barra (2026-11-24, proposte 2 e 3): la barra resta sempre uguale, sopra compaiono
     // i formati (Aa o testo scelto), i risultati di "@" e il tasto della data o del link della riga.
@@ -2843,6 +2890,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                 }
             }
         }
+        if (keys != null) keys() else {
         // La barra (2026-11-24, proposte 1 e 2): otto tasti fissi, sempre negli stessi punti, niente da scorrere.
         // + · Annulla · Ripeti | Punti · Numeri · Spunta | Aa · chiudi la tastiera.
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -2880,6 +2928,7 @@ internal fun RichToolbar(modifier: Modifier = Modifier) {
                     keyboard?.show()
                 }
             }
+        }
         }
     }
     // Aa acceso resta finché lo spegni; togliere una selezione chiude la fila se Aa era spento.
@@ -3198,6 +3247,26 @@ internal data class TapEnd(val raw: Int, val goal: Int, val at: Long)
 internal fun rowEnd(shown: CharSequence, end: Int): Int {
     val e = end.coerceIn(0, shown.length)
     return if (e > 0 && (shown[e - 1] == '\u200B' || shown[e - 1] == '\n')) e - 1 else e
+}
+
+/**
+ * Come Sheets (2026-12-15): un tocco breve sul campo lo prende [onTap] (che dice true) e il campo non lo vede, quindi
+ * niente cursore e niente tastiera. Tieni premuto e trascina restano del campo: scelta del testo, scorrimento.
+ */
+private fun Modifier.sheetTap(onTap: (androidx.compose.ui.geometry.Offset) -> Boolean): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var far = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+            if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) far = true
+            if (!change.pressed) {
+                if (!far && change.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis && onTap(down.position)) change.consume()
+                return@awaitEachGesture
+            }
+        }
+    }
 }
 
 /** Vede i tocchi brevi sul campo senza consumarli (il campo mette lo stesso il cursore); un trascinamento non conta. */

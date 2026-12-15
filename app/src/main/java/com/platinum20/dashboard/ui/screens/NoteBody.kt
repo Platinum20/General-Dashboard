@@ -205,6 +205,68 @@ internal fun NoteBody(
     )
     val lastText = pieces.indexOfLast { !it.block }
 
+    // La casella in basso, come Sheets (2026-12-15): un tocco su una riga la sceglie senza tastiera e si scrive nella casella.
+    val sheet = if (readOnly) null else LocalNoteSheet.current
+    fun restoreSnap(s: NoteHistory.Snap) {
+        armed = null
+        emit(TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length))))
+    }
+    if (sheet != null) {
+        sheet.editPiece = { pp, lv ->
+            val g = NotePieces.replace(current.text, pp, lv.text)
+            fun G(x: Int) = NotePieces.toGlobal(pp, x).coerceIn(0, g.length)
+            armed = null
+            emit(TextFieldValue(g, TextRange(G(lv.selection.start), G(lv.selection.end)), lv.composition?.let { TextRange(G(it.start), G(it.end)) }))
+        }
+        sheet.linkFor = { pieceOf ->
+            PieceLink(
+                history = history,
+                tick = { tick },
+                bump = { tick++ },
+                global = { lv ->
+                    val pp = pieceOf()
+                    NoteHistory.Snap(NotePieces.replace(current.text, pp, lv.text), NotePieces.toGlobal(pp, lv.selection.start), NotePieces.toGlobal(pp, lv.selection.end))
+                },
+                globalValue = { current },
+                globalSet = { setGlobal(it) },
+                restore = { s -> restoreSnap(s) },
+                // Indietro all'inizio della casella: la riga si unisce a quella sopra, come nella nota. Sopra un blocco no:
+                // il blocco si toglie tenendolo premuto (Togli).
+                backAtStart = {
+                    val pp = pieceOf()
+                    val t = current.text
+                    if (pp.start > 0 && !NoteLines.lineAt(t, pp.start - 1).isBlock) {
+                        setGlobal(TextFieldValue(t.removeRange(pp.start - 1, pp.start), TextRange(pp.start - 1)))
+                    } else haptic(Haptic.TICK)
+                },
+                hidden = emptyList(),
+            )
+        }
+        sheet.target = RichBar.Target(
+            sheet, { current }, { setGlobal(it) },
+            canUndo = { tick; history.canUndo },
+            canRedo = { tick; history.canRedo },
+            undo = { history.undo(snap(current))?.let(::restoreSnap); tick++ },
+            redo = { history.redo(snap(current))?.let(::restoreSnap); tick++ },
+            extras = slashExtras,
+            add = onAdd,
+            photoToTop = onPhotoToTop,
+        )
+        // Si scrive nella nota (testo scelto tenendo premuto): la casella sparisce, una cosa sola alla volta.
+        LaunchedEffect(focusedOrd) { if (focusedOrd != null) sheet.clear() }
+    }
+    /** Il tocco su un pezzo di testo: la riga toccata diventa quella della casella; la tastiera, se c'era, passa lì. */
+    fun pickIn(p: NotePieces.Piece, local: Int) {
+        val s = sheet ?: return
+        haptic(Haptic.TICK)
+        var t = current.text
+        val at = if (p.virtual) { t = t + "\n"; t.length } else NotePieces.toGlobal(p, local).coerceIn(0, t.length)
+        val wasWriting = focusedOrd != null || s.writing
+        if (t != current.text) setGlobal(TextFieldValue(t, TextRange(at))) else { armed = null; emit(TextFieldValue(t, TextRange(at))) }
+        s.pickLine()
+        if (wasWriting) s.write()
+    }
+
     val colors = MaterialTheme.colorScheme
 
     // Il testo scelto (2026-12-09): «Sotto-nota» e «In più note» stanno nel menu del testo, non più in chip sopra la barra.
@@ -350,6 +412,8 @@ internal fun NoteBody(
                         onFolded = { f -> folded = f },
                         slashExtras = slashExtras,
                         piece = link,
+                        onPick = sheet?.let { { local: Int -> pickIn(pieceNow, local) } },
+                        pickedAt = if (sheet?.line == true && focusedOrd == null) loc(sel.end) else null,
                         modifier = Modifier.fillMaxWidth().testTag("notePiece$ord"),
                     )
                 }

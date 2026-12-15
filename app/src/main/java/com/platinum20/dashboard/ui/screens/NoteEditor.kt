@@ -50,6 +50,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Title
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -229,6 +232,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     var barTop by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     val lineRoom = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
     val bodyFocus = remember { NoteBodyFocus() }
+    // La casella in basso, come Sheets (Antonio 2026-12-15): riga o casella scelta senza tastiera.
+    val sheet = remember { NoteSheet() }
+    BackHandler(enabled = sheet.picked && !sheet.writing) { sheet.clear() }
     // "Cerca nella nota" (1.579): null = chiuso.
     // Aperta da Cerca ovunque (2026-11-23, idea 9): la ricerca nella nota parte già con la parola trovata.
     var finding by remember { mutableStateOf(find.takeIf { it.isNotBlank() }) }
@@ -748,6 +754,141 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         )
     }
 
+    /**
+     * I tasti dei sottomenu della barra unica (2026-12-15): quello che c'era nel + (Foto e voce, Blocchi, Dall'app) e nei
+     * tre puntini (Nota). Ogni tasto fa subito la cosa; quelli che scelgono qualcosa aprono il loro fumetto di sempre.
+     */
+    fun barKeys(menu: BarMenu, go: (BarMenu) -> Unit): List<BarKey> {
+        val target = RichBar.Target(Unit, { body }, { v -> body = v; save() })
+        val entries = slashEntries(target) { pid, name -> openNoteLink(inApp, "${NoteFormat.NOTE_LINK}$pid", name) }
+        fun entry(entryId: String, label: String): BarKey? = entries.firstOrNull { it.id == entryId }?.let { x ->
+            BarKey(x.icon, label) {
+                haptic(Haptic.TICK)
+                x.run(body)
+                if (entryId == "collega") scope.launch { kotlinx.coroutines.delay(150); if (sheet.picked) sheet.write() else bodyFocus.request() }
+            }
+        }
+        val nid = id?.takeIf { current != null }
+        return when (menu) {
+            BarMenu.FOTO -> listOf(
+                // Una foto sola: va nella riga scelta; senza una riga scelta, in cima. Si sposta dal suo fumetto.
+                BarKey(Icons.Outlined.Image, "Foto") { if (sheet.line || bodyFocused) pickInline() else pickPhotos() },
+                BarKey(Icons.Outlined.PhotoCamera, "Scatta") { camera.launch(ReceiptReader.photoUri(context)) },
+                BarKey(Icons.Outlined.Draw, "Disegno") { draw() },
+                BarKey(Icons.Outlined.GraphicEq, "Vocale") { record() },
+                BarKey(Icons.Outlined.Mic, "Detta") { dictate() },
+                BarKey(Icons.Outlined.AttachFile, "File") { pickFile() },
+            )
+            BarMenu.BLOCCHI -> listOfNotNull(
+                entry("tabella", "Tabella"), entry("colonne", "Colonne"), entry("bacheca", "Bacheca"), entry("codice", "Codice"),
+                entry("linea", "Linea"), entry("pulsante", "Pulsante"),
+                // L'anteprima di un sito: chiede l'indirizzo.
+                BarKey(Icons.Outlined.Link, "Anteprima") { haptic(Haptic.TICK); askPreview = true },
+            )
+            BarMenu.APP -> listOfNotNull(
+                entry("agenda", "Agenda"), entry("abitudine", "Abitudine"), entry("manca", "Manca"),
+                entry("sottonota", "Sotto-nota"), entry("collega", "Collega"),
+                // Una Raccolta dentro la nota: le etichette che non ci sono ancora.
+                if (com.platinum20.dashboard.notes.NoteSmart.allTags(data).any { it !in com.platinum20.dashboard.notes.NoteSmart.tags(body.text) })
+                    BarKey(Icons.Outlined.Tag, "Raccolta", opens = BarMenu.RACCOLTA) else null,
+            )
+            BarMenu.RACCOLTA -> com.platinum20.dashboard.notes.NoteSmart.allTags(data)
+                .filter { t -> t !in com.platinum20.dashboard.notes.NoteSmart.tags(body.text) }.take(10).map { t ->
+                    BarKey(Icons.Outlined.Tag, t) {
+                        haptic(Haptic.TICK)
+                        val e = NoteLines.insertBlock(body.text, body.selection.end, com.platinum20.dashboard.notes.Collections.blockLine(t))
+                        target.set(TextFieldValue(e.text, TextRange(e.start)))
+                        go(BarMenu.MAIN)
+                    }
+                }
+            BarMenu.TITOLI -> NoteLines.headings(body.text).take(12).map { (at, name) ->
+                BarKey(Icons.Outlined.Title, name.take(14)) { haptic(Haptic.TICK); reveal = at to ((reveal?.second ?: 0) + 1) }
+            }
+            BarMenu.NOTA -> {
+                val songs = com.platinum20.dashboard.notes.NoteSpoken.songs(body.text)
+                val out = if (text.isBlank() && photos.isEmpty()) "" else com.platinum20.dashboard.share.ShareTexts.note(text)
+                listOfNotNull(
+                    if (body.text.isBlank()) null else BarKey(Icons.Outlined.Search, "Cerca") { findAt = 0; finding = "" },
+                    if (text.isBlank() && photos.isEmpty()) null else BarKey(Icons.Outlined.Share, "Condividi") {
+                        haptic(Haptic.LONG_PRESS)
+                        // Lo stesso fumetto di Condividi di sempre: PDF, Copia, Manda a…
+                        ActionBubble.show(
+                            BubbleHead("Condividi", title.text.ifBlank { "Nota" }),
+                            *shareRows(
+                                copy = if (out.isBlank()) null else { { Clip.copy(context, "Nota", out, "Testo copiato") } },
+                                copyTitle = "Copia il testo",
+                                copyDetail = com.platinum20.dashboard.share.ShareTexts.preview(out),
+                                pdf = { exportPdf() },
+                                send = { NotePhotoFiles.share(context, out, photos) },
+                                pdfDetail = if (photos.isEmpty()) "nei Download, da mandare o stampare" else "con le foto, nei Download",
+                                sendDetail = when (photos.size) { 0 -> "WhatsApp, Gmail e le altre app"; 1 -> "il testo e la foto"; else -> "il testo e le ${photos.size} foto" },
+                            ).toTypedArray(),
+                        )
+                    },
+                    nid?.let { n ->
+                        BarKey(if (pinned) PushPinFilled else Icons.Outlined.PushPin, if (pinned) "Fissata" else "Fissa", on = pinned) {
+                            haptic(if (pinned) Haptic.TOGGLE_OFF else Haptic.TOGGLE_ON)
+                            NotesStore.togglePin(n)
+                        }
+                    },
+                    if (body.text.isBlank()) null else BarKey(Icons.Outlined.Headphones, "Ascolta") {
+                        save()
+                        val script = com.platinum20.dashboard.notes.NoteSpoken.script(title.text, body.text)
+                        com.platinum20.dashboard.news.RecapSpeaker.play(
+                            context, script, title = title.text.ifBlank { "Nota" }, labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
+                        )
+                    },
+                    if (NoteLines.headings(body.text).size >= 2) BarKey(Icons.Outlined.Title, "Titoli", opens = BarMenu.TITOLI) else null,
+                    if (NoteLines.foldKeys(body.text).isEmpty()) null else BarKey(Icons.Outlined.UnfoldLess, "Chiudi") { haptic(Haptic.TICK); foldAll = true to ((foldAll?.second ?: 0) + 1) },
+                    if (NoteLines.foldKeys(body.text).isEmpty()) null else BarKey(Icons.Outlined.UnfoldMore, "Apri") { haptic(Haptic.TICK); foldAll = false to ((foldAll?.second ?: 0) + 1) },
+                    if (text.isBlank()) null else BarKey(Icons.Outlined.FileCopy, "Duplica") {
+                        save()
+                        val copy = NoteText.join(NoteText.copyTitle(title.text), NoteLines.uncheckAll(body.text))
+                        NotesStore.saveNote(null, copy)?.let { made ->
+                            current?.emoji?.let { NotesStore.setNoteEmoji(made, it) }
+                            inApp?.openRoute(Routes.noteEdit(made))
+                        }
+                    },
+                    nid?.let { BarKey(Icons.Outlined.AddPhotoAlternate, "Copertina") { pickCover() } },
+                    nid?.let { n -> BarKey(Icons.Outlined.EmojiEmotions, "Simbolo") { haptic(Haptic.TICK); ActionBubble.show(BubbleHead("Simbolo della nota", title.text), emojiAction(n, current?.emoji)) } },
+                    current?.let { n -> BarKey(Icons.Outlined.Lock, "Blocca") { haptic(Haptic.TICK); sheet.clear(); noteLockAction(context, n).onClick() } },
+                    current?.takeIf { text.isNotBlank() }?.let { n -> BarKey(Icons.Outlined.Replay, "Rifalla") { save(); NotesStore.note(n.id)?.let { showNoteRemake(context, it) } } },
+                    id?.takeIf { NoteVersions.of(it).isNotEmpty() }?.let { BarKey(Icons.Outlined.History, "Versioni") { versions() } },
+                    current?.let { n -> BarKey(Icons.Outlined.Info, "Info") { save(); NotesStore.note(n.id)?.let { showNoteInfo(it) } } },
+                    songs.takeIf { it.isNotEmpty() }?.let { list -> BarKey(Icons.AutoMirrored.Outlined.QueueMusic, "Playlist") { songsToSpotify(list) } },
+                    nid?.let { n ->
+                        if (current?.archivedAt == null) BarKey(Icons.Outlined.Archive, "Archivia") {
+                            NotesStore.toggleNoteArchive(n)
+                            CaptureFeedback.tell(context, "Archiviata", Icons.Outlined.Archive, "Annulla") { NotesStore.toggleNoteArchive(n) }
+                        } else BarKey(Icons.Outlined.Unarchive, "Rimetti") { NotesStore.toggleNoteArchive(n) }
+                    },
+                    // Ultimo e rosso, come nei fumetti: va nel Cestino per 30 giorni.
+                    BarKey(Icons.Outlined.Delete, "Elimina", danger = true) {
+                        deleted = true
+                        id?.let { n ->
+                            NotesStore.note(n)?.let(DeletedNote::put)
+                            NotesStore.trashNote(n)
+                        }
+                        onBack()
+                    },
+                )
+            }
+            else -> emptyList()
+        }
+    }
+
+    val slashExtras = listOf(
+        SlashItem(Icons.Outlined.Image, "Foto", "dove c'è il cursore") { pickInline() },
+        SlashItem(Icons.Outlined.PhotoCamera, "Scatta", "con la fotocamera") { camera.launch(ReceiptReader.photoUri(context)) },
+        SlashItem(Icons.Outlined.Mic, "Detta", "dove c'è il cursore") { dictate() },
+        SlashItem(Icons.Outlined.Draw, "Disegno", "a mano") { draw() },
+        SlashItem(Icons.Outlined.GraphicEq, "Vocale", "registra") { record() },
+    )
+    // Ricordamelo sulla voce tenuta premuta (2026-11-24, era in Altro).
+    val lineMore: (String, Int) -> List<BubbleAction> = { t, at -> listOf(extras.remindChoice({ save(); id }, title.text, t, at, id)) }
+    val keyboardCtl = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focusCtl = androidx.compose.ui.platform.LocalFocusManager.current
+
     val meta = when {
         dictation.listening -> dictation.partial.ifBlank { "Ti ascolto…" }
         recordingSince != null -> "Registro l'audio… tocca Ferma"
@@ -773,6 +914,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     }
 
     Box(Modifier.fillMaxSize()) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalNoteSheet provides (if (locked) null else sheet)) {
         Scaffold(
             modifier = Modifier.pageFloor(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
@@ -856,21 +998,30 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                 // Mentre si scrive, al posto dei due tasti: la barra delle righe (1.555). Si scambiano sfumando, e il + resta
                 // quasi nello stesso punto: diventa il primo tasto della barra (2026-11-24, proposta 3).
-                KeyboardBarSwap(place, richBarShown()) {
-                    // Come in DetailPage: tasto tondo a sinistra col suo nome, "Altro" a destra.
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                // La barra unica (2026-12-15): sempre lì, con sopra la casella della riga o della casella scelta. Mentre
+                // registri o detti, o con la nota bloccata, al suo posto il tasto per fermare o sbloccare.
+                androidx.compose.foundation.layout.Column(place) {
+                    if (sheet.picked && !locked && recordingSince == null && !dictation.listening) {
+                        NoteSheetBox(
+                            sheet = sheet,
+                            body = body,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface, lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified),
+                            slashExtras = slashExtras,
+                            lineMore = lineMore,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+                    if (locked || recordingSince != null || dictation.listening) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         if (recordingSince != null) {
                             HoldRoundButton(Icons.Outlined.Stop, "Ferma", tint = MaterialTheme.colorScheme.primary, onClick = { record() })
                         } else if (dictation.listening) {
                             HoldRoundButton(Icons.Outlined.Stop, "Ferma", tint = MaterialTheme.colorScheme.primary, onClick = { dictate() })
-                        } else if (locked) {
-                            // Bloccata: al posto di Aggiungi il lucchetto, un tocco la sblocca.
-                            HoldRoundButton(Icons.Outlined.Lock, "Sblocca", onClick = { haptic(Haptic.TOGGLE_OFF); current?.let { NotesStore.setNoteLocked(it.id, false) } })
                         } else {
-                            HoldRoundButton(Icons.Outlined.Add, "Aggiungi", onClick = { add() }, onLongClick = { add() })
+                            // Bloccata: il lucchetto, un tocco la sblocca.
+                            HoldRoundButton(Icons.Outlined.Lock, "Sblocca", onClick = { haptic(Haptic.TOGGLE_OFF); current?.let { NotesStore.setNoteLocked(it.id, false) } })
                         }
                         Text(
-                            if (dictation.listening || recordingSince != null) "Ferma" else if (locked) "Bloccata · tocca per sbloccare" else "Aggiungi",
+                            if (dictation.listening || recordingSince != null) "Ferma" else "Bloccata · tocca per sbloccare",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -878,7 +1029,21 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             modifier = Modifier.weight(1f),
                         )
                         RoundIconButton(Icons.Outlined.MoreHoriz, "Altro") { more() }
-                    }
+                    } else NoteBar(
+                        fallback = sheet.target,
+                        keysFor = { m, go -> barKeys(m, go) },
+                        onKeyboard = { open ->
+                            if (open) {
+                                // Senza una riga scelta: quella dove sta il cursore (in una nota nuova, la prima).
+                                if (!sheet.picked) sheet.pickLine()
+                                sheet.write()
+                            } else {
+                                keyboardCtl?.hide()
+                                focusCtl.clearFocus()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             },
         ) { inner ->
@@ -966,6 +1131,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         modifier = Modifier
                             .weight(1f)
                             .sharedItem(sharedTitle)
+                            .onFocusChanged { if (it.isFocused) sheet.clear() }
                             .testTag("noteTitle")
                             .autoFocus(enabled = noteId == null),
                     )
@@ -1011,8 +1177,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     tappedBelow = tappedBelow,
                     sendToTodo = true,
                     noteId = id,
-                    // Ricordamelo sulla voce tenuta premuta (2026-11-24, era in Altro).
-                    lineMore = { t, at -> listOf(extras.remindChoice({ save(); id }, title.text, t, at, id)) },
+                    lineMore = lineMore,
                     onAdd = { add() },
                     onPhotoToTop = { path -> photoToTop(path) },
                     lineHandle = !locked,
@@ -1023,13 +1188,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     foldedStart = foldedStart,
                     onFolded = { f -> com.platinum20.dashboard.notes.NoteFolds.set(context, id, f) },
                     foldAll = foldAll,
-                    slashExtras = listOf(
-                        SlashItem(Icons.Outlined.Image, "Foto", "dove c'è il cursore") { pickInline() },
-                        SlashItem(Icons.Outlined.PhotoCamera, "Scatta", "con la fotocamera") { camera.launch(ReceiptReader.photoUri(context)) },
-                        SlashItem(Icons.Outlined.Mic, "Detta", "dove c'è il cursore") { dictate() },
-                        SlashItem(Icons.Outlined.Draw, "Disegno", "a mano") { draw() },
-                        SlashItem(Icons.Outlined.GraphicEq, "Vocale", "registra") { record() },
-                    ),
+                    slashExtras = slashExtras,
                     // Con la tastiera aperta niente altezza minima: se no la pagina scorre per mostrarla tutta e titolo e foto
                     // finiscono fuori dallo schermo (1.559).
                     modifier = Modifier
@@ -1062,10 +1221,12 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             body = TextFieldValue(e.text, TextRange(e.start))
                             if (changed) save()
                             tappedBelow++
-                            bodyFocus.request()
+                            // Come Sheets: l'ultima riga diventa quella della casella, senza tastiera (se scrivevi, resta).
+                            if (!locked) { val was = sheet.writing || bodyFocused; sheet.pickLine(); if (was) sheet.write() } else bodyFocus.request()
                         },
                 )
             }
+        }
         }
 
         if (askPreview) {

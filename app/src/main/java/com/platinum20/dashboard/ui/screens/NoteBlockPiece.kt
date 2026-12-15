@@ -598,15 +598,32 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
             var tableW by remember { mutableStateOf(0) }
             val plusW = if (active && !readOnly) with(density) { 28.dp.toPx() } else 0f
             val cellPad = with(density) { 20.dp.toPx() }
-            // Ogni riga alta quanto la casella più lunga, che va a capo.
-            val heights = grid.indices.map { r ->
-                val cells = grid.getOrNull(r).orEmpty()
-                val cellW = ((tableW - plusW) / cells.size.coerceAtLeast(1) - cellPad).toInt().coerceAtLeast(1)
-                val style = cellStyle.copy(fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal)
-                val tallest = if (tableW == 0) 0 else cells.maxOfOrNull { cell ->
-                    cellMeasurer.measure(NoteFormat.plain(cell).ifEmpty { " " }, style, constraints = Constraints(maxWidth = cellW)).size.height
-                } ?: 0
-                with(density) { (tallest + 16.dp.toPx()).toDp() }.coerceAtLeast(40.dp)
+            // Le caselle non vanno a capo (Antonio 2026-12-15): ogni riga è alta una riga di testo, ogni colonna larga quanto
+            // il suo testo più lungo; se la tabella è più larga della pagina scorre di lato.
+            val types0 = NoteTable.types(grid)
+            val rowH = with(density) {
+                (cellMeasurer.measure("Ag", cellStyle.copy(fontWeight = FontWeight.SemiBold)).size.height + 16.dp.toPx()).toDp()
+            }.coerceAtLeast(40.dp)
+            val heights = grid.indices.map { rowH }
+            val labelStyle = MaterialTheme.typography.labelMedium
+            val hasFoot = NoteTable.hasFooter(grid)
+            val natural = grid.firstOrNull().orEmpty().indices.map { c ->
+                val type = types0.getOrElse(c) { NoteTable.ColType.TEXT }
+                grid.indices.maxOf { r ->
+                    val cell = grid[r].getOrElse(c) { "" }
+                    val shown = when {
+                        hasFoot && r == grid.lastIndex -> NoteTable.footerLabel(grid, c).ifEmpty { "+" }
+                        r == 0 || type == NoteTable.ColType.TEXT -> NoteFormat.plain(cell)
+                        type == NoteTable.ColType.STARS -> "★★★★★"
+                        type == NoteTable.ColType.CHECK -> "✓✓"
+                        else -> NoteTable.cellDate(cell)?.let { tableDayLabel(it) } ?: NoteFormat.plain(cell).trim().ifEmpty { "Scegli" }
+                    }
+                    val style = if (hasFoot && r == grid.lastIndex) labelStyle else cellStyle.copy(fontWeight = if (r == 0) FontWeight.Bold else FontWeight.Normal)
+                    cellMeasurer.measure(shown.ifEmpty { " " }, style, softWrap = false, maxLines = 1).size.width + cellPad + with(density) { 6.dp.toPx() }
+                }.toFloat()
+            }
+            val widths = with(density) {
+                NoteTable.widths(natural, (tableW - plusW).coerceAtLeast(0f), 72.dp.toPx()).map { it.toDp() }
             }
             val total = heights.fold(0.dp) { a, b -> a + b } + if (active && !readOnly) 30.dp else 0.dp
             Box(Modifier.fillMaxWidth().onSizeChanged { tableW = it.width }) {
@@ -718,6 +735,40 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 },
             )
         }
+        // La casella in basso, come Sheets (2026-12-15): un tocco sceglie la casella, si scrive nella casella in basso.
+        val sheet = if (readOnly) null else LocalNoteSheet.current
+        fun cellFor(r: Int, c: Int): NoteSheet.Cell = NoteSheet.Cell(
+            table = block.first, r = r, c = c,
+            read = {
+                val t = host.value().text
+                val b = NoteTable.blockAt(t, block.first)
+                if (b == null) "" else NoteTable.grid(t, b).getOrNull(r)?.getOrNull(c).orEmpty()
+            },
+            write = { v ->
+                val t = host.value().text
+                val b = NoteTable.blockAt(t, block.first)
+                if (b != null) {
+                    val next = NoteTable.replace(t, b, NoteTable.setCell(NoteTable.grid(t, b), r, c, v))
+                    host.set(TextFieldValue(next, TextRange(NoteLines.parse(next)[b.last].end.coerceIn(0, next.length))))
+                }
+            },
+            next = {
+                val t = host.value().text
+                val b = NoteTable.blockAt(t, block.first)
+                val g = if (b == null) emptyList() else NoteTable.grid(t, b)
+                val rows = if (NoteTable.hasFooter(g)) g.size - 1 else g.size
+                if (b != null && r + 1 < rows) {
+                    sheet?.pickCell(cellFor(r + 1, c))
+                } else if (b != null) {
+                    // Invio nell'ultima riga: si esce dalla tabella, nella riga sotto.
+                    val end = NoteLines.parse(t)[b.last].end
+                    val nt = if (end >= t.length) t + "\n" else t
+                    host.set(TextFieldValue(nt, TextRange(end + 1)))
+                    sheet?.pickLine()
+                }
+                sheet?.write()
+            },
+        )
         tableDateDone[block.first] = { r, c, day ->
             val g = NoteTable.grid(host.value().text, block)
             val cell = g.getOrNull(r)?.getOrNull(c).orEmpty()
@@ -741,6 +792,9 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 onFooter = { c -> footerBubble(c) },
                 grid = grid,
                 heights = heights,
+                widths = widths,
+                picked = sheet?.cell?.takeIf { it.table == block.first }?.let { it.r to it.c },
+                onPick = sheet?.let { s -> { r: Int, c: Int -> haptic(Haptic.TICK); val was = s.writing; s.pickCell(cellFor(r, c)); if (was) s.write() } },
                 total = total,
                 active = active,
                 readOnly = readOnly,

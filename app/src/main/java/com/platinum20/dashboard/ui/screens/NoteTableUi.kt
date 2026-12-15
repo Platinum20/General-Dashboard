@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +60,8 @@ import androidx.compose.ui.unit.dp
 internal fun NoteTableBlock(
     grid: List<List<String>>,
     heights: List<Dp>,
+    /** La larghezza di ogni colonna ([com.platinum20.dashboard.notes.NoteTable.widths]): le caselle non vanno a capo. */
+    widths: List<Dp>,
     total: Dp,
     active: Boolean,
     readOnly: Boolean,
@@ -78,15 +81,22 @@ internal fun NoteTableBlock(
     onStars: (Int, Int, Int) -> Unit = { _, _, _ -> },
     onDate: (Int, Int) -> Unit = { _, _ -> },
     onFooter: (Int) -> Unit = {},
+    /** La casella scelta per la casella in basso (come Sheets, 2026-12-15): bordo blu, la tastiera non si apre. */
+    picked: Pair<Int, Int>? = null,
+    /** Il tocco su una casella di testo: la sceglie invece di aprire la tastiera. Null = si scrive dentro, come prima. */
+    onPick: ((Int, Int) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val tableH = heights.fold(0.dp) { a, b -> a + b }
     val line = colors.outlineVariant.copy(alpha = 0.6f)
+    val tableW = widths.fold(0.dp) { a, b -> a + b }
+    // Più larga della pagina: si scorre di lato (2026-12-15), il + della colonna nuova sta in fondo a destra.
+    val side = androidx.compose.foundation.rememberScrollState()
     Box(modifier.height(total)) {
-        Row(Modifier.fillMaxWidth().height(tableH), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().height(tableH).horizontalScroll(side), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(
                 Modifier
-                    .weight(1f)
+                    .width(tableW)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                     .background(colors.glassCard)
@@ -95,7 +105,7 @@ internal fun NoteTableBlock(
                 grid.forEachIndexed { r, row ->
                     Row(
                         Modifier
-                            .fillMaxWidth()
+                            .width(tableW)
                             .height(heights.getOrElse(r) { heights.last() })
                             // Sotto l'intestazione un filo più marcato (idea 39): la prima riga si legge come i nomi delle colonne.
                             .drawBehind { if (r > 0) drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), (if (r == 1) 2.dp else 1.dp).toPx()) },
@@ -103,14 +113,15 @@ internal fun NoteTableBlock(
                         val isFoot = footer != null && r == grid.lastIndex
                         row.forEachIndexed { c, cell ->
                             val type = types.getOrElse(c) { com.platinum20.dashboard.notes.NoteTable.ColType.TEXT }
+                            val w = widths.getOrElse(c) { 72.dp }
                             when {
-                                isFoot -> FooterCell(footer!!.getOrElse(c) { "" }, c > 0, line, readOnly) { onFooter(c) }
+                                isFoot -> FooterCell(w, footer!!.getOrElse(c) { "" }, c > 0, line, readOnly) { onFooter(c) }
                                 r > 0 && type != com.platinum20.dashboard.notes.NoteTable.ColType.TEXT -> TypedCell(
-                                    cell, type, r, c, readOnly, want, line, onWanted, onToggle, onStars, onDate, onLongPress,
+                                    w, cell, type, r, c, readOnly, want, line, onWanted, onToggle, onStars, onDate, onLongPress,
                                 )
                                 else -> TableCell(
-                                    text = cell, r = r, c = c, readOnly = readOnly, want = want, line = line,
-                                    onWanted = onWanted, onFocus = onFocus, onCell = onCell, onNext = onNext, onLongPress = onLongPress,
+                                    w = w, text = cell, r = r, c = c, readOnly = readOnly, want = want, line = line, picked = picked == (r to c),
+                                    onWanted = onWanted, onFocus = onFocus, onCell = onCell, onNext = onNext, onLongPress = onLongPress, onPick = onPick,
                                 )
                             }
                         }
@@ -136,7 +147,8 @@ internal fun NoteTableBlock(
 /** Una casella: si scrive dentro; da chiusa un tocco la apre, tieni premuto = le scelte. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RowScope.TableCell(
+private fun TableCell(
+    w: Dp,
     text: String,
     r: Int,
     c: Int,
@@ -148,6 +160,8 @@ private fun RowScope.TableCell(
     onCell: (Int, Int, String) -> Unit,
     onNext: (Int, Int) -> Unit,
     onLongPress: (Int, Int) -> Unit,
+    picked: Boolean = false,
+    onPick: ((Int, Int) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val focus = remember { FocusRequester() }
@@ -158,7 +172,7 @@ private fun RowScope.TableCell(
     if (local.text.trim() != text) local = TextFieldValue(text, TextRange(text.length))
     LaunchedEffect(want) {
         if (want == (r to c)) {
-            runCatching { focus.requestFocus() }
+            if (onPick != null) onPick(r, c) else runCatching { focus.requestFocus() }
             onWanted()
         }
     }
@@ -169,10 +183,10 @@ private fun RowScope.TableCell(
     )
     Box(
         Modifier
-            .weight(1f)
+            .width(w)
             .fillMaxHeight()
             .drawBehind { if (c > 0) drawLine(line, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
-            .then(if (focused) Modifier.border(2.dp, colors.primary, RoundedCornerShape(6.dp)) else Modifier),
+            .then(if (focused || picked) Modifier.border(2.dp, colors.primary, RoundedCornerShape(6.dp)) else Modifier),
     ) {
         BasicTextField(
             value = local,
@@ -185,8 +199,8 @@ private fun RowScope.TableCell(
                 local = v
                 if (v.text != text) onCell(r, c, v.text)
             },
-            readOnly = readOnly,
-            singleLine = false,
+            readOnly = readOnly || onPick != null,
+            singleLine = true,
             visualTransformation = InlineMarks(colors.primary, noteMarker()),
             textStyle = style,
             cursorBrush = SolidColor(colors.primary),
@@ -215,7 +229,7 @@ private fun RowScope.TableCell(
                     .combinedClickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                        onClick = { if (!readOnly) runCatching { focus.requestFocus() } },
+                        onClick = { if (!readOnly) { if (onPick != null) onPick(r, c) else runCatching { focus.requestFocus() } } },
                         onLongClick = if (readOnly) null else ({ onLongPress(r, c) }),
                     ),
             )
@@ -242,11 +256,11 @@ private fun PlusStrip(modifier: Modifier, label: String, onClick: () -> Unit) {
 /** La riga che conta (idea 5): «5 righe», «media 8»; un tocco sceglie cosa contare in quella colonna. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RowScope.FooterCell(label: String, divider: Boolean, line: androidx.compose.ui.graphics.Color, readOnly: Boolean, onTap: () -> Unit) {
+private fun FooterCell(w: Dp, label: String, divider: Boolean, line: androidx.compose.ui.graphics.Color, readOnly: Boolean, onTap: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Box(
         Modifier
-            .weight(1f)
+            .width(w)
             .fillMaxHeight()
             .drawBehind { if (divider) drawLine(line, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
             .clickable(enabled = !readOnly, onClick = onTap)
@@ -257,7 +271,7 @@ private fun RowScope.FooterCell(label: String, divider: Boolean, line: androidx.
             label.ifEmpty { if (readOnly) "" else "+" },
             style = MaterialTheme.typography.labelMedium,
             color = if (label.isEmpty()) colors.onSurfaceVariant.copy(alpha = 0.5f) else colors.onSurfaceVariant,
-            maxLines = 2,
+            maxLines = 1,
         )
     }
 }
@@ -268,7 +282,8 @@ private fun RowScope.FooterCell(label: String, divider: Boolean, line: androidx.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RowScope.TypedCell(
+private fun TypedCell(
+    w: Dp,
     text: String,
     type: com.platinum20.dashboard.notes.NoteTable.ColType,
     r: Int,
@@ -287,7 +302,7 @@ private fun RowScope.TypedCell(
     LaunchedEffect(want) { if (want == (r to c)) onWanted() }
     Box(
         Modifier
-            .weight(1f)
+            .width(w)
             .fillMaxHeight()
             .drawBehind { if (c > 0) drawLine(line, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
             .combinedClickable(
@@ -332,7 +347,7 @@ private fun RowScope.TypedCell(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (day != null) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.6f),
-                    maxLines = 2,
+                    maxLines = 1,
                 )
             }
             com.platinum20.dashboard.notes.NoteTable.ColType.TEXT -> {}
