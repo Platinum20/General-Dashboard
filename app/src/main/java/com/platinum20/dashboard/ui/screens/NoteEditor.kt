@@ -250,12 +250,18 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     // Aperta da un link "@" a un titolo (2026-12-08): quel titolo sale in cima.
     LaunchedEffect(at) {
         if (at.isBlank()) return@LaunchedEffect
-        // Il testo deve essere già disegnato: prima non si sa dove sta il titolo.
-        kotlinx.coroutines.delay(400)
+        // Il testo deve essere già disegnato: prima non si sa dove sta il titolo (arriva dopo l'entrata della pagina).
+        kotlinx.coroutines.delay(Motion.ENTER_MS + 400L)
         // Un titolo, o una riga qualsiasi (Copia il link alla riga, 2026-12-15).
         (NoteLines.headings(body.text).firstOrNull { it.second == at }?.first
             ?: NoteLines.parse(body.text).firstOrNull { NoteLines.plainLine(body.text.substring(it.start, it.end)) == at }?.start)
             ?.let { reveal = it to 1 }
+    }
+    // La pagina entra da destra (Motion.pushEnter): il testo, pesante da disegnare, arriva subito dopo, se no i primi
+    // fotogrammi saltano e la nota sembra aprirsi senza animazione (Antonio 2026-12-15). Tornando indietro c'è già.
+    var bodyReady by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!bodyReady) { kotlinx.coroutines.delay(Motion.ENTER_MS.toLong()); bodyReady = true }
     }
     // Le parti chiuse (2026-12-08): restano chiuse alla prossima apertura; «Chiudi tutto» / «Apri tutto» da Altro.
     val foldedStart = remember(noteId) { com.platinum20.dashboard.notes.NoteFolds.get(context, noteId) }
@@ -500,7 +506,16 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
 
     // ---- Disegno a mano (1.588) ----
     var drawing by remember { mutableStateOf(false) }
-    var askPreview by remember { mutableStateOf(false) }
+    // L'anteprima di un sito: l'indirizzo si scrive dentro la barra, che si alza (Antonio 2026-12-15: niente pop-up).
+    fun askSite() {
+        NoteBarAsk.now = BarAsk.Words("Sito", "L'indirizzo, per esempio canvas.it") { t ->
+            NoteFormat.webUrl(t)?.let { url ->
+                val e = NoteLines.insertBlock(body.text, body.selection.end, NoteLines.bookmarkLine(url))
+                body = TextFieldValue(e.text, TextRange(e.start))
+                save()
+            }
+        }
+    }
     fun draw() { haptic(Haptic.TICK); drawing = true }
 
     // ---- Audio nella nota (1.588): la riga-link va sotto la riga del cursore ----
@@ -635,7 +650,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     "Altri pezzi",
                     *listOfNotNull(BubbleChip("File", icon = Icons.Outlined.AttachFile) { pickFile() }, BubbleChip("Disegno", icon = Icons.Outlined.Draw) { draw() }, entry("pulsante", "Pulsante"),
                         // L'anteprima di un sito (2026-12-14): prima solo incollando un indirizzo da solo e Invio.
-                        BubbleChip("Anteprima", icon = Icons.Outlined.Link) { haptic(Haptic.TICK); askPreview = true }).toTypedArray(),
+                        BubbleChip("Anteprima", icon = Icons.Outlined.Link) { haptic(Haptic.TICK); askSite() }).toTypedArray(),
                 ),
                 // Pezzi dell'app dentro la nota: blocchi vivi.
                 choice("Dall'app", *listOfNotNull(entry("agenda", "Agenda"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca")).toTypedArray()),
@@ -667,7 +682,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         val songs = com.platinum20.dashboard.notes.NoteSpoken.songs(body.text)
         val heads = NoteLines.headings(body.text)
         ActionBubble.show(
-            BubbleHead("Nota", listOfNotNull(current?.emoji, title.text.ifBlank { "Nuova nota" }).joinToString(" ")),
+            BubbleHead("Nota", title.text.ifBlank { "Nuova nota" }),
             *listOfNotNull(
                 // Righe intere (Antonio 2026-12-15: «c'è spazio», ora che il resto è più corto).
                 if (body.text.isBlank()) null else act(BubbleGroup.VAI, Icons.Outlined.Search, "Cerca nella nota", "le parole trovate si colorano") {
@@ -789,7 +804,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     PanelSection("Blocchi", listOfNotNull(
                         entry("tabella", "Tabella", NotePanelIcons.Table), entry("colonne", "Colonne", NotePanelIcons.Columns), entry("bacheca", "Bacheca", NotePanelIcons.Board),
                         entry("linea", "Linea"), entry("codice", "Codice"), entry("pulsante", "Pulsante"),
-                        key(Icons.Outlined.Language, "Sito") { askPreview = true },
+                        key(Icons.Outlined.Language, "Sito") { askSite() },
                     ), split = 3),
                     PanelSection("Dall'app", listOfNotNull(entry("agenda", "Agenda"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca"))),
                     PanelSection("Collega", listOfNotNull(
@@ -815,7 +830,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     }
                 }
                 if (line.isBlock) emptyList() else listOf(
-                    PanelSection("", transformKeys { k, icon, label -> kind(k, icon, label) }, split = TRANSFORM_SPLIT),
+                    PanelSection("", transformKeys { k, icon, label -> kind(k, icon, label) }, rows = TRANSFORM_ROWS),
                     PanelSection("", listOf(
                         // La riga diventa una pagina dentro questa nota.
                         key(Icons.Outlined.Description, "Sotto-nota", sub = "La riga diventa una pagina dentro la nota") {
@@ -1116,6 +1131,11 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                 Spacer(Modifier.size(12.dp))
                 // "Detta qui" nel menu del testo tolto (Antonio 2026-11-24): "Detta" del + scrive già dove sta il cursore.
                 // L'editor a pezzi (2026-12-09): testo e blocchi separati, ognuno disegnato per davvero.
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = bodyReady,
+                    enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)),
+                    exit = androidx.compose.animation.ExitTransition.None,
+                ) {
                 NoteBody(
                     value = body,
                     focus = bodyFocus,
@@ -1166,6 +1186,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         .padding(horizontal = 24.dp)
                         .testTag("noteBody"),
                 )
+                }
                 // Una nota nuova e vuota (idea Notion 5): sotto il cursore si può partire da un modello.
                 if (current == null && text.isEmpty() && photos.isEmpty()) {
                     NoteTemplateStrip(data.notes, Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) { t ->
@@ -1199,22 +1220,6 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         }
         }
 
-        if (askPreview) {
-            BoardTextDialog(
-                title = "Anteprima di un sito",
-                start = "",
-                hint = "L'indirizzo, per esempio canvas.it",
-                onDone = { t ->
-                    askPreview = false
-                    NoteFormat.webUrl(t)?.let { url ->
-                        val e = NoteLines.insertBlock(body.text, body.selection.end, NoteLines.bookmarkLine(url))
-                        body = TextFieldValue(e.text, TextRange(e.start))
-                        save()
-                    }
-                },
-                onDismiss = { askPreview = false },
-            )
-        }
         // Le foto a tutto schermo, sopra l'editor: di lato fra le foto, giù per chiudere.
         if (drawing) {
             NoteDrawingLayer(

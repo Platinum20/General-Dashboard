@@ -65,7 +65,7 @@ fun NoteTrashScreen(onBack: () -> Unit) {
     fun actions(n: Note) {
         haptic(Haptic.LONG_PRESS)
         ActionBubble.show(
-            BubbleHead("Nel Cestino", n.title.ifBlank { "Nota senza titolo" }),
+            BubbleHead("Nel Cestino", n.plainTitle.ifBlank { "Nota senza titolo" }),
             act(BubbleGroup.METTI, Icons.Outlined.RestoreFromTrash, "Rimetti", "torna fra le note, com'era") { restore(n) },
             Slot.delete(confirm = "Per sempre: non si può annullare") { NotesStore.purgeNote(n.id) },
         )
@@ -81,7 +81,7 @@ fun NoteTrashScreen(onBack: () -> Unit) {
             onDelete = { NotesStore.purgeNote(open.id); reading = null },
             meta = "NEL CESTINO · " + NoteLife.trashLine(open.deletedAt ?: now, now),
             primary = DetailAction(Icons.Outlined.RestoreFromTrash, "Rimetti") { restore(open); reading = null },
-            head = BubbleHead("Nel Cestino", open.title.ifBlank { "Nota senza titolo" }),
+            head = BubbleHead("Nel Cestino", open.plainTitle.ifBlank { "Nota senza titolo" }),
             deleteConfirm = "Per sempre: non si può annullare",
         ) {
             // La nota com'è (giro 5, 4): spunte, titoli e foto al loro posto, bloccata come «Blocca»: si legge, non si scrive.

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.792.0
+**Testata di canale e artista più nitida**
+- Sul canale torna il banner, quello intero e grande: non si sgrana più. La foto del canale sta piccola a sinistra del nome.
+- Sull'artista in cima una foto larga (da TheAudioDB, gratis) e la sua foto di Spotify piccola a sinistra del nome; se non c'è, resta la foto di Spotify.
+- Il nome scende sul bordo che sfuma e il numero di iscritti o ascoltatori sta subito sotto, sulla pagina. Il resto della pagina non si sposta.
+- La Guida di Canvas lo spiega.
+
+## 1.790.0
+**Note: si aprono scorrendo, colori e simboli uguali ovunque**
+- Aprendo una nota la pagina entra da destra, come quando si chiude: il testo arriva un attimo dopo, così l'animazione non salta più.
+- Gli 11 colori sono gli stessi ovunque (note, eventi, colore del testo, sfondo), in ordine d'arcobaleno.
+- 11 simboli uguali ovunque, anche nel riquadro: in più il taccuino, il cuore e la cura personale.
+- Il fumetto di una nota non ripete più il simbolo nel titolo: è già nella fila Simbolo.
+- Nell'editor, Colore del testo e Sfondo alzano la barra con gli 11 pallini; anche il Link e il Sito si scrivono dentro la barra. Niente più pop-up.
+- I formati valgono per quello che scrivi dopo: premi il tasto e scrivi. Per cambiare del testo che c'è già, sceglilo prima.
+- Trasforma: Testo e Titolo in alto, sotto Citazione e Riquadro, poi Punti, Numeri e Spunta.
+
 ## 1.789.0
 **Artista e canale uguali, mix dell'artista**
 - Nelle pagine di artista, canale, album, playlist, mix, radio e podcast, ← e ⋯ restano fermi in alto quando scorri giù, come nelle note.

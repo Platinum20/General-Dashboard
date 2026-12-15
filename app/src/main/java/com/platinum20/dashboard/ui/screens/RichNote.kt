@@ -3415,22 +3415,17 @@ internal fun lineHead(line: NoteLines.Line, text: String): BubbleHead = BubbleHe
 )
 
 /** I colori del testo: lettera del segno, nome, in ordine cromatico (rosso → rosa, sette per riga). */
-internal val NOTE_COLORS = listOf(
-    'r' to "Rosso", 'a' to "Arancio", 'g' to "Giallo", 'v' to "Verde", 'b' to "Blu", 'p' to "Viola", 'f' to "Rosa",
-)
+internal val NOTE_COLORS: List<Pair<Char, String>> =
+    com.platinum20.dashboard.notes.NoteFormat.COLORS.toList().zip(com.platinum20.dashboard.calendar.EventColors.DEFAULT.map { it.name })
 
-/** Il colore vero di una lettera: minuscola = testo, maiuscola = sfondo (più chiaro). */
+/**
+ * Il colore vero di una lettera: minuscola = testo, maiuscola = sfondo (più chiaro). Sono gli stessi 11 colori della
+ * fila di tutta l'app (EventColors.DEFAULT, Antonio 2026-12-15); le lettere di prima restano e prendono il più vicino.
+ */
 internal fun noteColor(code: Char): androidx.compose.ui.graphics.Color {
-    val c = when (code.lowercaseChar()) {
-        'r' -> androidx.compose.ui.graphics.Color(0xFFE5534B)
-        'a' -> androidx.compose.ui.graphics.Color(0xFFF0883E)
-        'v' -> androidx.compose.ui.graphics.Color(0xFF3FB950)
-        'g' -> androidx.compose.ui.graphics.Color(0xFFD9A520)
-        'b' -> androidx.compose.ui.graphics.Color(0xFF4C8DF6)
-        'f' -> androidx.compose.ui.graphics.Color(0xFFE45A9B)
-        else -> androidx.compose.ui.graphics.Color(0xFFA371F7)
-    }
-    return if (code.isUpperCase()) c.copy(alpha = 0.28f) else c
+    val i = com.platinum20.dashboard.notes.NoteFormat.COLORS.indexOf(code.lowercaseChar()).coerceAtLeast(0)
+    val c = androidx.compose.ui.graphics.Color(com.platinum20.dashboard.calendar.EventColors.DEFAULT[i].argb)
+    return if (code.isUpperCase()) c.copy(alpha = 0.32f) else c
 }
 
 /**

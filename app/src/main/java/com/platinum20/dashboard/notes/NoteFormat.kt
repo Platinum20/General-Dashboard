@@ -36,11 +36,12 @@ object NoteFormat {
     private val underlineRx = Regex("""\+\+(?=\S)(.+?)\+\+""")
 
     /**
-     * I colori (1.590): `{r:testo}` colora il testo, la lettera maiuscola `{R:testo}` lo sfondo. r rosso, a arancio,
-     * g giallo, v verde, b blu, p viola, f rosa. Il colore si legge dal carattere due prima del testo ([colorAt]).
+     * I colori (1.590): `{r:testo}` colora il testo, la lettera maiuscola `{R:testo}` lo sfondo. le lettere sono in [COLORS].
+     * Il colore si legge dal carattere due prima del testo ([colorAt]).
      */
-    const val COLORS = "ragvbpf"
-    private val colorRx = Regex("""\{([ragvbpfRAGVBPF]):(?=\S)([^\{\}\n]+?)\}""")
+    /** Le lettere nell'ordine della fila di colori dell'app (EventColors.DEFAULT, 2026-12-15): r a g v d c b l p f n. */
+    const val COLORS = "ragvdcblpfn"
+    private val colorRx = Regex("""\{([""" + COLORS + COLORS.uppercase() + """]):(?=\S)([^\{\}\n]+?)\}""")
 
     /** Un link col suo testo (1.584): `[testo](https://…)` o `[Titolo](nota:12)` per un'altra nota. */
     private val linkRx = Regex("""\[([^\]\n]+)]\(([^)\s]+)\)""")
@@ -49,7 +50,7 @@ object NoteFormat {
     const val APP_LINK = "app:"
 
     /** Un formato acceso senza ancora testo (G toccato senza niente di scelto): scrivendo, il testo nasce formattato. */
-    private val emptyRx = Regex("""\*\*\*\*|~~~~|====|\+\+\+\+|(?<![_\w])__(?![_\w])""")
+    private val emptyRx = Regex("""\*\*\*\*|~~~~|====|\+\+\+\+|(?<![_\w])__(?![_\w])|\{[""" + COLORS + COLORS.uppercase() + """]:\}""")
 
     private fun formats(text: String): List<Format> {
         val out = mutableListOf<Format>()
@@ -79,6 +80,15 @@ object NoteFormat {
     /** I segni di un formato acceso e ancora vuoto ([emptyRx]) che non fanno parte di un formato vero. */
     private fun empties(text: String, marks: Set<Int>): List<IntRange> =
         emptyRx.findAll(text).map { it.range }.filter { r -> r.none { it in marks } }.toList()
+
+    /** Quanto è lungo il segno d'apertura di un formato vuoto: metà, o 3 per un colore `{r:}` (2026-12-15). */
+    private fun openLen(text: String, r: IntRange): Int = if (text.getOrNull(r.first) == '{') 3 else r.count() / 2
+
+    /** Il punto in mezzo a un formato vuoto, dove si scrive. */
+    private fun mid(text: String, r: IntRange): Int = r.first + openLen(text, r)
+
+    /** Il formato di un formato vuoto. */
+    private fun emptyKind(text: String, r: IntRange): Kind = kindOf(text.substring(r.first, r.first + openLen(text, r)))
 
     /** L'indirizzo del link (o dell'indirizzo scritto così com'è) dove sta [offset]; null = nessuno. */
     fun linkAt(text: String, offset: Int): Pair<String, String>? {
@@ -256,7 +266,12 @@ object NoteFormat {
     /** Il risultato di un tocco su un formato o di una modifica: testo nuovo e selezione nuova. */
     data class Edit(val text: String, val start: Int, val end: Int = start)
 
-    private fun kindOf(mark: String) = when (mark) {
+    private fun kindOf(mark: String) = when {
+        mark.startsWith("{") -> Kind.COLOR
+        else -> kindOfMark(mark)
+    }
+
+    private fun kindOfMark(mark: String) = when (mark) {
         BOLD -> Kind.BOLD
         STRIKE -> Kind.STRIKE
         HIGHLIGHT -> Kind.HIGHLIGHT
@@ -296,12 +311,17 @@ object NoteFormat {
 
         if (s == e) {
             // Già acceso e vuoto qui: si spegne.
-            empties(text, marks).firstOrNull { it.first + it.count() / 2 == s && kindOf(text.substring(it.first, it.first + it.count() / 2)) == kind }?.let { r ->
+            empties(text, marks).firstOrNull { mid(text, it) == s && emptyKind(text, it) == kind }?.let { r ->
                 return Edit(text.removeRange(r), r.first)
             }
+            // Dentro un formato già acceso, senza scelta (Antonio 2026-12-15: niente cambi all'indietro senza scegliere il
+            // testo): si spegne da qui in poi. Il cursore esce dal formato; in mezzo il formato si divide in due.
             same.firstOrNull { it.contentStart <= s && s <= it.contentEnd }?.let { f ->
-                val d = Dropped(text, (f.open + f.close!!).toSet())
-                return Edit(d.text, d.map(s))
+                val o = text.substring(f.open.first, f.open.last + 1)
+                val c = text.substring(f.close!!.first, f.close.last + 1)
+                if (s == f.contentEnd) return Edit(text, f.close.last + 1)
+                if (s == f.contentStart) return Edit(text, f.open.first)
+                return Edit(text.substring(0, s) + c + o + text.substring(s), s + c.length)
             }
             val at = minOf(start, end).coerceIn(0, text.length)
             return Edit(text.substring(0, at) + write + write + text.substring(at), at + write.length)
@@ -417,7 +437,7 @@ object NoteFormat {
         while (s < e && s in marks) s++
         while (e > s && e - 1 in marks) e--
         val out = fs.filter { it.kind != Kind.HEADING && it.contentStart <= s && it.contentEnd >= e }.map { it.kind }.toMutableSet()
-        if (s == e) empties(text, marks).filter { it.first + it.count() / 2 == s }.forEach { out += kindOf(text.substring(it.first, it.first + it.count() / 2)) }
+        if (s == e) empties(text, marks).filter { mid(text, it) == s }.forEach { out += emptyKind(text, it) }
         return out
     }
 
@@ -427,7 +447,7 @@ object NoteFormat {
      */
     fun tidy(text: String, start: Int, end: Int): Edit? {
         val marks = markSet(formats(text))
-        val gone = empties(text, marks).filter { !(start == end && it.first + it.count() / 2 == start) }
+        val gone = empties(text, marks).filter { !(start == end && mid(text, it) == start) }
         if (gone.isEmpty()) return null
         val d = Dropped(text, gone.flatMap { it.toList() }.toSet())
         return Edit(d.text, d.map(start), d.map(end))
@@ -460,7 +480,7 @@ object NoteFormat {
         val empty = empties(old, marks)
         val hiddenAll = marks + empty.flatMap { it.toList() }
         val headings = fs.filter { it.kind == Kind.HEADING }
-        val opens = fs.filter { it.kind != Kind.HEADING }.flatMap { it.open.toList() }.toSet() + empty.flatMap { (it.first until it.first + it.count() / 2).toList() }
+        val opens = fs.filter { it.kind != Kind.HEADING }.flatMap { it.open.toList() }.toSet() + empty.flatMap { (it.first until mid(old, it)).toList() }
 
         if (oe > a && (a until oe).none { it in hiddenAll }) {
             // Niente segni toccati: conta solo l'andare a capo dentro un formato.
@@ -515,7 +535,7 @@ object NoteFormat {
      */
     private fun breakLines(text: String, a: Int, oe: Int, ins: String, fs: List<Format>, empty: List<IntRange>): Edit? {
         val base = text.removeRange(a, oe)
-        empty.firstOrNull { oe == a && it.first + it.count() / 2 == a }?.let { r ->
+        empty.firstOrNull { oe == a && mid(text, it) == a }?.let { r ->
             val t = base.removeRange(r)
             val at = r.first
             return Edit(t.substring(0, at) + ins + t.substring(at), at + ins.length)
@@ -548,6 +568,44 @@ object NoteFormat {
         val s = minOf(start, end).coerceIn(0, text.length)
         val e = maxOf(start, end).coerceIn(0, text.length)
         return colorRx.findAll(text).firstOrNull { m -> s >= m.range.first && s <= m.range.last + 1 && e <= m.range.last + 1 }?.groupValues?.get(1)?.firstOrNull()
+    }
+
+    /**
+     * Un colore senza testo scelto (Antonio 2026-12-15): vale per quello che si scrive dopo, mai per il testo che c'è.
+     * Si accende un colore vuoto `{r:}` col cursore in mezzo (come G); [code] null o lo stesso già acceso lo spegne.
+     * Dentro un testo già colorato il colore si chiude al cursore e il nuovo parte lì.
+     */
+    fun colorMode(text: String, at: Int, code: Char?): Edit {
+        val p = at.coerceIn(0, text.length)
+        val marks = markSet(formats(text))
+        empties(text, marks).firstOrNull { mid(text, it) == p && text[it.first] == '{' }?.let { r ->
+            val was = text[r.first + 1]
+            val t = text.removeRange(r)
+            if (code == null || code == was) return Edit(t, r.first)
+            return Edit(t.substring(0, r.first) + "{" + code + ":}" + t.substring(r.first), r.first + 3)
+        }
+        val there = colorRx.findAll(text).firstOrNull { m -> p >= m.range.first + 3 && p <= m.range.last }
+        if (there != null) {
+            val was = there.groupValues[1][0]
+            val inner = there.groupValues[2]
+            val k = p - (there.range.first + 3)
+            val left = inner.substring(0, k)
+            val right = inner.substring(k)
+            val head = text.substring(0, there.range.first) + (if (left.isNotEmpty()) "{$was:$left}" else "")
+            val fresh = if (code == null || code == was) "" else "{$code:}"
+            val tail = (if (right.isNotEmpty()) "{$was:$right}" else "") + text.substring(there.range.last + 1)
+            return Edit(head + fresh + tail, head.length + if (fresh.isEmpty()) 0 else 3)
+        }
+        if (code == null) return Edit(text, p)
+        return Edit(text.substring(0, p) + "{" + code + ":}" + text.substring(p), p + 3)
+    }
+
+    /** Il colore che vale scrivendo in [at]: quello acceso e vuoto lì, o quello del testo colorato dove sta. */
+    fun colorAtCursor(text: String, at: Int): Char? {
+        val p = at.coerceIn(0, text.length)
+        val marks = markSet(formats(text))
+        empties(text, marks).firstOrNull { mid(text, it) == p && text[it.first] == '{' }?.let { return text[it.first + 1] }
+        return colorRx.findAll(text).firstOrNull { m -> p >= m.range.first + 3 && p <= m.range.last }?.groupValues?.get(1)?.firstOrNull()
     }
 
     /**

@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v72"
+    private const val GUIDE_V2_KEY = "guide_v75"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -406,11 +406,12 @@ object ExampleNotes {
             appendLine("| + | il pannello con foto, blocchi, cose dall'app, collegamenti e raccolte |")
             appendLine("| Nota | cerca, condividi, fissa, ascolta, blocca, versioni, elimina e il resto |")
             appendLine("Il **+** sta a destra, accanto al tasto della **tastiera** (sempre fermo in fondo), come il + dell'app. + e Trasforma aprono un **pannello al posto della tastiera**, con i tasti come nelle bolle delle opzioni. Aa cambia la fila: la **freccia a sinistra**, ferma, torna indietro.")
-            appendLine("Scegli del testo (tieni premuto) e la barra passa da sola ai formati. Il **Link** sta in Trasforma: scegli il testo, poi Trasforma › Link.")
+            appendLine("Scegli del testo (tieni premuto) e la barra passa da sola ai formati. Il **Link** sta in Trasforma: scegli il testo, poi Trasforma › Link; l'indirizzo si scrive dentro la barra, che si alza.")
+            appendLine("Un formato tocca solo quello che scrivi dopo: premi **G** e scrivi, il testo nasce in grassetto. Per cambiare del testo che c'è già, prima sceglilo. Colore del testo e Sfondo alzano la barra con gli **11 colori**, gli stessi di tutta l'app.")
             appendLine("_Prova:_ tocca questa riga, poi Trasforma › Spunta.")
             appendLine("## I formati")
             appendLine("- **Grassetto**, _corsivo_, ~~barrato~~ e ++sottolineato++")
-            appendLine("- Testo colorato: {r:rosso}, {b:blu}, {v:verde}, {p:viola}; oppure lo sfondo: {A:arancio}, {G:giallo}")
+            appendLine("- Testo colorato: {r:rosso}, {b:blu}, {v:verde}, {p:viola}; oppure lo sfondo: {A:mandarino}, {G:giallo}")
             appendLine("- I titoletti, come \"I formati\" qui sopra")
             appendLine("  - Le righe rientrano fino a quattro livelli")
             appendLine("    - Così")
@@ -577,7 +578,7 @@ object ExampleNotes {
             - Nel player e sotto un video restano fuori solo **Mi piace** (cuore), **Salva** e **Testo**; tutto il resto (Condividi, Playlist, Radio del brano, Non mi piace, Iscriviti) sta in **⋯**
             - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo; nella coda hanno una manina blu sull'angolo della copertina
             ## Artisti e canali
-            La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima la foto (o il banner del canale) col nome dentro, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
+            La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima una foto larga (il banner del canale, per l'artista una foto da TheAudioDB) con la fotina tonda accanto al nome, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
             - **⋯ in alto a destra**, sulla riga di indietro, senza bolla (anche in radio, podcast, playlist): lì dentro ci sono tutte le opzioni, Iscriviti e Segui compresi
             - **Popolari** come su Spotify: numero, copertina, titolo; i primi 5, poi **Mostra altro**. Prova: tieni premuto un brano per le opzioni
             - Sotto il nome, dentro la foto, gli ascoltatori dell'artista o gli iscritti del canale; accanto al nome un segno se il canale è verificato. ← e ⋯ restano in alto mentre scorri

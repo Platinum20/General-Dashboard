@@ -2,6 +2,7 @@ package com.platinum20.dashboard.ui.screens
 
 
 
+import com.platinum20.dashboard.media.youtube.YtImages
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -203,9 +204,10 @@ fun YouTubeChannelScreen(
             item(key = "head") {
                 MediaHero(
                     title = name,
-                    // Come l'artista (Antonio 15 dic): la foto del canale a tutta larghezza che sfuma (il banner,
-                    // ingrandito, si vedeva male), sotto il nome solo gli iscritti, il segno di verificato accanto al nome.
-                    image = avatar.ifBlank { banner.orEmpty() },
+                    // Il banner del canale, intero e grande (quello da TV, 16:9: il taglio stretto del sito si sgranava),
+                    // la sua foto piccola a sinistra del nome (Antonio 15 dic). Senza banner la foto, grande.
+                    image = banner?.let(YtImages::banner) ?: YtImages.avatar(avatar, 900),
+                    nameImage = if (banner != null) YtImages.avatar(avatar) else null,
                     onBack = onBack,
                     style = HeroStyle.PHOTO,
                     over = "Canale",

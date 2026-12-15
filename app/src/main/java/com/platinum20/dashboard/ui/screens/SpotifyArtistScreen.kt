@@ -103,9 +103,14 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             contentPadding = PaddingValues(bottom = listBottom(120.dp)),
         ) {
             item(key = "head") {
+                val photo = page?.photo?.ifBlank { null } ?: artist.image
+                val fanart = extras[artist.id]?.data?.art?.fanart?.ifBlank { null }
                 MediaHero(
                     title = name,
-                    image = page?.photo?.ifBlank { null } ?: artist.image,
+                    // In cima la foto larga da TheAudioDB, come il banner di un canale, e la sua foto di Spotify piccola a
+                    // sinistra del nome (Antonio 15 dic); senza, la foto di Spotify grande come prima.
+                    image = fanart ?: photo,
+                    nameImage = if (fanart != null) photo else null,
                     onBack = onBack,
                     style = HeroStyle.PHOTO,
                     over = "Artista",

@@ -33,6 +33,9 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -107,6 +110,21 @@ internal class BarKey(
     val onClick: () -> Unit = {},
 )
 
+/**
+ * Quello che la barra chiede al posto di un pop-up (Antonio 2026-12-15: «deve essere la casella che si trasforma»): la
+ * bolla si alza e lo mostra dentro di sé, sopra la fila dei tasti. [Colors] = gli 11 pallini (testo o sfondo),
+ * [Words] = una riga da scrivere (Link, Sito) col tasto per confermare.
+ */
+internal sealed interface BarAsk {
+    data class Colors(val text: Boolean) : BarAsk
+    class Words(val title: String, val hint: String, val onDone: (String) -> Unit) : BarAsk
+}
+
+/** La domanda della barra di adesso: la apre anche l'editor (Sito dal +). */
+internal object NoteBarAsk {
+    var now by androidx.compose.runtime.mutableStateOf<BarAsk?>(null)
+}
+
 /** Come si disegnano le voci di un gruppo: tasti quadrati, righe con la spiegazione, pillole in una fila che scorre. */
 internal enum class PanelLook { TILES, ROWS, PILLS }
 
@@ -114,7 +132,16 @@ internal enum class PanelLook { TILES, ROWS, PILLS }
  * Un gruppo di un pannello (come le bolle delle opzioni, 2026-12-15): il titoletto (vuoto = niente) e le sue voci.
  * [split] = quante voci nella prima fila di tasti; senza, al massimo 4 per fila.
  */
-internal class PanelSection(val title: String, val keys: List<BarKey>, val look: PanelLook = PanelLook.TILES, val split: Int? = null)
+internal class PanelSection(val title: String, val keys: List<BarKey>, val look: PanelLook = PanelLook.TILES, val split: Int? = null, val rows: List<Int>? = null)
+
+/** Le file di tasti con quante voci per fila ([sizes]); quelle che avanzano vanno a quattro. Pura. */
+internal fun <T> tileRowsBy(items: List<T>, sizes: List<Int>): List<List<T>> {
+    val out = mutableListOf<List<T>>()
+    var i = 0
+    sizes.forEach { n -> if (i < items.size && n > 0) { out += items.subList(i, minOf(items.size, i + n)); i += n } }
+    if (i < items.size) out += items.drop(i).chunked(4)
+    return out
+}
 
 /** Le file di tasti di un gruppo (pura): [split] se c'è, 6 = 3+3, 7 = 4+3, se no a quattro. */
 internal fun <T> tileRows(items: List<T>, split: Int? = null): List<List<T>> = when {
@@ -150,7 +177,6 @@ internal fun NoteBar(
     // Il testo scelto quando si apre Trasforma: il Link lo usa anche dopo che il campo ha lasciato il fuoco.
     var panelSel by remember { mutableStateOf<TextRange?>(null) }
     var panel by remember { mutableStateOf<BarPanel?>(null) }
-    var linkAsk by remember { mutableStateOf<TextRange?>(null) }
     var backToKeys by remember { mutableStateOf(false) }
     val imeOpen = WindowInsets.isImeVisible
     // Il pannello prende il posto della tastiera, alto uguale: la pagina non salta.
@@ -159,7 +185,15 @@ internal fun NoteBar(
     LaunchedEffect(imeNow) { if (imeNow > keyboardH) keyboardH = imeNow }
     // La tastiera che torna chiude il pannello.
     LaunchedEffect(imeOpen) { if (imeOpen) panel = null }
-    androidx.activity.compose.BackHandler(enabled = panel != null || formats) { if (panel != null) panel = null else formats = false }
+    val ask = NoteBarAsk.now
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { NoteBarAsk.now = null } }
+    androidx.activity.compose.BackHandler(enabled = panel != null || formats || ask != null) {
+        when {
+            ask != null -> NoteBarAsk.now = null
+            panel != null -> panel = null
+            else -> formats = false
+        }
+    }
     val target = RichBar.target ?: fallback
     val v = target?.value()
     val selecting = v != null && !v.selection.collapsed
@@ -172,6 +206,7 @@ internal fun NoteBar(
     fun open(p: BarPanel) {
         haptic(Haptic.TICK)
         formats = false
+        NoteBarAsk.now = null
         if (panel == p) { panel = null; return }
         // Si stava scrivendo: dopo Trasforma si torna a scrivere nella casella, con la tastiera.
         backToKeys = imeOpen && p == BarPanel.TRASFORMA
@@ -197,24 +232,30 @@ internal fun NoteBar(
     }
     val line = v?.let { NoteLines.lineAt(it.text, it.selection.min.coerceIn(0, it.text.length)) }
 
-    // Senza testo scelto i colori vanno su tutta la riga (era «Colore» nel fumetto della riga).
-    fun colorSpan(v: TextFieldValue): Pair<Int, Int> = if (!v.selection.collapsed) v.selection.min to v.selection.max else
-        NoteLines.lineAt(v.text, v.selection.start.coerceIn(0, v.text.length)).let { l -> l.contentStart to l.end }
-    val colorNow = v?.let { cv -> colorSpan(cv).let { (a, b) -> NoteFormat.colorHere(cv.text, a, b) } }
-    /** Colore del testo o dello sfondo: il fumetto con i pallini di quel colore. Il punto si legge prima di aprirlo. */
+    // Il colore di adesso: sul testo scelto, o quello che vale scrivendo dove sta il cursore.
+    val colorNow = v?.let { cv ->
+        if (!cv.selection.collapsed) NoteFormat.colorHere(cv.text, cv.selection.min, cv.selection.max)
+        else NoteFormat.colorAtCursor(cv.text, cv.selection.start)
+    }
+    /** Colore del testo o dello sfondo: la bolla si alza coi pallini (niente pop-up). Toccato di nuovo, si richiude. */
     fun pickColor(text: Boolean) {
+        haptic(Haptic.TICK)
+        panel = null
+        NoteBarAsk.now = if ((ask as? BarAsk.Colors)?.text == text) null else BarAsk.Colors(text)
+    }
+    /**
+     * Un pallino toccato (Antonio 2026-12-15): col testo scelto lo colora; senza, vale per quello che scrivi dopo.
+     * Mai all'indietro sul testo che c'è senza averlo scelto.
+     */
+    fun applyColor(code: Char) {
         val t = RichBar.target ?: fallback ?: return
         haptic(Haptic.TICK)
-        val start = t.value()
-        val (a, b) = colorSpan(start)
-        val was = NoteFormat.colorHere(start.text, a, b)
-        focusManager.clearFocus()
-        ActionBubble.show(BubbleHead(if (text) "Colore del testo" else "Sfondo"), *colorActions(was, rows = if (text) "t" else "s") { code ->
-            val now = t.value()
-            if (b > now.text.length) return@colorActions
-            val e = NoteFormat.color(now.text, a, b, code)
-            t.set(TextFieldValue(e.text, TextRange(e.start, e.end)))
-        }.toTypedArray())
+        val now = t.value()
+        val pick = colorPick(colorNow, code)
+        val e = if (!now.selection.collapsed) NoteFormat.color(now.text, now.selection.min, now.selection.max, pick)
+        else NoteFormat.colorMode(now.text, now.selection.start, pick)
+        t.set(TextFieldValue(e.text, TextRange(e.start, e.end)))
+        NoteBarAsk.now = null
     }
 
     val keys: List<BarKey> = if (formats) {
@@ -239,26 +280,6 @@ internal fun NoteBar(
         BarKey(Icons.Outlined.Add, "Aggiungi", on = panel == BarPanel.ADD) { open(BarPanel.ADD) },
     )
 
-    linkAsk?.let { sel ->
-        BoardTextDialog(
-            title = "Link",
-            start = "",
-            hint = "L'indirizzo, per esempio canvas.it",
-            onDone = { t ->
-                linkAsk = null
-                val tg = RichBar.target ?: fallback
-                NoteFormat.webUrl(t)?.let { url ->
-                    val now = tg?.value()?.text ?: return@let
-                    if (sel.max <= now.length) {
-                        val e = NoteFormat.link(now, sel.min, sel.max, url)
-                        tg.set(TextFieldValue(e.text, TextRange(e.end)))
-                    }
-                }
-            },
-            onDismiss = { linkAsk = null },
-        )
-    }
-
     RichToolbar(modifier, fallback = fallback) {
         // Un vetro solo (Antonio 2026-12-15): casella, fila e pannello insieme. La casella dentro resta piena, non vetro.
         Column(
@@ -270,6 +291,20 @@ internal fun NoteBar(
             // La casella arriva sopra la fila: la barra si alza per farle posto, senza saltare (Antonio 2026-12-15). Solo
             // la casella anima la sua altezza: il pannello ha la sua animazione, e due insieme facevano scendere la bolla dopo.
             Box(Modifier.fillMaxWidth().animateContentSize(androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))) { box() }
+            // La domanda della barra (colori, Link, Sito): la bolla si alza e la mostra qui, sopra i tasti.
+            androidx.compose.animation.AnimatedVisibility(
+                visible = ask != null,
+                enter = androidx.compose.animation.expandVertically(Motion.settle(), expandFrom = Alignment.Bottom) + fadeIn(Motion.settle()),
+                exit = androidx.compose.animation.shrinkVertically(Motion.settle(), shrinkTowards = Alignment.Bottom) + fadeOut(Motion.settle()),
+            ) {
+                var last by remember { mutableStateOf(ask) }
+                if (ask != null) last = ask
+                when (val a = last) {
+                    is BarAsk.Colors -> BarColors(a.text, colorNow) { applyColor(it) }
+                    is BarAsk.Words -> BarWords(a)
+                    null -> {}
+                }
+            }
             Row(Modifier.fillMaxWidth().height(KEY_H).testTag("noteBar"), verticalAlignment = Alignment.CenterVertically) {
                 // Nei formati, ferma a sinistra: la freccia per tornare alla fila di prima.
                 if (formats) {
@@ -318,7 +353,20 @@ internal fun NoteBar(
                     val link = BarKey(
                         Icons.Outlined.Link, "Link", enabled = sel != null && !sel.collapsed,
                         sub = if (sel != null && !sel.collapsed) "Collega il testo scelto a un sito" else "Prima scegli del testo tenendolo premuto",
-                    ) { haptic(Haptic.TICK); panel = null; linkAsk = sel }
+                    ) {
+                        haptic(Haptic.TICK)
+                        panel = null
+                        NoteBarAsk.now = BarAsk.Words("Link", "L'indirizzo, per esempio canvas.it") { t ->
+                            val tg = RichBar.target ?: fallback
+                            NoteFormat.webUrl(t)?.let { url ->
+                                val now = tg?.value()?.text ?: return@let
+                                if (sel != null && sel.max <= now.length) {
+                                    val e = NoteFormat.link(now, sel.min, sel.max, url)
+                                    tg.set(TextFieldValue(e.text, TextRange(e.end)))
+                                }
+                            }
+                        }
+                    }
                     val rows = sections.indexOfLast { it.look == PanelLook.ROWS }
                     sections = if (rows >= 0) sections.mapIndexed { i, sec -> if (i == rows) PanelSection(sec.title, sec.keys + link, PanelLook.ROWS) else sec }
                     else sections + PanelSection("", listOf(link), PanelLook.ROWS)
@@ -329,6 +377,83 @@ internal fun NoteBar(
                 }
                 BarPanelView(p, subject, sections, h.coerceIn(220.dp, 420.dp))
             }
+        }
+    }
+}
+
+/** Gli 11 colori dell'app (gli stessi ovunque, in ordine d'arcobaleno) in una fila sola dentro la barra. */
+@Composable
+private fun BarColors(text: Boolean, now: Char?, onPick: (Char) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp)) {
+        Text(
+            if (text) "COLORE DEL TESTO" else "SFONDO",
+            style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant,
+            modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
+        )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val codes = NOTE_COLORS.map { (c, _) -> if (text) c else c.uppercaseChar() }
+            val gap = 6.dp
+            val size = ((maxWidth - gap * (codes.size - 1)) / codes.size).coerceAtMost(36.dp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                codes.forEachIndexed { i, code ->
+                    val on = now == code
+                    Box(
+                        Modifier
+                            .size(size)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            // Lo sfondo si mostra pieno come il testo: si riconosce il colore, non la sua velatura.
+                            .background(noteColor(code.lowercaseChar()))
+                            .then(if (on) Modifier.border(2.dp, colors.onSurface, androidx.compose.foundation.shape.CircleShape) else Modifier)
+                            .bouncyPress(0.92f)
+                            .clickable(onClickLabel = NOTE_COLORS[i].second) { onPick(code) }
+                            .semantics { contentDescription = NOTE_COLORS[i].second; selected = on },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Una riga da scrivere dentro la barra (Link, Sito): si scrive subito, Invio o la spunta confermano. */
+@Composable
+private fun BarWords(a: BarAsk.Words) {
+    val colors = MaterialTheme.colorScheme
+    var t by remember(a) { mutableStateOf("") }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(a) { runCatching { focus.requestFocus() } }
+    fun done() {
+        NoteBarAsk.now = null
+        if (t.isNotBlank()) a.onDone(t.trim())
+    }
+    Column(Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
+        Text(a.title.uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 2.dp, bottom = 6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.text.BasicTextField(
+                value = t,
+                onValueChange = { t = it.replace("\n", "") },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.primary),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { done() }),
+                decorationBox = { field ->
+                    Box {
+                        if (t.isEmpty()) Text(a.hint, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant.copy(alpha = 0.6f))
+                        field()
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                    .background(colors.surfaceContainerHigh.copy(alpha = 0.97f))
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .focusRequester(focus),
+            )
+            KeyView(BarKey(Icons.Outlined.Check, "Fatto", enabled = t.isNotBlank()) { done() }, KEY_W)
         }
     }
 }
@@ -369,7 +494,7 @@ private fun BarPanelView(p: BarPanel, subject: String, sections: List<PanelSecti
                 modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 7.dp),
             )
             when (sec.look) {
-                PanelLook.TILES -> tileRows(sec.keys, sec.split).forEach { row ->
+                PanelLook.TILES -> (sec.rows?.let { tileRowsBy(sec.keys, it) } ?: tileRows(sec.keys, sec.split)).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         row.forEach { k -> PanelTile(k, Modifier.weight(1f)) }
                     }
@@ -546,7 +671,7 @@ internal fun transformKeys(make: (NoteLines.Kind, ImageVector, String) -> BarKey
     make(NoteLines.Kind.CHECK, NotePanelIcons.Checklist, "Spunta"),
 )
 
-/** Quante voci ha la prima fila di Trasforma. */
-internal const val TRANSFORM_SPLIT = 4
+/** Trasforma (Antonio 2026-12-15): Testo · Titolo, poi Citazione · Riquadro, poi Punti · Numeri · Spunta. */
+internal val TRANSFORM_ROWS = listOf(2, 2, 3)
 
 private fun BarKey.withGlyph(g: String) = BarKey(icon, label, on, enabled, danger, sub, g, onClick)

@@ -115,6 +115,10 @@ internal fun HeroPage(modifier: Modifier = Modifier, content: @Composable () -> 
     }
 }
 
+/** Dove sfuma la foto in cima, misurato dal suo bordo di sotto: piena fino a [HERO_FADE_START], vuota a [HERO_FADE_END]. */
+private val HERO_FADE_START = 120.dp
+private val HERO_FADE_END = 20.dp
+
 /** ← e ⋯ senza bolla (Antonio, 1.789); sopra una foto inchiostro bianco con un'ombra morbida. */
 @Composable
 private fun HeroKeysRow(onBack: (() -> Unit)?, onMore: (() -> Unit)?, photo: Boolean) {
@@ -180,6 +184,8 @@ internal fun MediaHero(
     lineImage: String? = null,
     /** La fotina è di un canale verificato: un piccolo segno sopra, al posto della scritta (Antonio 15 dic). */
     lineBadge: Boolean = false,
+    /** La fotina tonda a sinistra del nome (il canale sopra il suo banner, l'artista sopra la foto larga). */
+    nameImage: String? = null,
     /** Verificato (canale): un piccolo segno accanto al nome, al posto della parola (Antonio 15 dic). */
     verified: Boolean = false,
     onLine: (() -> Unit)? = null,
@@ -217,6 +223,10 @@ internal fun MediaHero(
             modifier = Modifier.padding(bottom = 4.dp),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!nameImage.isNullOrBlank()) {
+                AsyncImage(model = nameImage, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp).clip(CircleShape))
+                Spacer(Modifier.width(12.dp))
+            }
             Text(
                 title,
                 style = when (style) {
@@ -244,7 +254,12 @@ internal fun MediaHero(
                     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                     .drawWithContent {
                         drawContent()
-                        drawRect(Brush.verticalGradient(0.35f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                        // Piena fin sotto il nome, poi sfuma: il bordo cade fra il nome e gli iscritti/ascoltatori
+                        // (Antonio 15 dic), che stanno già sulla pagina.
+                        val h = size.height
+                        val end = ((h - HERO_FADE_END.toPx()) / h).coerceIn(0.5f, 1f)
+                        val start = ((h - HERO_FADE_START.toPx()) / h).coerceIn(0.3f, end)
+                        drawRect(Brush.verticalGradient(0f to Color.Black, start to Color.Black, end to Color.Transparent), blendMode = BlendMode.DstIn)
                     },
             ) {
                 // Allineata in alto: la foto parte dal suo bordo di sopra, non si taglia la testa (Antonio, casco dei Daft Punk).
@@ -275,11 +290,13 @@ internal fun MediaHero(
             if (topRow && style != HeroStyle.PHOTO) Spacer(Modifier.height(16.dp))
             when (style) {
                 HeroStyle.PHOTO -> {
-                    // Il nome in fondo alla foto, 20 dp sopra il suo bordo.
+                    // Il nome in fondo alla foto, sul bordo che sfuma.
                     val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                     val room = (photoHeight - status - (if (topRow) HERO_TOP_ROW else 0.dp)).coerceAtLeast(0.dp)
                     Box(Modifier.fillMaxWidth().heightIn(min = room), contentAlignment = Alignment.BottomStart) {
-                        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 28.dp)) {
+                        // In fondo alla foto senza margine: il nome sul bordo che sfuma, il numero subito sotto
+                        // (Antonio 15 dic); l'altezza del blocco non cambia, la pagina sotto non si sposta.
+                        Column(Modifier.padding(start = 16.dp, end = 16.dp)) {
                             name()
                             // Subito sotto il nome, dentro la foto: ascoltatori o iscritti, come Spotify (Antonio 15 dic).
                             if (detail.isNotBlank()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
