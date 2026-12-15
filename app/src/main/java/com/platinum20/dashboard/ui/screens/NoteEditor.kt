@@ -252,7 +252,10 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         if (at.isBlank()) return@LaunchedEffect
         // Il testo deve essere già disegnato: prima non si sa dove sta il titolo.
         kotlinx.coroutines.delay(400)
-        NoteLines.headings(body.text).firstOrNull { it.second == at }?.let { reveal = it.first to 1 }
+        // Un titolo, o una riga qualsiasi (Copia il link alla riga, 2026-12-15).
+        (NoteLines.headings(body.text).firstOrNull { it.second == at }?.first
+            ?: NoteLines.parse(body.text).firstOrNull { NoteLines.plainLine(body.text.substring(it.start, it.end)) == at }?.start)
+            ?.let { reveal = it to 1 }
     }
     // Le parti chiuse (2026-12-08): restano chiuse alla prossima apertura; «Chiudi tutto» / «Apri tutto» da Altro.
     val foldedStart = remember(noteId) { com.platinum20.dashboard.notes.NoteFolds.get(context, noteId) }
@@ -913,6 +916,14 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     )
     // Ricordamelo sulla voce tenuta premuta (2026-11-24, era in Altro).
     val lineMore: (String, Int) -> List<BubbleAction> = { t, at -> listOf(extras.remindChoice({ save(); id }, title.text, t, at, id)) }
+    // «Ricordamelo» della lista "@" (2026-12-15): la riga del cursore domani alle 9, con il link a questa nota.
+    DisposableEffect(Unit) {
+        RichBar.remindLine = { line ->
+            save()
+            id?.let { extras.remind(it, title.text, line, com.platinum20.dashboard.notes.LineReminder.tomorrowMorning(java.time.LocalDateTime.now())) }
+        }
+        onDispose { RichBar.remindLine = null }
+    }
     val keyboardCtl = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val focusCtl = androidx.compose.ui.platform.LocalFocusManager.current
 
@@ -1086,6 +1097,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     .padding(inner)
                     .onGloballyPositioned { it.boundsInRoot().let { b -> viewTop = b.top; viewBottom = b.bottom } }
                     .glassSource(editorHaze, editorBackdrop)
+                    .hideSheetOnDrag(sheet) { keyboardCtl?.hide(); focusCtl.clearFocus() }
                     .verticalScroll(pageScroll)
                     .padding(vertical = 12.dp),
             ) {

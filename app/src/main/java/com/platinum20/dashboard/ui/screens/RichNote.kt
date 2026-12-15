@@ -66,6 +66,11 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -193,6 +198,8 @@ import com.platinum20.dashboard.notes.NoteFormat
 import com.platinum20.dashboard.notes.NoteLines
 import com.platinum20.dashboard.notes.NotesStore
 import com.platinum20.dashboard.notes.NoteText
+import com.platinum20.dashboard.notes.NoteInbox
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import com.platinum20.dashboard.notes.SyncBlocks
 import com.platinum20.dashboard.notes.NoteMargins
 import com.platinum20.dashboard.notes.NoteOutline
@@ -239,6 +246,9 @@ object RichBar {
 
     /** La riga di un pulsante o di un codice appena messi dal +: il campo apre le sue scelte o lo fa scrivere. */
     var editBlock by mutableStateOf<Int?>(null)
+
+    /** «Ricordamelo» del pannello "@" (2026-12-15): solo l'editor della nota lo sa fare (la riga, domani alle 9). */
+    var remindLine: ((String) -> Unit)? = null
 
     /** Il menu "/" aperto (1.589): Invio sceglie la sua prima voce. Null = menu chiuso o niente da scegliere. */
     var slashFirst: (() -> Unit)? = null
@@ -481,6 +491,7 @@ internal fun RichNoteField(
     val colors = MaterialTheme.colorScheme
     val inApp = LocalInAppNav.current
     val owner = remember { Any() }
+    val sheetHere = if (onPick != null) LocalNoteSheet.current else null
     val current by rememberUpdatedState(value)
     val emit by rememberUpdatedState(onValueChange)
     var focused by remember { mutableStateOf(false) }
@@ -669,7 +680,7 @@ internal fun RichNoteField(
                 marginEdit = l.index to now.orEmpty()
             }
         }
-        ActionBubble.show(lineHead(l, v.text), *(lineActions(context, l, v, apply, sendToTodo, again) + listOfNotNull(margin) + lineMore?.invoke(v.text, l.end).orEmpty()).toTypedArray())
+        ActionBubble.show(lineHead(l, v.text), *(lineActions(context, l, v, apply, sendToTodo, again, noteId, sheetHere?.let { sh -> { sh.pickLine(); sh.write() } }) + listOfNotNull(margin) + lineMore?.invoke(v.text, l.end).orEmpty()).toTypedArray())
     }
 
     // Anche con del testo scelto senza tastiera (1.586): la barra Aa deve esserci lo stesso.
@@ -2636,6 +2647,10 @@ private fun lineActions(
     sendToTodo: Boolean,
     /** Il fumetto si rifà sulla riga [Int] del testo nuovo, dopo un tocco che lo lascia aperto. */
     again: (TextFieldValue, Int) -> Unit = { _, _ -> },
+    /** La nota di questa riga: per «Copia link» e «Sposta in» (non in sé stessa). */
+    noteId: Long? = null,
+    /** Dopo «Inserisci sotto»: nella nota con la casella in basso, la riga nuova va nella casella. */
+    inserted: (() -> Unit)? = null,
 ): List<BubbleAction> {
     val text = value.text
     val count = NoteLines.parse(text).size
@@ -2660,6 +2675,48 @@ private fun lineActions(
                 keep(NoteLines.indent(text, line.start, line.start, 1).text)
             } else null,
         ).takeIf { it.isNotEmpty() }?.let { choice("Sposta", *it.toTypedArray()) },
+        // Come le Azioni di Notion (Antonio 2026-12-15): inserisci sotto, duplica, colore, sposta in un'altra nota, link.
+        choice(
+            "Riga",
+            *listOfNotNull(
+                BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) {
+                    val t = text.substring(0, line.end) + "\n" + text.substring(line.end)
+                    emit(TextFieldValue(t, TextRange(line.end + 1)))
+                    inserted?.invoke()
+                },
+                BubbleChip("Duplica", icon = Icons.Outlined.ContentCopy) {
+                    val copy = text.substring(line.start, line.end)
+                    val t = text.substring(0, line.end) + "\n" + copy + text.substring(line.end)
+                    keep(NoteLines.renumber(NoteLines.Edit(t, line.end + 1)).text, line.index + 1)
+                },
+                if (line.isBlock || line.end <= line.contentStart) null else BubbleChip("Colore", icon = Icons.Outlined.Palette) {
+                    ActionBubble.morph(BubbleHead("Colore", words), colorActions(NoteFormat.colorHere(text, line.contentStart, line.end)) { code ->
+                        val e = NoteFormat.color(text, line.contentStart, line.end, code)
+                        emit(TextFieldValue(e.text, TextRange(e.end)))
+                    } + Slot.back())
+                },
+            ).toTypedArray(),
+        ),
+        // In un'altra nota: in fondo a quella, e qui sparisce (con Annulla).
+        if (noteId == null || words.isEmpty()) null else NoteInbox.recent(NotesStore.data.value.notes.filter { it.id != noteId }, 4).takeIf { it.isNotEmpty() }?.let { others ->
+            act(BubbleGroup.METTI, Icons.AutoMirrored.Outlined.DriveFileMove, "Sposta in un'altra nota", "va in fondo a quella che scegli") {
+                ActionBubble.morph(BubbleHead("Sposta in", words), others.map { n ->
+                    act(BubbleGroup.METTI, Icons.Outlined.Description, n.plainTitle, NoteText.moment(n.createdAt, n.updatedAt)) {
+                        val raw = text.substring(line.start, line.end).trimStart(' ', '\t')
+                        if (NoteInbox.appendTo(n.id, listOf(raw))) {
+                            set(NoteLines.remove(text, line.index))
+                            CaptureFeedback.tell(context, "In " + n.plainTitle, Icons.AutoMirrored.Outlined.DriveFileMove, "Annulla") {
+                                NotesStore.note(n.id)?.let { NotesStore.saveNote(n.id, it.text.removeSuffix("\n" + raw).removeSuffix(raw)) }
+                                emit(TextFieldValue(text, value.selection))
+                            }
+                        }
+                    }
+                } + Slot.back())
+            }
+        },
+        if (noteId == null || words.isEmpty() || line.isBlock) null else act(BubbleGroup.VAI, Icons.Outlined.Link, "Copia il link alla riga", "incollato in un'altra nota, apre qui questa riga") {
+            Clip.copy(context, "Link", NoteFormat.headingUrl(noteId, words), "Link copiato")
+        },
         if (sendToTodo && words.isNotEmpty()) act(BubbleGroup.METTI, Icons.Outlined.TaskAlt, "Manda in Da fare", "la trovi nella card della Home") {
             NotesStore.addTodo(words)?.let { task ->
                 set(NoteLines.remove(text, line.index))
@@ -2863,32 +2920,60 @@ internal fun RichToolbar(
                         val hits = remember(data, docs, events, mention.second, shifts, lists) {
                             mentionTargets(data, docs, mention.second, events, shifts = shifts, playlists = lists)
                         }
-                        FloatPanel {
-                            @OptIn(ExperimentalLayoutApi::class)
-                            androidx.compose.foundation.layout.FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                if (hits.isEmpty()) BarLabel(Icons.Outlined.Close, if (mention.second.isEmpty()) "Scrivi un nome" else "Niente con \"${mention.second}\"") {}
-                                // Quattro al massimo, nomi corti (2026-12-09): otto file di nomi lunghi coprivano la riga in cui si scrive.
-                                hits.take(MENTION_SHOWN).forEach { h ->
-                                    BarLabel(h.icon, h.title.take(22)) {
+                        // Una lista vera, come su Notion (Antonio 2026-12-15): in cima Oggi e Ricordamelo, poi quello che
+                        // corrisponde (cinque, «Altri N» li mostra tutti), in fondo una sotto-nota nuova col nome scritto.
+                        var allHits by remember(mention.second) { mutableStateOf(false) }
+                        fun pickHit(h: MentionTarget) {
+                            run pickHit@{
                                         haptic(Haptic.TICK)
-                                        val now = target.value()
-                                        val m = mentionQuery(now.text, now.selection.end) ?: return@BarLabel
-                                        val bid = h.url.takeIf { it.startsWith(SyncBlocks.SCHEME) }?.removePrefix(SyncBlocks.SCHEME)?.toLongOrNull()
-                                        if (bid != null) {
-                                            // Un blocco sincronizzato (2026-12-08): via "@nome", sotto arrivano le sue righe fra i due segni.
-                                            val lines = SyncBlocks.all(data.notes.map { it.text })[bid].orEmpty()
-                                            val bare = now.text.removeRange(m.first, now.selection.end)
-                                            val e = SyncBlocks.insert(bare, m.first, bid, lines)
-                                            target.set(TextFieldValue(e.text, TextRange(e.start.coerceIn(0, e.text.length))))
-                                            return@BarLabel
-                                        }
-                                        val e = NoteFormat.mentionLink(now.text, m.first, now.selection.end, h.title, h.url)
-                                        target.set(TextFieldValue(e.text, TextRange(e.start)))
-                                    }
+                                val now = target.value()
+                                val m = mentionQuery(now.text, now.selection.end) ?: return@pickHit
+                                val bid = h.url.takeIf { it.startsWith(SyncBlocks.SCHEME) }?.removePrefix(SyncBlocks.SCHEME)?.toLongOrNull()
+                                if (bid != null) {
+                                    // Un blocco sincronizzato (2026-12-08): via "@nome", sotto arrivano le sue righe fra i due segni.
+                                    val lines = SyncBlocks.all(data.notes.map { it.text })[bid].orEmpty()
+                                    val bare = now.text.removeRange(m.first, now.selection.end)
+                                    val e = SyncBlocks.insert(bare, m.first, bid, lines)
+                                    target.set(TextFieldValue(e.text, TextRange(e.start.coerceIn(0, e.text.length))))
+                                    return@pickHit
                                 }
+                                val e = NoteFormat.mentionLink(now.text, m.first, now.selection.end, h.title, h.url)
+                                target.set(TextFieldValue(e.text, TextRange(e.start)))
+                            }
+                        }
+                        fun replaceQuery(with: String): Pair<String, Int>? {
+                            val now = target.value()
+                            val m = mentionQuery(now.text, now.selection.end) ?: return null
+                            val t = now.text.substring(0, m.first) + with + now.text.substring(now.selection.end)
+                            return t to (m.first + with.length)
+                        }
+                        val q = mention.second
+                        val shown = if (allHits) hits else hits.take(5)
+                        MentionList {
+                            if (q.isEmpty() || "oggi".startsWith(q.lowercase())) MentionRow(Icons.Outlined.Today, "Oggi", today()) {
+                                haptic(Haptic.TICK)
+                                replaceQuery(today())?.let { (t, at) -> target.set(TextFieldValue(t, TextRange(at))) }
+                            }
+                            val remind = RichBar.remindLine
+                            if (remind != null && (q.isEmpty() || "ricordamelo".startsWith(q.lowercase()))) MentionRow(Icons.Outlined.Alarm, "Ricordamelo", "domani alle 9, questa riga") {
+                                haptic(Haptic.CONFIRM)
+                                replaceQuery("")?.let { (t, at) ->
+                                    target.set(TextFieldValue(t, TextRange(at)))
+                                    val l = NoteLines.lineAt(t, at.coerceIn(0, t.length))
+                                    val words = NoteLines.plainLine(t.substring(l.start, l.end)).trim()
+                                    if (words.isNotEmpty()) remind(words)
+                                }
+                            }
+                            if (hits.isEmpty() && q.isNotEmpty()) MentionRow(Icons.Outlined.Close, "Niente con \"$q\"", "prova un'altra parola") {}
+                            shown.forEach { h -> MentionRow(h.icon, h.title, null) { haptic(Haptic.TICK); pickHit(h) } }
+                            if (!allHits && hits.size > shown.size) MentionRow(Icons.Outlined.MoreHoriz, "Altri ${hits.size - shown.size} risultati", null) { haptic(Haptic.TICK); allHits = true }
+                            if (q.isNotBlank()) MentionRow(Icons.Outlined.Add, "Nuova sotto-nota «${q.trim()}»", "una pagina dentro questa nota") {
+                                haptic(Haptic.CONFIRM)
+                                val made = NotesStore.saveNote(null, q.trim()) ?: return@MentionRow
+                                val now = target.value()
+                                val m = mentionQuery(now.text, now.selection.end) ?: return@MentionRow
+                                val e = NoteFormat.noteLink(now.text, m.first, now.selection.end, q.trim(), made)
+                                target.set(TextFieldValue(e.text, TextRange(e.start)))
                             }
                         }
                     }
@@ -2995,6 +3080,50 @@ private fun Modifier.popIn(): Modifier = composed {
         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
     }
 }
+
+/** Il pannello di "@" (2026-12-15): righe una sotto l'altra, in vetro pieno, sopra la barra. */
+@Composable
+private fun MentionList(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.BUBBLE)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .popIn()
+            .shadow(10.dp, shape)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f))
+            .border(glassRim(), shape)
+            .heightIn(max = 340.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = 4.dp),
+        content = content,
+    )
+}
+
+/** Una riga del pannello "@": icona, nome, e a destra una parola in più (la data, quando). */
+@Composable
+private fun MentionRow(icon: ImageVector, title: String, detail: String?, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 46.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(title, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        if (detail != null) {
+            Spacer(Modifier.width(10.dp))
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1)
+        }
+    }
+}
+
+/** La data di oggi a parole («15 dicembre»): nella nota diventa una data che si tocca. */
+private fun today(): String = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.ITALIAN))
 
 /** Una fila di tasti in vetro sopra la barra: come il menu "/". */
 @Composable

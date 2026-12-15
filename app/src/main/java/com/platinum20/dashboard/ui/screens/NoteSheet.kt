@@ -29,6 +29,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -210,3 +212,45 @@ private fun androidx.compose.foundation.layout.RowScope.SheetLine(
             )
         }
     }
+
+/**
+ * Scorrere la nota col dito nasconde la casella e chiude la tastiera (Antonio 2026-12-15): la barra resta. Conta solo
+ * un dito che si è mosso davvero; lo scorrimento che la pagina fa da sola per portare la riga in vista non chiude niente.
+ * Va messo prima di `verticalScroll`, così riceve lo scorrimento della pagina.
+ */
+@androidx.compose.runtime.Composable
+internal fun Modifier.hideSheetOnDrag(sheet: NoteSheet, hide: () -> Unit): Modifier {
+    val onHide by androidx.compose.runtime.rememberUpdatedState(hide)
+    val state = androidx.compose.runtime.remember { booleanArrayOf(false) }
+    val connection = androidx.compose.runtime.remember(sheet) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                if (state[0] && source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput &&
+                    kotlin.math.abs(available.y) > 0.5f && (sheet.picked || sheet.writing)
+                ) {
+                    sheet.clear()
+                    onHide()
+                }
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
+    return this
+        .pointerInput(Unit) {
+            androidx.compose.foundation.gestures.awaitEachGesture {
+                val down = androidx.compose.foundation.gestures.awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                state[0] = false
+                try {
+                    while (true) {
+                        val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val c = ev.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!c.pressed) break
+                        if (!state[0] && (c.position - down.position).getDistance() > viewConfiguration.touchSlop) state[0] = true
+                    }
+                } finally {
+                    state[0] = false
+                }
+            }
+        }
+        .nestedScroll(connection)
+}

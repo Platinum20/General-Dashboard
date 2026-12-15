@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Autorenew
@@ -222,6 +223,8 @@ internal fun NoteBar(
         Column(
             Modifier
                 .fillMaxWidth()
+                // La casella arriva sopra la fila: la barra si alza per farle posto, senza saltare (Antonio 2026-12-15).
+                .animateContentSize(androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
                 .glass(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
                 .padding(horizontal = 6.dp, vertical = 6.dp),
         ) {
