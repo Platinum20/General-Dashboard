@@ -6,7 +6,8 @@ import org.junit.Test
 
 class TableWidthsTest {
     @Test fun shortTableFillsThePage() {
-        assertEquals(listOf(150f, 150f), NoteTable.widths(listOf(50f, 100f), 300f, 80f))
+        // 50 sale al minimo 80; i 120 che avanzano si dividono a metà.
+        assertEquals(listOf(140f, 160f), NoteTable.widths(listOf(50f, 100f), 300f, 80f))
     }
 
     @Test fun longCellWidensTheTable() {
