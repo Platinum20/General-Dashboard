@@ -404,7 +404,7 @@ object ExampleNotes {
             appendLine("| Trasforma | la riga diventa testo, titolo, punti, numeri, spunta, citazione, riquadro |")
             appendLine("| Dentro, Fuori | la riga rientra o esce di un livello |")
             appendLine("| Nota | cerca, condividi, fissa, ascolta, blocca, versioni, elimina e il resto |")
-            appendLine("+, Trasforma e Nota aprono un **pannello al posto della tastiera**. Aa cambia la fila: la **freccia a sinistra**, ferma, torna indietro. A destra, sempre fermo, il tasto della **tastiera**.")
+            appendLine("Il **+** sta a destra, accanto al tasto della **tastiera** (sempre fermo in fondo), come il + dell'app. +, Trasforma e Nota aprono un **pannello al posto della tastiera**. Aa cambia la fila: la **freccia a sinistra**, ferma, torna indietro.")
             appendLine("Scegli del testo (tieni premuto) e la barra passa da sola ai formati.")
             appendLine("_Prova:_ tocca questa riga, poi Trasforma › Spunta.")
             appendLine("## I formati")

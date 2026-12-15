@@ -104,7 +104,7 @@ internal class BarKey(
 internal class PanelSection(val title: String, val keys: List<BarKey>)
 
 /** L'ordine della fila (pura, per i test): annulla e ripeti, poi aggiungi, formati, trasforma e livelli, poi la nota. */
-internal val BAR_ORDER = listOf("Annulla", "Ripeti", "Aggiungi", "Formati", "Trasforma in", "Dentro", "Fuori", "Nota")
+internal val BAR_ORDER = listOf("Annulla", "Ripeti", "Formati", "Trasforma in", "Dentro", "Fuori", "Nota", "Aggiungi")
 
 /**
  * [fallback] = la nota intera quando nessun campo ha il fuoco (riga scelta senza tastiera). [panelFor] = le voci di un
@@ -190,12 +190,13 @@ internal fun NoteBar(
     } else listOf(
         BarKey(Icons.AutoMirrored.Outlined.Undo, "Annulla", enabled = target?.canUndo?.invoke() == true) { haptic(Haptic.TICK); target?.undo?.invoke() },
         BarKey(Icons.AutoMirrored.Outlined.Redo, "Ripeti", enabled = target?.canRedo?.invoke() == true) { haptic(Haptic.TICK); target?.redo?.invoke() },
-        BarKey(Icons.Outlined.Add, "Aggiungi", on = panel == BarPanel.ADD) { open(BarPanel.ADD) },
         BarKey(Icons.Outlined.TextFormat, "Formati") { haptic(Haptic.TICK); panel = null; formats = true },
         BarKey(Icons.Outlined.Autorenew, "Trasforma in", on = panel == BarPanel.TRASFORMA) { open(BarPanel.TRASFORMA) },
         BarKey(Icons.AutoMirrored.Outlined.FormatIndentIncrease, "Dentro", enabled = line?.isList == true && (line.level < NoteLines.MAX_LEVEL)) { indent(1) },
         BarKey(Icons.AutoMirrored.Outlined.FormatIndentDecrease, "Fuori", enabled = line?.isList == true && line.level > 0) { indent(-1) },
         BarKey(Icons.Outlined.MoreHoriz, "Nota", on = panel == BarPanel.NOTA) { open(BarPanel.NOTA) },
+        // Il + a destra, accanto alla tastiera (Antonio 2026-12-15): come il + dell'app, che sta in basso a destra.
+        BarKey(Icons.Outlined.Add, "Aggiungi", on = panel == BarPanel.ADD) { open(BarPanel.ADD) },
     )
 
     linkAsk?.let { sel ->
