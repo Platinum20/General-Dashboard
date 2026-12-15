@@ -85,7 +85,7 @@ Da fare/Appunti/Calendario/Abitudine (never ask the type), `CaptureGuess`, `Capt
 
 **Media**: `media/CanvasPlayer.kt` = THE player (one ExoPlayer, app queue, `QueueOps.kt` pure); `PlayerService.kt` =
 the one MediaSession/notification; `Playback.kt` = what screens show. Spotify = `media/spotify/` (PKCE auth, Web
-Playback SDK in a hidden WebView = audio only, `MadeStore` own mixes, playlists edit). YouTube = `media/youtube/`
+Playback SDK in a hidden WebView = audio only, `MadeStore` own mixes + track radio from `media/deezer/` (free public API, no key: similar, charts, genres), playlists edit). YouTube = `media/youtube/`
 (NewPipe `YtResolver`, `YtPlayer`, `YtSync` two-way with the web login, `SponsorBlock`, `YtOriginals` = always the
 original-language titles). Also `media/radio/` (`RadioHero`), `media/podcast/` (`PodcastHero`), `media/lyrics/`,
 `media/SavedDownloads.kt`. Radio page `ListenScreen` and `PodcastPage` use `MediaHero` + flat `mediaGroup` rows too.

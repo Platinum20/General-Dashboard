@@ -4,9 +4,9 @@ import android.content.Context
 import com.platinum20.dashboard.media.CanvasPlayer
 import com.platinum20.dashboard.media.ResumeItem
 import com.platinum20.dashboard.media.ResumeKind
-import com.platinum20.dashboard.media.lastfm.FmTrack
-import com.platinum20.dashboard.media.lastfm.LastFm
-import com.platinum20.dashboard.media.lastfm.LastFmParse
+import com.platinum20.dashboard.media.deezer.DzTrack
+import com.platinum20.dashboard.media.deezer.Deezer
+import com.platinum20.dashboard.media.deezer.DeezerParse
 import com.platinum20.dashboard.net.DiskCache
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
@@ -26,7 +26,7 @@ import java.time.LocalDate
 /**
  * Raccoglie i dati per le playlist di [MadeForYou] e le tiene salvate (file "sp-made.json": inizia con "sp-" e si
  * cancella con gli altri dati di Spotify). Ognuna si rifà solo quando tocca: Release Radar il venerdì, Discover
- * Weekly il lunedì, Daily Mix e classifiche ogni giorno. I brani di Last.fm si cercano su Spotify una volta sola.
+ * Weekly il lunedì, Daily Mix e classifiche ogni giorno. I brani di Deezer si cercano su Spotify una volta sola.
  */
 object MadeStore {
     private val scope = MainScope()
@@ -68,7 +68,6 @@ object MadeStore {
 
     /** Rifà quello che è scaduto. Si può chiamare spesso: fa qualcosa solo se serve. */
     fun refresh(context: Context, force: Boolean = false) {
-        LastFm.init(context)
         if (_working.value) return
         // Un tentativo ogni mezz'ora al massimo: prima ogni apertura di Media rifaceva centinaia di ricerche.
         val now = System.currentTimeMillis()
@@ -100,13 +99,13 @@ object MadeStore {
         if (radarKey != friday) runCatching { buildRadar(token, home, today) }.onSuccess { radarKey = friday; publish(); save() }
 
         val monday = MadeForYou.discoverDay(today).toString()
-        if (LastFm.ready && discoverKey != monday) runCatching { buildDiscover(token, home, library, known, today) }
+        if (discoverKey != monday) runCatching { buildDiscover(token, home, library, known, today) }
             .onSuccess { discoverKey = monday; publish(); save() }
 
         val day = today.toString()
         if (dailyKey != day) runCatching { buildDaily(token, home, pool, today) }.onSuccess { dailyKey = day; publish(); save() }
         // Le classifiche una volta a settimana (1.526): ogni volta sono fino a 100 ricerche su Spotify.
-        if (LastFm.ready && chartsKey != monday) runCatching { buildCharts(token) }.onSuccess { chartsKey = monday; publish(); save() }
+        if (chartsKey != monday) runCatching { buildCharts(token) }.onSuccess { chartsKey = monday; publish(); save() }
     }
 
     private suspend fun buildRadar(token: String, home: SpHome, today: LocalDate) {
@@ -137,7 +136,7 @@ object MadeStore {
                 group.map { s ->
                     async {
                         val artist = MadeForYou.artistsOf(s).firstOrNull().orEmpty()
-                        artist to runCatching { LastFm.similarTracks(FmTrack(s.title, artist), 15) }.getOrDefault(emptyList())
+                        artist to runCatching { Deezer.similarTracks(DzTrack(s.title, artist), 15) }.getOrDefault(emptyList())
                     }
                 }.awaitAll()
             }
@@ -154,17 +153,17 @@ object MadeStore {
 
     /** Gli artisti simili ai tuoi primi cinque che non ascolti ancora, cercati su Spotify per la foto. */
     private suspend fun similarArtists(token: String, home: SpHome): List<SpItem> {
-        val mine = home.topArtists.map { LastFmParse.norm(it.title) }.toSet()
+        val mine = home.topArtists.map { DeezerParse.norm(it.title) }.toSet()
         val names = coroutineScope {
-            home.topArtists.take(5).map { a -> async { runCatching { LastFm.similarArtists(a.title, 8) }.getOrDefault(emptyList()) } }.awaitAll()
+            home.topArtists.take(5).map { a -> async { runCatching { Deezer.similarArtists(a.title, 8) }.getOrDefault(emptyList()) } }.awaitAll()
         }.flatMap { it.withIndex() }.sortedBy { it.index }.map { it.value }
-            .distinctBy(LastFmParse::norm).filter { LastFmParse.norm(it) !in mine }.take(16)
+            .distinctBy(DeezerParse::norm).filter { DeezerParse.norm(it) !in mine }.take(16)
         return coroutineScope {
             names.chunked(4).flatMap { group ->
                 group.map { n ->
                     async {
                         runCatching { SpotifyApi.searchKind(token, "artist:$n", "artist", 3) }.getOrDefault(emptyList())
-                            .firstOrNull { LastFmParse.norm(it.title) == LastFmParse.norm(n) }
+                            .firstOrNull { DeezerParse.norm(it.title) == DeezerParse.norm(n) }
                     }
                 }.awaitAll()
             }
@@ -173,26 +172,26 @@ object MadeStore {
 
     private suspend fun buildDaily(token: String, home: SpHome, pool: List<SpItem>, today: LocalDate) {
         val artists = home.topArtists.take(20)
-        // I generi da Spotify; se non li dà più (alle app personali capita), dai tag di Last.fm.
+        // I generi da Spotify; se non li dà più (alle app personali capita), dai generi degli album su Deezer.
         val fromSpotify = runCatching { SpotifyApi.topGenres(token) }.getOrDefault(emptyList())
             .groupBy({ it.second }, { it.first })
         val genres = if (fromSpotify.values.any { it.isNotEmpty() }) {
             artists.map { it.title to fromSpotify[it.title].orEmpty() }
-        } else if (LastFm.ready) {
+        } else {
             coroutineScope {
                 artists.take(15).chunked(5).flatMap { group ->
-                    group.map { a -> async { a.title to runCatching { LastFm.artistTags(a.title) }.getOrDefault(emptyList()) } }.awaitAll()
+                    group.map { a -> async { a.title to runCatching { Deezer.artistTags(a.title) }.getOrDefault(emptyList()) } }.awaitAll()
                 }
             }
-        } else emptyList()
+        }
         val groups = MadeForYou.genres(genres.filter { it.second.isNotEmpty() })
-        val images = artists.associate { LastFmParse.norm(it.title) to it.image }
+        val images = artists.associate { DeezerParse.norm(it.title) to it.image }
         daily = MadeForYou.daily(groups, pool, candidates, images, today.toEpochDay())
     }
 
     private suspend fun buildCharts(token: String) {
-        val italy = runCatching { LastFm.topItaly() }.getOrDefault(emptyList())
-        val world = runCatching { LastFm.topWorld() }.getOrDefault(emptyList())
+        val italy = runCatching { Deezer.topItaly() }.getOrDefault(emptyList())
+        val world = runCatching { Deezer.topWorld() }.getOrDefault(emptyList())
         if (italy.isEmpty() && world.isEmpty()) throw IllegalStateException("classifiche vuote")
         val found = resolveAll(token, italy + world)
         charts = listOfNotNull(
@@ -202,22 +201,20 @@ object MadeStore {
     }
 
     /**
-     * Fa partire la radio di un brano (tenendolo premuto, "Radio"): i simili da Last.fm o, senza la chiave, altri
-     * brani dello stesso artista. La radio resta nella fila Musica, al suo posto per ultimo ascolto.
+     * Fa partire la radio di un brano (tenendolo premuto, "Radio"): la radio Deezer del suo artista più i brani
+     * degli artisti simili (gratis, senza chiave); se Deezer non trova niente, altri brani dello stesso artista.
+     * La radio resta nella fila Musica, al suo posto per ultimo ascolto.
      */
     fun startRadio(context: Context, seed: SpItem, onError: (String) -> Unit) {
-        LastFm.init(context)
         scope.launch {
             load()
             val token = SpotifyAuth.token() ?: return@launch onError("Ricollega Spotify")
             val artist = MadeForYou.artistsOf(seed).firstOrNull().orEmpty()
             val similar = try {
-                if (LastFm.ready) {
-                    val fm = LastFm.similarTracks(FmTrack(seed.title, artist), 50)
-                    val found = resolveAll(token, fm.take(40))
-                    fm.mapNotNull { found[it.key] }
-                } else {
-                    SpotifyApi.searchKind(token, "artist:$artist", "track", 30).filter { it.id != seed.id }.shuffled()
+                val fm = Deezer.similarTracks(DzTrack(seed.title, artist), 50, wide = true)
+                val found = resolveAll(token, fm.take(40))
+                fm.mapNotNull { found[it.key] }.filter { it.id != seed.id }.ifEmpty {
+                    SpotifyApi.searchKind(token, "artist:$artist", "track", 10).filter { it.id != seed.id }.shuffled()
                 }
             } catch (e: Exception) {
                 return@launch onError(e.message ?: "La radio non è partita, riprova")
@@ -239,8 +236,8 @@ object MadeStore {
         CanvasPlayer.playList(context, items, 0)
     }
 
-    /** I brani di Last.fm su Spotify: prima quelli già cercati, poi a gruppi di 5; un "troppe richieste" ferma il resto. */
-    private suspend fun resolveAll(token: String, tracks: List<FmTrack>): Map<String, SpItem> {
+    /** I brani di Deezer su Spotify: prima quelli già cercati, poi a gruppi di 5; un "troppe richieste" ferma il resto. */
+    private suspend fun resolveAll(token: String, tracks: List<DzTrack>): Map<String, SpItem> {
         val missing = tracks.distinctBy { it.key }.filter { it.key !in resolved }
         var stop = false
         for (group in missing.chunked(5)) {

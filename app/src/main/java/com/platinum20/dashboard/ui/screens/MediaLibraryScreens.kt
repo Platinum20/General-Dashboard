@@ -324,11 +324,9 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
         SpotifyStore.refreshDiscover()
         com.platinum20.dashboard.media.spotify.MadeStore.refresh(context)
     }
-    // Simili da Last.fm (1.491): artisti che non ascolti ancora e brani rimasti fuori da Discover Weekly.
+    // Simili da Deezer: artisti che non ascolti ancora e brani rimasti fuori da Discover Weekly.
     val similarArtists by com.platinum20.dashboard.media.spotify.MadeStore.similarArtists.collectAsState()
     val similarTracks by com.platinum20.dashboard.media.spotify.MadeStore.similarTracks.collectAsState()
-    remember { com.platinum20.dashboard.media.lastfm.LastFm.init(context) }
-    val lastFmKey by com.platinum20.dashboard.media.lastfm.LastFm.key.collectAsState()
     val today = rememberToday()
     val fresh = MediaShelves.freshFirst(releases.data.orEmpty()) { it.item.id !in seen }
     val rows = discover.data.orEmpty()
@@ -390,13 +388,6 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
                         )
                     }
                 }
-            }
-            if (lastFmKey.isBlank()) item(key = "lastfm") {
-                Text(
-                    "Per artisti e brani simili, Discover Weekly e i Daily Mix metti la chiave di Last.fm in Impostazioni › Media",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
             }
             items(rows, key = { "d-" + it.title }) { row ->
                 DiscoverRow(row.title, row.why) {

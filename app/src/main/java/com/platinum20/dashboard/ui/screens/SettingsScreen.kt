@@ -179,13 +179,11 @@ internal object SettingsLines {
     const val SONG_ID_OFF = "Tocca per incollare il token AudD"
     const val SONG_ID_ON = "Tieni premuto + vicino alla musica"
     const val HIDE_MEMBERS = "Niente video solo per abbonati"
-    const val LASTFM_OFF = "Serve la chiave gratis di Last.fm"
-    const val LASTFM_ON = "Discover Weekly, Daily Mix, radio"
     const val DIAG = "Tocca per salvarlo o mandarlo"
     const val DIAG_OFF = "Spento: non raccoglie niente"
     /** Quanto ci sta accanto a un interruttore o a un valore breve ("Da attivare"). */
     const val MAX = 34
-    val all = listOf(SONG_ID_OFF, SONG_ID_ON, HIDE_MEMBERS, LASTFM_OFF, LASTFM_ON, DIAG, DIAG_OFF)
+    val all = listOf(SONG_ID_OFF, SONG_ID_ON, HIDE_MEMBERS, DIAG, DIAG_OFF)
 }
 
 /** Le righe del menu dicono com'è adesso, in una riga sola: così non serve aprirle per saperlo. */
@@ -407,7 +405,7 @@ fun SettingsPageScreen(
                 }
                 // Musica, video, salvati (1.576): il blocco pubblicità sta in Rete e backup, lavora anche negli articoli.
                 SettingsPage.MEDIA -> {
-                    item { SettingsBlock("Musica") { QueueFillSetting(); RowDivider(); LastFmSetting(); RowDivider(); SongIdSetting() } }
+                    item { SettingsBlock("Musica") { QueueFillSetting(); RowDivider(); SongIdSetting() } }
                     item {
                         SettingsBlock("Video") {
                             AutoplaySetting()
@@ -471,56 +469,6 @@ private fun HomePage(onCustomize: () -> Unit, onPickPlace: () -> Unit) {
             value = place?.name ?: "Automatica",
             showChevron = true,
             onClick = onPickPlace,
-        )
-    }
-}
-
-@Composable
-private fun LastFmSetting() {
-    val context = LocalContext.current
-    remember { com.platinum20.dashboard.media.lastfm.LastFm.init(context) }
-    val key by com.platinum20.dashboard.media.lastfm.LastFm.key.collectAsState()
-    var editing by remember { mutableStateOf(false) }
-    SettingsItem(
-        icon = Icons.Outlined.MusicNote,
-        accent = TileAccent.BLUE,
-        title = "Musica simile",
-        subtitle = if (key.isBlank()) SettingsLines.LASTFM_OFF else SettingsLines.LASTFM_ON,
-        value = if (key.isBlank()) "Da attivare" else "Attiva",
-        showChevron = true,
-        onClick = { editing = true },
-    )
-    if (editing) {
-        var value by remember { mutableStateOf(key) }
-        CanvasDialog(
-            onDismissRequest = { editing = false },
-            title = { Text("Musica simile") },
-            text = {
-                Column {
-                    Text(
-                        "Incolla la API key di Last.fm (last.fm/api/account/create). Serve per Discover Weekly, i Daily Mix, " +
-                            "le radio dei brani, Scopri e le Top 50. Resta solo su questo telefono.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(
-                        value = value,
-                        onValueChange = { value = it },
-                        singleLine = true,
-                        label = { Text("API key") },
-                        colors = canvasFieldColors(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-            confirmButton = {
-                ConfirmButton(onClick = {
-                    com.platinum20.dashboard.media.lastfm.LastFm.setKey(value)
-                    editing = false
-                    com.platinum20.dashboard.media.spotify.MadeStore.refresh(context, force = true)
-                }) { Text("Fatto") }
-            },
-            dismissButton = { DismissButton(onClick = { editing = false }) { Text("Annulla") } },
         )
     }
 }

@@ -19,7 +19,6 @@ object SearchSources {
         SettingEntry("Voce di lettura", "Chi legge news e riassunti", "NEWS", "piper paola riccardo leggi ascolta"),
         SettingEntry("Fonti delle news", "Quali giornali leggere", "NEWS", "giornali notizie fonti"),
         SettingEntry("Riempi la coda in automatico", "Tuoi brani Spotify a fine coda", "MEDIA", "coda musica"),
-        SettingEntry("Musica simile", "Discover Weekly, Daily Mix, radio", "MEDIA", "lastfm last.fm mix"),
         SettingEntry("Riconosci canzoni", "Il token AudD per sapere cosa suona", "MEDIA", "audd canzone shazam"),
         SettingEntry("Riproduci il video successivo", "Dopo un video, parte un proposto", "MEDIA", "autoplay youtube"),
         SettingEntry("Escludi Shorts", "Niente Shorts in Video", "MEDIA", "youtube"),
