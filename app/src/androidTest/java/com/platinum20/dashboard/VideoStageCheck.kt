@@ -38,9 +38,9 @@ class VideoStageCheck {
     }
 
     /** Il clip di prova (nelle risorse delle prove) copiato in un file: fotogrammi veri senza rete. */
-    private fun clip(): String {
-        val file = File(instr.targetContext.cacheDir, "prova.mp4")
-        instr.context.assets.open("prova.mp4").use { input -> file.outputStream().use { input.copyTo(it) } }
+    private fun clip(name: String = "prova.mp4"): String {
+        val file = File(instr.targetContext.cacheDir, name)
+        instr.context.assets.open(name).use { input -> file.outputStream().use { input.copyTo(it) } }
         return android.net.Uri.fromFile(file).toString()
     }
 
@@ -64,6 +64,22 @@ class VideoStageCheck {
                 sh("input swipe ${b.center.x.toInt()} ${b.center.y.toInt()} 200 500 500")
                 Thread.sleep(1500)
                 shot("02-mini-in-alto")
+            }
+            instr.runOnMainSync { Playback.stop() }
+            Thread.sleep(1000)
+        }
+    }
+
+    /** Il mini player prende la forma del video: 21:9 più basso, verticale più stretto (2026-12-15). */
+    @Test
+    fun miniTakesVideoShape() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            Thread.sleep(6000)
+            for ((file, name) in listOf("prova219.mp4" to "21-9", "prova916.mp4" to "9-16", "prova.mp4" to "16-9")) {
+                play(ResumeKind.VIDEO, clip(file), "Clip $name")
+                Thread.sleep(5000)
+                Log.i("VideoCheck", "shape $name ratio=${CanvasPlayer.videoRatio.value} size=${CanvasPlayer.current()?.videoSize?.let { "${it.width}x${it.height}" }} mini=${VideoStage.mini}")
+                shot("30-forma-$name")
             }
             instr.runOnMainSync { Playback.stop() }
             Thread.sleep(1000)
