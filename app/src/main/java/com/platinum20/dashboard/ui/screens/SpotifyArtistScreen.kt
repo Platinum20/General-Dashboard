@@ -84,14 +84,9 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
     val state = pages[artist.id] ?: Loadable(loading = true)
     val page = state.data
     var showAll by rememberSaveable { mutableStateOf(false) }
-    var group by rememberSaveable { mutableIntStateOf(0) }
-    var everything by rememberSaveable { mutableStateOf(false) }
     val popular = page?.popular.orEmpty()
-    if (everything && page != null) {
-        BackHandler { everything = false }
-        DiscographyScreen(page, loading = state.loading, onBack = { everything = false }, onOpenItem = onOpenItem)
-        return
-    }
+    // Le file mostrano tutte le uscite: il resto della discografia si chiede appena la pagina c'è.
+    LaunchedEffect(artist.id, page != null) { if (page != null) SpotifyStore.loadDiscography(artist.id) }
     val name = page?.artist?.title ?: artist.title
     val playingKey = rememberPlayingKey()
     // Giro 2 (1.566): la foto a tutta larghezza col nome sopra, poi tutto sullo sfondo.
@@ -103,9 +98,14 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             contentPadding = PaddingValues(bottom = listBottom(120.dp)),
         ) {
             item(key = "head") {
+                val photo = page?.photo?.ifBlank { null } ?: artist.image
+                val fanart = extras[artist.id]?.data?.art?.fanart?.ifBlank { null }
                 MediaHero(
                     title = name,
-                    image = page?.photo?.ifBlank { null } ?: artist.image,
+                    // In cima la foto larga da TheAudioDB, come il banner di un canale, e la sua foto di Spotify piccola a
+                    // sinistra del nome (Antonio 15 dic); senza, la foto di Spotify grande come prima.
+                    image = fanart ?: photo,
+                    nameImage = if (fanart != null) photo else null,
                     onBack = onBack,
                     style = HeroStyle.PHOTO,
                     over = "Artista",
@@ -140,20 +140,17 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     )
                 }
             }
-            // «Appare in» è un chip come gli altri (Antonio, 1.789), non più una fila a sé.
-            val groups = page?.let { p -> SpReleaseGroup.entries.filter { it.of(p).isNotEmpty() } }.orEmpty()
-            if (page != null && groups.isNotEmpty()) {
-                // Il titolo apre l'elenco intero; la fila mostra tutto il gruppo scelto, dal più nuovo.
-                mediaShelf("disc", "Discografia", onOpen = { everything = true }) {
-                    Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        groups.forEach { g ->
-                            CanvasChip(selected = g == groups.getOrElse(group) { groups[0] }, onClick = { group = groups.indexOf(g) }, label = g.label)
-                        }
-                    }
-                    val chosen = groups.getOrElse(group) { groups[0] }
-                    ReleaseCovers(chosen.of(page), onOpenItem, showArtist = chosen == SpReleaseGroup.APPEARS, onAll = { everything = true })
+            // Una fila per gruppo, niente chip né pagina Discografia (Antonio 15 dic): Album, Singoli e EP, Raccolte,
+            // poi Mix, Appare in, Artisti simili.
+            fun releases(g: SpReleaseGroup) {
+                val list = page?.let { g.of(it) }.orEmpty()
+                if (list.isNotEmpty()) mediaShelf("rel-" + g.name, g.label) {
+                    ReleaseCovers(list, onOpenItem, showArtist = g == SpReleaseGroup.APPEARS)
                 }
             }
+            releases(SpReleaseGroup.ALBUM)
+            releases(SpReleaseGroup.SINGLE)
+            releases(SpReleaseGroup.COMPILATION)
             // Artisti simili (15 dic, Antonio): da Deezer, perché Spotify non li dà più. I fan stanno sotto il nome.
             val extra = extras[artist.id]?.data
             // MIX (Antonio 15 dic): la radio dell'artista e lui insieme a un artista simile. Si fanno al tocco e poi
@@ -185,6 +182,7 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     }
                 }
             }
+            releases(SpReleaseGroup.APPEARS)
             if (extra != null && extra.similar.isNotEmpty()) mediaShelf("similar", "Artisti simili") {
                 LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(extra.similar, key = { "sim-" + it.id }) { other ->
@@ -199,60 +197,6 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
     }
 }
 
-/**
- * "Tutta la discografia" (1.494, Antonio: "tutto quello che hanno pubblicato, anche gli album, tutto quanto"):
- * ogni uscita dalla più nuova, una riga ciascuna (copertina, titolo, tipo · anno), i chip per restringere a un gruppo.
- * Toccata un'uscita si apre la sua pagina con i brani.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DiscographyScreen(page: SpArtistPage, loading: Boolean, onBack: () -> Unit, onOpenItem: (SpItem) -> Unit) {
-    // Le altre pagine si chiedono solo qui, una volta (1.525): aprire l'artista ne scarica solo la prima di ogni gruppo.
-    LaunchedEffect(page.artist.id) { SpotifyStore.loadDiscography(page.artist.id) }
-    var only by rememberSaveable { mutableStateOf<SpReleaseGroup?>(null) }
-    val groups = SpReleaseGroup.entries.filter { it.of(page).isNotEmpty() }
-    val rows = if (only == SpReleaseGroup.APPEARS) page.appearsOn.map { it to SpReleaseGroup.APPEARS } else SpotifyArtist.everything(page, only)
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Column(Modifier.fillMaxSize().pageFloor()) {
-        TopLevelBar(
-            title = "Discografia",
-            subtitle = page.artist.title + " · " + releasesLine(maxOf(page.ownTotal, SpotifyArtist.everything(page).size)),
-            onBack = onBack,
-            scrollBehavior = scroll,
-        )
-        LazyColumn(
-            Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
-            contentPadding = PaddingValues(bottom = listBottom(120.dp)),
-        ) {
-            if (groups.isNotEmpty()) item(key = "chips") {
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Niente «Tutto» (Antonio, 1.789): senza chip scelto si vede tutto; un tocco sul chip scelto lo toglie.
-                    items(groups) { g -> CanvasChip(selected = only == g, onClick = { only = if (only == g) null else g }, label = g.label) }
-                }
-            }
-            // Un gruppo per anno sullo sfondo, come i mesi del Calendario (1.563, giro 2 senza card): dentro le uscite di quell'anno, dalla più nuova.
-            SpotifyArtist.byYear(rows) { (item, _) -> page.released[item.id]?.year }.forEach { (year, list) ->
-                mediaGroup(
-                    key = "y$year",
-                    title = year,
-                    items = list,
-                    itemKey = { (item, g) -> g.name + item.uri },
-                    trailing = { Text(releasesLine(list.size), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                ) { _, (item, g) ->
-                    MediaRow(
-                        title = item.title,
-                        line = if (g == SpReleaseGroup.APPEARS) item.subtitle else g.one,
-                        image = item.image,
-                        mark = MediaMarks.of(item),
-                        click = Modifier.tapOrSave({ SavedLinks.spotify(item) }) { onOpenItem(item) },
-                    )
-                }
-            }
-            if (loading && !page.complete) item(key = "more") { PlaceholderList(rows = 3, label = "Carico il resto della discografia") }
-        }
-    }
-}
-
 /** "1 uscita", "42 uscite". */
 internal fun releasesLine(n: Int): String = if (n == 1) "1 uscita" else "$n uscite"
 
@@ -264,12 +208,9 @@ internal fun duration(ms: Long): String {
 
 /** Album o singoli in fila: copertina, titolo, sotto l'anno (o l'artista, per "Appare in"). */
 @Composable
-private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArtist: Boolean = false, onAll: (() -> Unit)? = null) {
+private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArtist: Boolean = false) {
     val tile = coverTileWidth()
-    // Il gruppo cambia coi chip: la fila riparte dall'inizio, dalla più nuova.
-    val state = rememberLazyListState()
-    LaunchedEffect(list) { state.scrollToItem(0) }
-    LazyRow(state = state, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(list, key = { "rel-" + it.uri }) { album ->
             // Tenendo premuta una copertina: Salva, come per i brani (15 dic).
             Column(Modifier.width(tile).bouncyPress(0.96f).tapOrSave({ SavedLinks.spotify(album) }) { onOpen(album) }) {
@@ -279,7 +220,6 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
                 }
             }
         }
-        if (onAll != null && list.size > ALL_AFTER) item(key = "all") { AllTile(tile, "Tutta la discografia", releasesLine(list.size), images = list.take(4).map { it.image }, onClick = onAll) }
     }
 }
 
@@ -296,8 +236,6 @@ private const val MIX_PARTNERS = 3
 internal fun audienceLine(count: Long, what: String): String =
     if (count <= 0) "" else java.text.NumberFormat.getIntegerInstance(java.util.Locale.ITALY).format(count) + " " + what
 
-/** Con poche uscite la fila basta da sola; oltre, in fondo c'è la discografia intera. */
-private const val ALL_AFTER = 6
 
 /**
  * La riga sotto un brano dei Popolari: con chi è (se non è solo l'artista della pagina), poi la durata. Spotify mostra

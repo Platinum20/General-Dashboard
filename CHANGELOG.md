@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.793.0
+**Canale e artista: testata nitida, una fila per ogni cosa**
+- Sul canale torna il banner, quello intero e grande: non si sgrana più. La foto del canale sta piccola a sinistra del nome.
+- Sull'artista in cima una foto larga (da TheAudioDB, gratis) e la sua foto di Spotify piccola a sinistra del nome; se non c'è, resta la foto di Spotify.
+- Niente più chip né pagina Discografia: ogni cosa ha la sua fila. Artista: Album, Singoli e EP, Raccolte, Mix, Appare in, Artisti simili. Canale: Ultimi video, Playlist, Live, Shorts, Canali consigliati.
+- Il nome scende sul bordo che sfuma e il numero di iscritti o ascoltatori sta subito sotto, sulla pagina. Il resto della pagina non si sposta.
+- La Guida di Canvas lo spiega.
+
 ## 1.791.0
 **Meteo più pulito, città solo in Impostazioni**
 - La località del meteo si cambia solo in Impostazioni › Home: tolta dal tocco lungo sul meteo in Home e dal nome della città in cima alla pagina Meteo (ora si legge e basta).
