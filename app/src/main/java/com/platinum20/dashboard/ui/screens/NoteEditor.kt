@@ -1096,12 +1096,17 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
             Column(
                 Modifier
                     .fillMaxSize()
-                    .padding(inner)
+                    // La pagina arriva fino in fondo, sotto la barra: il vetro della barra deve vedere il testo e l'alone
+                    // dietro di sé (Antonio 2026-12-15: «c'è tipo uno sfondo che copre tutto»). Lo spazio della barra
+                    // diventa margine dentro lo scorrimento, così l'ultima riga sale sopra la barra.
+                    .padding(top = inner.calculateTopPadding())
                     .onGloballyPositioned { it.boundsInRoot().let { b -> viewTop = b.top; viewBottom = b.bottom } }
                     .glassSource(editorHaze, editorBackdrop)
+                    // L'alone della pagina dentro la sorgente del vetro (lo stesso, in coordinate dello schermo).
+                    .pageFloor()
                     .hideSheetOnDrag(sheet) { keyboardCtl?.hide(); focusCtl.clearFocus() }
                     .verticalScroll(pageScroll)
-                    .padding(vertical = 12.dp),
+                    .padding(top = 12.dp, bottom = 12.dp + inner.calculateBottomPadding()),
             ) {
                 // La copertina (1.590): in cima, larga quanto la pagina; tocco o tieni premuto = cambiala o toglila.
                 current?.cover?.let { path ->
