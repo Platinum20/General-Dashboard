@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v70"
+    private const val GUIDE_V2_KEY = "guide_v71"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -393,23 +393,23 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## Si scrive nella casella in basso")
-            appendLine("Come su Fogli: **tocca una riga** e si colora di blu, ma la tastiera non si apre. In basso compare la **casella** con solo quella riga. **Tocca la casella** e scrivi lì: la nota cambia mentre scrivi, Invio passa alla riga sotto. Si scrive una riga alla volta: quando arrivi in fondo alla casella, continui da solo sulla riga sotto.")
-            appendLine("Con la tastiera già aperta, tocca un'altra riga: la casella passa a lei. Indietro toglie la casella.")
-            appendLine("_Prova:_ tocca questa riga, poi la casella, e aggiungi una parola.")
+            appendLine("Aprendo la nota la tastiera è chiusa: la leggi tutta. **Tocca una riga** e scrivi subito: in basso compare la **casella** con solo quella riga e la tastiera. La nota cambia mentre scrivi, Invio passa alla riga sotto. Si scrive una riga alla volta: quando arrivi in fondo alla casella, continui da solo sulla riga sotto.")
+            appendLine("Tocca il vuoto a destra di una riga e scrivi in fondo a lei; tocca il vuoto sotto l'ultima riga e ne nasce una nuova. Indietro toglie la casella.")
+            appendLine("_Prova:_ tocca questa riga e aggiungi una parola.")
             appendLine("## La barra, sempre in basso")
             appendLine("Sta sempre in fondo; quando scegli una riga si alza e sopra compare la casella. Scorri la nota col dito e la casella se ne va, la barra resta.")
             appendLine("| Tasto | Cosa fa |")
             appendLine("| Annulla, Ripeti | tornano indietro e avanti |")
-            appendLine("| + | il pannello con foto, blocchi, cose dall'app, link e raccolte |")
-            appendLine("| Aa | i formati: grassetto, corsivo, barrato, evidenzia, colore, link |")
-            appendLine("| Trasforma | la riga diventa testo, titolo, punti, numeri, spunta, citazione, riquadro |")
             appendLine("| Dentro, Fuori | la riga rientra o esce di un livello |")
+            appendLine("| Aa | i formati: grassetto, corsivo, barrato, sottolineato, colore del testo, sfondo |")
+            appendLine("| Trasforma | la riga diventa testo, titolo, citazione, riquadro, punti, numeri, spunta; e Sotto-nota, Link |")
+            appendLine("| + | il pannello con foto, blocchi, cose dall'app, collegamenti e raccolte |")
             appendLine("| Nota | cerca, condividi, fissa, ascolta, blocca, versioni, elimina e il resto |")
-            appendLine("Il **+** sta a destra, accanto al tasto della **tastiera** (sempre fermo in fondo), come il + dell'app. +, Trasforma e Nota aprono un **pannello al posto della tastiera**. Aa cambia la fila: la **freccia a sinistra**, ferma, torna indietro.")
-            appendLine("Scegli del testo (tieni premuto) e la barra passa da sola ai formati.")
+            appendLine("Il **+** sta a destra, accanto al tasto della **tastiera** (sempre fermo in fondo), come il + dell'app. + e Trasforma aprono un **pannello al posto della tastiera**, con i tasti come nelle bolle delle opzioni. Aa cambia la fila: la **freccia a sinistra**, ferma, torna indietro.")
+            appendLine("Scegli del testo (tieni premuto) e la barra passa da sola ai formati. Il **Link** sta in Trasforma: scegli il testo, poi Trasforma › Link.")
             appendLine("_Prova:_ tocca questa riga, poi Trasforma › Spunta.")
             appendLine("## I formati")
-            appendLine("- **Grassetto**, _corsivo_, ~~barrato~~ ed ==evidenziato==")
+            appendLine("- **Grassetto**, _corsivo_, ~~barrato~~ e ++sottolineato++")
             appendLine("- Testo colorato: {r:rosso}, {b:blu}, {v:verde}, {p:viola}; oppure lo sfondo: {A:arancio}, {G:giallo}")
             appendLine("- I titoletti, come \"I formati\" qui sopra")
             appendLine("  - Le righe rientrano fino a quattro livelli")
@@ -423,7 +423,7 @@ object ExampleNotes {
             appendLine("Tieni premuto e comincia subito a muovere: la riga si sposta e il fumetto non si apre. Tieni fermo il dito un attimo in più: il fumetto con Su e Giù, Ricordamelo ed Elimina. Quello che fa la barra (Trasforma, Dentro, Fuori, Colore in Aa) non c'è due volte; ordinare o ricominciare una lista sta in **⋯** › Lista.")
             appendLine("_Prova:_ porta questa riga sopra il titolo «Le righe si spostano».")
             appendLine("Scegli del testo: nel menu ci sono anche **Link** (scrivi l'indirizzo e il testo diventa un link), **Sotto-nota** (diventa una nota sua) e **In più note**.")
-            appendLine("Un sito con la sua anteprima: **+** › **Anteprima**.")
+            appendLine("Un sito con la sua anteprima: **+** › **Sito**.")
             appendLine("## Le parti che si toccano")
             appendLine("- Una data a parole, come domani alle 9: un tocco e va in Agenda")
             appendLine("- Un codice come wifi: CanvasCasa24 si copia con un tocco")
@@ -472,7 +472,7 @@ object ExampleNotes {
             }
             appendLine("## L'Agenda di un giorno")
             appendLine(NoteBlocks.dayLine(today))
-            appendLine("Per i diari e i resoconti: le cose di quel giorno, con l'ora. Un tocco apre l'evento, il titolo col › apre l'Agenda su quel giorno; tienila premuta per cambiare giorno. Da **+** › Agenda del giorno.")
+            appendLine("Per i diari e i resoconti: le cose di quel giorno, con l'ora. Un tocco apre l'evento, il titolo col › apre l'Agenda su quel giorno; tienila premuta per cambiare giorno. Da **+** › Agenda.")
             appendLine("## Pezzi dell'app dentro la nota")
             appendLine("Dal **+** della barra, nella parte Dall'app: blocchi che si aggiornano da soli. Un tocco apre la cosa, tieni premuto per cambiarla o toglierla.")
             appendLine(AppBlocks.countLine(today.plusDays(7)))

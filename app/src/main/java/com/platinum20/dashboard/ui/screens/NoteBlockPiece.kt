@@ -794,7 +794,7 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                 heights = heights,
                 widths = widths,
                 picked = sheet?.cell?.takeIf { it.table == block.first }?.let { it.r to it.c },
-                onPick = sheet?.let { s -> { r: Int, c: Int -> haptic(Haptic.TICK); val was = s.writing; s.pickCell(cellFor(r, c)); if (was) s.write() } },
+                onPick = sheet?.let { s -> { r: Int, c: Int -> haptic(Haptic.TICK); s.pickCell(cellFor(r, c)); s.write() } },
                 total = total,
                 active = active,
                 readOnly = readOnly,

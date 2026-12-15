@@ -86,8 +86,9 @@ class NoteEditorListsTest {
         assertEquals("- latte\n- pane\n- ", NoteLines.tapBelow("- latte\n- pane").text)
         assertEquals("1. a\n2. ", NoteLines.tapBelow("1. a").text)
         assertEquals("  [x] a\n  [ ] ", NoteLines.tapBelow("  [x] a").text)
-        assertEquals("ciao", NoteLines.tapBelow("ciao").text)
-        assertEquals(4, NoteLines.tapBelow("ciao").start)
+        assertEquals("ciao\n", NoteLines.tapBelow("ciao").text)
+        assertEquals(5, NoteLines.tapBelow("ciao").start)
+        assertEquals("", NoteLines.tapBelow("").text)
         assertEquals("- ", NoteLines.tapBelow("- ").text)
     }
 

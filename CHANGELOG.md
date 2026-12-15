@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.788.0
+**Note: barra e pannelli nuovi, si scrive con un tocco**
+- Tocchi una riga e scrivi subito, senza passare dal tasto della tastiera. Il tocco nel vuoto a destra di una riga scrive in fondo a lei; sotto l'ultima riga ne nasce una nuova.
+- La barra: Annulla, Ripeti, Dentro, Fuori, Aa, Trasforma, +.
+- In Aa c'è il sottolineato vero, poi il colore del testo e lo sfondo, ognuno col suo tasto. Il Link sta in Trasforma.
+- I pannelli + e Trasforma sono fatti come le bolle delle opzioni: tasti quadrati con il nome intero, righe con la spiegazione, le Raccolte in una fila che scorre.
+- Chiudendo un pannello la barra scende e il pannello sparisce in basso, come la tastiera.
+- La lista della «@» finisce sopra la casella, non ci va più sopra.
+- Le lineette del testo scelto non restano più sopra le bolle e le altre pagine.
+- La Guida di Canvas lo spiega.
+
 ## 1.787.0
 **Niente sotto ← e ⋯**
 - Su album, playlist, artisti, canali, radio e podcast la pagina comincia sotto le bolle di Indietro e ⋯, con un piccolo spazio: la copertina non ci finisce più sotto. Solo la foto dell'artista o il banner del canale restano dietro, come sfondo.
