@@ -1,0 +1,47 @@
+
+com.platinum20.dashboard.GlassListCheck:.
+
+Time: 23.375
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.GlassDeviceCheck:..
+
+Time: 110.055
+
+OK (2 tests)
+
+
+
+---- log
+--------- beginning of main
+12-15 06:46:32.240  1088  1820 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:46:33.042  1088  1820 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:46:33.466   831   910 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:46:38.434  1088  1820 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:46:38.455  1088  1820 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:46:41.614   831   910 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:46:42.434  1088  1820 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:46:45.696  1088  1820 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:46:54.789   831   910 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 06:47:02.889  3455  3907 I GlassCheck: shot a-1-in-cima
+12-15 06:47:05.757  3455  3907 I GlassCheck: shot a-2-scorsa
+12-15 06:47:08.832  3455  3907 I GlassCheck: shot b-1-in-cima
+12-15 06:47:10.955  3455  3907 I GlassCheck: shot b-2-scorsa
+12-15 06:47:13.801  3455  3907 I GlassCheck: shot c-1-in-cima
+12-15 06:47:16.120  3455  3907 I GlassCheck: shot c-2-scorsa
+12-15 06:47:17.104  3455  3907 I GlassCheck: list done
+12-15 06:47:48.965  4794  4913 I GlassCheck: shot 10-plus-vuoto-a
+12-15 06:47:56.257  4794  4913 I GlassCheck: shot 10-plus-vuoto
+12-15 06:48:05.330  4794  4913 I GlassCheck: shot 11-plus-prova-a
+12-15 06:48:13.008  4794  4913 I GlassCheck: shot 11-plus-prova
+12-15 06:48:29.221  4794  4913 I GlassCheck: shot 12-plus-evento-a
+12-15 06:48:33.994  4794  4913 I GlassCheck: shot 12-plus-evento
+12-15 06:48:35.510  4794  4913 I GlassCheck: composer done
+12-15 06:49:02.552  4794  4913 I GlassCheck: shot 01-home
+12-15 06:49:08.275  4794  4913 I GlassCheck: shot 02-bubble
+12-15 06:49:08.275  4794  4913 I GlassCheck: bubble shown, app alive
+12-15 06:49:10.645  4794  4913 I GlassCheck: shot 03-after
+12-15 06:49:10.645  4794  4913 I GlassCheck: done
