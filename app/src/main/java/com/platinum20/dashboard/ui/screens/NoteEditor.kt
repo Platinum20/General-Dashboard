@@ -668,28 +668,26 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         ActionBubble.show(
             BubbleHead("Nota", listOfNotNull(current?.emoji, title.text.ifBlank { "Nuova nota" }).joinToString(" ")),
             *listOfNotNull(
-                // Una fila sola di tasti (Antonio 2026-12-15, «non deve scorrere»): erano quattro righe alte.
-                listOfNotNull(
-                    if (body.text.isBlank()) null else BubbleChip("Cerca", icon = Icons.Outlined.Search) {
-                        findAt = 0
-                        finding = ""
-                    },
-                    if (body.text.isBlank()) null else BubbleChip("Ascolta", icon = Icons.Outlined.Headphones) {
-                        save()
-                        val script = com.platinum20.dashboard.notes.NoteSpoken.script(title.text, body.text)
-                        com.platinum20.dashboard.news.Readings.listen(
-                            context, com.platinum20.dashboard.news.ReadingKind.NOTE, script, title = title.text.ifBlank { "Nota" },
-                            labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
-                        )
-                    },
-                    nid?.let { n ->
-                        if (current?.archivedAt == null) BubbleChip("Archivia", icon = Icons.Outlined.Archive) {
-                            NotesStore.toggleNoteArchive(n)
-                            CaptureFeedback.tell(context, "Archiviata", Icons.Outlined.Archive, "Annulla") { NotesStore.toggleNoteArchive(n) }
-                        } else BubbleChip("Rimetti", icon = Icons.Outlined.Unarchive) { NotesStore.toggleNoteArchive(n) }
-                    },
-                    current?.let { n -> noteLockAction(context, n).let { l -> BubbleChip(l.title, icon = l.icon, onClick = l.onClick) } },
-                ).takeIf { it.isNotEmpty() }?.let { choice("", *it.toTypedArray()) },
+                // Righe intere (Antonio 2026-12-15: «c'è spazio», ora che il resto è più corto).
+                if (body.text.isBlank()) null else act(BubbleGroup.VAI, Icons.Outlined.Search, "Cerca nella nota", "le parole trovate si colorano") {
+                    findAt = 0
+                    finding = ""
+                },
+                if (body.text.isBlank()) null else act(BubbleGroup.METTI, Icons.Outlined.Headphones, "Ascolta", "te la legge la voce delle news") {
+                    save()
+                    val script = com.platinum20.dashboard.notes.NoteSpoken.script(title.text, body.text)
+                    com.platinum20.dashboard.news.Readings.listen(
+                        context, com.platinum20.dashboard.news.ReadingKind.NOTE, script, title = title.text.ifBlank { "Nota" },
+                        labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
+                    )
+                },
+                nid?.let { n ->
+                    if (current?.archivedAt == null) act(BubbleGroup.METTI, Icons.Outlined.Archive, "Archivia", "esce dalla card, resta nell'archivio") {
+                        NotesStore.toggleNoteArchive(n)
+                        CaptureFeedback.tell(context, "Archiviata", Icons.Outlined.Archive, "Annulla") { NotesStore.toggleNoteArchive(n) }
+                    } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti in Appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n) }
+                },
+                current?.let { n -> noteLockAction(context, n) },
                 // Quello che si fa con la nota: nomi che si spiegano da soli, quindi chip invece di righe.
                 listOfNotNull(
                     nid?.let { BubbleChip("Copertina", icon = Icons.Outlined.Image) { pickCover() } },

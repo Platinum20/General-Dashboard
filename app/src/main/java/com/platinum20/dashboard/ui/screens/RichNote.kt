@@ -2729,7 +2729,7 @@ private fun lineActions(
             ).toTypedArray(),
         ),
         // In un'altra nota: in fondo a quella, e qui sparisce (con Annulla).
-        if (noteId == null || words.isEmpty()) null else NoteInbox.recent(NotesStore.data.value.notes.filter { it.id != noteId }, 4).takeIf { it.isNotEmpty() }?.let { others ->
+        if (slim || noteId == null || words.isEmpty()) null else NoteInbox.recent(NotesStore.data.value.notes.filter { it.id != noteId }, 4).takeIf { it.isNotEmpty() }?.let { others ->
             act(BubbleGroup.METTI, Icons.AutoMirrored.Outlined.DriveFileMove, "Sposta in un'altra nota", "va in fondo a quella che scegli") {
                 ActionBubble.morph(BubbleHead("Sposta in", words), others.map { n ->
                     act(BubbleGroup.METTI, Icons.Outlined.Description, n.plainTitle, NoteText.moment(n.createdAt, n.updatedAt)) {
