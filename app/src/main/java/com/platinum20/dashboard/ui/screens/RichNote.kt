@@ -687,7 +687,7 @@ internal fun RichNoteField(
         val apply: (TextFieldValue) -> Unit = { change(it, typed = false) }
         val again: (TextFieldValue, Int) -> Unit = { nv, i -> NoteLines.parse(nv.text).getOrNull(i)?.let { lineBubble(nv, it) } }
         // La nota a margine (2026-12-08): un appunto attaccato alla riga, solo per te.
-        val margin = if (l.isBlock) null else NoteMargins.of(v.text.substring(l.start, l.end)).let { now ->
+        val margin = if (l.isBlock || sheetHere != null) null else NoteMargins.of(v.text.substring(l.start, l.end)).let { now ->
             act(BubbleGroup.METTI, Icons.Outlined.EditNote, if (now == null) "A margine" else "Cambia la nota a margine", if (now == null) "una nota solo per te, non va nel PDF né condivisa" else "\u201c" + now.take(40) + "\u201d") {
                 marginEdit = l.index to now.orEmpty()
             }
@@ -2678,7 +2678,8 @@ private fun lineActions(
     inserted: (() -> Unit)? = null,
     /**
      * Nell'editor con la barra in basso (Antonio 2026-12-15, «sono a doppione»): via quello che la barra o il dito fanno
-     * già. Trasforma e Dentro/Fuori stanno nella barra, Su/Giù = trascinare la riga, Sotto = Invio nella casella.
+     * già. Trasforma e Dentro/Fuori stanno nella barra, Su/Giù = trascinare la riga, Sotto = Invio nella casella, Colore in
+     * Aa. Restano solo Ricordamelo, Sposta in un'altra nota ed Elimina.
      */
     slim: Boolean = false,
 ): List<BubbleAction> {
@@ -2706,10 +2707,10 @@ private fun lineActions(
             } else null,
         ).takeIf { it.isNotEmpty() && !slim }?.let { choice("Sposta", *it.toTypedArray()) },
         // Come le Azioni di Notion (Antonio 2026-12-15): inserisci sotto, duplica, colore, sposta in un'altra nota, link.
-        choice(
+        if (slim) null else choice(
             "Riga",
             *listOfNotNull(
-                if (slim) null else BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) {
+                BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) {
                     val t = text.substring(0, line.end) + "\n" + text.substring(line.end)
                     emit(TextFieldValue(t, TextRange(line.end + 1)))
                     inserted?.invoke()
@@ -2744,7 +2745,7 @@ private fun lineActions(
                 } + Slot.back())
             }
         },
-        if (noteId == null || words.isEmpty() || line.isBlock) null else act(BubbleGroup.VAI, Icons.Outlined.Link, "Copia il link alla riga", "incollato in un'altra nota, apre qui questa riga") {
+        if (slim || noteId == null || words.isEmpty() || line.isBlock) null else act(BubbleGroup.VAI, Icons.Outlined.Link, "Copia il link alla riga", "incollato in un'altra nota, apre qui questa riga") {
             Clip.copy(context, "Link", NoteFormat.headingUrl(noteId, words), "Link copiato")
         },
         if (sendToTodo && words.isNotEmpty()) act(BubbleGroup.METTI, Icons.Outlined.TaskAlt, "Manda in Da fare", "la trovi nella card della Home") {

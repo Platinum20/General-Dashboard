@@ -178,10 +178,14 @@ internal fun NoteBar(
             BarKey(Icons.Outlined.Palette, "Colore", on = NoteFormat.Kind.COLOR in active) {
                 (RichBar.target ?: fallback)?.let { t ->
                     haptic(Haptic.TICK)
-                    val was = t.value().let { NoteFormat.colorHere(it.text, it.selection.min, it.selection.max) }
+                    // Senza testo scelto: tutta la riga (era «Colore» nel fumetto della riga, 2026-12-15).
+                    fun span(v: TextFieldValue): Pair<Int, Int> = if (!v.selection.collapsed) v.selection.min to v.selection.max else
+                        com.platinum20.dashboard.notes.NoteLines.lineAt(v.text, v.selection.start).let { l -> l.contentStart to l.end }
+                    val was = t.value().let { v -> span(v).let { (a, b) -> NoteFormat.colorHere(v.text, a, b) } }
                     ActionBubble.show(BubbleHead("Colore"), *colorActions(was) { code ->
                         val now = t.value()
-                        val e = NoteFormat.color(now.text, now.selection.min, now.selection.max, code)
+                        val (a, b) = span(now)
+                        val e = NoteFormat.color(now.text, a, b, code)
                         t.set(TextFieldValue(e.text, TextRange(e.start, e.end)))
                     }.toTypedArray())
                 }

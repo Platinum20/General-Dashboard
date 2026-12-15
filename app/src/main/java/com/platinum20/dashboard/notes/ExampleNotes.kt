@@ -420,7 +420,7 @@ object ExampleNotes {
             appendLine("Questa è una **Linea**: si mette da **+** › Linea.")
             appendLine("## Le righe si spostano")
             appendLine("**Tieni premuta una riga** (o un blocco) e trascinala: una lineetta blu mostra dove finisce. Di lato diventa una sotto-voce o torna fuori.")
-            appendLine("Tieni premuto e comincia subito a muovere: la riga si sposta e il fumetto non si apre. Tieni fermo il dito un attimo in più: il fumetto **Azioni** con Duplica, Colore, Ricordamelo, A margine, Sposta in un'altra nota, Copia il link ed Elimina. Quello che fa la barra (Trasforma, Dentro, Fuori) non c'è due volte; ordinare o ricominciare una lista sta in **⋯** › Lista.")
+            appendLine("Tieni premuto e comincia subito a muovere: la riga si sposta e il fumetto non si apre. Tieni fermo il dito un attimo in più: il fumetto con Ricordamelo, Sposta in un'altra nota ed Elimina. Quello che fa la barra (Trasforma, Dentro, Fuori, Colore in Aa) non c'è due volte; ordinare o ricominciare una lista sta in **⋯** › Lista.")
             appendLine("_Prova:_ porta questa riga sopra il titolo «Le righe si spostano».")
             appendLine("Scegli del testo: nel menu ci sono anche **Link** (scrivi l'indirizzo e il testo diventa un link), **Sotto-nota** (diventa una nota sua) e **In più note**.")
             appendLine("Un sito con la sua anteprima: **+** › **Anteprima**.")
