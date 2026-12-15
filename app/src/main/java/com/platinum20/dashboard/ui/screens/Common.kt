@@ -49,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -281,6 +280,12 @@ enum class Haptic { TICK, CONFIRM, TOGGLE_ON, TOGGLE_OFF, THRESHOLD, GRAB, SNAP,
  * sono spente, non vibra). Sulle versioni vecchie di Android usa l'effetto più vicino.
  */
 fun View.haptic(kind: Haptic) {
+    // Un solo colpo per tieni premuto anche se il gesto lo chiede due volte (il riquadro e chi lo usa).
+    if (kind == Haptic.LONG_PRESS) {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - lastLongHaptic < 250) return
+        lastLongHaptic = now
+    }
     val api = Build.VERSION.SDK_INT
     val constant = when (kind) {
         Haptic.TICK -> HapticFeedbackConstants.CLOCK_TICK
@@ -294,6 +299,8 @@ fun View.haptic(kind: Haptic) {
     }
     performHapticFeedback(constant)
 }
+
+private var lastLongHaptic = 0L
 
 /** La funzione da chiamare nei gesti: `val haptic = rememberHaptic(); haptic(Haptic.CONFIRM)`. */
 @Composable

@@ -3,7 +3,6 @@ package com.platinum20.dashboard.ui.screens
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -650,7 +649,8 @@ private fun TimelineDayHeader(label: String, start: Dp, line: Color, top: Boolea
     held: Boolean = false) {
     val color = dayLabelColor(past)
     val glow = MaterialTheme.colorScheme.primary
-    val press = if (onLongClick == null) Modifier else Modifier.pointerInput(onLongClick) { detectTapGestures(onLongPress = { onLongClick() }) }
+    val haptic = rememberHaptic()
+    val press = if (onLongClick == null) Modifier else Modifier.pointerInput(onLongClick) { detectTapGestures(onLongPress = { haptic(Haptic.LONG_PRESS); onLongClick() }) }
     val dot = when {
         past -> MaterialTheme.colorScheme.outline
         else -> MaterialTheme.colorScheme.onSurface
