@@ -1,0 +1,17 @@
+
+com.platinum20.dashboard.NoteEditorDeviceCheck:..
+
+Time: 52.834
+
+OK (2 tests)
+
+
+
+---- log
+--------- beginning of main
+12-15 15:39:05.808  3803  4363 I NoteCheck: [tasto_tastiera/tastiera_giu] ime=false body=ciao bello
+12-15 15:39:08.038  3803  4363 I NoteCheck: [tasto_tastiera/riaperta] ime=true body=ciao bello
+12-15 15:39:23.386  3803  4363 I NoteCheck: [blocchi_casella/colonna_scelta] ime=true body=Prima riga⏎‖ Ciao ‖ Destra ‖⏎[bacheca]⏎[ ] scheda⏎fine
+12-15 15:39:25.499  3803  4363 I NoteCheck: [blocchi_casella/colonna_scritta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] scheda⏎fine
+12-15 15:39:29.739  3803  4363 I NoteCheck: [blocchi_casella/scheda_scelta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] scheda⏎fine
+12-15 15:39:31.900  3803  4363 I NoteCheck: [blocchi_casella/scheda_scritta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] schedaY⏎fine

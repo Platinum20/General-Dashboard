@@ -1,0 +1,6 @@
+[tasto_tastiera/tastiera_giu] ime=false body=ciao bello
+[tasto_tastiera/riaperta] ime=true body=ciao bello
+[blocchi_casella/colonna_scelta] ime=true body=Prima riga⏎‖ Ciao ‖ Destra ‖⏎[bacheca]⏎[ ] scheda⏎fine
+[blocchi_casella/colonna_scritta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] scheda⏎fine
+[blocchi_casella/scheda_scelta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] scheda⏎fine
+[blocchi_casella/scheda_scritta] ime=true body=Prima riga⏎‖ Ciao ‖ DestraX ‖⏎[bacheca]⏎[ ] schedaY⏎fine
