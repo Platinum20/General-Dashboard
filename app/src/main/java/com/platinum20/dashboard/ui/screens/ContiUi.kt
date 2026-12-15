@@ -45,7 +45,6 @@ internal fun ContiCard(onOpenSim: () -> Unit) {
     val link = LinkStatus.of(linked, expired = expired, readAt = s?.at ?: 0, now = System.currentTimeMillis(), staleAfter = 3 * SimStore.STALE_MS)
     CardSection(
         title = "SIM",
-        modifier = Modifier.sharedItem(SharedKeys.SIM, rounded = true),
         onClick = { haptic(Haptic.TICK); onOpenSim() },
         // "Letto alle …" sulla riga del titolo, tutto a destra (1.460, Antonio): una riga in meno nella card.
         // Toccandolo diventa l'ora esatta (idea 89).

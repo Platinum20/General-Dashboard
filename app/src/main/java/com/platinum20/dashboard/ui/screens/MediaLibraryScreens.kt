@@ -270,7 +270,7 @@ fun MediaNewsScreen(onBack: () -> Unit, onPlayVideo: (String) -> Unit) {
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        modifier = Modifier.sharedItem(SharedKeys.VIDEO, rounded = true).nestedScroll(bar.nestedScrollConnection).pageFloor(),
+        modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
         topBar = { TopLevelBar(title = "Home", scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         val count = tips.size
@@ -333,7 +333,7 @@ fun MusicDiscoverScreen(onBack: () -> Unit, onOpen: (SpItem) -> Unit) {
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        modifier = Modifier.sharedItem(SharedKeys.MUSIC, rounded = true).nestedScroll(bar.nestedScrollConnection).pageFloor(),
+        modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
         topBar = { TopLevelBar(title = "Home", scrollBehavior = bar, onBack = onBack) },
     ) { inner ->
         val tile = coverTileWidth()

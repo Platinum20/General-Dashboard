@@ -11,8 +11,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.LaunchedEffect
@@ -46,34 +44,31 @@ object Motion {
     /** Fra le sezioni della barra: più svelto di un dettaglio, così non si somma alla cascata delle card. */
     const val TAB_MS = 280
 
-    /** Di quanto scivola una pagina: un accenno, non tutta la larghezza. */
-    private const val SHIFT = 10
-
-    /** Pagina di dettaglio: arriva da destra e si ingrandisce appena; sotto, la sezione arretra. */
-    val pushEnter: EnterTransition =
-        slideInHorizontally(tween(ENTER_MS, easing = Decelerate)) { it / SHIFT } +
-            fadeIn(tween(ENTER_MS - 80, delayMillis = 40, easing = Decelerate)) +
-            scaleIn(tween(ENTER_MS, easing = Decelerate), initialScale = 0.98f)
-
-    val pushExit: ExitTransition =
-        slideOutHorizontally(tween(ENTER_MS, easing = Decelerate)) { -it / (SHIFT * 2) } +
-            fadeOut(tween(EXIT_MS + 60, easing = Accelerate)) +
-            scaleOut(tween(ENTER_MS, easing = Decelerate), targetScale = 0.98f)
+    /** Di quanto arretra la pagina che resta sotto: un quarto, mentre quella nuova scorre per intero. */
+    private const val UNDER = 4
 
     /**
-     * Indietro, uguale in ogni pagina (2026-11-25): la pagina si rimpicciolisce e scivola verso destra seguendo il dito
-     * (il gesto Indietro scorre questa animazione passo passo, per questo va dritta, senza accelerare), sparisce solo alla
-     * fine; sotto torna la pagina di prima. Le pagine nate da una card della Home rientrano nella card ([sharedItem]).
+     * Aprire una pagina (2026-12-15, Antonio): scorre per intero da destra verso sinistra e copre quella di prima,
+     * che arretra un poco verso sinistra e si abbassa di luce. Niente card che si allargano, niente rimbalzi.
+     */
+    val pushEnter: EnterTransition =
+        slideInHorizontally(tween(ENTER_MS, easing = Decelerate)) { it }
+
+    val pushExit: ExitTransition =
+        slideOutHorizontally(tween(ENTER_MS, easing = Decelerate)) { -it / UNDER } +
+            fadeOut(tween(ENTER_MS, easing = Decelerate), targetAlpha = 0.6f)
+
+    /**
+     * Indietro, uguale in ogni pagina: il contrario dell'apertura, come dice la freccia in alto a sinistra. La pagina
+     * esce per intero verso destra seguendo il dito (il gesto Indietro scorre questa animazione passo passo, per questo
+     * va dritta, senza accelerare) e sotto torna quella di prima.
      */
     val popEnter: EnterTransition =
-        slideInHorizontally(tween(ENTER_MS, easing = LinearEasing)) { -it / (SHIFT * 2) } +
-            fadeIn(tween(ENTER_MS - 80, delayMillis = 40, easing = LinearEasing), initialAlpha = 0.4f) +
-            scaleIn(tween(ENTER_MS, easing = LinearEasing), initialScale = 0.96f)
+        slideInHorizontally(tween(ENTER_MS, easing = LinearEasing)) { -it / UNDER } +
+            fadeIn(tween(ENTER_MS, easing = LinearEasing), initialAlpha = 0.6f)
 
     val popExit: ExitTransition =
-        slideOutHorizontally(tween(ENTER_MS, easing = LinearEasing)) { it / 6 } +
-            scaleOut(tween(ENTER_MS, easing = LinearEasing), targetScale = 0.88f) +
-            fadeOut(tween(ENTER_MS / 2, delayMillis = ENTER_MS / 2, easing = LinearEasing))
+        slideOutHorizontally(tween(ENTER_MS, easing = LinearEasing)) { it }
 
     /*
      * Le tre molle di Canvas. Tutto quello che si muove usa una di queste (la pillola della barra

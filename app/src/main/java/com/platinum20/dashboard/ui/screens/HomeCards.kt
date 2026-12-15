@@ -180,7 +180,7 @@ internal fun CalendarCard(
         onOpenAll,
         empty = "Niente in programma · aggiungilo col +",
         // La card si allarga fino a diventare la pagina Calendario (e ci torna chiudendola).
-        modifier = Modifier.sharedItem(SharedKeys.CALENDAR, rounded = true).captureTarget(CaptureMode.TASK).captureTarget(CaptureMode.DATE)
+        modifier = Modifier.captureTarget(CaptureMode.TASK).captureTarget(CaptureMode.DATE)
             .captureTarget(CaptureMode.EVENT).captureTarget(CaptureMode.NOTE),
         // Anche le cose fatte: toccando di nuovo la spunta tornano da fare.
         // Si spuntano solo le cose senza data: promemoria e date passano da soli, come gli eventi (1.376).
@@ -271,7 +271,7 @@ fun TimelineCard(
             entries.forEachIndexed { index, entry ->
                 val row = rows.getOrNull(index)
                 // La linea del tempo esce un po' sopra la prima riga e sotto l'ultima (1.539, Antonio): continua oltre la card.
-                TimelineRow(entry, top = true, bottom = true, onClick = row?.let { open -> { haptic(Haptic.TICK); open() } } ?: onOpen, onIcon = ticks.getOrNull(index), monthTick = false, onLongClick = rowLongs.getOrNull(index) ?: onLongOpen, sharedScope = SharedRows.HOME)
+                TimelineRow(entry, top = true, bottom = true, onClick = row?.let { open -> { haptic(Haptic.TICK); open() } } ?: onOpen, onIcon = ticks.getOrNull(index), monthTick = false, onLongClick = rowLongs.getOrNull(index) ?: onLongOpen)
             }
             footer?.let { text ->
                 Text(

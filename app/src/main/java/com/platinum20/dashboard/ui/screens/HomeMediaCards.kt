@@ -43,7 +43,6 @@ internal fun HomeMusicCard(open: (String) -> Unit) {
     val on = rememberSpotifyOn()
     CardSection(
         title = "Musica",
-        modifier = Modifier.sharedItem(SharedKeys.MUSIC.takeIf { on }, rounded = true),
         onClick = { open(if (on) Routes.MUSIC_DISCOVER else Routes.login(MediaService.SPOTIFY)) },
         // Tenendo premuta la card: le strade che ha dentro (regola della pressione lunga, 2026-11-25).
         onLongClick = if (!on) null else ({ ActionBubble.show(BubbleHead("Musica"), *musicCardActions(open)) }),
@@ -100,7 +99,6 @@ internal fun HomeVideoCard(open: (String) -> Unit) {
     val on = youTubeLinked || MediaService.YOUTUBE in loggedIn
     CardSection(
         title = "Video",
-        modifier = Modifier.sharedItem(SharedKeys.VIDEO.takeIf { on }, rounded = true),
         onClick = { open(if (on) Routes.MEDIA_NEWS else Routes.login(MediaService.YOUTUBE)) },
         onLongClick = if (!on) null else ({ ActionBubble.show(BubbleHead("Video"), *videoCardActions(open)) }),
     ) { VideoShelf(open) }

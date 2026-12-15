@@ -147,7 +147,7 @@ internal fun DocumentsPage(onBack: () -> Unit, onOpen: (Long) -> Unit) {
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     Scaffold(
         containerColor = Color.Transparent,
-        modifier = Modifier.sharedItem(SharedKeys.DOCS, rounded = true).nestedScroll(bar.nestedScrollConnection).pageFloor(),
+        modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
         topBar = {
             TopLevelBar(
                 title = "Documenti",
@@ -207,7 +207,7 @@ private fun WalletCard(doc: Document, badge: DocWallet.Badge?, modifier: Modifie
             model = File(doc.front),
             contentDescription = doc.title,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().sharedItem(SharedKeys.document(doc.id)),
+            modifier = Modifier.fillMaxSize(),
         )
         // Il velo scuro in alto: nome e scadenza si leggono su qualsiasi foto.
         Box(

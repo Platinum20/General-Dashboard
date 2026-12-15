@@ -232,8 +232,6 @@ fun TimelineRow(
     monthTick: Boolean = true,
     /** Il segno del mese è già stato disegnato sopra (sopra "OGGI"): qui non si ripete. */
     showMonth: Boolean = true,
-    /** La lista in cui sta la riga ([SharedRows]): il titolo vola solo verso la scheda aperta da qui. */
-    sharedScope: String = SharedRows.PAGE,
     /** Tenendo premuto il nome del giorno ("Domani ———"): il fumetto del giorno (Aggiungi, Condividi). */
     onDayLongClick: (() -> Unit)? = null,
     /** Il fumetto aperto è quello di questo giorno: la sua riga resta accesa. */
@@ -314,10 +312,9 @@ fun TimelineRow(
             }
             .bouncyPress(0.98f, external = press)
             .combinedClickable(
-                onClick = { SharedRows.origin = sharedScope; onClick() },
+                onClick = onClick,
                 onLongClick = onLongClick?.let { long ->
                     {
-                        SharedRows.origin = sharedScope
                         haptic(Haptic.LONG_PRESS)
                         long()
                         // Finché il fumetto è aperto, questa riga resta accesa: si vede di chi sono le azioni.
@@ -364,7 +361,7 @@ fun TimelineRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
         if (trip != null) {
-            TripBlock(trip, tint, entry.dim, Modifier.weight(1f), Modifier.sharedItem(SharedRows.key(sharedScope, entry.key)), rail = false)
+            TripBlock(trip, tint, entry.dim, Modifier.weight(1f), rail = false)
         } else {
         // La spunta solo sulle cose che si spuntano: un promemoria con data già fatto tiene la sua ora ed è
         // barrato, come le altre righe passate (Antonio, revisione Agenda 2026-12-01).
@@ -418,8 +415,6 @@ fun TimelineRow(
                 textDecoration = if (shownDone || entry.struck) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                // Lo stesso titolo della scheda: toccando la riga vola lì ([sharedItem]).
-                modifier = Modifier.sharedItem(SharedRows.key(sharedScope, entry.key)),
             )
             }
             // La riga sotto come quella di mezzo degli eventi ("6 h 30 min"): stessa misura ovunque.
@@ -486,7 +481,6 @@ internal fun TripBlock(
     Column(modifier.padding(vertical = TRIP_PAD)) {
         trip.title?.let {
             Box(Modifier.height(lineH), contentAlignment = Alignment.CenterStart) {
-                // Il nome dell'evento: toccando la riga vola sul titolo della scheda ([sharedItem]).
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = title)
             }
         }
@@ -1031,10 +1025,6 @@ object RowFlash {
         }
     }
 }
-
-/** Le righe che hanno una scheda con il titolo condiviso (vedi [SharedKeys.item]). */
-internal fun String.isSharedRow(): Boolean =
-    startsWith("task-") || startsWith("date-")
 
 /** Accende le righe che compaiono in [keys] dopo la prima volta (vedi [RowFlash.newKeys]). */
 @Composable

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.774.0
+## 1.775.0
 **Artista di Spotify e canale YouTube fatti uguali**
 - La pagina di un canale YouTube è ora come quella di un artista: in cima il banner del canale (o la sua foto) col nome sopra, sotto gli iscritti con la foto piccola, a destra Iscriviti.
 - Ultimi video del canale in grande, in una fila che scorre di lato come nella card Video della Home; arrivando in fondo arrivano i successivi.
@@ -12,6 +12,12 @@
 - Una lista nuova non cancella più i brani che avevi messo tu con Subito dopo o In fondo: suonano subito dopo quello toccato.
 - Nella coda le cose che hai messo tu hanno una manina blu sull'angolo della copertina; quelle arrivate da sole non hanno niente.
 - Tenendo premuta una copertina della Discografia la puoi salvare.
+
+## 1.774.0
+**Pagine che scorrono, senza card che si allargano**
+- Toccando una card della Home (Agenda, Meteo, SIM, News, Appunti, Musica, Video, Documenti) la pagina si apre e basta: niente più bolla che si allarga e rimbalza.
+- Ogni pagina si apre scorrendo da destra verso sinistra e si chiude scorrendo verso destra, come indica la freccia in alto a sinistra; col gesto Indietro la pagina segue il dito.
+- Anche i titoli di righe, note e notizie non volano più nella pagina che apri.
 
 ## 1.773.0
 **Una coda sola per tutto, anche per le letture**

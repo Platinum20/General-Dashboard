@@ -113,7 +113,7 @@ internal fun DocumentsCard(onOpen: (Long) -> Unit, onOpenAll: () -> Unit) {
     val docs by DocumentsStore.docs.collectAsStateWithLifecycle()
     // Le tessere in fila come nel portafoglio (1.528, Antonio scelta B): foto, nome, anno di scadenza.
     // Il titolo apre la pagina Documenti (2026-12-07), una tessera apre quel documento.
-    CardSection(title = "Documenti", modifier = Modifier.sharedItem(SharedKeys.DOCS, rounded = true), onClick = onOpenAll, trailing = {
+    CardSection(title = "Documenti", onClick = onOpenAll, trailing = {
         CardCount(docs.size)
     }) {
         Row(
@@ -143,7 +143,6 @@ internal fun DocumentsCard(onOpen: (Long) -> Unit, onOpenAll: () -> Unit) {
                         // La miniatura vola fino alla foto del fronte nella pagina del documento (1.357).
                         modifier = Modifier
                             .size(width = 112.dp, height = 72.dp)
-                            .sharedItem(SharedKeys.document(doc.id))
                             .clip(MaterialTheme.shapes.medium)
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                     )
@@ -266,7 +265,6 @@ internal fun DocumentScreen(id: Long, onBack: () -> Unit) {
         DocWallet(
             front = doc.front,
             back = doc.back,
-            frontModifier = Modifier.sharedItem(SharedKeys.document(doc.id)),
             onLongClick = { back -> sideActions(back) },
             onRotate = { back -> scope.launch { DocumentsStore.turn(context, id, back) } },
             onOpen = { path -> zoom = path },
@@ -322,7 +320,6 @@ internal fun DocZoom(doc: Document, path: String, onChange: (String?) -> Unit) {
 private fun DocWallet(
     front: String,
     back: String?,
-    frontModifier: Modifier,
     onLongClick: (back: Boolean) -> Unit,
     onRotate: (back: Boolean) -> Unit,
     onOpen: (String) -> Unit,
@@ -368,7 +365,7 @@ private fun DocWallet(
                     model = File(path),
                     contentDescription = if (isBack) "Retro" else "Fronte",
                     contentScale = ContentScale.Fit,
-                    modifier = (if (isBack) Modifier else frontModifier)
+                    modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 140.dp, max = 300.dp)
                         .clip(MaterialTheme.shapes.large)
