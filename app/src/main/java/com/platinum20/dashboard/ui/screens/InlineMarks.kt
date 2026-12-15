@@ -49,7 +49,7 @@ internal fun inlineMarks(raw: String, accent: Color, marker: Color, bands: Boole
                 NoteFormat.Kind.HEADING -> SpanStyle(fontWeight = FontWeight.SemiBold)
                 NoteFormat.Kind.HIGHLIGHT -> SpanStyle(background = marker)
                 NoteFormat.Kind.COLOR -> NoteFormat.colorAt(raw, s.start)?.let { c ->
-                    if (c.isUpperCase()) SpanStyle(background = noteColor(c)) else SpanStyle(color = noteColor(c))
+                    noteColorStyle(c)
                 }
                 NoteFormat.Kind.LINK, NoteFormat.Kind.URL -> SpanStyle(color = accent)
                 NoteFormat.Kind.MARK -> null

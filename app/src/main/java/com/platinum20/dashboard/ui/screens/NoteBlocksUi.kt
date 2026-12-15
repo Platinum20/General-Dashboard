@@ -69,12 +69,16 @@ internal fun NoteColumnsBlock(
     onWanted: () -> Unit,
     onChange: (String, String) -> Unit,
     onLongPress: () -> Unit,
+    /** La colonna scelta nella casella in basso (0 sinistra, 1 destra); null = nessuna. */
+    picked: Int? = null,
+    /** Nell'editor con la casella in basso: un tocco sceglie la colonna e si scrive giù (Antonio 2026-12-15). */
+    onPick: ((Int) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.height(IntrinsicSize.Min).padding(vertical = 4.dp)) {
-        ColumnText(left, readOnly, want == 0, Modifier.weight(1f), onWanted, { onChange(it, right) }, onLongPress)
+        ColumnText(left, readOnly, want == 0, Modifier.weight(1f), onWanted, { onChange(it, right) }, onLongPress, picked == 0, onPick?.let { p -> { p(0) } })
         Box(Modifier.padding(horizontal = 10.dp).width(1.dp).fillMaxHeight().background(colors.outlineVariant.copy(alpha = 0.7f)))
-        ColumnText(right, readOnly, want == 1, Modifier.weight(1f), onWanted, { onChange(left, it) }, onLongPress)
+        ColumnText(right, readOnly, want == 1, Modifier.weight(1f), onWanted, { onChange(left, it) }, onLongPress, picked == 1, onPick?.let { p -> { p(1) } })
     }
 }
 
@@ -88,6 +92,8 @@ private fun ColumnText(
     onWanted: () -> Unit,
     onChange: (String) -> Unit,
     onLongPress: () -> Unit,
+    picked: Boolean = false,
+    onPick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val focus = remember { FocusRequester() }
@@ -97,19 +103,26 @@ private fun ColumnText(
     if (local.text.trim() != text.trim()) local = TextFieldValue(text, TextRange(text.length))
     LaunchedEffect(wanted) {
         if (wanted) {
-            runCatching { focus.requestFocus() }
+            if (onPick != null) onPick() else runCatching { focus.requestFocus() }
             onWanted()
         }
     }
     val style = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)
-    Box(modifier.heightIn(min = 28.dp)) {
+    val shape = RoundedCornerShape(8.dp)
+    Box(
+        modifier
+            .heightIn(min = 28.dp)
+            // La colonna scelta ha il bordo come la riga scelta: lì scrive la casella in basso.
+            .then(if (picked) Modifier.border(1.5.dp, colors.primary, shape).padding(horizontal = 6.dp, vertical = 2.dp) else Modifier),
+    ) {
         BasicTextField(
             value = local,
             onValueChange = { v ->
                 local = v
                 if (v.text != text) onChange(v.text)
             },
-            readOnly = readOnly,
+            // Con la casella in basso si scrive giù, mai qui dentro: niente tastiera né scelta che restano su un'altra colonna.
+            readOnly = readOnly || onPick != null,
             textStyle = style,
             visualTransformation = InlineMarks(colors.primary, noteMarker()),
             cursorBrush = SolidColor(colors.primary),
@@ -126,14 +139,14 @@ private fun ColumnText(
                 }
             },
         )
-        if (!focused) {
+        if (!focused || onPick != null) {
             Box(
                 Modifier
                     .matchParentSize()
                     .combinedClickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                        onClick = { if (!readOnly) runCatching { focus.requestFocus() } },
+                        onClick = { if (!readOnly) { if (onPick != null) onPick() else runCatching { focus.requestFocus() } } },
                         onLongClick = if (readOnly) null else onLongPress,
                     ),
             )
@@ -267,6 +280,10 @@ internal fun NoteBoard(
     onCard: (BoardCard) -> Unit,
     onAdd: () -> Unit,
     onLongPress: (() -> Unit)?,
+    /** La riga della scheda scelta nella casella in basso; null = nessuna. */
+    picked: Int? = null,
+    /** Nell'editor con la casella in basso: un tocco sceglie la scheda e si scrive giù; tieni premuto = le scelte. */
+    onPick: ((BoardCard) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
@@ -312,8 +329,11 @@ internal fun NoteBoard(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
                             .background(colors.glassCard)
-                            .border(glassRim(), RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
-                            .combinedClickable(enabled = !readOnly, onClick = { onCard(c) }, onLongClick = { onCard(c) })
+                            .border(
+                                if (picked == c.line) androidx.compose.foundation.BorderStroke(1.5.dp, colors.primary) else glassRim(),
+                                RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE),
+                            )
+                            .combinedClickable(enabled = !readOnly, onClick = { onPick?.invoke(c) ?: onCard(c) }, onLongClick = { onCard(c) })
                             .padding(horizontal = 8.dp, vertical = 7.dp),
                     )
                 }

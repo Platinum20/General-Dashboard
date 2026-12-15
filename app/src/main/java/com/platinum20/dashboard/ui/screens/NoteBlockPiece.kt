@@ -283,8 +283,33 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
     when (line.kind) {
         NoteLines.Kind.COLUMNS -> {
             val (a, b) = NoteLines.columns(raw)
+            // La casella in basso (Antonio 2026-12-15): un tocco sceglie la colonna, si scrive giù; la scelta la segue.
+            val colSheet = if (readOnly) null else LocalNoteSheet.current
+            val colStart = line.start
+            fun colLine(t: String) = NoteLines.parse(t).firstOrNull { it.start == colStart && it.kind == NoteLines.Kind.COLUMNS }
+            fun colCell(side: Int): NoteSheet.Cell = NoteSheet.Cell(
+                table = colStart, r = 0, c = side,
+                read = {
+                    val t = host.value().text
+                    colLine(t)?.let { l -> NoteLines.columns(t.substring(l.start, l.end)).let { if (side == 0) it.first else it.second } }.orEmpty()
+                },
+                write = { v ->
+                    val t = host.value().text
+                    colLine(t)?.let { l ->
+                        val (x, y) = NoteLines.columns(t.substring(l.start, l.end))
+                        val piece = if (side == 0) NoteLines.columnsLine(v, y) else NoteLines.columnsLine(x, v)
+                        val next = t.substring(0, l.start) + piece + t.substring(l.end)
+                        host.set(TextFieldValue(next, TextRange(l.start + piece.length)))
+                    }
+                },
+                next = {},
+                label = if (side == 0) "Sinistra" else "Destra",
+                multiline = true,
+            )
             NoteColumnsBlock(
                 left = a, right = b, readOnly = readOnly,
+                picked = colSheet?.cell?.takeIf { it.table == colStart && it.r == 0 }?.c,
+                onPick = colSheet?.let { s -> { side: Int -> haptic(Haptic.TICK); s.pickCell(colCell(side)); s.write() } },
                 want = wantCell?.takeIf { it.first == line.index }?.third,
                 modifier = place,
                 onWanted = { wantCell = null },
@@ -348,8 +373,35 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
             val cards = NoteLines.boardItems(text, line.index).map {
                 BoardCard(it.index, NoteLines.plainLine(text.substring(it.start, it.end)), NoteLines.stateOf(it))
             }
+            // La casella in basso (Antonio 2026-12-15): una scheda è una riga della nota, un tocco la sceglie e si scrive giù.
+            val boardSheet = if (readOnly) null else LocalNoteSheet.current
+            // Le schede sono righe nascoste: la casella le scrive come una casella (Invio = una scheda nuova sotto).
+            fun pickCardLine(index: Int) {
+                val s0 = boardSheet ?: return
+                val start0 = NoteLines.parse(host.value().text).getOrNull(index)?.start ?: return
+                fun cardLine(t: String) = NoteLines.parse(t).firstOrNull { it.start == start0 && it.kind == NoteLines.Kind.CHECK }
+                s0.pickCell(NoteSheet.Cell(
+                    table = start0, r = 0, c = 0,
+                    read = { val t = host.value().text; cardLine(t)?.let { NoteLines.content(t, it) }.orEmpty() },
+                    write = { v ->
+                        val t = host.value().text
+                        cardLine(t)?.let { l -> host.set(TextFieldValue(NoteLines.setContent(t, l.index, v), host.value().selection)) }
+                    },
+                    next = {
+                        val t = host.value().text
+                        val next = NoteLines.boardAdd(t, line.index, "")
+                        host.set(TextFieldValue(next, host.value().selection))
+                        NoteLines.boardItems(next, line.index).lastOrNull()?.let { pickCardLine(it.index) }
+                    },
+                    label = "Scheda",
+                ))
+                s0.write()
+            }
+            val pickedCard = boardSheet?.cell?.takeIf { it.label == "Scheda" }?.table
             NoteBoard(
                 cards = cards, readOnly = readOnly, modifier = place,
+                picked = pickedCard?.let { st -> NoteLines.parse(text).firstOrNull { it.start == st }?.index },
+                onPick = boardSheet?.let { { c: BoardCard -> haptic(Haptic.TICK); pickCardLine(c.line) } },
                 onCard = { c ->
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(
@@ -360,13 +412,25 @@ internal fun NoteBlockPiece(text: String, start: Int, host: BlockHost, modifier:
                                 BubbleChip(n, selected = c.state == i) { host.set(TextFieldValue(NoteLines.setState(host.value().text, c.line, i), host.value().selection)) }
                             }.toTypedArray(),
                         ),
-                        act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cambia il testo", "della scheda") { boardDialog = Triple(line.index, c.line, c.title) },
+                        act(BubbleGroup.CAMBIA, Icons.Outlined.Edit, "Cambia il testo", "della scheda") {
+                            if (boardSheet != null) pickCardLine(c.line) else boardDialog = Triple(line.index, c.line, c.title)
+                        },
                         Slot.remove {
                             undoable("Scheda tolta dalla nota") { host.set(TextFieldValue(NoteLines.remove(host.value().text, c.line), host.value().selection)) }
                         },
                     )
                 },
-                onAdd = { haptic(Haptic.TICK); boardDialog = Triple(line.index, -1, "") },
+                onAdd = {
+                    haptic(Haptic.TICK)
+                    if (boardSheet == null) boardDialog = Triple(line.index, -1, "")
+                    else {
+                        // Una scheda vuota in Da iniziare, scelta: si scrive subito nella casella in basso.
+                        val now = host.value().text
+                        val next = NoteLines.boardAdd(now, line.index, "")
+                        host.set(TextFieldValue(next, host.value().selection))
+                        NoteLines.boardItems(next, line.index).lastOrNull()?.let { pickCardLine(it.index) }
+                    }
+                },
                 onLongPress = if (readOnly) null else ({
                     haptic(Haptic.LONG_PRESS)
                     ActionBubble.show(

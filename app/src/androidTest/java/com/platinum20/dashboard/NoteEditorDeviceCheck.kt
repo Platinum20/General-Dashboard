@@ -1203,6 +1203,34 @@ class NoteEditorDeviceCheck {
         assertFalse(imeOpen())
     }
 
+    /**
+     * La casella in basso segue i blocchi (Antonio 2026-12-15): un tocco sulla colonna di destra o su una scheda della
+     * bacheca sceglie proprio quella, e quello che scrivi giù va lì, non nella riga scelta prima.
+     */
+    @Test
+    fun boxFollowsBlocks() {
+        open("Blocchi\nPrima riga\n‖ Ciao ‖ Destra ‖\n[bacheca]\n[ ] scheda\nfine", "blocchi_casella")
+        settle(1500)
+        tapText("Prima riga", substring = true)
+        settle(600)
+        compose.onAllNodesWithText("Destra", useUnmergedTree = true)[0].performTouchInput { click() }
+        compose.waitUntil(8_000) { imeOpen() }
+        settle(600)
+        shot("colonna_scelta")
+        type("X")
+        settle(600)
+        shot("colonna_scritta")
+        assertTrue(body(), "‖ Ciao ‖ DestraX ‖" in body())
+        compose.onAllNodesWithText("scheda", useUnmergedTree = true)[0].performTouchInput { click() }
+        settle(1000)
+        shot("scheda_scelta")
+        type("Y")
+        settle(600)
+        shot("scheda_scritta")
+        assertTrue(body(), "[ ] schedaY" in body())
+        assertTrue(body(), "Prima riga\n" in body())
+    }
+
     /** La guida (2026-11-26): ogni nota da cima a fondo, per vedere tabelle che vanno a capo, colonne e spazi. */
     private fun guideNote(i: Int) {
         val ids = com.platinum20.dashboard.notes.ExampleNotes.GuidePage.entries.associateWith { it.ordinal + 1L }

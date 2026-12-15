@@ -122,6 +122,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -2572,7 +2573,7 @@ internal fun richText(
                 NoteFormat.Kind.MARK -> null
                 // I colori (1.590): minuscola = testo, maiuscola = sfondo.
                 NoteFormat.Kind.COLOR -> NoteFormat.colorAt(text, s.start)?.let { c ->
-                    if (c.isUpperCase()) SpanStyle(background = noteColor(c)) else SpanStyle(color = noteColor(c))
+                    noteColorStyle(c)
                 }
                 // Evidenziatore (1.584): uno sfondo giallo chiaro, l'unico colore che non vuol dire niente altro.
                 NoteFormat.Kind.HIGHLIGHT -> SpanStyle(background = marker)
@@ -3419,13 +3420,24 @@ internal val NOTE_COLORS: List<Pair<Char, String>> =
     com.platinum20.dashboard.notes.NoteFormat.COLORS.toList().zip(com.platinum20.dashboard.calendar.EventColors.DEFAULT.map { it.name })
 
 /**
- * Il colore vero di una lettera: minuscola = testo, maiuscola = sfondo (più chiaro). Sono gli stessi 11 colori della
+ * Il colore vero di una lettera (minuscola = testo, maiuscola = sfondo): lo stesso pieno per tutti e due. Sono gli stessi 11 colori della
  * fila di tutta l'app (EventColors.DEFAULT, Antonio 2026-12-15); le lettere di prima restano e prendono il più vicino.
  */
 internal fun noteColor(code: Char): androidx.compose.ui.graphics.Color {
     val i = com.platinum20.dashboard.notes.NoteFormat.COLORS.indexOf(code.lowercaseChar()).coerceAtLeast(0)
     val c = androidx.compose.ui.graphics.Color(com.platinum20.dashboard.calendar.EventColors.DEFAULT[i].argb)
-    return if (code.isUpperCase()) c.copy(alpha = 0.32f) else c
+    return c
+}
+
+/**
+ * Lo stile di un colore nel testo (Antonio 2026-12-15): pieno, uguale al pallino, mai velato (si mischiava con lo
+ * sfondo e veniva un altro colore). Sullo sfondo colorato le lettere bianche o nere, quelle che si leggono meglio.
+ */
+internal fun noteColorStyle(code: Char): SpanStyle {
+    val c = noteColor(code)
+    if (!code.isUpperCase()) return SpanStyle(color = c)
+    val ink = if (c.luminance() > 0.45f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White
+    return SpanStyle(background = c, color = ink)
 }
 
 /**

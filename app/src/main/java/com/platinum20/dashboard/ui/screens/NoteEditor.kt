@@ -168,8 +168,6 @@ import com.platinum20.dashboard.capture.PhotoAttach
 import com.platinum20.dashboard.notes.Checklist
 import com.platinum20.dashboard.notes.NoteFormat
 import com.platinum20.dashboard.notes.NoteLines
-import androidx.compose.material.icons.outlined.UnfoldLess
-import androidx.compose.material.icons.outlined.UnfoldMore
 import com.platinum20.dashboard.notes.NotePhotoFiles
 import com.platinum20.dashboard.notes.NotePhotos
 import com.platinum20.dashboard.notes.NoteText
@@ -188,7 +186,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: () -> Unit) {
+fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", entering: Boolean = false, onBack: () -> Unit) {
     val context = LocalContext.current
     NotesStore.init(context)
     com.platinum20.dashboard.notes.NoteSeek.init(context)
@@ -259,10 +257,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     }
     // La pagina entra da destra (Motion.pushEnter): il testo, pesante da disegnare, arriva subito dopo, se no i primi
     // fotogrammi saltano e la nota sembra aprirsi senza animazione (Antonio 2026-12-15). Tornando indietro c'è già.
-    var bodyReady by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (!bodyReady) { kotlinx.coroutines.delay(Motion.ENTER_MS.toLong()); bodyReady = true }
-    }
+    // [entering] = la pagina sta ancora entrando (lo dice la navigazione); fuori dalla navigazione (prove) subito.
+    var bodyReady by rememberSaveable { mutableStateOf(!entering) }
+    LaunchedEffect(entering) { if (!entering) bodyReady = true }
     // Le parti chiuse (2026-12-08): restano chiuse alla prossima apertura; «Chiudi tutto» / «Apri tutto» da Altro.
     val foldedStart = remember(noteId) { com.platinum20.dashboard.notes.NoteFolds.get(context, noteId) }
     var foldAll by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }
@@ -680,7 +677,6 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         haptic(Haptic.LONG_PRESS)
         val nid = id?.takeIf { current != null }
         val songs = com.platinum20.dashboard.notes.NoteSpoken.songs(body.text)
-        val heads = NoteLines.headings(body.text)
         ActionBubble.show(
             BubbleHead("Nota", title.text.ifBlank { "Nuova nota" }),
             *listOfNotNull(
@@ -704,9 +700,12 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     } else act(BubbleGroup.METTI, Icons.Outlined.Unarchive, "Rimetti in Appunti", "torna nella card della Home") { NotesStore.toggleNoteArchive(n) }
                 },
                 current?.let { n -> noteLockAction(context, n) },
-                // Quello che si fa con la nota: nomi che si spiegano da soli, quindi chip invece di righe.
+                // Quello che si fa con la nota, in due file (Antonio 2026-12-15): Info · Copertina, poi Duplica · Rifalla.
                 listOfNotNull(
+                    current?.let { n -> BubbleChip("Info", icon = Icons.Outlined.Info) { save(); NotesStore.note(n.id)?.let { showNoteInfo(it, onVersions = { versions() }) } } },
                     nid?.let { BubbleChip("Copertina", icon = Icons.Outlined.Image) { pickCover() } },
+                ).takeIf { it.isNotEmpty() }?.let { choice("Con la nota", *it.toTypedArray()) },
+                listOfNotNull(
                     if (text.isBlank()) null else BubbleChip("Duplica", icon = Icons.Outlined.ContentCopy) {
                         save()
                         val copy = NoteText.join(NoteText.copyTitle(title.text), NoteLines.uncheckAll(body.text))
@@ -715,28 +714,12 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             inApp?.openRoute(Routes.noteEdit(made))
                         }
                     },
-                    current?.let { n -> BubbleChip("Info", icon = Icons.Outlined.Info) { save(); NotesStore.note(n.id)?.let { showNoteInfo(it, onVersions = { versions() }) } } },
                     current?.takeIf { text.isNotBlank() }?.let { n -> BubbleChip("Rifalla", icon = Icons.Outlined.Autorenew) { save(); NotesStore.note(n.id)?.let { showNoteRemake(context, it) } } },
-                ).takeIf { it.isNotEmpty() }?.let { choice("Con la nota", *it.toTypedArray()) },
+                ).takeIf { it.isNotEmpty() }?.let { choice("", *it.toTypedArray()) },
                 songs.takeIf { it.isNotEmpty() }?.let { list ->
                     act(BubbleGroup.CREA, Icons.AutoMirrored.Outlined.QueueMusic, "Playlist su Spotify", "con i ${list.size} brani scritti nella nota") { songsToSpotify(list) }
                 },
-                // Le voci della nota tutte insieme (2026-12-15, erano nel fumetto di ogni riga).
-                noteListActions(context, body) { v -> body = v; save() },
-                // Le parti che si chiudono (2026-12-08): titoli e voci con sotto-voci, tutte insieme.
-                NoteLines.foldKeys(body.text).takeIf { it.isNotEmpty() }?.let {
-                    choice(
-                        "Parti",
-                        BubbleChip("Chiudi tutto", icon = Icons.Outlined.UnfoldLess) { haptic(Haptic.TICK); foldAll = true to ((foldAll?.second ?: 0) + 1) },
-                        BubbleChip("Apri tutto", icon = Icons.Outlined.UnfoldMore) { haptic(Haptic.TICK); foldAll = false to ((foldAll?.second ?: 0) + 1) },
-                    )
-                },
-                // L'indice dei titoli (proposta 8): era una fila di chip sopra il testo.
-                heads.takeIf { it.size >= 2 }?.let { list ->
-                    choice("Vai a un titolo", *list.take(8).map { (at, name) ->
-                        BubbleChip(name.take(18)) { haptic(Haptic.TICK); reveal = at to ((reveal?.second ?: 0) + 1) }
-                    }.toTypedArray())
-                },
+                // Via Lista, Parti e Vai a un titolo (Antonio 2026-12-15: «non servono a nulla»).
                 nid?.let { emojiAction(it, current?.emoji) },
                 // Barra: Fissa · Condividi · Elimina.
                 nid?.let { n ->
@@ -1197,15 +1180,14 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         save(NoteText.join(t0, b0))
                     }
                 }
-                // L'indice delle sotto-note (2026-12-08): in fondo, solo se ce ne sono; scrivendo no.
-                if (!imeOpen) SubNotesIndex(body.text, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
+                // Niente indice delle sotto-note in fondo (Antonio 2026-12-15): le sotto-note sono già righe della nota.
                 // Tocco sotto l'ultima riga (1.586): il cursore va in fondo e, se l'ultima riga è una voce, ne apre una nuova.
                 // Con la tastiera aperta lo spazio è più basso: se no la pagina scorre e titolo e foto escono (1.559).
                 Box(
                     Modifier
                         .fillMaxWidth()
                         // Scrivendo (1.591) sotto c'è tanto spazio vuoto: la riga può salire in alto, mai sotto la tastiera.
-                        .height(if (imeOpen && bodyFocused) (LocalConfiguration.current.screenHeightDp * 0.6f).dp else if (imeOpen) 120.dp else 320.dp)
+                        .height(if (imeOpen && bodyFocused) (LocalConfiguration.current.screenHeightDp * 0.6f).dp else if (imeOpen) 120.dp else 96.dp)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = !locked) {
                             val e = NoteLines.tapBelow(body.text)
                             val changed = e.text != body.text

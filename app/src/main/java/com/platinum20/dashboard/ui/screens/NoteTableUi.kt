@@ -35,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -96,7 +98,7 @@ internal fun NoteTableBlock(
     // Più larga della pagina: si scorre di lato (2026-12-15), il + della colonna nuova sta in fondo a destra.
     val side = androidx.compose.foundation.rememberScrollState()
     Box(Modifier.fillMaxWidth().height(total)) {
-        Row(Modifier.fillMaxWidth().height(tableH).horizontalScroll(side), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().height(tableH).sideFade(side).horizontalScroll(side), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(
                 Modifier
                     .width(tableW)
@@ -362,3 +364,31 @@ private fun TypedCell(
 /** "15 gen", con l'anno se non è quest'anno. */
 internal fun tableDayLabel(day: java.time.LocalDate, today: java.time.LocalDate = java.time.LocalDate.now()): String =
     day.format(java.time.format.DateTimeFormatter.ofPattern(if (day.year == today.year) "d MMM" else "d MMM yyyy", java.util.Locale.ITALIAN))
+
+/**
+ * Una tabella più larga della pagina sfuma sul bordo dove continua (Antonio 2026-12-15): a destra finché c'è altro da
+ * vedere, a sinistra quando l'hai già scorsa.
+ */
+internal fun Modifier.sideFade(state: androidx.compose.foundation.ScrollState, width: Dp = 36.dp): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val w = width.toPx().coerceAtMost(size.width / 3f)
+        if (state.canScrollForward) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(
+                listOf(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.graphics.Color.Transparent),
+                startX = size.width - w, endX = size.width,
+            ),
+            topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f),
+            size = androidx.compose.ui.geometry.Size(w, size.height),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+        if (state.canScrollBackward) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(
+                listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Black),
+                startX = 0f, endX = w,
+            ),
+            size = androidx.compose.ui.geometry.Size(w, size.height),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.794.0
+**Note più compatte, colori pieni, la casella segue ogni blocco**
+- Fra un blocco e l'altro niente più spazio in più, e in fondo alla nota meno vuoto.
+- In fondo alle note non c'è più l'elenco delle sotto-note.
+- Le tabelle più larghe dello schermo sfumano sul bordo dove continuano.
+- Colore del testo e sfondo sono pieni, uguali al pallino scelto: non si mischiano più con lo sfondo della pagina. Sullo sfondo colorato le lettere diventano bianche o nere per leggersi bene.
+- ⋯ della nota: sotto Cerca, Ascolta, Archivia e Blocca ci sono Info e Copertina, poi Duplica e Rifalla. Via Lista, Parti e Vai a un titolo.
+- Colonne e Bacheca: un tocco su una colonna o su una scheda la sceglie, e quello che scrivi nella casella in basso va proprio lì. «Aggiungi» nella bacheca fa una scheda vuota e scrivi subito.
+- Andare a capo da soli nella casella non rompe più le schede della bacheca, i titoli e i riquadri: lì il testo resta su una riga.
+
 ## 1.793.0
 **Canale e artista: testata nitida, una fila per ogni cosa**
 - Sul canale torna il banner, quello intero e grande: non si sgrana più. La foto del canale sta piccola a sinistra del nome.
