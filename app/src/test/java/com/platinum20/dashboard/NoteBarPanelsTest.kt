@@ -41,4 +41,15 @@ class NoteBarPanelsTest {
         // "C++ e C++" non è un sottolineato.
         assertTrue(NoteFormat.spans("C++ e C++").none { it.kind == NoteFormat.Kind.UNDERLINE })
     }
+
+    @Test
+    fun aCapoDaSoloNonRompeIBlocchi() {
+        val nl = com.platinum20.dashboard.notes.NoteLines
+        // Una riga di testo normale va a capo.
+        assertEquals("ciao\nmondo", nl.wrapAt("ciao mondo", 5, 10)!!.text)
+        // Una scheda della bacheca, un titolo e un riquadro restano una riga sola (Antonio 2026-12-15).
+        val board = "${nl.BOARD}\n[ ] ciao mondo"
+        assertEquals(null, nl.wrapAt(board, board.length - 5, board.length))
+        assertEquals(null, nl.wrapAt("## ciao mondo", 8, 13))
+    }
 }

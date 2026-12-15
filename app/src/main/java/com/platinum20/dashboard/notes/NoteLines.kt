@@ -147,6 +147,10 @@ object NoteLines {
         if (at <= 0 || at >= text.length) return null
         val line = lineAt(text, at)
         if (line.isBlock || at <= line.contentStart || at >= line.end) return null
+        // Righe che a capo si romperebbero (Antonio 2026-12-15): una scheda della bacheca (la riga sotto non sarebbe più una
+        // scheda), un titolo o un riquadro (il resto uscirebbe dal blocco). Lì la casella va a capo da sola, il testo resta una riga.
+        if (line.kind == Kind.HEADING || line.kind == Kind.CALLOUT) return null
+        if (boardRanges(text).any { at in it }) return null
         var cut = at
         while (cut > line.contentStart && text[cut - 1] == ' ') cut--
         if (cut <= line.contentStart) return null

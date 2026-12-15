@@ -79,9 +79,13 @@ class NoteSheet {
         val write: (String) -> Unit,
         /** Invio: la casella sotto, o la riga sotto la tabella. */
         val next: () -> Unit,
+        /** Il nome da mostrare al posto di «B3» (le colonne: «Sinistra», «Destra»). */
+        val label: String? = null,
+        /** Invio va a capo dentro la casella (una colonna ha più righe) invece di passare alla casella sotto. */
+        val multiline: Boolean = false,
     ) {
         /** «B3»: la colonna in lettere e la riga in numero, come in un foglio. */
-        val name: String get() = "${'A' + c}${r + 1}"
+        val name: String get() = label ?: "${'A' + c}${r + 1}"
     }
 
     val picked: Boolean get() = line || cell != null
@@ -154,14 +158,14 @@ internal fun NoteSheetBox(
                     value = local,
                     onValueChange = { v ->
                         // Una casella è una riga sola: Invio passa alla casella sotto, come in un foglio.
-                        if ('\n' in v.text) { now.next(); return@BasicTextField }
+                        if ('\n' in v.text && !now.multiline) { now.next(); return@BasicTextField }
                         local = v
                         if (v.text != now.read()) now.write(v.text)
                     },
                     textStyle = textStyle.copy(color = colors.onSurface),
                     cursorBrush = SolidColor(colors.primary),
                     visualTransformation = InlineMarks(colors.primary, noteMarker()),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = if (cell.multiline) ImeAction.Default else ImeAction.Next),
                     keyboardActions = KeyboardActions(onNext = { now.next() }),
                     decorationBox = { field ->
                         Box {
