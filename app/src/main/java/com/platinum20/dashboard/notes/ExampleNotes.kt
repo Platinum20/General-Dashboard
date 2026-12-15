@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v61"
+    private const val GUIDE_V2_KEY = "guide_v62"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -345,7 +345,7 @@ object ExampleNotes {
             ## La pagina di un evento
             In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Note**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
             > Per esempio "portare il caricabatterie" sul treno di domani mattina.
-            Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla». Il **pallino colorato** davanti al titolo cambia il colore, per tutto quello che sta in Agenda (eventi, turni, treni): tocchi un colore e la cosa lo prende ovunque; ritocchi quello acceso e torna del colore di prima. Le note con foto in Agenda prendono il colore tenendole premute.
+            Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla». Il **pallino colorato** davanti al titolo cambia il colore, per tutto quello che sta in Agenda (eventi, turni, treni): tocchi un colore e la cosa lo prende ovunque; ritocchi quello acceso e torna del colore di prima. Gli stessi colori ci sono tenendo premuto l'evento e in **Altro** dentro la sua pagina. Le note con foto in Agenda prendono il colore tenendole premute.
             > Turni, viaggi, inviti di altri e calendari di sola lettura si leggono e basta: si scrive solo nelle Note (sugli inviti anche l'avviso).
             ## Treni e viaggi
             Le mail di viaggio diventano un evento solo: «Treno per Roma», con carrozza e posto. Per i treni il ritardo arriva dal vivo, in arancione, con il binario. Prima di partire c'è la notifica che segue il viaggio fermata per fermata.
@@ -557,7 +557,7 @@ object ExampleNotes {
             - La card Riprendi, in Home, mostra l'ultima cosa che hai sentito o visto, qualunque fosse; mentre suona resta uguale e la scritta diventa «In corso» o «In pausa»
             - Ogni lettura ha la sua copertina: la nota col suo titolo, la notizia con la sua foto
             - La coda è un foglio di vetro in basso: tiralo su per vederla tutta, trascina i brani per riordinarli
-            - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale, Mi piace, Salva
+            - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale; in basso i tasti Riproduci, **Mi piace**, Salva, Condividi
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti (un brano o tutta la coda) stanno nel player
             - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo; nella coda hanno una manina blu sull'angolo della copertina

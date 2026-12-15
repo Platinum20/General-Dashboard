@@ -18,6 +18,16 @@ internal fun showItemColorBubble(context: Context, key: String, kind: String, ti
     )
 }
 
+/**
+ * La fila dei colori dentro un altro fumetto (tieni premuto, Altro): stessi pallini, senza «Togli» perché lì il
+ * tasto rosso è già Elimina. Ritoccare quello acceso torna al colore del tipo.
+ */
+internal fun itemColorRow(context: Context, key: String): List<BubbleAction> {
+    ItemColors.init(context)
+    val now = EventColors.current(EventColors.DEFAULT, null, ItemColors.of(key))
+    return eventColorActions(EventColors.DEFAULT, now, title = "Colore", removable = false) { choice -> ItemColors.set(context, key, choice?.argb) }
+}
+
 /** La chiave del colore di una scheda Da fare/abitudine. */
 internal fun ItemKind.colorKey(id: Long): String = when (this) {
     ItemKind.TASK -> ItemColors.task(id)

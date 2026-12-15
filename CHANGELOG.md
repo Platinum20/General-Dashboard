@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.777.0
+**Mi piace accanto a Riproduci, colore degli eventi a portata di mano**
+- Nei fumetti di brani, video e radio «Mi piace» è un tasto in basso, fra Riproduci e Salva.
+- Il colore di un evento (anche turni e treni) si cambia tenendolo premuto nell'Agenda o dalla card in Home, e da «Altro» dentro la sua pagina: gli stessi pallini del titolo.
+
 ## 1.776.0
 **Riprendi sempre uguale, video della forma giusta, mini player più pulito**
 - Ascoltando una nota o una notizia, lo sfondo del mini player non riscrive più il titolo: restano solo i colori.
