@@ -16,9 +16,8 @@ object YtImages {
 
     private fun base(url: String): String? {
         if (!url.contains("googleusercontent.com/") && !url.contains("ggpht.com/")) return null
-        val cut = url.lastIndexOf('=')
-        // L'"=" della misura sta dopo l'ultima "/": se no l'URL non ha misura e si tiene così.
-        if (cut <= url.lastIndexOf('/')) return url
-        return url.substring(0, cut)
+        // La misura comincia al primo "=" dopo l'ultima "/" (dentro ce ne sono altri: "fcrop64=1,…").
+        val cut = url.indexOf('=', url.lastIndexOf('/') + 1)
+        return if (cut < 0) url else url.substring(0, cut)
     }
 }

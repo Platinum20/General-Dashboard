@@ -5,7 +5,12 @@ import com.platinum20.dashboard.media.youtube.YtImages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.robolectric.annotation.Config
 
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
 class TestataNitidaTest {
     @Test fun bannerInteroDaTv() {
         val site = "https://yt3.googleusercontent.com/abcDEF=w1060-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj"

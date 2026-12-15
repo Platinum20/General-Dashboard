@@ -188,7 +188,6 @@ fun YouTubeChannelScreen(
     val relatedAll by YouTubeStore.relatedChannels.collectAsState()
     val firstVideo = pick.videos.firstOrNull()?.id
     LaunchedEffect(channel.id, firstVideo) { firstVideo?.let { YouTubeStore.loadRelatedChannels(channel, it) } }
-    var shelf by rememberSaveable { mutableStateOf<String?>(null) }
     var popularAll by rememberSaveable(channel.id) { mutableStateOf(false) }
     var showAbout by rememberSaveable(channel.id) { mutableStateOf(false) }
     // 15 dic (Antonio: "uguale all'artista di Spotify"): la stessa pagina dell'artista. In cima l'immagine larga col
@@ -279,49 +278,49 @@ fun YouTubeChannelScreen(
                     }
                 }
             }
-            // SHORTS, LIVE e PLAYLIST: una fila sola con le schede, come la Discografia dell'artista.
+            // PLAYLIST, LIVE e SHORTS: una fila ciascuno, niente schede (Antonio 15 dic: Ultimi video, Playlist, Live,
+            // Shorts, Canali consigliati).
             val shorts = tabsState[channel.id + "/" + shortsTab]?.data?.videos.orEmpty()
             val lives = tabsState[channel.id + "/" + liveTab]?.data?.videos.orEmpty()
             val lists = tabsState[channel.id + "/" + listsTab]?.data?.playlists.orEmpty()
-            val kinds = channelShelves(shorts.isNotEmpty(), lives.isNotEmpty(), lists.isNotEmpty())
-            if (kinds.isNotEmpty()) mediaShelf("more", "Dal canale") {
-                val chosen = shelf?.takeIf { it in kinds } ?: kinds.first()
-                if (kinds.size > 1) Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    kinds.forEach { k -> CanvasChip(selected = k == chosen, onClick = { shelf = k }, label = k) }
-                }
-                val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
-                LaunchedEffect(chosen) { rowState.scrollToItem(0) }
-                LazyRow(state = rowState, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    when (chosen) {
-                        SHELF_SHORTS -> items(shorts, key = { "s-" + it.id }) { short ->
-                            Column(
-                                Modifier.width(108.dp).bouncyPress(0.96f)
-                                    .tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(short) }) { YtPlayer.playVideos(context, shorts, short); onPlay(short.watchUrl) },
-                            ) {
-                                AsyncImage(
-                                    model = "https://i.ytimg.com/vi/${short.id}/hqdefault.jpg",
-                                    contentDescription = short.title,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxWidth().aspectRatio(9f / 16f).clip(MaterialTheme.shapes.medium)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                                )
-                                Text(short.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                            }
-                        }
-                        SHELF_LIVE -> items(lives, key = { "lv-" + it.id }) { v ->
-                            Box(Modifier.width(bigVideoWidth())) {
-                                VideoCard(v, onClick = { YtPlayer.playVideos(context, lives, v); onPlay(v.watchUrl) })
-                            }
-                        }
-                        else -> items(lists, key = { "l-" + it.id }) { p ->
-                            val tile = bigVideoWidth() * 0.62f
-                            Column(Modifier.width(tile).bouncyPress(0.96f).clickable { onOpenPlaylist(p) }) {
-                                CaptionedCover(p.title, if (p.count > 0) "${p.count} video" else "Playlist") {
-                                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                                        AsyncImage(model = p.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-                                    }
+            if (lists.isNotEmpty()) mediaShelf("lists", SHELF_LISTS) {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(lists, key = { "l-" + it.id }) { p ->
+                        val tile = bigVideoWidth() * 0.62f
+                        Column(Modifier.width(tile).bouncyPress(0.96f).clickable { onOpenPlaylist(p) }) {
+                            CaptionedCover(p.title, if (p.count > 0) "${p.count} video" else "Playlist") {
+                                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                                    AsyncImage(model = p.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                                 }
                             }
+                        }
+                    }
+                }
+            }
+            if (lives.isNotEmpty()) mediaShelf("lives", SHELF_LIVE) {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(lives, key = { "lv-" + it.id }) { v ->
+                        Box(Modifier.width(bigVideoWidth())) {
+                            VideoCard(v, onClick = { YtPlayer.playVideos(context, lives, v); onPlay(v.watchUrl) })
+                        }
+                    }
+                }
+            }
+            if (shorts.isNotEmpty()) mediaShelf("shorts", SHELF_SHORTS) {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(shorts, key = { "s-" + it.id }) { short ->
+                        Column(
+                            Modifier.width(108.dp).bouncyPress(0.96f)
+                                .tapOrSave({ com.platinum20.dashboard.capture.SavedLinks.youtube(short) }) { YtPlayer.playVideos(context, shorts, short); onPlay(short.watchUrl) },
+                        ) {
+                            AsyncImage(
+                                model = "https://i.ytimg.com/vi/${short.id}/hqdefault.jpg",
+                                contentDescription = short.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxWidth().aspectRatio(9f / 16f).clip(MaterialTheme.shapes.medium)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                            )
+                            Text(short.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }
@@ -373,9 +372,6 @@ private const val SHELF_SHORTS = "Shorts"
 private const val SHELF_LIVE = "Live"
 private const val SHELF_LISTS = "Playlist"
 
-/** Le schede della fila "Dal canale", nell'ordine di YouTube: solo quelle che il canale ha. */
-internal fun channelShelves(shorts: Boolean, live: Boolean, lists: Boolean): List<String> =
-    listOfNotNull(SHELF_SHORTS.takeIf { shorts }, SHELF_LIVE.takeIf { live }, SHELF_LISTS.takeIf { lists })
 
 
 /** Le schede del canale, nell'ordine di YouTube; Video c'è sempre. */
