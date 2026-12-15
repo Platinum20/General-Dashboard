@@ -130,6 +130,17 @@ private fun HeroKeysRow(onBack: (() -> Unit)?, onMore: (() -> Unit)?, photo: Boo
     }
 }
 
+/** Il segno di verificato: un cerchietto grigio con la spunta (grigio come su YouTube: il blu vuol dire "adesso"). */
+@Composable
+private fun VerifiedMark(size: androidx.compose.ui.unit.Dp) {
+    Box(
+        Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.Check, contentDescription = "Verificato", tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(size * 0.7f))
+    }
+}
+
 /** La fotina tonda (artista, canale) col segno di verificato in basso a destra. */
 @Composable
 private fun BadgedAvatar(image: String, verified: Boolean) {
@@ -174,9 +185,14 @@ internal fun MediaHero(
     lineImage: String? = null,
     /** La fotina è di un canale verificato: un piccolo segno sopra, al posto della scritta (Antonio 15 dic). */
     lineBadge: Boolean = false,
+    /** Verificato (canale): un piccolo segno accanto al nome, al posto della parola (Antonio 15 dic). */
+    verified: Boolean = false,
     onLine: (() -> Unit)? = null,
     detail: String = "",
     description: String = "",
+    descriptionLines: Int = 2,
+    /** Un tocco sulla descrizione (la chiude, sul canale). */
+    onDescription: (() -> Unit)? = null,
     onPlay: (() -> Unit)? = null,
     /** Sta suonando proprio questo (una radio, un podcast): il tasto grande diventa ❚❚. */
     playing: Boolean = false,
@@ -205,18 +221,25 @@ internal fun MediaHero(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(bottom = 4.dp),
         )
-        Text(
-            title,
-            style = when (style) {
-                HeroStyle.PHOTO -> MaterialTheme.typography.headlineLarge
-                HeroStyle.COVER -> MaterialTheme.typography.headlineMedium
-                HeroStyle.ROUND -> MaterialTheme.typography.headlineSmall
-            },
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = when (style) {
+                    HeroStyle.PHOTO -> MaterialTheme.typography.headlineLarge
+                    HeroStyle.COVER -> MaterialTheme.typography.headlineMedium
+                    HeroStyle.ROUND -> MaterialTheme.typography.headlineSmall
+                },
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (verified) {
+                Spacer(Modifier.width(8.dp))
+                VerifiedMark(18.dp)
+            }
+        }
     }
     Box(modifier.fillMaxWidth()) {
         if (style == HeroStyle.PHOTO) {
@@ -319,10 +342,10 @@ internal fun MediaHero(
                     description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = descriptionLines,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.padding(top = 6.dp).then(if (onDescription != null) Modifier.clickable { onDescription() } else Modifier),
                 )
             }
             // Sotto il nome solo ▶ (radio, podcast) o i tasti di un momento (Fine del riordino): niente spazio vuoto.
@@ -484,7 +507,8 @@ internal fun MediaRow(
 ) {
     val accent = MaterialTheme.colorScheme.primary
     // Misure della riga Canvas (revisione congrua 8): stessi margini, stessa colonna a sinistra, stesse altezze.
-    val size = if (wide) RowSize.LARGE else if (number != null) RowSize.COMPACT else RowSize.NORMAL
+    // I Popolari (con [rank]) hanno tutti la stessa altezza, brani e video (Antonio 15 dic).
+    val size = if (rank != null) RowSize.NORMAL else if (wide) RowSize.LARGE else if (number != null) RowSize.COMPACT else RowSize.NORMAL
     Row(
         Modifier.entrance().fillMaxWidth().heightIn(min = size.min).bouncyPress(0.98f).clip(MaterialTheme.shapes.medium).then(click)
             .padding(horizontal = RowSpec.H_PAD, vertical = size.vertical),

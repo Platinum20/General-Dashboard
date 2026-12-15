@@ -158,6 +158,35 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             }
             // Artisti simili (15 dic, Antonio): da Deezer, perché Spotify non li dà più. I fan stanno sotto il nome.
             val extra = extras[artist.id]?.data
+            // MIX (Antonio 15 dic): la radio dell'artista e lui insieme a un artista simile. Si fanno al tocco e poi
+            // restano nella fila Musica; i suoi brani migliori sono già i Popolari, quindi niente "This is".
+            val me = page?.artist ?: artist
+            val partners = extra?.similar.orEmpty().take(MIX_PARTNERS)
+            mediaShelf("mixes", "Mix") {
+                LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(listOf<SpItem?>(null) + partners, key = { "mix-" + (it?.id ?: "radio") }) { with ->
+                        Column(
+                            Modifier.width(SIMILAR_PHOTO).bouncyPress(0.96f).clip(MaterialTheme.shapes.medium).clickable {
+                                com.platinum20.dashboard.capture.CaptureFeedback.tell(context, "Preparo il mix…")
+                                com.platinum20.dashboard.media.spotify.MadeStore.startArtistMix(context, me, with) {
+                                    com.platinum20.dashboard.capture.CaptureFeedback.tell(context, it)
+                                }
+                            },
+                        ) {
+                            CaptionedCover(
+                                com.platinum20.dashboard.media.spotify.MadeForYou.artistMixTitle(name, with?.title),
+                                if (with == null) "Lui e gli artisti vicini" else "Uno e uno",
+                                titleLines = 2,
+                            ) {
+                                Cover(
+                                    (with?.image ?: page?.photo ?: artist.image).orEmpty(),
+                                    MaterialTheme.shapes.medium, SIMILAR_PHOTO, MediaMark(MediaType.MUSIC),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             if (extra != null && extra.similar.isNotEmpty()) mediaShelf("similar", "Artisti simili") {
                 LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(extra.similar, key = { "sim-" + it.id }) { other ->
@@ -261,6 +290,9 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
 
 /** La foto tonda di un artista simile. */
 private val SIMILAR_PHOTO = 104.dp
+
+/** Quanti artisti simili hanno un mix con lui nella fila Mix. */
+private const val MIX_PARTNERS = 3
 
 /**
  * Il numero sotto il nome di artista e canale, scritto per intero come fa Spotify ("18.509.046 ascoltatori",

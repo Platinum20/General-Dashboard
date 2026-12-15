@@ -1,9 +1,15 @@
 # Changelog
 
 ## 1.788.0
-**Media: ← e ⋯ restano in alto mentre scorri**
+**Artista e canale uguali, mix dell'artista**
 - Nelle pagine di artista, canale, album, playlist, mix, radio e podcast, ← e ⋯ restano fermi in alto quando scorri giù, come nelle note.
-- Ascoltatori e iscritti sono un po' più in alto, subito sotto il nome.
+- Il canale è fatto come l'artista: in cima la sua foto a tutta larghezza che sfuma (il banner ingrandito si vedeva male), sotto il nome gli iscritti, un po' più in alto come gli ascoltatori.
+- Verificato è un piccolo segno accanto al nome.
+- La descrizione del canale sta in ⋯ › Descrizione: toccala per leggerla, toccala di nuovo per chiuderla.
+- Sul canale prima i Popolari, poi gli Ultimi video; righe dei Popolari tutte della stessa altezza, come sull'artista.
+- Popolari dell'artista: ora sono 5 con «Mostra altro» (prima Spotify ne dava solo 4, perché una ricerca restituisce al massimo 10 brani e molti erano doppioni).
+- In fondo alla pagina dell'artista, prima di Artisti simili, la fila Mix: la sua radio e lui insieme a 3 artisti simili. Si prepara al tocco e poi resta in Musica.
+- La Guida di Canvas lo spiega.
 
 ## 1.787.0
 **Niente sotto ← e ⋯**

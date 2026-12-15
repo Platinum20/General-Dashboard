@@ -126,6 +126,9 @@ object SpotifyApi {
     /** L'artista e la data di ogni album aperto, presi dalla stessa risposta dei brani (nessuna richiesta in più). */
     val albumHeads = java.util.concurrent.ConcurrentHashMap<String, SpAlbumHead>()
 
+    /** Le pagine di ricerca per i Popolari di un artista. */
+    private const val POPULAR_PAGES = 4
+
     private const val BASE = "https://api.spotify.com/v1/"
 
     /** Chi sei su Spotify, per dire «tua» sulle tue playlist; null finché il profilo non arriva. */
@@ -461,7 +464,11 @@ object SpotifyApi {
             }
         }
         val name = URLEncoder.encode("artist:\"${artist.title}\"", "UTF-8")
-        val search = async { runCatching { request(token, "search?q=$name&type=track&limit=10&market=from_token") }.getOrNull() }
+        // Spotify dà al massimo 10 risultati per ricerca (feb 2026) e molti sono omonimi o doppioni: con una pagina
+        // sola i Popolari erano 4. Quattro pagine insieme bastano per 10 brani diversi (Antonio 15 dic).
+        val searches = (0 until POPULAR_PAGES).map { page ->
+            async { runCatching { request(token, "search?q=$name&type=track&limit=10&offset=${page * 10}&market=from_token") }.getOrNull() }
+        }
         val firsts = SpReleaseGroup.entries.associateWith { g -> async { releasePage(token, artist.id, g, 0) } }
         val json = info.await()
         val pages = firsts.mapValues { it.value.await() }
@@ -471,7 +478,7 @@ object SpotifyApi {
             photo = SpotifyArtist.photo(json).ifBlank { artist.image },
             followers = SpotifyArtist.followers(json),
             genres = SpotifyArtist.genres(json),
-            popular = SpotifyArtist.popular(listOf(search.await()), artist.id),
+            popular = SpotifyArtist.popular(searches.awaitAll(), artist.id),
             albums = lists[SpReleaseGroup.ALBUM].orEmpty().map { it.first },
             singles = lists[SpReleaseGroup.SINGLE].orEmpty().map { it.first },
             compilations = lists[SpReleaseGroup.COMPILATION].orEmpty().map { it.first },

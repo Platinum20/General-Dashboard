@@ -158,6 +158,26 @@ object MadeForYou {
     }
 
     /** L'ultima radio va davanti; le stesse non si ripetono; al massimo [RADIOS_MAX]. */
+    /** Il mix di un artista dalla sua pagina: la sua radio, o lui insieme a un artista simile ([with]). Puro. */
+    fun artistMix(artist: SpItem, with: SpItem?, tracks: List<SpItem>): SpMix = SpMix(
+        id = ARTIST_MIX_PREFIX + artist.id + (with?.let { ":" + it.id } ?: ""),
+        title = artistMixTitle(artist.title, with?.title),
+        subtitle = if (with == null) tracks.flatMap(::artistsOf).filter { it != artist.title }.distinct().take(3)
+            .let { if (it.isEmpty()) artist.title else it.joinToString(", ") + " e altri" }
+        else "${artist.title} e ${with.title}",
+        image = (with ?: artist).image.ifBlank { tracks.firstOrNull()?.image.orEmpty() },
+        tracks = tracks.distinctBy { keyOf(it) }.take(RADIO_SIZE),
+        badge = if (with == null) "Radio" else "Mix",
+    )
+
+    fun artistMixTitle(artist: String, with: String?): String = if (with == null) "Radio di $artist" else "$artist + $with"
+
+    /** Uno e uno: i brani di due artisti alternati, senza doppioni. Puro. */
+    fun <T> alternate(a: List<T>, b: List<T>): List<T> =
+        (0 until maxOf(a.size, b.size)).flatMap { i -> listOfNotNull(a.getOrNull(i), b.getOrNull(i)) }.distinct()
+
+    const val ARTIST_MIX_PREFIX = "artistmix:"
+
     fun addRadio(radios: List<SpMix>, radio: SpMix): List<SpMix> =
         (listOf(radio) + radios.filter { it.id != radio.id }).take(RADIOS_MAX)
 

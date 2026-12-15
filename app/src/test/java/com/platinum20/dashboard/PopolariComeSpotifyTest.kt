@@ -41,3 +41,25 @@ class PopolariComeSpotifyTest {
         assertEquals("Daft Punk", collectionLine("Daft Punk", video = false))
     }
 }
+
+/** I mix dalla pagina dell'artista (15 dic): radio e "lui + un simile", brani alternati. */
+class MixDellArtistaTest {
+    private fun t(id: String, who: String) = SpItem(id, "spotify:track:$id", SpKind.TRACK, "Brano $id", who, "img$id")
+
+    @Test fun alternaSenzaDoppioni() {
+        assertEquals(listOf(1, 10, 2, 20, 3), com.platinum20.dashboard.media.spotify.MadeForYou.alternate(listOf(1, 2, 3), listOf(10, 20, 2)))
+    }
+
+    @Test fun titoliEId() {
+        val me = SpItem("a", "spotify:artist:a", SpKind.ARTIST, "Daft Punk", "", "dp")
+        val other = SpItem("b", "spotify:artist:b", SpKind.ARTIST, "Justice", "", "ju")
+        val radio = com.platinum20.dashboard.media.spotify.MadeForYou.artistMix(me, null, listOf(t("1", "Daft Punk"), t("2", "Cassius")))
+        assertEquals("Radio di Daft Punk", radio.title)
+        assertEquals("Radio", radio.badge)
+        assertEquals("Cassius e altri", radio.subtitle)
+        val mix = com.platinum20.dashboard.media.spotify.MadeForYou.artistMix(me, other, listOf(t("1", "Daft Punk")))
+        assertEquals("Daft Punk + Justice", mix.title)
+        assertEquals("ju", mix.image)
+        assertEquals("artistmix:a:b", mix.id)
+    }
+}
