@@ -6,6 +6,8 @@
 - Video: quando è uscito sta in una schedina in basso a sinistra sulla copertina, come la durata a destra. Lo stato della diretta (in diretta, anteprima, terminata) sta lì, separato dalla durata.
 - Musica: anche nelle Ultime uscite la data sta in basso a sinistra sulla copertina.
 - Evento senza note: «Scrivi una nota» ora apre l'editor (prima non succedeva niente).
+- Note: Cancella all'inizio della riga sotto un blocco non toglie più il blocco; un blocco si toglie tenendolo premuto › Togli.
+- Note: la citazione resta un blocco unico quando il testo va a capo, con una sola barra.
 
 ## 1.797.0
 **Musica più grande, artisti e canali più chiari**

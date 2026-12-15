@@ -261,8 +261,7 @@ internal fun NoteBody(
                 globalValue = { current },
                 globalSet = { setGlobal(it) },
                 restore = { s -> restoreSnap(s) },
-                // Indietro all'inizio della casella: la riga si unisce a quella sopra, come nella nota. Sopra un blocco vale
-                // la regola di sempre: il primo Indietro lo accende (bordo blu), il secondo lo toglie.
+                // Indietro all'inizio della casella: la riga si unisce a quella sopra, come nella nota. Sotto un blocco niente.
                 backAtStart = {
                     val pp = pieceOf()
                     val t = current.text
@@ -270,13 +269,9 @@ internal fun NoteBody(
                     when {
                         pp.start == 0 -> haptic(Haptic.TICK)
                         b == null -> setGlobal(TextFieldValue(t.removeRange(pp.start - 1, pp.start), TextRange(pp.start - 1)))
-                        armed == b.start -> {
-                            armed = null
-                            val e = NotePieces.removeBlock(t, b)
-                            setGlobal(TextFieldValue(e.text, TextRange(e.start)))
-                            CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
-                        }
-                        else -> { haptic(Haptic.TICK); armed = b.start }
+                        // Sotto un blocco Indietro non fa niente (Antonio 15 dic: toglieva il blocco sopra); i blocchi
+                        // si tolgono tenendoli premuti.
+                        else -> haptic(Haptic.TICK)
                     }
                 },
                 hidden = emptyList(),
@@ -533,24 +528,8 @@ internal fun NoteBody(
                             armed = null
                             emit(TextFieldValue(s.text, TextRange(s.start.coerceIn(0, s.text.length), s.end.coerceIn(0, s.text.length))))
                         },
-                        backAtStart = above?.let { b ->
-                            {
-                                if (armed == b.start) {
-                                    // Prima il fuoco passa al pezzo sopra, poi (al disegno dopo) il blocco va via: il campo
-                                    // che ha ricevuto il tasto non sparisce mentre lo sta ancora usando (2026-12-14).
-                                    val keep = if (i >= 2 && !pieces[i - 2].block) ords[i - 2] else null
-                                    armed = null
-                                    scope.launch {
-                                        keep?.let { k -> runCatching { requesters[k]?.requestFocus() } }
-                                        withFrameNanos { }
-                                        val now = NotePieces.split(current.text).firstOrNull { it.block && it.start == b.start } ?: return@launch
-                                        val e = NotePieces.removeBlock(current.text, now)
-                                        setGlobal(TextFieldValue(e.text, TextRange(e.start)))
-                                        CaptureFeedback.tell(context, "Blocco tolto dalla nota", Icons.Outlined.Delete, "Annulla") { emit(snapBack(history, current)) }
-                                    }
-                                } else armed = b.start
-                            }
-                        },
+                        // Sotto un blocco Indietro all'inizio non fa niente: non toglie più il blocco (Antonio 15 dic).
+                        backAtStart = above?.let { { haptic(Haptic.TICK) } },
                         hidden = hidden,
                     )
                     val req = remember { FocusRequester() }
