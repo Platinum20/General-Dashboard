@@ -55,7 +55,7 @@ internal fun noteLockAction(context: android.content.Context, n: Note): BubbleAc
     }
 
 /** Info della nota (idea 10): quando l'hai creata e cambiata, quanto è lunga, cosa c'è dentro. */
-internal fun showNoteInfo(n: Note, now: Long = System.currentTimeMillis()) {
+internal fun showNoteInfo(n: Note, now: Long = System.currentTimeMillis(), onVersions: (() -> Unit)? = null) {
     fun row(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String) =
         BubbleAction(icon, title, detail, group = BubbleGroup.VAI, stay = true)
     ActionBubble.show(
@@ -70,7 +70,11 @@ internal fun showNoteInfo(n: Note, now: Long = System.currentTimeMillis()) {
             // Quello che diceva la riga in alto, tolta il 2026-12-15: fissata, di chi è, quante versioni vecchie.
             if (n.pinned) row(Icons.Outlined.PushPin, "Fissata", "in cima agli Appunti") else null,
             NoteOrigin.about(n.about)?.let { row(Icons.Outlined.Link, "Attaccata", it) },
-            NoteOrigin.versions(com.platinum20.dashboard.notes.NoteVersions.of(n.id).size)?.let { row(Icons.Outlined.History, "Versioni", "$it, in ⋯ › Versioni") },
+            NoteOrigin.versions(com.platinum20.dashboard.notes.NoteVersions.of(n.id).size)?.let {
+                // Versioni sta qui (2026-12-15, tolta dalla fila di ⋯ per tenerlo basso): un tocco le apre.
+                if (onVersions == null) row(Icons.Outlined.History, "Versioni", it)
+                else BubbleAction(Icons.Outlined.History, "Versioni", "$it, tocca per vederle", group = BubbleGroup.VAI, onClick = onVersions)
+            },
             BubbleAction(Icons.Outlined.Check, "Fatto", slot = BubbleSlot.MAIN),
         ).toTypedArray(),
     )

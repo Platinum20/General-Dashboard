@@ -293,10 +293,28 @@ internal object ActionBubble {
         private set
 
     fun show(head: BubbleHead?, vararg choices: BubbleAction) {
+        if (held) { val e = extra; pending = { withExtra(e) { show(head, *choices) } }; return }
         previous = null
         canGoBack = false
         this.head = head
         actions = choices.toList() + extra
+    }
+
+    /**
+     * Un dito tenuto premuto su una nota che potrebbe ancora trascinare la riga (Antonio 2026-12-15: «se la tengo
+     * premuta e inizio a muovere non mi appare proprio la bolla»): il fumetto aspetta. Lo apre [release], se il dito
+     * resta fermo o si alza; se la riga parte, il fumetto non c'è mai stato.
+     */
+    private var held = false
+    private var pending: (() -> Unit)? = null
+
+    fun hold() { held = true; pending = null }
+
+    fun release(open: Boolean) {
+        val p = pending
+        held = false
+        pending = null
+        if (open) p?.invoke()
     }
 
     /** Una riga in più che la pagina mette nel fumetto della cosa tenuta premuta (il filtro «Solo …», 2026-12-07). */

@@ -67,14 +67,15 @@ internal class NoteExtras(val context: Context) {
         val line = LineReminder.lineAt(body, cursor)
         val now = LocalDateTime.now()
         val place = current?.let { NotePlaces.of(it) }
+        // Quattro tasti su una fila sola (Antonio 2026-12-15): nomi corti, l'ora sta nel titolo della fila.
         return choice(
             if (line != null) "Ricordamelo · ${line.take(28)}" else "Ricordamelo",
             *listOfNotNull(
-                line?.let { l -> LineReminder.tonight(now)?.let { at -> BubbleChip("Stasera 19", icon = Icons.Outlined.Bedtime) { noteId()?.let { remind(it, title, l, at) } } } },
+                line?.let { l -> LineReminder.tonight(now)?.let { at -> BubbleChip("Stasera", icon = Icons.Outlined.Bedtime) { noteId()?.let { remind(it, title, l, at) } } } },
                 line?.let { l -> LineReminder.tomorrowMorning(now).let { at -> BubbleChip("Domani 9", icon = Icons.Outlined.WbSunny) { noteId()?.let { remind(it, title, l, at) } } } },
                 line?.let { l -> BubbleChip("Scegli", icon = Icons.Outlined.CalendarMonth) { noteId()?.let { pickLine = Triple(it, title, l) } } },
                 // Niente fumetto dal fumetto: il chip apre subito "Dove te lo ricordo?" (Qui adesso, Cerca, Togli).
-                BubbleChip(place?.name ?: "Posto", selected = place != null, icon = Icons.Outlined.Place) { noteId()?.let { id -> askLocation?.invoke { searchFor = id } } },
+                BubbleChip("Posto", selected = place != null, icon = Icons.Outlined.Place) { noteId()?.let { id -> askLocation?.invoke { searchFor = id } } },
             ).toTypedArray(),
         )
     }
