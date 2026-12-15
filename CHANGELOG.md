@@ -1,8 +1,12 @@
 # Changelog
 
-## 1.795.0
+## 1.796.0
 **Il tieni premuto vibra sempre**
 - Tenendo premuto qualsiasi cosa che apre il fumetto delle opzioni (news, righe dell'Agenda, Appunti, media, account, blocchi delle note e il resto) il telefono fa sempre la stessa piccola vibrazione. Prima su alcune cose, come le news, non vibrava.
+
+## 1.795.0
+**I mix dell'artista con la copertina dei mix**
+- Nella pagina di un artista i mix (Radio e "artista + artista") hanno la stessa copertina colorata dei mix in Musica: colore suo, nome grande in basso, e il mosaico dei brani quando il mix è già pronto.
 
 ## 1.794.0
 **Note più compatte, colori pieni, la casella segue ogni blocco**
