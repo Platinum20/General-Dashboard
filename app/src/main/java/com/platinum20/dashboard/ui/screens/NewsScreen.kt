@@ -140,11 +140,6 @@ fun NewsScreen(
             TopLevelBar(
                 onBack = onBack,
                 title = "News",
-                subtitle = NewsHistory.headline(
-                    feed.all.size,
-                    if (since == null) null else feed.fresh.size,
-                    feed.all.mapNotNull { it.newest }.maxOrNull(),
-                ),
                 scrollBehavior = scrollBehavior,
             )
         },

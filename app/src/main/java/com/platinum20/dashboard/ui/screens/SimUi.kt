@@ -232,7 +232,6 @@ fun SimScreen(onBack: () -> Unit, bottomPadding: PaddingValues = PaddingValues()
     }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pageFloor(), topBar = { TopLevelBar(
         title = "SIM",
-        subtitle = "WindTre",
         onBack = onBack,
     ) }) { inner ->
         // Tirare giù apre Cerca come in ogni pagina (revisione congrua 30 A): si aggiorna dalla riga di stato in cima.

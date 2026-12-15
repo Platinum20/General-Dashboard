@@ -108,7 +108,6 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
             // Il titolo è la città: toccandola si cambia (revisione Meteo 2026-11-22, al posto di "ADESSO · ROMA").
             TopLevelBar(
                 title = state.forecast?.place ?: "Meteo",
-                subtitle = if (state.forecast != null) "Meteo" else null,
                 scrollBehavior = barScroll,
                 onBack = onBack,
                 onTitleClick = onPickPlace.takeIf { state.forecast != null },

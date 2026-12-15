@@ -141,14 +141,12 @@ fun TagScreen(name: String, onBack: () -> Unit) {
     val view = setup.view
     val shown = remember(notes, setup) { com.platinum20.dashboard.notes.Collections.shown(notes, setup) }
     val dialogs = remember { CollectionDialogState() }
-    val subtitle = if (view == com.platinum20.dashboard.notes.CollectionView.LISTA) (if (count == 1) "1 cosa con questa etichetta" else "$count cose con questa etichetta")
-        else com.platinum20.dashboard.notes.Collections.subtitle(shown.size, notes.size, setup)
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
         topBar = {
             TopLevelBar(
-                title = "#$name", subtitle = subtitle, scrollBehavior = bar, onBack = onBack,
+                title = "#$name", scrollBehavior = bar, onBack = onBack,
                 actions = {
                     if (notes.isNotEmpty()) CollectionViewSwitch(view, onPick = { NotesStore.setCollection(setup.copy(view = it)) }) { showCollectionOptions(setup) }
                 },
@@ -226,7 +224,6 @@ fun PersonScreen(name: String, onBack: () -> Unit) {
         topBar = {
             TopLevelBar(
                 title = name,
-                subtitle = if (next.isEmpty()) "Niente turni insieme in vista" else if (next.size == 1) "1 turno insieme in arrivo" else "${next.size} turni insieme in arrivo",
                 scrollBehavior = bar, onBack = onBack,
             )
         },

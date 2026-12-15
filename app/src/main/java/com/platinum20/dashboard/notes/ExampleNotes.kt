@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v65"
+    private const val GUIDE_V2_KEY = "guide_v66"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -125,7 +125,7 @@ object ExampleNotes {
         // posto di quella vecchia sul telefono.
         NOTES("Le note: scrivere", NoteSymbols.NOTE, "Le note, tutto quello che sanno fare"),
         NOTE_BLOCKS("Le note: i blocchi", NoteSymbols.WORK),
-        NOTE_MORE("Le note: Altro e i modelli", NoteSymbols.LIST),
+        NOTE_MORE("Le note: ⋯ e i modelli", NoteSymbols.LIST, old = "Le note: Altro e i modelli"),
         NOTE_LINKS("Le note: raccolte e collegamenti", NoteSymbols.IDEA),
         MEDIA("Musica, video, radio e podcast", NoteSymbols.MUSIC, "Musica, video e Cerca"),
         NEWS("News e lettore", NoteSymbols.NEWS),
@@ -200,6 +200,7 @@ object ExampleNotes {
             appendLine("| Gesto | Dove | Cosa fa |")
             appendLine("| Tocca | una card, una riga | la apre |")
             appendLine("| Tieni premuto | qualsiasi cosa con delle scelte | il fumetto in basso con tutte le scelte |")
+            appendLine("| Tocca ⋯ | in alto a destra, accanto alla freccia | lo stesso fumetto, per la pagina aperta |")
             appendLine("| Tira giù | in cima a una pagina | apre Cerca |")
             appendLine("| Tocca la riga in alto | in una lista | torna in cima |")
             appendLine("| Fai scorrere di lato | una riga nella pagina Appunti, la coda, una notizia | la togli, con Annulla |")
@@ -343,7 +344,7 @@ object ExampleNotes {
             ## La pagina di un evento
             In cima quando e dove (il posto si tocca e apre le indicazioni), poi i dettagli, il biglietto se c'è, e il blocco **Note**: quello che scrivi lì compare nella riga dell'Agenda e ti torna nella notifica. In fondo «Citato in» elenca le note che ne parlano.
             > Per esempio "portare il caricabatterie" sul treno di domani mattina.
-            Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla». Il **pallino colorato** davanti al titolo cambia il colore, per tutto quello che sta in Agenda (eventi, turni, treni): tocchi un colore e la cosa lo prende ovunque; ritocchi quello acceso e torna del colore di prima. Gli stessi colori ci sono tenendo premuto l'evento e in **Altro** dentro la sua pagina. Le note con foto in Agenda prendono il colore tenendole premute.
+            Un evento tuo si cambia lì, senza un'altra pagina: tocchi il titolo e scrivi, tocchi il blocco colorato per l'orario (inizio, fine, tutto il giorno; se si ripete scegli «Solo questa volta» o «Tutte le volte»), tocchi «Si ripete» o «Avviso» per sceglierli, scrivi il luogo nella sua riga. Dopo ogni cambio in basso c'è «Annulla». Il **pallino colorato** davanti al titolo cambia il colore, per tutto quello che sta in Agenda (eventi, turni, treni): tocchi un colore e la cosa lo prende ovunque; ritocchi quello acceso e torna del colore di prima. Gli stessi colori ci sono tenendo premuto l'evento e in **⋯** in alto a destra nella sua pagina. Le note con foto in Agenda prendono il colore tenendole premute.
             > Turni, viaggi, inviti di altri e calendari di sola lettura si leggono e basta: si scrive solo nelle Note (sugli inviti anche l'avviso).
             ## Treni e viaggi
             Le mail di viaggio diventano un evento solo: «Treno per Roma», con carrozza e posto. Per i treni il ritardo arriva dal vivo, in arancione, con il binario. Prima di partire c'è la notifica che segue il viaggio fermata per fermata.
@@ -484,37 +485,35 @@ object ExampleNotes {
         }
         val noteMore = buildString {
             appendLine(GuidePage.NOTE_MORE.title)
-            appendLine("Quello che c'è in **Nota**, l'ultimo gruppo della barra, e come una nota nasce, si ripete e finisce.")
-            appendLine("## Nota, nella barra")
+            appendLine("Quello che c'è in **⋯**, in alto a destra accanto alla freccia, e come una nota nasce, si ripete e finisce.")
+            appendLine("## ⋯, in alto")
             appendLine("| Voce | Cosa fa |")
-            appendLine("| Ricordamelo | un avviso sulla riga dove sei |")
-            appendLine("| Il posto | quando ci arrivi, la notifica con la lista |")
             appendLine("| Cerca nella nota | le parole trovate si colorano |")
-            appendLine("| Chiudi, Apri | i titoli e le voci con la freccia |")
-            appendLine("| Titoli | salta a un titoletto |")
             appendLine("| Ascolta | te la legge la voce delle News |")
-            appendLine("| Versioni | i testi di prima, da rimettere |")
-            appendLine("| Duplica, Archivia | una copia nuova, o fuori dalla card |")
-            appendLine("| Condividi | PDF, copia, manda a qualcuno |")
-            appendLine("| Togli le fatte | via le spunte già fatte |")
+            appendLine("| Copertina, Versioni, Duplica, Info, Rifalla | i gettoni «Con la nota» |")
+            appendLine("| Chiudi tutto, Apri tutto | i titoli e le voci con la freccia |")
+            appendLine("| Vai a un titolo | salta a un titoletto |")
+            appendLine("| Archivia, Blocca, Simbolo | fuori dalla card, solo da leggere, l'icona |")
+            appendLine("| Fissa, Condividi, Elimina | i tasti grandi in fondo |")
+            appendLine("!!✦ Prova: tocca ⋯ qui in alto.")
             appendLine("## Nota nuova da un modello")
             appendLine("Apri una nota nuova: finché è vuota, sotto il cursore c'è **Parti da un modello**: Viaggio, Ricetta, Riunione, Diario, Libro, Lavori. Un tocco riempie titolo e testo.")
             appendLine("Scrivi #modello in una tua nota e diventa uno dei tuoi modelli: compare per primo in quella fila (la copia arriva senza #modello e con le spunte vuote).")
             appendLine("## Rifalla da sola")
-            appendLine("**Nota** › **Rifalla**: scegli il giorno (ogni lunedì, ogni giorno, ogni mese). La nota va nell'archivio e fa da modello; quel giorno in Appunti arriva una copia nuova con le spunte vuote, e quella di prima va in archivio. In cima alla nota la riga dice «si rifà ogni lunedì».")
+            appendLine("**⋯** › **Rifalla**: scegli il giorno (ogni lunedì, ogni giorno, ogni mese). La nota va nell'archivio e fa da modello; quel giorno in Appunti arriva una copia nuova con le spunte vuote, e quella di prima va in archivio. In **⋯** › **Info** c'è scritto «ogni lunedì».")
             appendLine("> Per la spesa, la valigia del weekend, le pulizie.")
             appendLine("## Blocca")
-            appendLine("**Nota** › **Blocca** (o tieni premuta la nota in Appunti): la nota si legge e si spunta, i link e i codici si toccano, ma la tastiera non si apre. In basso al posto della barra c'è il lucchetto: un tocco la sblocca.")
+            appendLine("**⋯** › **Blocca** (o tieni premuta la nota in Appunti): la nota si legge e si spunta, i link e i codici si toccano, ma la tastiera non si apre. In basso al posto della barra c'è il lucchetto: un tocco la sblocca.")
             appendLine("!!✦ Prova: blocca questa pagina e tocca il testo.")
             appendLine("## Info")
-            appendLine("**Nota** › **Info**: quando l'hai creata e cambiata, quante parole e minuti di lettura, cosa c'è dentro (foto, tabelle, sotto-note, spunte).")
+            appendLine("**⋯** › **Info**: quando l'hai creata e cambiata, quante parole e minuti di lettura, cosa c'è dentro (foto, tabelle, sotto-note, spunte), se è fissata, quante versioni vecchie ha.")
             appendLine("## Il Cestino")
             appendLine("Una nota eliminata non sparisce: va nel **Cestino** e ci resta 30 giorni. Lo trovi in fondo alla pagina Appunti (la riga c'è solo se dentro c'è qualcosa): un tocco la apre da leggere com'era, **Rimetti** la riporta, tenendo premuto la elimini per sempre. Per svuotarlo tutto tieni premuta la riga in alto › **Svuota**.")
             appendLine("## Simboli da soli")
             appendLine("Mentre scrivi -> diventa →, <- diventa ←, 1/2 diventa ½, 3x2 diventa 3×2. Il tasto indietro subito dopo lo rimette com'era. Si spengono in Impostazioni › Note.")
             appendLine("Prova a scrivere qui: ")
             appendLine("## A che punto sei")
-            appendLine("Una nota con delle spunte ha una linea sottile sotto il titolo che si riempie man mano; in alto a destra «2 di 4 fatte». Questa pagina ha due spunte, tutte fatte: la linea è piena.")
+            appendLine("Una nota con delle spunte ha una linea sottile sotto il titolo che si riempie man mano. Questa pagina ha due spunte, tutte fatte: la linea è piena.")
             appendLine("## Note attaccate")
             appendLine("Una nota scritta dentro un evento, un turno, un treno o un'abitudine resta lì, nel blocco Note, e torna nella notifica. Le cose rimaste da fare dopo l'evento te le ricorda.")
             appendLine("[x] Una lista con tutte le spunte fatte non finisce in Appunti")
@@ -540,7 +539,7 @@ object ExampleNotes {
             appendLine(Collections.blockLine("guida"))
             // Sotto-voci, sotto-note e collegamenti (idee da Notion, 2026-12-08): ognuna con la sua prova.
             appendLine("## Sotto-voci che si chiudono")
-            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino al posto del puntino: ▾ aperta, ▸ chiusa (spunte e numeri lo hanno a sinistra). Restano chiuse anche quando riapri la nota; in **Nota** ci sono **Chiudi** e **Apri** (tutto). Queste tre sono chiuse, aprile:")
+            appendLine("Una voce con delle sotto-voci si chiude e si apre con il triangolino al posto del puntino: ▾ aperta, ▸ chiusa (spunte e numeri lo hanno a sinistra). Restano chiuse anche quando riapri la nota; in **⋯** ci sono **Chiudi tutto** e **Apri tutto**. Queste tre sono chiuse, aprile:")
             FOLDED_TRY.forEachIndexed { i, v ->
                 appendLine("- $v")
                 FOLDED_INSIDE[i].forEach { appendLine("  - $it") }
@@ -626,7 +625,7 @@ object ExampleNotes {
             Tocca una notizia: si legge dentro Canvas, senza pubblicità, con i minuti di lettura e «Le altre fonti su questa storia».
             1. **Ascolta**: te la legge una voce italiana, scaricata sul telefono
             2. Tieni premuto il testo › **Salva negli Appunti**: la frase va in una nota «Dalle news»
-            3. **Altro**: Aggiungi a una nota, Salva come PDF, Condividi
+            3. **⋯** in alto a destra: Aggiungi a una nota, Salva come PDF, Condividi
             ## Tieni premuto
             - una notizia: Ascolta, Segna come letta, Nascondi la fonte
             - la card News in Home: Ascolta, Segna come lette

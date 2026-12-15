@@ -74,7 +74,6 @@ import androidx.compose.material.icons.outlined.Rotate90DegreesCw
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Share
@@ -263,23 +262,12 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     // "Ricordamelo" sulla riga e il posto della nota (idee 16 e 11, NoteExtrasUi.kt).
     val extras = rememberNoteExtras()
 
-    // Quando è stata salvata l'ultima volta da qui: la riga in alto dice "Salvata ora" (2026-11-24, proposta 8).
-    var savedAt by remember { mutableLongStateOf(0L) }
-    var justSaved by remember { mutableStateOf(false) }
     // L'ultimo testo salvato da qui: se la nota cambia da fuori (un blocco sincronizzato scritto in un'altra nota,
     // 2026-12-08), tornando qui si ricarica invece di risalvare quello vecchio.
     var lastSaved by remember { mutableStateOf(noteId?.let { NotesStore.note(it)?.text }) }
     fun save(next: String = NoteText.join(title.text, body.text)) {
         lastSaved = next
-        val before = id?.let { NotesStore.note(it)?.text }
         id = NotesStore.saveNote(id, next) ?: id
-        if (before != next) savedAt = System.currentTimeMillis()
-    }
-    LaunchedEffect(savedAt) {
-        if (savedAt == 0L) return@LaunchedEffect
-        justSaved = true
-        kotlinx.coroutines.delay(60_000)
-        justSaved = false
     }
 
     // Scrivendo si salva alla prima pausa (2026-11-24, proposta 10), non a ogni lettera: ogni salvataggio riscriveva
@@ -763,7 +751,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
 
     /**
      * I pannelli della barra unica (2026-12-15, al posto della tastiera): + (tutto quello che si aggiunge, era il vecchio +),
-     * Trasforma in (il tipo della riga scelta) e Nota (era il vecchio Altro). Ogni voce fa subito la cosa e chiude il pannello;
+     * Trasforma in (il tipo della riga scelta). Quello che si fa con la nota intera sta in ⋯ in alto (2026-12-15). Ogni voce fa subito la cosa e chiude il pannello;
      * quelle che scelgono qualcosa aprono il loro fumetto di sempre.
      */
     fun panelSections(panel: BarPanel, close: () -> Unit): List<PanelSection> {
@@ -833,81 +821,6 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     )),
                 )
             }
-            BarPanel.NOTA -> {
-                val songs = com.platinum20.dashboard.notes.NoteSpoken.songs(body.text)
-                val out = if (text.isBlank() && photos.isEmpty()) "" else com.platinum20.dashboard.share.ShareTexts.note(text)
-                val heads = NoteLines.headings(body.text)
-                listOf(
-                    PanelSection("La nota", listOfNotNull(
-                        if (body.text.isBlank()) null else key(Icons.Outlined.Search, "Cerca nella nota") { findAt = 0; finding = "" },
-                        if (text.isBlank() && photos.isEmpty()) null else key(Icons.Outlined.Share, "Condividi") {
-                            // Lo stesso fumetto di Condividi di sempre: PDF, Copia, Manda a…
-                            ActionBubble.show(
-                                BubbleHead("Condividi", title.text.ifBlank { "Nota" }),
-                                *shareRows(
-                                    copy = if (out.isBlank()) null else { { Clip.copy(context, "Nota", out, "Testo copiato") } },
-                                    copyTitle = "Copia il testo",
-                                    copyDetail = com.platinum20.dashboard.share.ShareTexts.preview(out),
-                                    pdf = { exportPdf() },
-                                    send = { NotePhotoFiles.share(context, out, photos) },
-                                    pdfDetail = if (photos.isEmpty()) "nei Download, da mandare o stampare" else "con le foto, nei Download",
-                                    sendDetail = when (photos.size) { 0 -> "WhatsApp, Gmail e le altre app"; 1 -> "il testo e la foto"; else -> "il testo e le ${photos.size} foto" },
-                                ).toTypedArray(),
-                            )
-                        },
-                        nid?.let { n ->
-                            key(if (pinned) Icons.Filled.PushPinFilled else Icons.Outlined.PushPin, if (pinned) "Fissata in cima" else "Fissa in cima", on = pinned) {
-                                haptic(if (pinned) Haptic.TOGGLE_OFF else Haptic.TOGGLE_ON)
-                                NotesStore.togglePin(n)
-                            }
-                        },
-                        if (body.text.isBlank()) null else key(Icons.Outlined.Headphones, "Ascolta") {
-                            save()
-                            val script = com.platinum20.dashboard.notes.NoteSpoken.script(title.text, body.text)
-                            // Dalla coda unica, come l'Ascolta di Altro: la lettura finisce in Riprendi.
-                            com.platinum20.dashboard.news.Readings.listen(
-                                context, com.platinum20.dashboard.news.ReadingKind.NOTE, script, title = title.text.ifBlank { "Nota" },
-                                labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
-                            )
-                        },
-                        if (text.isBlank()) null else key(Icons.Outlined.FileCopy, "Duplica") {
-                            save()
-                            val copy = NoteText.join(NoteText.copyTitle(title.text), NoteLines.uncheckAll(body.text))
-                            NotesStore.saveNote(null, copy)?.let { made ->
-                                current?.emoji?.let { NotesStore.setNoteEmoji(made, it) }
-                                inApp?.openRoute(Routes.noteEdit(made))
-                            }
-                        },
-                        nid?.let { key(Icons.Outlined.AddPhotoAlternate, "Copertina") { pickCover() } },
-                        nid?.let { n -> key(Icons.Outlined.EmojiEmotions, "Simbolo") { ActionBubble.show(BubbleHead("Simbolo della nota", title.text), emojiAction(n, current?.emoji)) } },
-                        current?.let { n -> key(Icons.Outlined.Lock, "Blocca") { sheet.clear(); noteLockAction(context, n).onClick() } },
-                        current?.takeIf { text.isNotBlank() }?.let { n -> key(Icons.Outlined.Replay, "Rifalla") { save(); NotesStore.note(n.id)?.let { showNoteRemake(context, it) } } },
-                        id?.takeIf { NoteVersions.of(it).isNotEmpty() }?.let { key(Icons.Outlined.History, "Versioni") { versions() } },
-                        current?.let { n -> key(Icons.Outlined.Info, "Info") { save(); NotesStore.note(n.id)?.let { showNoteInfo(it) } } },
-                        songs.takeIf { it.isNotEmpty() }?.let { list -> key(Icons.AutoMirrored.Outlined.QueueMusic, "Playlist su Spotify") { songsToSpotify(list) } },
-                        if (NoteLines.foldKeys(body.text).isEmpty()) null else key(Icons.Outlined.UnfoldLess, "Chiudi tutto") { foldAll = true to ((foldAll?.second ?: 0) + 1) },
-                        if (NoteLines.foldKeys(body.text).isEmpty()) null else key(Icons.Outlined.UnfoldMore, "Apri tutto") { foldAll = false to ((foldAll?.second ?: 0) + 1) },
-                        nid?.let { n ->
-                            if (current?.archivedAt == null) key(Icons.Outlined.Archive, "Archivia") {
-                                NotesStore.toggleNoteArchive(n)
-                                CaptureFeedback.tell(context, "Archiviata", Icons.Outlined.Archive, "Annulla") { NotesStore.toggleNoteArchive(n) }
-                            } else key(Icons.Outlined.Unarchive, "Rimetti in Appunti") { NotesStore.toggleNoteArchive(n) }
-                        },
-                        // Ultima e rossa, come nei fumetti: va nel Cestino per 30 giorni.
-                        key(Icons.Outlined.Delete, "Elimina", danger = true) {
-                            deleted = true
-                            id?.let { n ->
-                                NotesStore.note(n)?.let(DeletedNote::put)
-                                NotesStore.trashNote(n)
-                            }
-                            onBack()
-                        },
-                    )),
-                    PanelSection("Vai a un titolo", if (heads.size < 2) emptyList() else heads.take(12).map { (at, name) ->
-                        key(Icons.Outlined.Title, name) { reveal = at to ((reveal?.second ?: 0) + 1) }
-                    }),
-                )
-            }
         }
     }
 
@@ -931,28 +844,13 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     val keyboardCtl = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val focusCtl = androidx.compose.ui.platform.LocalFocusManager.current
 
-    val meta = when {
+    // Gli avvisi di quello che sta succedendo, in una riga sopra la barra e solo finché dura (2026-12-15: la riga info
+    // in alto è tolta; quando è stata cambiata, fissata, bloccata, le versioni stanno in ⋯ › Info).
+    val status = when {
         dictation.listening -> dictation.partial.ifBlank { "Ti ascolto…" }
         recordingSince != null -> "Registro l'audio… tocca Ferma"
         arranging -> "Trascina per cambiare l'ordine"
-        else -> listOfNotNull(
-            when {
-                justSaved -> "Salvata ora"
-                current != null -> NoteText.moment(current.createdAt, current.updatedAt)
-                opened != null -> NoteText.moment(opened.createdAt, opened.updatedAt)
-                else -> "Nuova nota"
-            },
-            if (pinned) "fissata" else null,
-            if (locked) "bloccata" else null,
-            current?.remake?.let { "si rifà " + it.label },
-            // Di chi sono gli appunti, da dove viene la nota e quante versioni vecchie ha (versione 5: R3-23, 98, 79).
-            com.platinum20.dashboard.notes.NoteOrigin.about((current ?: opened)?.about),
-            com.platinum20.dashboard.notes.NoteOrigin.from(text),
-            (current ?: opened)?.id?.let { com.platinum20.dashboard.notes.NoteOrigin.versions(com.platinum20.dashboard.notes.NoteVersions.of(it).size) },
-            // Il conteggio delle parole non serve (proposta 8): resta solo quante voci sono fatte.
-            Checklist.progressLabel(text),
-            NotePhotos.label(photos.size),
-        ).joinToString(" · ")
+        else -> null
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -995,37 +893,14 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             RoundIconButton(Icons.Outlined.Close, "Chiudi la ricerca") { finding = null }
                         }
                     }
-                    // La riga sopra il titolo, come nelle altre schede; mentre detti dice quello che sta capendo.
-                    // "Salvata ora" entra dal basso e quella di prima esce in alto (2026-11-24, proposta 4); mentre detti il
-                    // testo cambia sul posto, senza movimento a ogni parola.
-                    val metaKey = when { dictation.listening -> "detta"; recordingSince != null -> "registra"; arranging -> "ordine"; justSaved -> "salvata"; else -> "nota" }
-                    // La riga sta a destra sulla riga della freccia (Antonio 2 dic), come nelle altre pagine.
+                    // In alto solo ← e ⋯ (Antonio 2026-12-15): la riga info è tolta, il ⋯ sale qui dalla barra.
                     if (finding == null) Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp, end = 8.dp),
                     ) {
-                    BackArrow(onBack)
-                    androidx.compose.animation.AnimatedContent(
-                        targetState = metaKey to meta.uppercase(),
-                        modifier = Modifier.weight(1f).padding(start = 12.dp),
-                        contentAlignment = Alignment.CenterEnd,
-                        contentKey = { it.first },
-                        transitionSpec = {
-                            (androidx.compose.animation.fadeIn(Motion.settle()) + androidx.compose.animation.slideInVertically(Motion.settle()) { it / 2 }) togetherWith
-                                (androidx.compose.animation.fadeOut(Motion.settle()) + androidx.compose.animation.slideOutVertically(Motion.settle()) { -it / 2 })
-                        },
-                        label = "meta",
-                    ) { (_, line) ->
-                        Text(
-                            line,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (dictation.listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+                        BackArrow(onBack)
+                        Spacer(Modifier.weight(1f))
+                        MoreButton { more() }
                     }
                 }
             },
@@ -1043,6 +918,17 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                 // La barra unica (2026-12-15): sempre lì, con sopra la casella della riga o della casella scelta. Mentre
                 // registri o detti, o con la nota bloccata, al suo posto il tasto per fermare o sbloccare.
                 androidx.compose.foundation.layout.Column(place) {
+                    status?.let { line ->
+                        Text(
+                            line,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (dictation.listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        )
+                    }
                     if (locked || recordingSince != null || dictation.listening) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         if (recordingSince != null) {
                             HoldRoundButton(Icons.Outlined.Stop, "Ferma", tint = MaterialTheme.colorScheme.primary, onClick = { record() })
@@ -1060,7 +946,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             maxLines = 1,
                             modifier = Modifier.weight(1f),
                         )
-                        RoundIconButton(Icons.Outlined.MoreHoriz, "Altro") { more() }
+                        Spacer(Modifier.width(44.dp))
                     } else androidx.compose.runtime.CompositionLocalProvider(LocalHazeState provides editorHaze, LocalBackdrop provides editorBackdrop) {
                         NoteBar(
                             fallback = sheet.target,
@@ -1585,13 +1471,14 @@ private fun PhotoViewer(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(start = 4.dp, end = 24.dp, top = 4.dp),
+                .padding(start = 4.dp, end = 12.dp, top = 4.dp),
         ) {
             IconButton(onClick = onClose) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Says.BACK, tint = Color.White)
             }
             Spacer(Modifier.weight(1f))
-            Text("${page + 1} di ${photos.size}", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f))
+            // ⋯ in alto a destra come in tutta l'app (2026-12-15); quante foto lo dicono i pallini in basso.
+            MoreButton(tint = Color.White) { photos.getOrNull(page)?.let(onMore) }
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1615,7 +1502,7 @@ private fun PhotoViewer(
                 }
             }
             Spacer(Modifier.width(12.dp).weight(1f))
-            RoundIconButton(Icons.Outlined.MoreHoriz, "Altro") { photos.getOrNull(page)?.let(onMore) }
+            Spacer(Modifier.width(44.dp))
         }
     }
 }

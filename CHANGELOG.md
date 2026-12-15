@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.782.0
+**⋯ sempre in alto a destra, via la riga dei conteggi**
+- In ogni pagina con la freccia il ⋯ sta in alto a destra, nella bolla di vetro, sulla stessa riga di ←: eventi, promemoria, abitudini, articoli, posta, documenti, foto delle note e player.
+- Anche nelle note: ⋯ in alto apre il fumetto con tutto quello che si fa con la nota. Il tasto «Nota» della barra in basso non c'è più.
+- Tolta la riga a destra della freccia (conteggi, date, «Versione», «WindTre», la fonte dell'articolo): ripeteva cose già nella pagina.
+- Mentre detti o registri in una nota, «Ti ascolto…» e «Registro l'audio…» compaiono sopra la barra, solo finché dura.
+- Info della nota ora dice anche se è fissata, a cosa è attaccata e quante versioni vecchie ha.
+- Nel ⋯ di un evento, in testa, da quale calendario viene («Treno · Google»).
+- In Documenti, mentre legge una foto, il segno di caricamento nella pagina.
+- La Guida di Canvas lo spiega.
+
 ## 1.781.0
 **Meno tasti in vista, tutto il resto in ⋯**
 - Nel player restano fuori solo Mi piace, Salva e Testo: Condividi, Playlist, Radio del brano e Guarda il video stanno in ⋯ in alto a destra.

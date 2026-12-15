@@ -784,7 +784,7 @@ private fun Thumbnail(url: String, modifier: Modifier, large: Boolean = false) {
 fun YouTubePlaylistScreen(playlist: YtPlaylist, onBack: () -> Unit, onPlay: (String) -> Unit) {
     Scaffold(
         modifier = Modifier.pageFloor(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        topBar = { TopLevelBar(title = playlist.title, subtitle = if (playlist.count > 0) "${playlist.count} video" else null, onBack = onBack) },
+        topBar = { TopLevelBar(title = playlist.title, onBack = onBack) },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) { PlaylistVideos(playlist, onPlay) }
     }

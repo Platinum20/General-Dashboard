@@ -102,7 +102,7 @@ fun NoteTrashScreen(onBack: () -> Unit) {
         modifier = Modifier.nestedScroll(bar.nestedScrollConnection).pageFloor(),
         topBar = {
             TopLevelBar(
-                title = "Cestino", subtitle = trashSubtitle(trash.size), scrollBehavior = bar, onBack = onBack,
+                title = "Cestino", scrollBehavior = bar, onBack = onBack,
                 // Svuotare = tieni premuto il titolo della lista, come la coda (giro 5, 7): niente scritta rossa in fondo.
                 onTitleLongClick = if (trash.isEmpty()) null else ({
                     haptic(Haptic.LONG_PRESS)

@@ -55,7 +55,6 @@ import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.KeyboardHide
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.StrikethroughS
 import androidx.compose.material.icons.outlined.TextFormat
@@ -84,11 +83,11 @@ import com.platinum20.dashboard.notes.NoteLines
 
 /**
  * La barra unica dell'editor delle note (Antonio 2026-12-15, dalle schermate di Notion): un solo pezzo di vetro in basso,
- * con dentro la casella della riga scelta, la fila dei tasti e, al posto della tastiera, i pannelli di +, Trasforma e Nota.
- * Fila: Annulla · Ripeti | + · Aa · Trasforma · Dentro · Fuori · Nota | a destra, sempre ferma, la tastiera.
+ * con dentro la casella della riga scelta, la fila dei tasti e, al posto della tastiera, i pannelli di + e Trasforma (⋯ della nota sta in alto).
+ * Fila: Annulla · Ripeti | Aa · Trasforma · Dentro · Fuori · + | a destra, sempre ferma, la tastiera.
  * Aa cambia la fila (i formati) e a sinistra resta ferma la freccia per tornare.
  */
-internal enum class BarPanel(val title: String) { ADD("Aggiungi"), TRASFORMA("Trasforma in"), NOTA("Nota") }
+internal enum class BarPanel(val title: String) { ADD("Aggiungi"), TRASFORMA("Trasforma in") }
 
 /** Un tasto della barra o una voce di un pannello. Rosso solo per Elimina. */
 internal class BarKey(
@@ -104,7 +103,7 @@ internal class BarKey(
 internal class PanelSection(val title: String, val keys: List<BarKey>)
 
 /** L'ordine della fila (pura, per i test): annulla e ripeti, poi aggiungi, formati, trasforma e livelli, poi la nota. */
-internal val BAR_ORDER = listOf("Annulla", "Ripeti", "Formati", "Trasforma in", "Dentro", "Fuori", "Nota", "Aggiungi")
+internal val BAR_ORDER = listOf("Annulla", "Ripeti", "Formati", "Trasforma in", "Dentro", "Fuori", "Aggiungi")
 
 /**
  * [fallback] = la nota intera quando nessun campo ha il fuoco (riga scelta senza tastiera). [panelFor] = le voci di un
@@ -197,7 +196,6 @@ internal fun NoteBar(
         BarKey(Icons.Outlined.Autorenew, "Trasforma in", on = panel == BarPanel.TRASFORMA) { open(BarPanel.TRASFORMA) },
         BarKey(Icons.AutoMirrored.Outlined.FormatIndentIncrease, "Dentro", enabled = line?.isList == true && (line.level < NoteLines.MAX_LEVEL)) { indent(1) },
         BarKey(Icons.AutoMirrored.Outlined.FormatIndentDecrease, "Fuori", enabled = line?.isList == true && line.level > 0) { indent(-1) },
-        BarKey(Icons.Outlined.MoreHoriz, "Nota", on = panel == BarPanel.NOTA) { open(BarPanel.NOTA) },
         // Il + a destra, accanto alla tastiera (Antonio 2026-12-15): come il + dell'app, che sta in basso a destra.
         BarKey(Icons.Outlined.Add, "Aggiungi", on = panel == BarPanel.ADD) { open(BarPanel.ADD) },
     )

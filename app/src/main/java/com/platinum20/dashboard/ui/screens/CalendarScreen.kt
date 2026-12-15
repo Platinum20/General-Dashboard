@@ -277,7 +277,8 @@ fun EventDetailScreen(
             showTicket = true
         } else null,
         // "Altro" = il fumetto del tieni premuto, senza Apri. Eliminare dal calendario non si annulla: due tocchi.
-        head = current?.let { ev -> BubbleHead(if (shift != null) "Turno" else com.platinum20.dashboard.calendar.Trips.mode(ev.title, ev.description + "\n" + ev.location)?.noun ?: "Evento", ev.title + (if (ev.allDay) "" else " · " + clock(ev.begin)), ev.color) },
+        // In testa anche da quale calendario viene («Treno · Google»): era la riga in alto, tolta il 2026-12-15.
+        head = current?.let { ev -> BubbleHead(if (shift != null) "Turno · Creators Pro" else DetailMarks.eventMeta(com.platinum20.dashboard.calendar.Trips.mode(ev.title, ev.description + "\n" + ev.location)?.noun ?: "Evento", ev.accountType, ev.calendarName), ev.title + (if (ev.allDay) "" else " · " + clock(ev.begin)), ev.color) },
         deleteConfirm = if (current?.recurring == true) "Tocca ancora: tutte le volte, anche dal telefono" else "Tocca ancora: sparisce anche dal telefono",
         // Condividi col testo giusto per turno, treno o evento (Antonio 2026-11-26).
         more = listOfNotNull(current?.let { ev ->
