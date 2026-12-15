@@ -23,9 +23,9 @@ class NoteWrapTest {
     }
 
     @Test fun citazioneResta() {
+        // Una citazione resta UNA riga: la casella va a capo da sola, niente seconda citazione (Antonio 15 dic).
         val t = "> una frase lunga"
-        val e = NoteLines.wrapAt(t, t.indexOf("lunga"), t.length)!!
-        assertEquals("> una frase\n> lunga", e.text)
+        assertNull(NoteLines.wrapAt(t, t.indexOf("lunga"), t.length))
     }
 
     @Test fun cursoreInMezzoResta() {
