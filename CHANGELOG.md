@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.784.0
+**Note: la casella scrive una riga alla volta, menu più corti**
+- Quando il testo arriva in fondo alla casella in basso, continui sulla riga sotto: niente più riga infinita.
+- Il riquadro della riga scelta è centrato sul testo, con lo stesso margine sopra, sotto e ai lati.
+- Tieni premuta una riga e muovi subito il dito: la riga si sposta e il menu non compare. Il menu si apre se tieni fermo il dito un attimo in più.
+- Menu di una riga: solo Su · Giù, Ricordamelo (Stasera · Domani 9 · Scegli · Posto, su una fila) e Togli. Trasforma, Dentro e Fuori sono nella barra; il colore è in Aa e, senza testo scelto, colora tutta la riga.
+- ⋯ della nota: nuova fila Lista (Ricomincia · Fatte giù · A-Z · Togli fatte). Versioni si apre da Info.
+
+## 1.783.0
+**Artista, canale, album e playlist come su Spotify**
+- Il nome dell'artista (e del canale) sta dentro la foto, in basso, non più a cavallo fra foto e pagina. La foto sfuma nello sfondo senza stacco.
+- Indietro e ⋯ stanno sulla stessa riga in alto, ognuno in una bolla di vetro: si vedono su qualunque foto.
+- Sotto la foto dell'artista un numero solo, come gli ascoltatori di Spotify: i fan su Deezer (Spotify non dà gli ascoltatori alle app). Informazioni in fondo tolte.
+- Popolari come su Spotify: numero, copertina, titolo e una riga, niente ⋮ per brano; i primi 5, poi «Mostra altro». Anche sul canale YouTube, con le visualizzazioni per intero.
+- Album, playlist, mix e playlist di YouTube sono ora la stessa pagina: copertina grande al centro con indietro e ⋯ ai lati, il nome, l'artista con la sua fotina (si tocca), poi «Album · 12 mar 2001». I brani su due righe: titolo e sotto l'artista (o «Video · canale»), senza durata.
+- La Guida di Canvas lo spiega.
+
 ## 1.782.0
 **⋯ sempre in alto a destra, via la riga dei conteggi**
 - In ogni pagina con la freccia il ⋯ sta in alto a destra, nella bolla di vetro, sulla stessa riga di ←: eventi, promemoria, abitudini, articoli, posta, documenti, foto delle note e player.

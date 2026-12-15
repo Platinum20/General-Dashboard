@@ -578,6 +578,9 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
         else -> ""
     }
     val owner = parent.subtitle.substringBefore(" · ")
+    // Album come su Spotify (Antonio 15 dic): sotto il nome l'artista con la sua fotina, poi «Album · 12 mar 2001».
+    val heads by SpotifyStore.albumHeads.collectAsState()
+    val head = heads[parent.id]?.takeIf { parent.kind == SpKind.ALBUM }
     val hero: @Composable () -> Unit = {
         MediaHero(
             // Dopo "Modifica" il nome nuovo si vede subito (1.507).
@@ -585,14 +588,16 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
             image = parent.image,
             onBack = onBack,
             mark = MediaMarks.of(parent),
-            over = kindLabel,
+            over = head?.let { com.platinum20.dashboard.media.spotify.SpAlbumHead.typeLabel(it.type) }?.ifBlank { null } ?: kindLabel,
             line = if (isPlaylist && info != null) {
                 SpotifyPlaylists.ownerLine(PlaylistManage.infos[parent.id]?.second == true, info.public, info.collaborative, owner)
-            } else owner,
+            } else head?.artist?.ifBlank { null } ?: owner,
+            lineImage = head?.photo,
             onLine = if (toArtist) ({
                 SavedLinks.spotify(parent)?.let { goToCreator(context, (it as com.platinum20.dashboard.capture.SavedLink.Media).item, inApp!!.openRoute) }
             }) else null,
-            detail = listOf(SpotifyPlaylists.headerLine("", playable, tracks.sumOf { it.durationMs })).filter { it.isNotBlank() }.joinToString(" · "),
+            detail = if (head != null) com.platinum20.dashboard.media.spotify.SpAlbumHead.dateLabel(head.date)
+            else SpotifyPlaylists.headerLine("", playable, tracks.sumOf { it.durationMs }),
             description = info?.description.orEmpty(),
             // "Altro" = le stesse azioni della pressione lunga (regola 1.513): le tue playlist hanno Modifica/Riordina/Elimina.
             onMore = if (arranging) null else ({
@@ -630,25 +635,24 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
         } else if (shown.isNotEmpty()) {
             mediaGroup(
                 key = "tracks",
-                title = when (parent.kind) { SpKind.SHOW -> "Episodi"; SpKind.ALBUM -> ""; else -> "Brani" },
+                title = if (parent.kind == SpKind.SHOW) "Episodi" else "",
                 items = shown.indices.toList(),
                 itemKey = { keys[it] },
                 trailing = {
                     if (playable > 0) Text("$playable", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 },
-            ) { i, index ->
+            ) { _, index ->
                 val child = shown[index]
                 val isTrack = child.kind == SpKind.TRACK || child.kind == SpKind.EPISODE
-                // Un album ha una copertina sola: le righe hanno il numero a sinistra (1.528); le playlist la copertina.
-                val numbered = parent.kind == SpKind.ALBUM && child.kind == SpKind.TRACK
-                MediaRow(
+                // Come Spotify: su due righe, titolo e sotto l'artista; l'album ha una copertina sola, quindi niente
+                // copertina per riga; la playlist sì. Niente durata a destra.
+                val bare = parent.kind == SpKind.ALBUM && child.kind == SpKind.TRACK
+                CollectionRow(
                     title = child.title,
-                    line = child.subtitle,
-                    number = if (numbered) i + 1 else null,
-                    image = if (numbered) null else child.image,
+                    by = child.subtitle,
+                    image = if (bare) null else child.image,
                     round = child.kind == SpKind.ARTIST,
                     mark = if (isTrack) null else MediaMarks.of(child),
-                    trailing = child.durationMs.takeIf { it > 0 }?.let(SpotifyPlaylists::clock),
                     now = isTrack && child.uri == playingKey,
                     click = Modifier.tapOrSave({ SavedLinks.spotify(child) }) { if (isTrack) onPlayFrom(child) else onOpen(child) },
                 )
