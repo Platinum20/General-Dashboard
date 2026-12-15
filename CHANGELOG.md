@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.783.0
+**Anche la freccia indietro nella bolla**
+- La freccia e il nome della pagina dove torni («← Agenda») stanno in una bolla di vetro, come ⋯ dall'altra parte. Si tocca tutta la bolla.
+- Uguale in tutte le pagine con la freccia, anche sopra i video.
+
 ## 1.782.0
 **⋯ sempre in alto a destra, via la riga dei conteggi**
 - In ogni pagina con la freccia il ⋯ sta in alto a destra, nella bolla di vetro, sulla stessa riga di ←: eventi, promemoria, abitudini, articoli, posta, documenti, foto delle note e player.

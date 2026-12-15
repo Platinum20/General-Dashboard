@@ -1,6 +1,8 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -157,32 +159,42 @@ internal fun DetailPage(
 val LocalNavController = androidx.compose.runtime.staticCompositionLocalOf<androidx.navigation.NavController?> { null }
 
 /**
- * LA freccia indietro di ogni pagina, col nome della pagina dove si torna accanto (idea R3-29): "‹ Agenda",
- * "‹ Notifiche", "‹ Lo Zoo di 105". Anche il nome si tocca. [tint] per le pagine su fondo scuro (video).
+ * LA freccia indietro di ogni pagina, col nome della pagina dove si torna accanto (idea R3-29): "← Agenda",
+ * "← Notifiche". Freccia e nome stanno in UNA bolla di vetro, come ⋯ dall'altra parte (Antonio 2026-12-15): tutta la
+ * bolla si tocca. [tint] per le pagine su fondo scuro (video).
  */
 @Composable
 fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     val back = rememberBackLabel()
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) {
-            Icon(
-                icon ?: Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = Says.backTo(back),
-                // Fuori da una TopAppBar il colore del contenuto è nero anche col tema scuro: la freccia usa l'inchiostro del tema.
-                tint = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint,
-            )
-        }
+    val ink = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint
+    val pill = androidx.compose.foundation.shape.CircleShape
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(horizontal = 4.dp)
+            .height(40.dp)
+            .bouncyPress(0.95f)
+            .clip(pill)
+            // Sul video (inchiostro bianco) un velo scuro, se no di giorno il vetro chiaro coprirebbe la scritta.
+            .background(if (tint == Color.Unspecified) MaterialTheme.colorScheme.glassTile else Color.Black.copy(alpha = 0.32f), pill)
+            .border(glassRim(), pill)
+            .clickable(onClickLabel = Says.backTo(back), role = androidx.compose.ui.semantics.Role.Button, onClick = onBack)
+            .padding(start = 10.dp, end = if (back != null) 14.dp else 10.dp),
+    ) {
+        Icon(
+            icon ?: Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = Says.backTo(back),
+            tint = ink,
+            modifier = Modifier.size(20.dp),
+        )
         back?.let {
             Text(
                 it,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else tint.copy(alpha = 0.85f),
+                color = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint.copy(alpha = 0.9f),
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
-                    .clickable(onClick = onBack)
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                modifier = Modifier.padding(start = 6.dp).widthIn(max = 180.dp),
             )
         }
     }
