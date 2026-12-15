@@ -574,7 +574,8 @@ private fun BubbleDots(chips: List<BubbleChip>, onPick: (BubbleChip) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     when {
-                        c.emoji != null -> symbolIcon(c.emoji)?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp)) }
+                        // 11 in fila (2026-12-15): l'icona si stringe col suo pallino.
+                        c.emoji != null -> symbolIcon(c.emoji)?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(minOf(20.dp, size * 0.64f))) }
                             ?: Text(c.emoji, style = MaterialTheme.typography.titleMedium)
                         c.icon != null -> Icon(c.icon, contentDescription = null, tint = ink, modifier = Modifier.size(19.dp))
                         c.color == null -> Text(c.label, style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1)

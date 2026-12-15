@@ -158,7 +158,7 @@ private fun onlyAction(state: String) =
 internal fun showMemberOptions(note: Note, setup: CollectionSetup, open: () -> Unit, pickDay: () -> Unit) {
     val now = Collections.statusOf(note, setup)
     ActionBubble.show(
-        BubbleHead("Nota", note.title.ifEmpty { "Nota" }),
+        BubbleHead("Nota", note.plainTitle.ifEmpty { "Nota" }),
         act(BubbleGroup.CAMBIA, Icons.Outlined.Event, if (note.due == null) "Metti una data" else "Cambia la data", "quel giorno la trovi in Agenda", onClick = pickDay),
         *listOfNotNull(
             note.due?.let { act(BubbleGroup.CAMBIA, Icons.Outlined.EventBusy, "Togli la data", "esce dall'Agenda") { NotesStore.setNoteDue(note.id, null) } },
@@ -346,7 +346,7 @@ internal fun CollectionProps(noteId: Long?, modifier: Modifier = Modifier) {
         PropChip("${Collections.statusOf(note, setup)} ›", strong = true) {
             haptic(Haptic.TICK)
             ActionBubble.show(
-                BubbleHead("Stato", note.title.ifEmpty { "Nota" }),
+                BubbleHead("Stato", note.plainTitle.ifEmpty { "Nota" }),
                 selector("Sposta in", *setup.states.map { s -> BubbleChip(s, selected = s == Collections.statusOf(note, setup)) { NotesStore.setNoteStatus(note.id, s) } }.toTypedArray()),
             )
         }
@@ -354,7 +354,7 @@ internal fun CollectionProps(noteId: Long?, modifier: Modifier = Modifier) {
             haptic(Haptic.TICK)
             if (note.due == null) dating = true
             else ActionBubble.show(
-                BubbleHead("Data", note.title.ifEmpty { "Nota" }),
+                BubbleHead("Data", note.plainTitle.ifEmpty { "Nota" }),
                 act(BubbleGroup.CAMBIA, Icons.Outlined.Event, "Cambia la data", "quel giorno la trovi in Agenda") { dating = true },
                 act(BubbleGroup.CAMBIA, Icons.Outlined.EventBusy, "Togli la data", "esce dall'Agenda") { NotesStore.setNoteDue(note.id, null) },
             )

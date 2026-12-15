@@ -59,7 +59,7 @@ internal fun showNoteInfo(n: Note, now: Long = System.currentTimeMillis(), onVer
     fun row(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String) =
         BubbleAction(icon, title, detail, group = BubbleGroup.VAI, stay = true)
     ActionBubble.show(
-        BubbleHead("Info", n.title.ifBlank { "Nota" }),
+        BubbleHead("Info", n.plainTitle.ifBlank { "Nota" }),
         *listOfNotNull(
             row(Icons.Outlined.Event, "Creata", listOfNotNull(NoteLife.infoWhen(n.createdAt, now), NoteOrigin.from(n.text)).joinToString(" · ")),
             row(Icons.Outlined.EditCalendar, "Cambiata", NoteLife.infoWhen(n.updatedAt, now)),
