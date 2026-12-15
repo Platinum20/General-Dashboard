@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Radio
@@ -35,7 +36,7 @@ import com.platinum20.dashboard.media.spotify.SpKind
 internal val LiveBlue = Color(0xFF4A64FF)
 
 /** Che cosa è una copertina (1.485, Antonio): musica, video, podcast o radio. */
-enum class MediaType { MUSIC, VIDEO, PODCAST, RADIO }
+enum class MediaType { MUSIC, VIDEO, PODCAST, RADIO, READING }
 
 /** I segni sopra una copertina: il simbolo del tipo in alto a sinistra, la durata in basso a destra (vuota = niente). */
 data class MediaMark(
@@ -91,6 +92,7 @@ object MediaMarks {
         ResumeKind.MUSIC, ResumeKind.SPOTIFY -> MediaType.MUSIC
         ResumeKind.PODCAST -> MediaType.PODCAST
         ResumeKind.RADIO -> MediaType.RADIO
+        ResumeKind.READING -> MediaType.READING
     }
 
     fun of(kind: ResumeKind, durationMs: Long): MediaMark = when (val t = type(kind)) {
@@ -119,6 +121,7 @@ object MediaMarks {
         MediaType.VIDEO -> Icons.Filled.PlayArrow
         MediaType.PODCAST -> Icons.Outlined.Mic
         MediaType.RADIO -> Icons.Outlined.Radio
+        MediaType.READING -> Icons.Outlined.Headphones
     }
 
     internal fun label(type: MediaType): String = when (type) {
@@ -126,6 +129,7 @@ object MediaMarks {
         MediaType.VIDEO -> "Video"
         MediaType.PODCAST -> "Podcast"
         MediaType.RADIO -> "Radio"
+        MediaType.READING -> "Lettura"
     }
 }
 

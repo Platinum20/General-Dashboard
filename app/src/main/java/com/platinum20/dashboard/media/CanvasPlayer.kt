@@ -25,7 +25,7 @@ import com.platinum20.dashboard.media.spotify.SpotifyPlayer.asQueueItem
 import com.platinum20.dashboard.media.spotify.SpotifyStore
 import com.platinum20.dashboard.media.youtube.player.YtPlayer
 import com.platinum20.dashboard.media.youtube.player.YtResolver
-import com.platinum20.dashboard.news.RecapSpeaker
+import com.platinum20.dashboard.news.ReadingBackend
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -115,6 +115,8 @@ object CanvasPlayer {
 
     /** Chi suona le voci di Spotify (sostituibile nei test). */
     internal var spotify: ExternalBackend? = SpotifyPlayer
+    /** Chi legge le voci di lettura (notizie, note, il punto del giorno). */
+    internal var reading: ExternalBackend? = ReadingBackend
 
     private val _queue = MutableStateFlow(QueueState())
     val queue: StateFlow<QueueState> = _queue.asStateFlow()
@@ -319,7 +321,14 @@ object CanvasPlayer {
     /** Il motore di adesso, senza crearlo. */
     fun current(): ExoPlayer? = exo
 
-    private fun external(): ExternalBackend? = spotify.takeIf { _now.value?.item?.kind == ResumeKind.SPOTIFY }
+    private fun external(): ExternalBackend? = backendFor(_now.value?.item?.kind)
+
+    /** Il riproduttore fuori da ExoPlayer che suona questo tipo di voce, se c'è. */
+    private fun backendFor(kind: ResumeKind?): ExternalBackend? = when (kind) {
+        ResumeKind.SPOTIFY -> spotify
+        ResumeKind.READING -> reading
+        else -> null
+    }
 
     fun toggle() {
         val n = _now.value
@@ -370,7 +379,7 @@ object CanvasPlayer {
         saveProgress()
         loadJob?.cancel()
         externalJob?.cancel()
-        spotify?.takeIf { _now.value?.item?.kind == ResumeKind.SPOTIFY }?.stop()
+        external()?.stop()
         YtPlayer.detach()
         exo?.stop()
         exo?.clearMediaItems()
@@ -396,7 +405,7 @@ object CanvasPlayer {
         playedAt = 0L
         val wasExternal = external()
         val item = entry.item
-        if (wasExternal != null && item.kind != ResumeKind.SPOTIFY) wasExternal.stop()
+        if (wasExternal != null && wasExternal !== backendFor(item.kind)) wasExternal.stop()
         if (item.kind != ResumeKind.YOUTUBE && item.kind != ResumeKind.MUSIC) YtPlayer.detach()
         endedId = -1
         if (autoplay) pauseOthers()
@@ -427,7 +436,7 @@ object CanvasPlayer {
                             )
                         }
                     }
-                    ResumeKind.SPOTIFY -> playExternal(context, entry.id, item, startMs ?: 0, autoplay)
+                    ResumeKind.SPOTIFY, ResumeKind.READING -> playExternal(context, entry.id, item, startMs ?: 0, autoplay)
                     ResumeKind.RADIO -> {
                         val station = item.station ?: error("Stazione mancante")
                         // Il titolo resta libero per il brano annunciato dalla stazione (metadati ICY).
@@ -461,7 +470,7 @@ object CanvasPlayer {
     }
 
     private fun playExternal(context: Context, entryId: Long, item: ResumeItem, startMs: Long, autoplay: Boolean) {
-        val backend = spotify ?: error("Spotify non è disponibile")
+        val backend = backendFor(item.kind) ?: error("Spotify non è disponibile")
         backend.play(context, item, startMs, autoplay)
         externalJob = scope.launch {
             backend.state.collect { s ->
@@ -489,11 +498,12 @@ object CanvasPlayer {
         ResumeKind.PODCAST -> "Episodio non raggiungibile"
         ResumeKind.SPOTIFY -> e.message ?: "Spotify non risponde, riprova"
         ResumeKind.VIDEO -> "Video non riproducibile"
+        ResumeKind.READING -> "La voce di lettura non parte, riprova"
     }
 
-    /** Un solo audio alla volta: la lettura del punto del giorno e i riproduttori web si fermano. */
+    /** Un solo audio alla volta: una lettura fuori dalla coda (la prova della voce) si ferma. */
     private fun pauseOthers() {
-        com.platinum20.dashboard.news.RecapSpeaker.pause()
+        if (_now.value?.item?.kind != ResumeKind.READING) com.platinum20.dashboard.news.RecapSpeaker.pause()
     }
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -562,7 +572,7 @@ object CanvasPlayer {
     private fun publish() {
         val p = exo ?: return
         val n = _now.value ?: return
-        if (n.item.kind == ResumeKind.SPOTIFY) return
+        if (backendFor(n.item.kind) != null) return
         val youtube = n.item.kind == ResumeKind.YOUTUBE || n.item.kind == ResumeKind.MUSIC
         if (youtube) YtPlayer.publish(p)
         val loadingSource = loadJob?.isActive == true && p.currentMediaItem == null
@@ -602,10 +612,14 @@ object CanvasPlayer {
     /** Segna dove si è arrivati, per "Continua" e per riprendere i podcast. */
     private fun saveProgress() {
         val n = _now.value ?: return
-        val p = exo ?: return
         lastSaved = System.currentTimeMillis()
         // Non ha suonato da quando è caricata: niente di nuovo da segnare, e l'ora resta quella vera.
         val at = playedAt.takeIf { it > 0 } ?: return
+        backendFor(n.item.kind)?.let { backend ->
+            backend.state.value?.let { s -> MediaHistory.record(n.item.copy(positionMs = s.positionMs, durationMs = s.durationMs.takeIf { it > 0 } ?: n.item.durationMs, at = at)) }
+            return
+        }
+        val p = exo ?: return
         when (n.item.kind) {
             ResumeKind.YOUTUBE, ResumeKind.MUSIC -> YtPlayer.remember(p, at)
             ResumeKind.PODCAST -> if (p.currentMediaItem != null) {
@@ -619,10 +633,8 @@ object CanvasPlayer {
                 VideoLibrary.init(context())
                 VideoLibrary.updatePosition(n.item.key, p.currentPosition, p.duration)
             }
-            ResumeKind.SPOTIFY -> spotify?.state?.value?.let { s ->
-                MediaHistory.record(n.item.copy(positionMs = s.positionMs, durationMs = s.durationMs, at = at))
-            }
-            ResumeKind.RADIO -> Unit
+            ResumeKind.RADIO -> MediaHistory.record(n.item.copy(at = at))
+            ResumeKind.SPOTIFY, ResumeKind.READING -> Unit
         }
     }
 

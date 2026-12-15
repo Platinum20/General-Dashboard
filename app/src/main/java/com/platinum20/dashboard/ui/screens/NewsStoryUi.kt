@@ -59,7 +59,6 @@ import com.platinum20.dashboard.news.NewsLayout
 import com.platinum20.dashboard.news.NewsStories
 import com.platinum20.dashboard.news.NewsStory
 import com.platinum20.dashboard.news.RecapReader
-import com.platinum20.dashboard.news.RecapSpeaker
 import com.platinum20.dashboard.news.key
 import com.platinum20.dashboard.news.newest
 import com.platinum20.dashboard.news.reader.ArticleCache
@@ -147,7 +146,10 @@ internal fun storyHead(story: NewsStory) = BubbleHead("Notizia", story.headline.
 internal fun listenArticle(context: Context, item: NewsItem) {
     val paragraphs = ArticleCache.get(item.link)?.spokenParagraphs() ?: listOf(item.summary)
     val script = RecapReader.articleScript(item.title, paragraphs)
-    RecapSpeaker.play(context, script, title = item.title, labels = script.map(RecapReader::chapterLabel))
+    com.platinum20.dashboard.news.Readings.listen(
+        context, com.platinum20.dashboard.news.ReadingKind.ARTICLE, script, title = item.title,
+        labels = script.map(RecapReader::chapterLabel), detail = item.source.name, image = item.imageUrl.orEmpty(),
+    )
 }
 
 /** Le storie a voce, come il punto del giorno: un'apertura e una parte per storia. */
@@ -158,7 +160,7 @@ internal fun storiesScript(stories: List<NewsStory>, intro: String?): List<Strin
 
 internal fun listenStories(context: Context, stories: List<NewsStory>, intro: String?) {
     val script = storiesScript(stories, intro)
-    RecapSpeaker.play(context, script, labels = RecapReader.labels(stories))
+    com.platinum20.dashboard.news.Readings.listen(context, com.platinum20.dashboard.news.ReadingKind.RECAP, script, labels = RecapReader.labels(stories))
 }
 
 /** Gli articoli già aperti si attenuano davanti a te tornando alla lista, invece di essere già grigi. */

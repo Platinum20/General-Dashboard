@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.773.0
+**Una coda sola per tutto, anche per le letture**
+- Notizie, note e il punto del giorno letti dalla voce entrano nella stessa coda di YouTube, Spotify, radio e podcast: la coda mostra quello che stai davvero ascoltando, e finita la lettura parte la voce dopo.
+- Ogni lettura ha la sua copertina: una nota col suo titolo, una notizia con la sua foto (o il suo titolo), il punto del giorno con la sua.
+- Riprendi, in Home, mostra l'ultima cosa che hai ascoltato o guardato, qualunque fosse: notizia, nota, radio, video, brano. Se era finita riparte da capo.
+- Coda: «Dopo questo non c'è altro» sta al centro dello spazio sotto quello che suona.
+
 ## 1.772.0
 **Canvas rifatta sotto: Agenda, player, note e app più leggera**
 - **Agenda rifatta sotto**: eventi, turni, treni, promemoria, date, note con scadenza e rinnovo SIM passano da un modello solo; Lista, Settimana, Mese, Anno, card Agenda della Home, Cerca e «Agenda del giorno» leggono le stesse righe e non possono più dire cose diverse.

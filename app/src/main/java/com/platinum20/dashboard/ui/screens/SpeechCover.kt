@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Newspaper
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import com.platinum20.dashboard.news.ReadingKind
+import com.platinum20.dashboard.news.Readings
+import com.platinum20.dashboard.news.RecapReader
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,14 +38,31 @@ private val Blue = Color(0xFF3550E8)
 private val Night = Color(0xFF141C5C)
 private val Orange = Color(0xFFD9572B)
 
+/** I colori della copertina per cosa si legge: blu per il punto del giorno, verde acqua per le note, viola per le notizie. */
+private fun colorsOf(kind: ReadingKind): Pair<Color, Color> = when (kind) {
+    ReadingKind.RECAP -> Blue to Night
+    ReadingKind.NOTE -> Color(0xFF1E8A7A) to Color(0xFF0E3B36)
+    ReadingKind.ARTICLE -> Color(0xFF6A3FD0) to Color(0xFF241552)
+}
+
+private fun iconOf(kind: ReadingKind): ImageVector = when (kind) {
+    ReadingKind.RECAP -> Icons.Outlined.GraphicEq
+    ReadingKind.NOTE -> Icons.AutoMirrored.Outlined.StickyNote2
+    ReadingKind.ARTICLE -> Icons.Outlined.Newspaper
+}
+
 /**
- * La copertina del punto del giorno letto ad alta voce: i colori dell'app (blu e arancione),
- * un "sole" che sorge e, se c'è spazio, il titolo con la data di oggi. Si adatta da 40dp a tutto schermo.
+ * La copertina di una lettura ad alta voce: i colori dell'app, un "sole" che sorge e, se c'è spazio, che cosa si
+ * legge. Il punto del giorno ha il suo titolo con la data; una nota o una notizia mostrano il loro titolo
+ * (Antonio 2026-12-15: ascoltando una nota c'era la copertina del punto del giorno). Si adatta da 40dp a tutto schermo.
+ * [label]: la riga "Nota", "Notizia · Il Post", "Il punto del giorno" della voce ([Playing.coverLabel]).
  */
 @Composable
-fun SpeechCover(modifier: Modifier = Modifier) {
+fun SpeechCover(modifier: Modifier = Modifier, title: String = RecapReader.TITLE, label: String = "") {
+    val kind = Readings.kindOfLabel(label)
+    val (top, bottom) = colorsOf(kind)
     BoxWithConstraints(
-        modifier.background(Brush.linearGradient(listOf(Blue, Night), start = Offset.Zero, end = Offset.Infinite)),
+        modifier.background(Brush.linearGradient(listOf(top, bottom), start = Offset.Zero, end = Offset.Infinite)),
     ) {
         val side = maxWidth
         val large = side >= 140.dp
@@ -63,21 +87,31 @@ fun SpeechCover(modifier: Modifier = Modifier) {
                 LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN))
                     .replaceFirstChar { it.uppercase() }
             }
+            val recap = kind == ReadingKind.RECAP
             Column(Modifier.align(Alignment.BottomStart).padding(side * 0.08f)) {
-                Icon(Icons.Outlined.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.12f))
+                Icon(iconOf(kind), contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.12f))
                 Text(
-                    "Il punto\ndel giorno",
+                    if (recap) "Il punto\ndel giorno" else title,
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
-                    fontSize = (side.value * 0.11f).sp,
-                    lineHeight = (side.value * 0.12f).sp,
+                    fontSize = (side.value * if (recap) 0.11f else 0.09f).sp,
+                    lineHeight = (side.value * if (recap) 0.12f else 0.1f).sp,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.headlineLarge,
                 )
-                Text(date, color = Color.White.copy(alpha = 0.8f), fontSize = (side.value * 0.05f).sp, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    if (recap) date else label,
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontSize = (side.value * 0.05f).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             }
         } else {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.5f))
+                Icon(iconOf(kind), contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.5f))
             }
         }
     }

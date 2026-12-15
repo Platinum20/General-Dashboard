@@ -82,7 +82,6 @@ import com.platinum20.dashboard.news.NewsStore
 import com.platinum20.dashboard.news.NewsStories
 import com.platinum20.dashboard.news.ReadingSpots
 import com.platinum20.dashboard.news.RecapReader
-import com.platinum20.dashboard.news.RecapSpeaker
 import com.platinum20.dashboard.news.reader.ArticleVerifier
 import com.platinum20.dashboard.news.reader.ArticleVideos
 import com.platinum20.dashboard.news.reader.ReaderArticle
@@ -206,7 +205,10 @@ fun ReaderScreen(
         primary = loaded?.let { article ->
             DetailAction(Icons.Outlined.Headphones, "Ascolta") {
                 val script = RecapReader.articleScript(title, article.spokenParagraphs())
-                RecapSpeaker.play(context, script, title = title, labels = script.map(RecapReader::chapterLabel))
+                com.platinum20.dashboard.news.Readings.listen(
+                    context, com.platinum20.dashboard.news.ReadingKind.ARTICLE, script, title = title,
+                    labels = script.map(RecapReader::chapterLabel), detail = sourceName, image = article.leadImage.orEmpty(),
+                )
             }
         },
         more = listOf(

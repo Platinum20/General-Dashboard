@@ -26,7 +26,7 @@ object ExampleNotes {
     private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v58"
+    private const val GUIDE_V2_KEY = "guide_v59"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -552,8 +552,10 @@ object ExampleNotes {
         val media = """
             ${GuidePage.MEDIA.title}
             ## Il player
-            Uno solo per tutto: Spotify, YouTube, radio e podcast passano dalla **stessa coda**. Suona una cosa alla volta.
+            Uno solo per tutto: Spotify, YouTube, radio, podcast e le letture (notizie, note, il punto del giorno) passano dalla **stessa coda**. Suona una cosa alla volta.
             - La card Media, in Home, riparte da dove eri e dice cosa viene dopo
+            - La card Riprendi, in Home, mostra l'ultima cosa che hai sentito o visto, qualunque fosse: prova ad ascoltare una nota e chiudere il player
+            - Ogni lettura ha la sua copertina: la nota col suo titolo, la notizia con la sua foto
             - La coda è un foglio di vetro in basso: tiralo su per vederla tutta, trascina i brani per riordinarli
             - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale, Mi piace, Salva
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
