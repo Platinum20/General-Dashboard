@@ -80,13 +80,19 @@ class WeatherTextTest {
 
     @Test fun luceCheResta() {
         val up = day.atTime(6, 59); val down = day.atTime(16, 23)
-        assertEquals("Ancora 2 h 13 min di luce", WeatherText.daylightShort(up, down, day.atTime(14, 10)))
-        assertEquals("Ancora 23 min di luce", WeatherText.daylightShort(up, down, day.atTime(16, 0)))
+        assertEquals("Ancora 2 h 13 min", WeatherText.daylightShort(up, down, day.atTime(14, 10)))
+        assertEquals("Ancora 23 min", WeatherText.daylightShort(up, down, day.atTime(16, 0)))
         assertEquals("9 h 24 min di luce", WeatherText.daylightShort(up, down, day.atTime(21, 0)))
     }
 
     @Test fun pallinoDellAria() {
         assertEquals(0.31f, WeatherText.airPosition(31), 0.001f)
         assertEquals(1f, WeatherText.airPosition(140), 0.001f)
+    }
+
+    @Test fun rigaDellAria() {
+        assertEquals("Bene per stare fuori", WeatherText.air(31))
+        assertEquals("Meno sforzi fuori", WeatherText.air(45))
+        assertEquals("Meglio stare dentro", WeatherText.air(120))
     }
 }

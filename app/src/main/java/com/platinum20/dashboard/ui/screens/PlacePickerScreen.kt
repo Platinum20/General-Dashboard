@@ -20,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -68,6 +69,9 @@ fun PlacePickerScreen(onBack: () -> Unit) {
         searching = false
     }
 
+    // Righe sul fondo della pagina, senza il riquadro nero di ListItem (Antonio 2026-12-15: "visivamente buggato").
+    val clear = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+
     fun choose(place: GeoPlace?) {
         WeatherStore.setManualPlace(context, place)
         onBack()
@@ -104,6 +108,7 @@ fun PlacePickerScreen(onBack: () -> Unit) {
             }
             item {
                 ListItem(
+                    colors = clear,
                     modifier = Modifier.bouncyPress(0.98f).clickable { choose(null) },
                     leadingContent = { Icon(Icons.Outlined.MyLocation, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     headlineContent = { Text("La mia posizione") },
@@ -114,6 +119,7 @@ fun PlacePickerScreen(onBack: () -> Unit) {
             if (manual != null) {
                 item {
                     ListItem(
+                    colors = clear,
                         leadingContent = { Icon(Icons.Outlined.LocationCity, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                         headlineContent = { Text(manual.name) },
                         supportingContent = { Text("Località scelta") },
@@ -132,6 +138,7 @@ fun PlacePickerScreen(onBack: () -> Unit) {
             }
             items(results) { place ->
                 ListItem(
+                    colors = clear,
                     modifier = Modifier.bouncyPress(0.98f).clickable { choose(place) },
                     leadingContent = { Icon(Icons.Outlined.LocationCity, contentDescription = null) },
                     headlineContent = { Text(place.name) },

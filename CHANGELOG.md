@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.791.0
+**Meteo più pulito, città solo in Impostazioni**
+- La località del meteo si cambia solo in Impostazioni › Home: tolta dal tocco lungo sul meteo in Home e dal nome della città in cima alla pagina Meteo (ora si legge e basta).
+- La pagina per scegliere la località non ha più la fascia nera dietro le righe.
+- Nella pagina Meteo, le ore di un giorno aperto stanno su un velo di vetro invece che su un riquadro nero.
+- Le tessere del meteo sono tutte fatte uguali: etichetta, valore, una riga sotto, e il disegnino (arco del sole, barra dell'aria) in fondo, alla stessa altezza.
+- Qualità dell'aria ha anche lei la sua riga («Bene per stare fuori»); sotto Alba · Tramonto ora c'è solo «Ancora 1 h 4 min», che non si taglia più.
 ## 1.790.0
 **Note: si aprono scorrendo, colori e simboli uguali ovunque**
 - Aprendo una nota la pagina entra da destra, come quando si chiude: il testo arriva un attimo dopo, così l'animazione non salta più.

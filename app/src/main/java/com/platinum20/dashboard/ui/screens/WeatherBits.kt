@@ -1,7 +1,9 @@
 package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -218,7 +220,7 @@ internal fun DetailTiles(details: List<WeatherDetail>, modifier: Modifier = Modi
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     ) {
-                        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                        Column(Modifier.fillMaxHeight().padding(horizontal = 14.dp, vertical = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 d.kind?.let {
                                     Icon(
@@ -251,8 +253,6 @@ internal fun DetailTiles(details: List<WeatherDetail>, modifier: Modifier = Modi
                                     WindArrow(it, Modifier.size(18.dp))
                                 }
                             }
-                            d.sunAt?.let { SunArc(it, Modifier.padding(top = 6.dp).fillMaxWidth().height(30.dp)) }
-                            d.airAt?.let { AirBar(it, Modifier.padding(top = 8.dp, bottom = 4.dp).fillMaxWidth().height(8.dp)) }
                             if (d.note != null) {
                                 Text(
                                     d.note,
@@ -262,6 +262,15 @@ internal fun DetailTiles(details: List<WeatherDetail>, modifier: Modifier = Modi
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            // Ogni tessera uguale (Antonio 2026-12-15: "tutte diverse e strane"): etichetta, valore,
+                            // una riga, e il disegnino in fondo, alto uguale, così nella stessa riga tutto si allinea.
+                            if (d.sunAt != null || d.airAt != null) {
+                                Spacer(Modifier.weight(1f))
+                                Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(TILE_DRAWING), contentAlignment = Alignment.BottomCenter) {
+                                    d.sunAt?.let { SunArc(it, Modifier.fillMaxSize()) }
+                                    d.airAt?.let { AirBar(it, Modifier.fillMaxWidth().height(8.dp)) }
+                                }
+                            }
                         }
                     }
                 }
@@ -269,6 +278,9 @@ internal fun DetailTiles(details: List<WeatherDetail>, modifier: Modifier = Modi
         }
     }
 }
+
+/** L'altezza del disegnino in fondo alle tessere (arco del sole, barra dell'aria): uguale per tutte. */
+private val TILE_DRAWING = 26.dp
 
 /** La freccetta del vento: punta dove va l'aria, cioè dal lato opposto a quello da cui soffia (da nord = giù). */
 @Composable
