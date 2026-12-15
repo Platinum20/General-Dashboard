@@ -56,6 +56,7 @@ import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -760,10 +761,10 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     fun panelSections(panel: BarPanel, close: () -> Unit): List<PanelSection> {
         val target = RichBar.Target(Unit, { body }, { v -> body = v; save() })
         val entries = slashEntries(target) { pid, name -> openNoteLink(inApp, "${NoteFormat.NOTE_LINK}$pid", name) }
-        fun key(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean = false, danger: Boolean = false, run: () -> Unit) =
-            BarKey(icon, label, on = on, danger = danger) { haptic(Haptic.TICK); close(); run() }
-        fun entry(entryId: String, label: String): BarKey? = entries.firstOrNull { it.id == entryId }?.let { x ->
-            key(x.icon, label) {
+        fun key(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean = false, danger: Boolean = false, sub: String = "", run: () -> Unit) =
+            BarKey(icon, label, on = on, danger = danger, sub = sub) { haptic(Haptic.TICK); close(); run() }
+        fun entry(entryId: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, sub: String = ""): BarKey? = entries.firstOrNull { it.id == entryId }?.let { x ->
+            key(icon ?: x.icon, label, sub = sub) {
                 x.run(body)
                 // Dopo un pezzo nuovo si scrive subito sotto, nella casella (anche dopo Colonne o Tabella: le loro caselle
                 // si toccano dopo).
@@ -784,20 +785,24 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         key(Icons.Outlined.GraphicEq, "Vocale") { record() },
                         key(Icons.Outlined.Mic, "Detta") { dictate() },
                     )),
+                    // Sopra Tabella, Colonne, Bacheca (icone alte uguali); sotto Linea, Codice, Pulsante, Sito (Antonio 2026-12-15).
                     PanelSection("Blocchi", listOfNotNull(
-                        entry("tabella", "Tabella"), entry("colonne", "Colonne"), entry("bacheca", "Bacheca"), entry("codice", "Codice"),
-                        entry("linea", "Linea"), entry("pulsante", "Pulsante"),
-                        key(Icons.Outlined.Link, "Anteprima di un sito") { askPreview = true },
-                    )),
-                    PanelSection("Dall'app", listOfNotNull(entry("agenda", "Agenda del giorno"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca"))),
-                    PanelSection("Collega", listOfNotNull(entry("sottonota", "Sotto-nota"), entry("collega", "Un'altra nota"))),
-                    // Una Raccolta dentro la nota: le etichette che non ci sono ancora.
-                    PanelSection("Raccolta", tags.take(8).map { t ->
+                        entry("tabella", "Tabella", NotePanelIcons.Table), entry("colonne", "Colonne", NotePanelIcons.Columns), entry("bacheca", "Bacheca", NotePanelIcons.Board),
+                        entry("linea", "Linea"), entry("codice", "Codice"), entry("pulsante", "Pulsante"),
+                        key(Icons.Outlined.Language, "Sito") { askPreview = true },
+                    ), split = 3),
+                    PanelSection("Dall'app", listOfNotNull(entry("agenda", "Agenda"), entry("abitudine", "Abitudine"), entry("manca", "Quanto manca"))),
+                    PanelSection("Collega", listOfNotNull(
+                        entry("sottonota", "Sotto-nota", sub = "Una pagina nuova dentro questa nota"),
+                        entry("collega", "Un'altra nota", sub = "Il link a una nota che hai già"),
+                    ), PanelLook.ROWS),
+                    // Una Raccolta dentro la nota: le etichette che non ci sono ancora, in una fila che scorre.
+                    PanelSection("Raccolta", tags.take(12).map { t ->
                         key(Icons.Outlined.Tag, "#$t") {
                             val e = NoteLines.insertBlock(body.text, body.selection.end, com.platinum20.dashboard.notes.Collections.blockLine(t))
                             target.set(TextFieldValue(e.text, TextRange(e.start)))
                         }
-                    }),
+                    }, PanelLook.PILLS),
                 )
             }
             BarPanel.TRASFORMA -> {
@@ -810,9 +815,10 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     }
                 }
                 if (line.isBlock) emptyList() else listOf(
-                    PanelSection("Trasforma in", transformKeys { k, icon, label -> kind(k, icon, label) } + listOf(
+                    PanelSection("", transformKeys { k, icon, label -> kind(k, icon, label) }, split = TRANSFORM_SPLIT),
+                    PanelSection("", listOf(
                         // La riga diventa una pagina dentro questa nota.
-                        key(Icons.Outlined.Description, "Sotto-nota") {
+                        key(Icons.Outlined.Description, "Sotto-nota", sub = "La riga diventa una pagina dentro la nota") {
                             val t = sheet.target ?: target
                             val now = t.value()
                             val l = NoteLines.lineAt(now.text, now.selection.end.coerceIn(0, now.text.length))
@@ -821,7 +827,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                                 selectionToSubNote(context, t)
                             }
                         },
-                    )),
+                    ), PanelLook.ROWS),
                 )
             }
         }
@@ -846,6 +852,17 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
     }
     val keyboardCtl = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val focusCtl = androidx.compose.ui.platform.LocalFocusManager.current
+    // Le lineette della scelta del testo le disegna Android in una finestra sopra a tutto (Antonio 2026-12-15: restavano
+    // sopra fumetti e altre pagine). Un fumetto che si apre o la pagina che si lascia tolgono il fuoco: le lineette spariscono,
+    // la scelta resta nel testo per chi la usa (colori, Trasforma).
+    val bubbleOpen = ActionBubble.actions != null
+    LaunchedEffect(bubbleOpen) { if (bubbleOpen) focusCtl.clearFocus() }
+    val pauseOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(pauseOwner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) focusCtl.clearFocus() }
+        pauseOwner.lifecycle.addObserver(obs)
+        onDispose { pauseOwner.lifecycle.removeObserver(obs) }
+    }
 
     // Gli avvisi di quello che sta succedendo, in una riga sopra la barra e solo finché dura (2026-12-15: la riga info
     // in alto è tolta; quando è stata cambiata, fissata, bloccata, le versioni stanno in ⋯ › Info).
@@ -1174,8 +1191,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             body = TextFieldValue(e.text, TextRange(e.start))
                             if (changed) save()
                             tappedBelow++
-                            // Come Sheets: l'ultima riga diventa quella della casella, senza tastiera (se scrivevi, resta).
-                            if (!locked) { val was = sheet.writing || bodyFocused || imeOpen; sheet.pickLine(); if (was) sheet.write() } else bodyFocus.request()
+                            // Il vuoto sotto l'ultima riga: una riga nuova lì e si scrive subito (Antonio 2026-12-15).
+                            if (!locked) { sheet.pickLine(); sheet.write() } else bodyFocus.request()
                         },
                 )
             }

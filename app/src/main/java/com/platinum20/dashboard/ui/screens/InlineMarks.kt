@@ -45,6 +45,7 @@ internal fun inlineMarks(raw: String, accent: Color, marker: Color, bands: Boole
                 NoteFormat.Kind.BOLD -> SpanStyle(fontWeight = FontWeight.Bold)
                 NoteFormat.Kind.ITALIC -> SpanStyle(fontStyle = FontStyle.Italic)
                 NoteFormat.Kind.STRIKE -> SpanStyle(textDecoration = TextDecoration.LineThrough)
+                NoteFormat.Kind.UNDERLINE -> SpanStyle(textDecoration = TextDecoration.Underline)
                 NoteFormat.Kind.HEADING -> SpanStyle(fontWeight = FontWeight.SemiBold)
                 NoteFormat.Kind.HIGHLIGHT -> SpanStyle(background = marker)
                 NoteFormat.Kind.COLOR -> NoteFormat.colorAt(raw, s.start)?.let { c ->

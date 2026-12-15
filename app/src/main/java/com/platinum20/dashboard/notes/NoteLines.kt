@@ -503,7 +503,9 @@ object NoteLines {
      */
     fun tapBelow(text: String): Edit {
         val last = parse(text).lastOrNull() ?: return Edit(text, text.length)
-        if (!last.isList || content(text, last).isBlank()) return Edit(text, text.length)
+        if (content(text, last).isBlank()) return Edit(text, text.length)
+        // Sotto un testo o un blocco: una riga nuova, vuota, dove si scrive subito (Antonio 2026-12-15).
+        if (!last.isList) return Edit(text + "\n", text.length + 1)
         val indent = INDENT.repeat(last.level)
         val pre = indent + when (last.kind) {
             Kind.CHECK -> CHECK

@@ -339,7 +339,7 @@ class NoteEditorDeviceCheck {
     fun bulletsContinueAndEnterOnEmptyExits() {
         open("Lista\n", "punti")
         focusBody()
-        transform("Elenco puntato")
+        transform("Punti")
         type("uno"); key(Key.Enter); type("due"); key(Key.Enter)
         shot("due_punti_e_vuoto")
         key(Key.Enter)
@@ -446,7 +446,7 @@ class NoteEditorDeviceCheck {
         key(Key.Enter)
         type("scarpe")
         note("barra: scritto -> ${body()}")
-        transform("Elenco numerato")
+        transform("Numeri")
         note("barra: subito dopo Numeri -> ${body()}")
         settle(1200)
         shot("numeri")
@@ -457,7 +457,7 @@ class NoteEditorDeviceCheck {
         assertTrue(body(), body().endsWith("scarpex"))
         key(Key.Enter)
         type("pane")
-        transform("Elenco puntato")
+        transform("Punti")
         settle(800)
         shot("punti")
         note("barra: Punti dopo pane -> ${body()}")
@@ -1001,7 +1001,7 @@ class NoteEditorDeviceCheck {
     @Test
     fun blocksFromPlusThenTypeBelow() {
         val wrong = mutableListOf<String>()
-        listOf("Colonne", "Bacheca", "Tabella", "Agenda del giorno", "Abitudine", "Sotto-nota").forEach { chip ->
+        listOf("Colonne", "Bacheca", "Tabella", "Agenda", "Abitudine", "Sotto-nota").forEach { chip ->
             open("Blocco\nsopra", "piu_$chip")
             focusBody(top = true)
             settle(2800)
