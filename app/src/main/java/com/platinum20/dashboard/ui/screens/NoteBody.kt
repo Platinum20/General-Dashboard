@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import com.platinum20.dashboard.notes.NoteMove
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -615,7 +616,7 @@ private fun Modifier.holdToMove(
 ): Modifier = if (!enabled) this else pointerInput(Unit) {
     val pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
     awaitEachGesture {
-        val down = androidx.compose.foundation.gestures.awaitFirstDown(requireUnconsumed = false, pass = pass)
+        val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
         val slop = viewConfiguration.touchSlop
         // Prima il tempo del tieni premuto, senza muoversi.
         val early = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
