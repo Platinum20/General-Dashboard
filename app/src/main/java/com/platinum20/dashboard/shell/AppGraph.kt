@@ -1,5 +1,3 @@
-@file:OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
-
 package com.platinum20.dashboard.shell
 
 import androidx.compose.animation.core.tween
@@ -56,7 +54,6 @@ internal fun NavGraphBuilder.canvasPages(
     openNote: (Long?) -> Unit,
 ) {
     composable(Routes.HOME) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         HomeScreen(
             bottomPadding = padding,
             onOpenNews = { navController.switchTab(Routes.NEWS) },
@@ -68,7 +65,6 @@ internal fun NavGraphBuilder.canvasPages(
             onOpenAutoFill = { navController.navigate(Routes.AUTOFILL) },
             onOpenNote = { openNote(it) },
         )
-        }
     }
     // La pagina Media non c'è più (1.634): un vecchio collegamento (note) torna in Home.
     composable(Routes.MEDIA) {
@@ -187,14 +183,11 @@ internal fun NavGraphBuilder.canvasPages(
             onBack = { navController.popBackStack() },
         )
     }
-    // Le pagine di Video e Musica crescono dalla loro card in Home (2026-11-25).
     composable(Routes.MEDIA_NEWS) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         com.platinum20.dashboard.ui.screens.MediaNewsScreen(
             onBack = { navController.popBackStack() },
             onPlayVideo = { navController.navigate(Routes.youtubeWatch(it)) },
         )
-        }
     }
     composable(Routes.SAVED_MEDIA) { entry ->
         com.platinum20.dashboard.ui.screens.SavedMediaScreen(
@@ -210,12 +203,10 @@ internal fun NavGraphBuilder.canvasPages(
         )
     }
     composable(Routes.MUSIC_DISCOVER) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         com.platinum20.dashboard.ui.screens.MusicDiscoverScreen(
             onBack = { navController.popBackStack() },
             onOpen = { navController.navigate(Routes.spotifyItem(it)) },
         )
-        }
     }
     composable(Routes.LIKED_VIDEOS) {
         com.platinum20.dashboard.ui.screens.MediaLikedScreen(
@@ -272,14 +263,12 @@ internal fun NavGraphBuilder.canvasPages(
         CustomizeScreen(onBack = { navController.popBackStack() })
     }
     composable(Routes.NOTES) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         NotesScreen(
             bottomPadding = padding,
             onBack = { navController.popBackStack() },
             onOpenNote = { openNote(it) },
             onOpenEvent = { navController.navigate(Routes.calendarEvent(it.eventId, it.begin, it.end)) },
         )
-        }
     }
     composable(
         Routes.NOTE_EDIT,
@@ -290,15 +279,12 @@ internal fun NavGraphBuilder.canvasPages(
             navArgument("at") { type = NavType.StringType; defaultValue = "" },
         ),
     ) { entry ->
-        // Il titolo della nota vola dalla sua riga (2026-11-24, proposta 5).
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         NoteEditorScreen(
             noteId = entry.arguments?.getLong("id")?.takeIf { it >= 0 },
             find = entry.arguments?.getString("find").orEmpty(),
             at = entry.arguments?.getString("at").orEmpty(),
             onBack = { navController.popBackStack() },
         )
-        }
     }
     composable(
         Routes.NOTE_ITEM,
@@ -307,22 +293,18 @@ internal fun NavGraphBuilder.canvasPages(
             navArgument("id") { type = NavType.LongType; defaultValue = -1L },
         ),
     ) { entry ->
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         ItemDetailScreen(
             kind = ItemKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") } ?: ItemKind.TASK,
             id = entry.arguments?.getLong("id") ?: -1L,
             onBack = { navController.popBackStack() },
         )
-        }
     }
     // Le pagine delle card della Home (1.357): la card si allarga fino a diventare la pagina, come Calendario.
     composable(Routes.WEATHER) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         WeatherScreen(
             onBack = { navController.popBackStack() },
             onPickPlace = { navController.navigate(Routes.WEATHER_PLACE) },
         )
-        }
     }
     composable(Routes.TAG, arguments = listOf(navArgument("name") { type = NavType.StringType })) { entry ->
         com.platinum20.dashboard.ui.screens.TagScreen(name = entry.arguments?.getString("name").orEmpty(), onBack = { navController.popBackStack() })
@@ -331,34 +313,22 @@ internal fun NavGraphBuilder.canvasPages(
         com.platinum20.dashboard.ui.screens.PersonScreen(name = entry.arguments?.getString("name").orEmpty(), onBack = { navController.popBackStack() })
     }
     composable(Routes.LATER_ARCHIVE) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         com.platinum20.dashboard.ui.screens.LaterArchiveScreen(onBack = { navController.popBackStack() })
-        }
     }
     composable(Routes.JOTTINGS_ARCHIVE) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         com.platinum20.dashboard.ui.screens.LaterArchiveScreen(onBack = { navController.popBackStack() })
-        }
     }
     composable(Routes.NOTE_TRASH) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         com.platinum20.dashboard.ui.screens.NoteTrashScreen(onBack = { navController.popBackStack() })
-        }
     }
     composable(Routes.SIM) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         SimScreen(onBack = { navController.popBackStack() }, bottomPadding = padding)
-        }
     }
     composable(Routes.DOCUMENTS) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         com.platinum20.dashboard.ui.screens.DocumentsPage(onBack = { navController.popBackStack() }, onOpen = { navController.navigate(Routes.document(it)) })
-        }
     }
     composable(Routes.DOCUMENT, arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L })) { entry ->
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
         com.platinum20.dashboard.ui.screens.DocumentScreen(id = entry.arguments?.getLong("id") ?: -1L, onBack = { navController.popBackStack() })
-        }
     }
     composable(Routes.SHIFTS) {
         com.platinum20.dashboard.ui.screens.ShiftsLoginScreen(onClose = { navController.popBackStack() })
@@ -367,13 +337,11 @@ internal fun NavGraphBuilder.canvasPages(
         PlacePickerScreen(onBack = { navController.popBackStack() })
     }
     composable(Routes.NEWS) {
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
             NewsScreen(
                 bottomPadding = padding,
                 onOpenArticle = { navController.navigate(Routes.reader(it.link, it.source.name, it.title)) },
                 onBack = { navController.popBackStack() },
             )
-        }
     }
     composable(Routes.SETTINGS) {
         SettingsScreen(
@@ -411,7 +379,6 @@ internal fun NavGraphBuilder.canvasPages(
         ),
     ) { entry ->
         val source = entry.arguments?.getString("source").orEmpty()
-        CompositionLocalProvider(com.platinum20.dashboard.ui.screens.LocalRouteScope provides this) {
             ReaderScreen(
                 sourceName = source,
                 fallbackTitle = entry.arguments?.getString("title").orEmpty(),
@@ -425,7 +392,6 @@ internal fun NavGraphBuilder.canvasPages(
                     }
                 },
             )
-        }
     }
     composable(
         Routes.WEB_PAGE,

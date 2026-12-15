@@ -20,6 +20,8 @@ import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.AddCircleOutline
@@ -67,6 +69,8 @@ import androidx.compose.ui.unit.dp
 internal enum class BubbleSlot {
     /** Quello che fa il tocco sulla cosa: Apri, Riproduci, Leggi. */
     MAIN,
+    /** Il cuore: Mi piace (resta nella sua sezione). Fra Riproduci e Salva (Antonio 2026-12-15). */
+    LIKE,
     /** Tenerla vicino: Fissa, Salva, Segui, Iscriviti. */
     KEEP,
     /** Mandarla fuori: Condividi o Copia. */
@@ -123,6 +127,8 @@ internal object Slot {
     fun read(onClick: () -> Unit) = BubbleAction(Icons.AutoMirrored.Outlined.Article, "Leggi", slot = BubbleSlot.MAIN, onClick = onClick)
     fun pin(pinned: Boolean, onClick: () -> Unit) =
         BubbleAction(if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin, if (pinned) "Fissato" else "Fissa", slot = BubbleSlot.KEEP, onClick = onClick)
+    fun like(liked: Boolean, onClick: () -> Unit) =
+        BubbleAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (liked) "Ti piace" else "Mi piace", slot = BubbleSlot.LIKE, onClick = onClick)
     fun save(saved: Boolean, onClick: () -> Unit) =
         BubbleAction(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkAdd, if (saved) "Salvato" else "Salva", slot = BubbleSlot.KEEP, onClick = onClick)
     fun follow(following: Boolean, onClick: () -> Unit) =
@@ -263,7 +269,7 @@ internal data class BubbleLayout(val chips: List<BubbleAction>, val rows: List<B
 internal fun bubbleLayout(actions: List<BubbleAction>): BubbleLayout = BubbleLayout(
     chips = actions.filter { it.chips.isNotEmpty() && it.slot == null },
     rows = actions.filter { it.chips.isEmpty() && it.slot == null }.sortedBy { it.group.ordinal },
-    bar = actions.filter { it.slot != null }.sortedBy { it.slot!!.ordinal }.take(4),
+    bar = actions.filter { it.slot != null }.sortedBy { it.slot!!.ordinal }.take(5),
 )
 
 /**

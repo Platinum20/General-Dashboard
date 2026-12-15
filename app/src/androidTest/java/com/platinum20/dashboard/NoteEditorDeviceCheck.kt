@@ -558,8 +558,7 @@ class NoteEditorDeviceCheck {
     fun subNoteFromPlus() {
         open("Casa\n", "sottonota")
         focusBody()
-        tap("Aggiungi")
-        tapText("Sotto-nota")
+        plus("Sotto-nota")
         compose.waitForIdle()
         shot("sottonota")
         assertTrue(body(), NoteLines.Kind.PAGE in kinds())

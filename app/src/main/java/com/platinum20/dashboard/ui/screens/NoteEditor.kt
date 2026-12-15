@@ -188,8 +188,6 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: () -> Unit) {
-    // Il titolo arriva volando dalla riga toccata (2026-11-24, proposta 5): la lista da cui si è aperta, letta una volta.
-    val sharedTitle = remember(noteId) { noteId?.let { SharedRows.note(SharedRows.origin, it) } }
     val context = LocalContext.current
     NotesStore.init(context)
     com.platinum20.dashboard.notes.NoteSeek.init(context)
@@ -1179,7 +1177,6 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .sharedItem(sharedTitle)
                             .onFocusChanged { if (it.isFocused) sheet.clear() }
                             .testTag("noteTitle")
                             .autoFocus(enabled = noteId == null),

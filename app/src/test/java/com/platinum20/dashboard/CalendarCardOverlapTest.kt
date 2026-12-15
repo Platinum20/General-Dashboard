@@ -1,8 +1,6 @@
 package com.platinum20.dashboard
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -28,12 +26,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.platinum20.dashboard.calendar.CalendarEvent
 import com.platinum20.dashboard.settings.AppTheme
 import com.platinum20.dashboard.today.BriefKind
-import com.platinum20.dashboard.ui.screens.LocalRouteScope
-import com.platinum20.dashboard.ui.screens.LocalSharedScope
-import com.platinum20.dashboard.ui.screens.SharedKeys
 import com.platinum20.dashboard.ui.screens.TimelineCard
 import com.platinum20.dashboard.ui.screens.TimelineEntry
-import com.platinum20.dashboard.ui.screens.sharedItem
 import com.platinum20.dashboard.ui.screens.tripStops
 import com.platinum20.dashboard.ui.theme.GeneralDashboardTheme
 import org.junit.Assert.assertTrue
@@ -46,9 +40,8 @@ import java.time.ZoneId
 
 /**
  * La card Calendario in Home non deve mai finire sotto la card dopo (Antonio, 2026-11-12: la SIM copriva
- * il turno di notte). Stessa struttura della Home: elementi condivisi, apertura del calendario, Home scorsa, testo grande.
+ * il turno di notte). Stessa struttura della Home: apertura del calendario, Home scorsa, testo grande.
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "w411dp-h914dp-night-xxhdpi")
 class CalendarCardOverlapTest {
@@ -85,25 +78,21 @@ class CalendarCardOverlapTest {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, 1.3f)) {
                 GeneralDashboardTheme(AppTheme.CANVAS) {
-                    SharedTransitionLayout(Modifier.fillMaxSize()) {
                         androidx.compose.animation.AnimatedContent(page, label = "pagina") { onPage ->
-                            CompositionLocalProvider(LocalSharedScope provides this@SharedTransitionLayout, LocalRouteScope provides this) {
-                                if (onPage) Box(Modifier.sharedItem(SharedKeys.CALENDAR, rounded = true).fillMaxSize())
+                                if (onPage) Box(Modifier.fillMaxSize())
                                 else LazyColumn(Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                     items(listOf("top", "cal", "sim", "docs"), key = { it }) { key ->
                                         Box {
                                             if (key == "top" || key == "docs") Box(Modifier.fillMaxWidth().height(300.dp).background(androidx.compose.ui.graphics.Color.Blue))
                                             else if (key == "cal") TimelineCard(
                                                 null, entries(full), onOpen = {}, empty = "Niente",
-                                                modifier = Modifier.testTag("cal").sharedItem(SharedKeys.CALENDAR, rounded = true),
+                                                modifier = Modifier.testTag("cal"),
                                                 footer = "Altre 3 a novembre",
-                                            ) else Box(Modifier.testTag("sim").sharedItem(SharedKeys.SIM, rounded = true).fillMaxWidth().height(200.dp).background(androidx.compose.ui.graphics.Color.Red))
+                                            ) else Box(Modifier.testTag("sim").fillMaxWidth().height(200.dp).background(androidx.compose.ui.graphics.Color.Red))
                                         }
                                     }
                                 }
-                            }
                         }
-                    }
                 }
             }
         }

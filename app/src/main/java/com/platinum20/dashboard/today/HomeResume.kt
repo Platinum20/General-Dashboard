@@ -19,6 +19,17 @@ object HomeResume {
     fun pick(items: List<ResumeItem>, now: Long, somethingPlaying: Boolean, dismissed: Set<String> = emptySet()): ResumeItem? =
         if (somethingPlaying) null else Resume.forAdesso(items.filterNot { dismissKey(it) in dismissed }, now)
 
+    /** La scritta della card quando la cosa è nel player: «In corso» o «In pausa». */
+    fun stateLabel(playing: Boolean): String = if (playing) "In corso" else "In pausa"
+
+    /** La voce che suona, col punto a cui è arrivata: la card la mostra come una da riprendere. Pura. */
+    fun live(item: ResumeItem, positionMs: Long, durationMs: Long, now: Long): ResumeItem =
+        item.copy(
+            positionMs = if (item.kind == ResumeKind.RADIO) 0 else positionMs,
+            durationMs = durationMs.takeIf { it > 0 && item.kind != ResumeKind.RADIO } ?: item.durationMs,
+            at = now,
+        )
+
     /** La chiave di una voce tolta: tipo, chiave e ora, così tornando ad ascoltarla rientra. */
     fun dismissKey(item: ResumeItem): String = "${item.kind.name}|${item.key}|${item.at}"
 

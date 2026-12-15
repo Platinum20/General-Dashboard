@@ -230,7 +230,7 @@ fun SimScreen(onBack: () -> Unit, bottomPadding: PaddingValues = PaddingValues()
         WindTreLogin(onClose = { login = false; if (!SimStore.linked.value) onBack() })
         return
     }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.sharedItem(SharedKeys.SIM, rounded = true).pageFloor(), topBar = { TopLevelBar(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.pageFloor(), topBar = { TopLevelBar(
         title = "SIM",
         subtitle = "WindTre",
         onBack = onBack,

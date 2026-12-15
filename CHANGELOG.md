@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.778.0
+**Note come Fogli: si sceglie una riga, si scrive nella casella in basso**
+- Un tocco su una riga o su una casella di una tabella la sceglie senza aprire la tastiera: in basso compare la casella con solo quella riga. Tocca la casella e scrivi lì, la nota cambia mentre scrivi; Invio passa alla riga sotto.
+- Una barra sola, sempre in basso e in vetro: Annulla, Ripeti, Aa, Trasforma, Dentro, Fuori, Nota e il + a destra, accanto al tasto della tastiera. +, Trasforma e Nota aprono un pannello al posto della tastiera; Aa cambia la fila con la freccia ferma a sinistra per tornare.
+- Scorrendo la nota col dito la casella sparisce e la tastiera si chiude; la barra resta.
+- Tieni premuta una riga o un blocco e trascinalo: una lineetta blu mostra dove finisce, di lato diventa una sotto-voce. Tenuto e lasciato, arriva il fumetto Azioni: Trasforma, Colore, Sotto, Duplica, Sposta in un'altra nota, Copia il link, Elimina.
+- Con @ si apre una lista: Oggi, Ricordamelo (domani alle 9), le cose che corrispondono e una sotto-nota nuova.
+- Tabelle: le caselle non vanno più a capo, la tabella si allarga e scorre di lato.
+- In Appunti, tenendo premuta una nota: «Colore» al posto di «Colore in Agenda», e l'icona della nota prende quel colore.
+- La Guida di Canvas spiega tutto questo, con cose da provare.
+
+## 1.777.0
+**Mi piace accanto a Riproduci, colore degli eventi a portata di mano**
+- Nei fumetti di brani, video e radio «Mi piace» è un tasto in basso, fra Riproduci e Salva.
+- Il colore di un evento (anche turni e treni) si cambia tenendolo premuto nell'Agenda o dalla card in Home, e da «Altro» dentro la sua pagina: gli stessi pallini del titolo.
+
+## 1.776.0
+**Riprendi sempre uguale, video della forma giusta, mini player più pulito**
+- Ascoltando una nota o una notizia, lo sfondo del mini player non riscrive più il titolo: restano solo i colori.
+- Sotto il titolo, all'inizio della lettura, c'è cosa stai ascoltando («Nota», «Notizia · ANSA») invece del titolo ripetuto.
+- **Riprendi** in Home è sempre la stessa card: mentre ascolti o guardi qualcosa cambia solo la scritta in alto, «In corso» o «In pausa», e nulla si sposta.
+- **Video della forma giusta**: il mini player prende la forma del video (21:9 più basso, verticale più stretto) e la pagina del video in verticale non ha più barre nere sopra e sotto.
+- Nei video non si va più avanti e indietro trascinando di lato: resta il doppio tocco (±10 s) e la barra del tempo.
+
+## 1.775.0
+**Artista di Spotify e canale YouTube fatti uguali**
+- La pagina di un canale YouTube è ora come quella di un artista: in cima il banner del canale (o la sua foto) col nome sopra, sotto gli iscritti con la foto piccola, a destra Iscriviti.
+- Ultimi video del canale in grande, in una fila che scorre di lato come nella card Video della Home; arrivando in fondo arrivano i successivi.
+- Shorts, Live e Playlist del canale stanno in una fila sola con le schede, come la Discografia dell'artista.
+- Canale: nuova fila **Popolari** (i più visti fra i suoi video) e in fondo **Canali consigliati**, con Iscriviti sotto ogni foto.
+- Artista: in fondo **Artisti simili** (foto tonde, si aprono) e **Informazioni** con ascoltatori e biografia, presi da Last.fm. Tocca la biografia per leggerla tutta.
+- Via i tasti Riproduci e Casuale da artista, album, playlist e mix: basta toccare un brano. Casuale resta nel player.
+- Toccando un brano o un video di una lista (album, playlist, artista, canale, playlist YouTube) il resto della lista va in coda in ordine. Prima su YouTube partiva solo quel video.
+- Una lista nuova non cancella più i brani che avevi messo tu con Subito dopo o In fondo: suonano subito dopo quello toccato.
+- Nella coda le cose che hai messo tu hanno una manina blu sull'angolo della copertina; quelle arrivate da sole non hanno niente.
+- Tenendo premuta una copertina della Discografia la puoi salvare.
+
+## 1.774.0
+**Pagine che scorrono, senza card che si allargano**
+- Toccando una card della Home (Agenda, Meteo, SIM, News, Appunti, Musica, Video, Documenti) la pagina si apre e basta: niente più bolla che si allarga e rimbalza.
+- Ogni pagina si apre scorrendo da destra verso sinistra e si chiude scorrendo verso destra, come indica la freccia in alto a sinistra; col gesto Indietro la pagina segue il dito.
+- Anche i titoli di righe, note e notizie non volano più nella pagina che apri.
+
 ## 1.773.0
 **Una coda sola per tutto, anche per le letture**
 - Notizie, note e il punto del giorno letti dalla voce entrano nella stessa coda di YouTube, Spotify, radio e podcast: la coda mostra quello che stai davvero ascoltando, e finita la lettura parte la voce dopo.

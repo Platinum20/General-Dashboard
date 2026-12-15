@@ -94,6 +94,7 @@ object CanvasPlayer {
     private const val PREFS = "play_queue"
     private const val KEY = "queue"
     private const val KEY_CURRENT = "queue_current"
+    private const val KEY_MANUAL = "manual"
     private const val KEY_AUTOFILL = "queue_autofill"
     private const val KEY_SHUFFLE = "queue_shuffle"
     private const val KEY_REPEAT = "queue_repeat"
@@ -124,6 +125,13 @@ object CanvasPlayer {
     private val _now = MutableStateFlow<EngineNow?>(null)
     val now: StateFlow<EngineNow?> = _now.asStateFlow()
 
+    private val _videoRatio = MutableStateFlow<Float?>(null)
+    /**
+     * Larghezza / altezza del video che suona (21:9 = 2.33, 16:9 = 1.78, verticale < 1); null finché non si sa o se è
+     * solo audio. Il mini player e la pagina del video prendono questa forma: niente barre nere (Antonio 2026-12-15).
+     */
+    val videoRatio: StateFlow<Float?> = _videoRatio.asStateFlow()
+
     private val _autoFill = MutableStateFlow(true)
     /** "Riempi in automatico": a coda di Spotify quasi finita si aggiungono altri tuoi brani. */
     val autoFill: StateFlow<Boolean> = _autoFill.asStateFlow()
@@ -146,8 +154,10 @@ object CanvasPlayer {
         prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { p ->
             val entries = runCatching {
                 val array = JSONArray(p.getString(KEY, "[]"))
-                (0 until array.length()).mapNotNull { i -> runCatching { ResumeItem.fromJson(array.getJSONObject(i)) }.getOrNull() }
-            }.getOrDefault(emptyList()).mapIndexed { i, it -> QueueEntry(i + 1L, it) }
+                (0 until array.length()).mapNotNull { i ->
+                    runCatching { array.getJSONObject(i).let { o -> ResumeItem.fromJson(o) to o.optBoolean(KEY_MANUAL) } }.getOrNull()
+                }
+            }.getOrDefault(emptyList()).mapIndexed { i, (item, manual) -> QueueEntry(i + 1L, item, manual) }
             nextId = entries.size + 1L
             _queue.value = QueueState(entries, p.getInt(KEY_CURRENT, -1).coerceIn(-1, entries.size - 1))
             _autoFill.value = p.getBoolean(KEY_AUTOFILL, true)
@@ -182,14 +192,14 @@ object CanvasPlayer {
 
     /** In fondo alla coda. Se non suona niente (o la coda era finita), parte subito. */
     fun add(item: ResumeItem) {
-        setQueue(QueueOps.add(_queue.value, item, id()))
+        setQueue(QueueOps.add(_queue.value, item, id(), manual = true))
         val n = _now.value
         if (appContext != null && (n == null || endedId == n.entryId)) next()
     }
 
     /** Subito dopo quella che suona. */
     fun addNext(item: ResumeItem) {
-        setQueue(QueueOps.addNext(_queue.value, item, id()))
+        setQueue(QueueOps.addNext(_queue.value, item, id(), manual = true))
     }
 
     fun move(id: Long, by: Int) = setQueue(QueueOps.move(_queue.value, id, by))
@@ -304,7 +314,8 @@ object CanvasPlayer {
         val trimmed = QueueOps.trim(state)
         _queue.value = trimmed
         val array = JSONArray()
-        trimmed.entries.forEach { array.put(it.item.toJson()) }
+        // "manual" = messa a mano: resta dopo un riavvio, la coda la segna col suo simbolo.
+        trimmed.entries.forEach { e -> array.put(e.item.toJson().apply { if (e.manual) put(KEY_MANUAL, true) }) }
         prefs?.edit()?.putString(KEY, array.toString())?.putInt(KEY_CURRENT, trimmed.current)?.apply()
         topUp()
     }
@@ -408,6 +419,7 @@ object CanvasPlayer {
         if (wasExternal != null && wasExternal !== backendFor(item.kind)) wasExternal.stop()
         if (item.kind != ResumeKind.YOUTUBE && item.kind != ResumeKind.MUSIC) YtPlayer.detach()
         endedId = -1
+        _videoRatio.value = null
         if (autoplay) pauseOthers()
         val p = player(context)
         p.stop()
@@ -531,6 +543,10 @@ object CanvasPlayer {
             player.addAnalyticsListener(com.platinum20.dashboard.diag.DiagExo)
             player.addListener(object : Player.Listener {
                 override fun onEvents(player: Player, events: Player.Events) = publish()
+
+                override fun onVideoSizeChanged(size: androidx.media3.common.VideoSize) {
+                    _videoRatio.value = VideoShape.ratio(size.width, size.height, size.pixelWidthHeightRatio)
+                }
 
                 override fun onPlaybackStateChanged(state: Int) {
                     if (state == Player.STATE_ENDED) ended()

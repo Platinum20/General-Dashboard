@@ -225,9 +225,14 @@ fun YouTubeWatchScreen(
             .fillMaxSize()
             .drawBehind { drawRect(background, alpha = if (immersive) 1f else pageFade()) },
     ) {
+        // In verticale il posto del video ha la sua forma (21:9 più basso): niente barre nere sopra e sotto.
+        val videoRatio by com.platinum20.dashboard.media.CanvasPlayer.videoRatio.collectAsState()
+        val pageRatio by androidx.compose.animation.core.animateFloatAsState(
+            com.platinum20.dashboard.media.VideoShape.page(videoRatio), Motion.settle(), label = "videoRatio",
+        )
         Column(if (immersive) Modifier.fillMaxSize() else Modifier.fillMaxSize().statusBarsPadding()) {
             VideoSlot(
-                modifier = if (immersive) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(16f / 9f),
+                modifier = if (immersive) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(pageRatio),
             ) {
                 VideoChrome(
                     now = now,
