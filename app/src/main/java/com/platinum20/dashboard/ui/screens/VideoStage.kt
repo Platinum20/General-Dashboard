@@ -47,6 +47,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.platinum20.dashboard.media.CanvasPlayer
 import com.platinum20.dashboard.media.Playback
+import com.platinum20.dashboard.media.VideoShape
 import com.platinum20.dashboard.media.youtube.player.YtPlayer
 import com.platinum20.dashboard.media.youtube.player.YtResolver
 import kotlinx.coroutines.Job
@@ -298,9 +299,16 @@ fun VideoStageLayer(onPlayerPage: Boolean, slotExpected: Boolean = onPlayerPage)
                 .background(Color.Black),
         ) {
             val fill = VideoStage.fill && current == VideoStage.Host.PAGE
+            // Barre nere dentro il file (tanti "21:9" di YouTube): il fotogramma intero si disegna più grande e il bordo
+            // del posto taglia le barre. Solo se il posto ha già la forma dell'immagine (non a schermo intero).
+            val crop by CanvasPlayer.videoCrop.collectAsState()
+            val shown by CanvasPlayer.videoRatio.collectAsState()
+            val cropNow = crop?.takeIf { !fill && VideoShape.cropFits(rect.width / rect.height, shown ?: 0f) }
+            val viewRef = remember { arrayOfNulls<PlayerView>(1) }
+            LetterboxWatch(viewRef, now?.title)
             AndroidView(
                 factory = { ctx ->
-                    PlayerView(ctx).apply {
+                    PlayerView(ctx).also { viewRef[0] = it }.apply {
                         useController = false
                         resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                         setShutterBackgroundColor(android.graphics.Color.BLACK)
@@ -313,8 +321,17 @@ fun VideoStageLayer(onPlayerPage: Boolean, slotExpected: Boolean = onPlayerPage)
                     if (p != null && view.player !== p) view.player = p
                     view.resizeMode = if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
                 },
-                onRelease = { it.player = null },
-                modifier = Modifier.fillMaxSize(),
+                onRelease = {
+                    it.player = null
+                    if (viewRef[0] === it) viewRef[0] = null
+                },
+                modifier = if (cropNow == null) Modifier.fillMaxSize() else Modifier.layout { measurable, _ ->
+                    val (x, y, fw, fh) = VideoShape.cropFrame(rect.width, rect.height, cropNow).let { listOf(it[0], it[1], it[2], it[3]) }
+                    val placeable = measurable.measure(Constraints.fixed(fw.roundToInt().coerceAtLeast(1), fh.roundToInt().coerceAtLeast(1)))
+                    layout(rect.width.roundToInt().coerceAtLeast(1), rect.height.roundToInt().coerceAtLeast(1)) {
+                        placeable.place(x.roundToInt(), y.roundToInt())
+                    }
+                },
             )
             VideoPoster()
             // I comandi della pagina, solo quando il video è fermo al suo posto (non mentre vola).
@@ -360,4 +377,65 @@ private fun BoxScope.VideoPoster() {
             LoadingPulse(Modifier.align(Alignment.Center), color = Color.White)
         }
     }
+}
+
+/**
+ * Guarda alcuni fotogrammi del video che suona (piccolissimi, con PixelCopy) per trovare barre nere già dentro il file:
+ * dopo 1,5, 4, 8, 15 e 30 secondi di riproduzione. Le barre valgono se ci sono in almeno due fotogrammi e in tutti
+ * quelli letti; [key] cambia col video e ricomincia.
+ */
+@Composable
+private fun LetterboxWatch(viewRef: Array<PlayerView?>, key: Any?) {
+    val fileRatio by CanvasPlayer.fileRatio.collectAsState()
+    LaunchedEffect(key, fileRatio) {
+        val ratio = fileRatio ?: return@LaunchedEffect
+        val samples = mutableListOf<VideoShape.Crop?>()
+        var played = 0L
+        for (at in longArrayOf(1_500, 4_000, 8_000, 15_000, 30_000)) {
+            // Conta solo il tempo in cui il video va davvero.
+            while (played < at) {
+                delay(250)
+                if (CanvasPlayer.current()?.isPlaying == true) played += 250
+            }
+            val surface = viewRef[0]?.videoSurfaceView as? android.view.SurfaceView ?: continue
+            val luma = grabLuma(surface, ratio) ?: continue
+            val bars = VideoShape.bars(luma.first, luma.second, luma.third)
+            // Un fotogramma scuro (bars null ma con poca luce) non dice nulla: lo si salta.
+            if (bars == null && luma.first.count { it > 36 } < luma.first.size / 10) continue
+            samples += bars
+            val merged = VideoShape.merge(samples)
+            if (merged != CanvasPlayer.videoCrop.value && (samples.size >= 2 || merged == null)) {
+                com.platinum20.dashboard.diag.DiagLog.event("video", "barre ${merged ?: "nessuna"}")
+                CanvasPlayer.reportCrop(merged)
+            }
+            if (bars == null) break
+        }
+    }
+}
+
+/** Un fotogramma 96 punti di larghezza, in luminosità 0..255; null se lo schermo non è pronto. */
+private suspend fun grabLuma(surface: android.view.SurfaceView, ratio: Float): Triple<IntArray, Int, Int>? {
+    if (!surface.holder.surface.isValid || surface.width <= 0 || surface.height <= 0) return null
+    val w = 96
+    val h = (w / ratio).roundToInt().coerceIn(16, 256)
+    val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val ok = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        runCatching {
+            android.view.PixelCopy.request(surface, bitmap, { result ->
+                if (cont.isActive) cont.resumeWith(Result.success(result == android.view.PixelCopy.SUCCESS))
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+        }.onFailure { if (cont.isActive) cont.resumeWith(Result.success(false)) }
+    }
+    if (!ok) {
+        bitmap.recycle()
+        return null
+    }
+    val px = IntArray(w * h)
+    bitmap.getPixels(px, 0, w, 0, 0, w, h)
+    bitmap.recycle()
+    val luma = IntArray(px.size) { i ->
+        val c = px[i]
+        (((c shr 16) and 0xFF) * 299 + ((c shr 8) and 0xFF) * 587 + (c and 0xFF) * 114) / 1000
+    }
+    return Triple(luma, w, h)
 }

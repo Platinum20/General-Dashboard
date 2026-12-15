@@ -75,10 +75,11 @@ class VideoStageCheck {
     fun miniTakesVideoShape() {
         ActivityScenario.launch(MainActivity::class.java).use {
             Thread.sleep(6000)
-            for ((file, name) in listOf("prova219.mp4" to "21-9", "prova916.mp4" to "9-16", "prova.mp4" to "16-9")) {
+            for ((file, name) in listOf("prova219.mp4" to "21-9", "prova916.mp4" to "9-16", "prova.mp4" to "16-9", "provabarre.mp4" to "barre")) {
                 play(ResumeKind.VIDEO, clip(file), "Clip $name")
-                Thread.sleep(5000)
-                Log.i("VideoCheck", "shape $name ratio=${CanvasPlayer.videoRatio.value} size=${CanvasPlayer.current()?.videoSize?.let { "${it.width}x${it.height}" }} mini=${VideoStage.mini}")
+                // Le barre dentro il file si cercano dopo 1,5 e 4 s di riproduzione.
+                Thread.sleep(if (name == "barre") 9000 else 5000)
+                Log.i("VideoCheck", "shape $name ratio=${CanvasPlayer.videoRatio.value} file=${CanvasPlayer.fileRatio.value} crop=${CanvasPlayer.videoCrop.value} size=${CanvasPlayer.current()?.videoSize?.let { "${it.width}x${it.height}" }} mini=${VideoStage.mini}")
                 shot("30-forma-$name")
             }
             instr.runOnMainSync { Playback.stop() }

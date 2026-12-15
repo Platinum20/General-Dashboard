@@ -132,6 +132,29 @@ object CanvasPlayer {
      */
     val videoRatio: StateFlow<Float?> = _videoRatio.asStateFlow()
 
+    /** La forma del file (con le eventuali barre nere dentro). */
+    private val _fileRatio = MutableStateFlow<Float?>(null)
+    val fileRatio: StateFlow<Float?> = _fileRatio.asStateFlow()
+
+    private val _videoCrop = MutableStateFlow<VideoShape.Crop?>(null)
+    /** La parte del fotogramma con l'immagine, se il file ha barre nere dentro (letta dallo schermo del video). */
+    val videoCrop: StateFlow<VideoShape.Crop?> = _videoCrop.asStateFlow()
+
+    /** Lo schermo del video ha trovato (o tolto, con null) barre nere dentro il file. */
+    fun reportCrop(crop: VideoShape.Crop?) {
+        _videoCrop.value = crop
+        _videoRatio.value = VideoShape.shown(_fileRatio.value, crop)
+    }
+
+    private fun setFileRatio(r: Float?) {
+        val old = _fileRatio.value
+        // Cambiando qualità la misura cambia ma la forma no: le barre trovate restano.
+        if (r == old || (r != null && old != null && kotlin.math.abs(r - old) < 0.01f)) return
+        _fileRatio.value = r
+        _videoCrop.value = null
+        _videoRatio.value = r
+    }
+
     private val _autoFill = MutableStateFlow(true)
     /** "Riempi in automatico": a coda di Spotify quasi finita si aggiungono altri tuoi brani. */
     val autoFill: StateFlow<Boolean> = _autoFill.asStateFlow()
@@ -419,7 +442,7 @@ object CanvasPlayer {
         if (wasExternal != null && wasExternal !== backendFor(item.kind)) wasExternal.stop()
         if (item.kind != ResumeKind.YOUTUBE && item.kind != ResumeKind.MUSIC) YtPlayer.detach()
         endedId = -1
-        _videoRatio.value = null
+        setFileRatio(null)
         if (autoplay) pauseOthers()
         val p = player(context)
         p.stop()
@@ -542,10 +565,11 @@ object CanvasPlayer {
             // Decoder, risoluzione, superficie e fotogrammi persi nel registro per il debug.
             player.addAnalyticsListener(com.platinum20.dashboard.diag.DiagExo)
             player.addListener(object : Player.Listener {
-                override fun onEvents(player: Player, events: Player.Events) = publish()
-
-                override fun onVideoSizeChanged(size: androidx.media3.common.VideoSize) {
-                    _videoRatio.value = VideoShape.ratio(size.width, size.height, size.pixelWidthHeightRatio)
+                override fun onEvents(player: Player, events: Player.Events) {
+                    // La misura si legge sempre dal player (non solo quando "cambia"): un video della stessa misura del
+                    // precedente non manda l'evento, e la forma restava quella vuota.
+                    if (player.currentMediaItem != null) VideoShape.ratio(player.videoSize.width, player.videoSize.height, player.videoSize.pixelWidthHeightRatio)?.let(::setFileRatio)
+                    publish()
                 }
 
                 override fun onPlaybackStateChanged(state: Int) {

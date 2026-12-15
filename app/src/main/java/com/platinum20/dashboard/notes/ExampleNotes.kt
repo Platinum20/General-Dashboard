@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v63"
+    private const val GUIDE_V2_KEY = "guide_v64"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -600,7 +600,7 @@ object ExampleNotes {
             | schermo intero | scorri in su sul video |
             | volume | a schermo intero, su e giù col dito |
             | avanti e indietro | doppio tocco a destra o a sinistra, o la barra del tempo |
-            | forma | pagina e mini player prendono la forma del video (anche 21:9), senza barre nere |
+            | forma | pagina e mini player prendono la forma del video (anche 21:9), senza barre nere: anche quelle già dentro il video spariscono dopo pochi secondi |
             | pezzi da saltare | SponsorBlock li salta da solo, con «Non saltare» |
             | il momento migliore | Vai al momento clou |
             | Mi piace e Non mi piace | con la stima di quanti non piace |
