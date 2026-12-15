@@ -58,7 +58,7 @@ event/shift/train/habit pages (`AttachedNotesBlock`; the event's calendar descri
 `NoteNotify.kt` (leftovers after an event, notification buttons), `NotePlaces.kt` (note → place proximity alert),
 `LineReminder` + `NoteExtrasUi.kt` (editor "Altro": Ricordamelo on the cursor line, place).
 
-**Notes editor**: `NoteEditor.kt` › `NoteBody.kt` = the note in pieces (pure `notes/NotePieces.kt`: text pieces = one
+**Notes editor** (Sheets-style): a tap on a line/cell only picks it (`NoteSheet.kt`: `NoteSheet` state via `LocalNoteSheet`, `NoteSheetBox` = the box where you write, `hideSheetOnDrag`); `NoteBar.kt` `NoteBar` = the one glass bar always at the bottom (Annulla, Ripeti, +, Aa, Trasforma, Dentro, Fuori, Nota, keyboard key fixed right; +/Trasforma/Nota = `BarPanel` in place of the keyboard, sections from `panelSections` in NoteEditor); drag a line/block by long press = `holdToMove` in NoteBody, pure `notes/NoteMove.kt`; table columns never wrap (`NoteTable.widths`, row scrolls sideways). `NoteEditor.kt` › `NoteBody.kt` = the note in pieces (pure `notes/NotePieces.kt`: text pieces = one
 `RichNoteField` each with a `PieceLink` to the global text/history; block pieces = real composables in `NoteBlockPiece.kt`
 (`BlockHost`); each piece in its own `key` group, no early returns in the loop (slot mix-up = endless redraw); Backspace at the
 start of the piece under a block arms it (`armed`, blue border) then removes it after focus moves up; `NoteBodyFocus.request()`

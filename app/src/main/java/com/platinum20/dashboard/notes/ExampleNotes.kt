@@ -23,7 +23,6 @@ object ExampleNotes {
     private const val GUIDE_KEY = "guide_v1"
     /** 2026-11-26: l'emoji del "Tasto +" era un + grigio; chi ha già la guida la riceve cambiata, una volta. */
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
-    private const val OLD_PLUS_EMOJI = "➕"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
     private const val GUIDE_V2_KEY = "guide_v59"
@@ -35,7 +34,6 @@ object ExampleNotes {
         val e = n.emoji ?: return@mapNotNull null
         NoteSymbols.of(e)?.takeIf { it != e }?.let { n.id to it }
     }
-    const val PLUS_EMOJI = "✍️"
 
     /** Gli id delle quattro note: servono per i link tra una nota e l'altra. */
     data class Ids(val gifts: Long, val shopping: Long, val trip: Long, val board: Long)
