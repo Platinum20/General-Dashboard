@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v72"
+    private const val GUIDE_V2_KEY = "guide_v73"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -286,9 +286,9 @@ object ExampleNotes {
             !!✦ Agenda e Appunti restano anche vuote, con una frase; le altre card vuote si nascondono da sole.
             ## Come si usano
             - **Tocca** il titolo o la card: diventa la sua pagina; Indietro la rimette al suo posto
-            - In alto nella pagina, a sinistra, c'è la freccia col nome di dove torni («← Home»); a destra, sulla stessa riga, cosa è o i numeri che contano («2 oggi»), nel Meteo la città da toccare
+            - In alto nella pagina, a sinistra, c'è la freccia col nome di dove torni («← Home»); a destra, sulla stessa riga, cosa è o i numeri che contano («2 oggi»), nel Meteo la città
             - **Tieni premuta** una card per le sue scorciatoie, per esempio:
-              - Meteo: Aggiorna adesso, Cambia località
+              - Meteo: Aggiorna adesso
               - News: Ascolta, Segna come lette
               - Musica: Brani che ti piacciono, Radio, Podcast
               - Video: Da vedere dopo
@@ -703,9 +703,9 @@ object ExampleNotes {
             Tocca Adesso in Home: si apre la pagina del meteo con le prossime ore, i prossimi giorni, vento, umidità, indice UV, qualità dell'aria, alba e tramonto.
             - In fondo le tessere, due per riga: la freccetta del vento punta dove va l'aria, la barretta dell'aria va da buona (verde) a pessima (viola), l'arco mostra dove sta il sole e quanta luce resta
             - La fonte dei dati (Open-Meteo) sta in Impostazioni › Informazioni › Licenze
-            - Tieni premuto: Aggiorna adesso, Cambia località (la tua posizione o una città)
+            - Tieni premuto: Aggiorna adesso
             - In cima la riga dice quando è stato aggiornato, con Aggiorna accanto (anche nella pagina della SIM); tirare giù apre Cerca come ovunque
-            - La località si sceglie anche in Impostazioni › Home
+            - La località (la tua posizione o una città) si sceglie in Impostazioni › Home
             ## Le notifiche
             | Notifica | Quando |
             | del mattino | all'ora che scegli: meteo, la giornata e le cose da fare |

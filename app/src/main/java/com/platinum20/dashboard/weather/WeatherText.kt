@@ -138,7 +138,7 @@ object WeatherText {
     }
 
     /**
-     * La riga sotto l'arco, corta perché la tessera è mezza riga: di giorno quanta luce resta ("Ancora 2 h 10 min"),
+     * La riga sotto l'arco, corta perché la tessera è mezza riga: di giorno quanta luce resta ("Ancora 2 h 10 min", la tessera dice già Alba · Tramonto),
      * altrimenti quanta ce n'è in tutto ("9 h 24 min di luce").
      */
     fun daylightShort(sunrise: LocalDateTime?, sunset: LocalDateTime?, now: LocalDateTime): String? {
@@ -152,7 +152,15 @@ object WeatherText {
             m == 0L -> "$h h"
             else -> "$h h $m min"
         }
-        return if (day) "Ancora $span di luce" else "$span di luce"
+        return if (day) "Ancora $span" else "$span di luce"
+    }
+
+    /** La riga sotto la qualità dell'aria, corta come le altre tessere: cosa vuol dire per stare fuori. */
+    fun air(europeanAqi: Int): String = when {
+        europeanAqi < 40 -> "Bene per stare fuori"
+        europeanAqi < 60 -> "Meno sforzi fuori"
+        europeanAqi < 100 -> "Evita sforzi fuori"
+        else -> "Meglio stare dentro"
     }
 
     /** Il pallino sulla barra dell'aria: l'indice europeo da 0 (buona) a 100 e oltre (pessima). */

@@ -105,12 +105,12 @@ fun WeatherScreen(onBack: () -> Unit, onPickPlace: () -> Unit) {
         // Il blocco Adesso della Home si allarga fino a diventare questa pagina (1.357).
         modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection).pageFloor(),
         topBar = {
-            // Il titolo è la città: toccandola si cambia (revisione Meteo 2026-11-22, al posto di "ADESSO · ROMA").
+            // Il titolo è la città, solo da leggere: si cambia in Impostazioni (Antonio 2026-12-15: "tanto la cambio una volta").
             TopLevelBar(
                 title = state.forecast?.place ?: "Meteo",
                 scrollBehavior = barScroll,
                 onBack = onBack,
-                onTitleClick = onPickPlace.takeIf { state.forecast != null },
+                showTitle = state.forecast != null,
             )
         },
     ) { inner ->
@@ -246,7 +246,7 @@ internal fun weatherDetails(forecast: Forecast, now: LocalDateTime = LocalDateTi
             windFrom = c.windDirection.takeIf { c.windSpeed >= 2 },
         ),
         // La barretta da buona a pessima al posto del numero dell'indice (2026-12-07).
-        forecast.air?.let { WeatherDetail("Qualità dell'aria", it.label, null, DetailKind.AIR, airAt = WeatherText.airPosition(it.europeanAqi)) },
+        forecast.air?.let { WeatherDetail("Qualità dell'aria", it.label, WeatherText.air(it.europeanAqi), DetailKind.AIR, airAt = WeatherText.airPosition(it.europeanAqi)) },
         today?.uvMax?.takeIf { !it.isNaN() && it >= 3.0 }?.let {
             WeatherDetail("Indice UV", "%.0f".format(Locale.ITALIAN, it), WeatherText.uv(it), DetailKind.UV)
         },
@@ -270,7 +270,8 @@ private fun DayHours(day: DailyPoint, hours: List<HourlyPoint>) {
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 2.dp)
             .clip(RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.TILE))
-            .background(MaterialTheme.colorScheme.background)
+            // Velo di vetro un filo più pieno della card, non il fondo del tema (nero al buio: Antonio 2026-12-15).
+            .background(MaterialTheme.colorScheme.glassTile)
             .padding(horizontal = 10.dp, vertical = 10.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -83,7 +83,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AcUnit
@@ -420,8 +419,8 @@ fun TopLevelBar(
     collapsed: Boolean? = null,
     /** Il titolo da ridotto, se diverso (la Home: "Martedì 10"). */
     collapsedTitle: String = title,
-    /** Titolo che si tocca (Meteo: la città, tocco = cambia località): accanto una piccola freccia in giù. */
-    onTitleClick: (() -> Unit)? = null,
+    /** Con la freccia il titolo resta scritto a destra (Meteo: la città, solo da leggere; si cambia in Impostazioni). */
+    showTitle: Boolean = false,
     /** Tieni premuta la riga in alto: il fumetto di tutta la lista, per esempio «Svuota» (giro 5, 7). */
     onTitleLongClick: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -455,41 +454,26 @@ fun TopLevelBar(
     }
     // Le pagine con la freccia: niente titolo grande né riga sopra, solo «← Home» con le azioni a destra (Antonio,
     // 2026-12-02: "lascia solo il tasto indietro e il nome della sezione dove stai tornando, in tutte"). Il Meteo
-    // tiene il titolo perché toccandolo si cambia città.
+    // tiene il titolo (la città, solo da leggere).
     if (onBack != null) {
         // Niente da restringere: lo scorrimento va tutto alla pagina.
         if (state != null) androidx.compose.runtime.SideEffect { state.heightOffsetLimit = 0f; state.heightOffset = 0f }
         // Una riga sola: a sinistra la freccia col nome di dove torni, a destra le azioni (⋯ per ultimo) o, nel Meteo,
-        // la città da toccare per cambiarla.
+        // la città (si cambia solo in Impostazioni).
         TopAppBar(
             modifier = (if (transparent) Modifier else Modifier.pageFloor()).then(topTap),
             navigationIcon = { BackArrow(onBack) },
             // Niente riga info a destra (Antonio 2026-12-15: conteggi e stato "poco utili"): solo ← e le azioni.
             title = {},
             actions = {
-                if (onTitleClick != null) {
-                    Row(
-                        Modifier
-                            .widthIn(max = 220.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable(onClickLabel = "Cambia", onClick = onTitleClick)
-                            .padding(start = 8.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            title,
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        Icon(
-                            Icons.Outlined.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.padding(start = 2.dp).size(22.dp),
-                        )
-                    }
+                if (showTitle) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 220.dp).padding(horizontal = 8.dp),
+                    )
                 }
                 actions()
                 Spacer(Modifier.width(8.dp))
@@ -556,20 +540,7 @@ fun TopLevelBar(
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
                 }) {
                     val style = MaterialTheme.typography.headlineLarge
-                    if (onTitleClick != null) {
-                        Row(
-                            Modifier.clickable(onClickLabel = "Cambia", onClick = onTitleClick),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(title, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                            Icon(
-                                Icons.Outlined.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.outline,
-                                modifier = Modifier.padding(start = 2.dp).size(26.dp),
-                            )
-                        }
-                    } else if (collapsedTitle == title) {
+                    if (collapsedTitle == title) {
                         Text(title, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     } else {
                         Text(title, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis,
