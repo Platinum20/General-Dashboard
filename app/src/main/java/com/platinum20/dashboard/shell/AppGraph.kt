@@ -12,7 +12,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
-import androidx.navigation.compose.composable
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import com.platinum20.dashboard.ui.screens.pageFloor
+import androidx.navigation.compose.composable as navComposable
 import androidx.navigation.navArgument
 import com.platinum20.dashboard.Routes
 import com.platinum20.dashboard.media.MediaService
@@ -43,6 +54,23 @@ import com.platinum20.dashboard.ui.screens.UpdatesScreen
 import com.platinum20.dashboard.ui.screens.VideoPlayerScreen
 import com.platinum20.dashboard.ui.screens.WeatherScreen
 import com.platinum20.dashboard.ui.screens.card
+
+/**
+ * Ogni pagina su un fondo pieno (2026-12-15, Antonio: pagine semitrasparenti mentre si aprono e si chiudono). Le pagine
+ * senza Scaffold non hanno un fondo loro: mentre una scorre sopra l'altra si vedevano tutte e due, una attraverso l'altra.
+ */
+private fun NavGraphBuilder.composable(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    enterTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = null,
+    popExitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = null,
+    content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
+) = navComposable(
+    route = route,
+    arguments = arguments,
+    enterTransition = enterTransition,
+    popExitTransition = popExitTransition,
+) { entry -> Box(Modifier.fillMaxSize().pageFloor()) { content(entry) } }
 
 /**
  * Tutte le pagine dell'app, per rotta ([Routes]). [padding] = lo spazio della barra in basso, per le pagine che sono

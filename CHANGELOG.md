@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.798.0
+**Pagine piene mentre si aprono e si chiudono**
+- Aprendo o chiudendo una pagina non si vede più quella sotto attraverso: ogni pagina ha il suo fondo pieno.
+- Tolta la doppia animazione: scorre solo la pagina, le card non compaiono più sfumando una dopo l'altra.
+- La pagina che resta sotto non si schiarisce più: arretra appena e basta.
+
 ## 1.797.0
 **Musica più grande, artisti e canali più chiari**
 - Le copertine e le foto della musica sono circa il 50% più grandi ovunque, anche nella card Musica in Home: ne stanno due e si vede un pezzo della terza.

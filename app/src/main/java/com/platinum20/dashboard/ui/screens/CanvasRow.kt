@@ -88,7 +88,7 @@ fun CanvasRow(
         Modifier.clip(MaterialTheme.shapes.medium).combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
     } else Modifier
     Row(
-        modifier.entrance().fillMaxWidth().heightIn(min = size.min).then(click)
+        modifier.fillMaxWidth().heightIn(min = size.min).then(click)
             // Con l'icona a sinistra il vuoto prima dell'icona è uguale a quello dopo (Antonio, 7 dic).
             .padding(start = if (lead != null && horizontal == RowSpec.H_PAD) RowSpec.LEAD_PAD else horizontal, end = horizontal, top = size.vertical, bottom = size.vertical),
         verticalAlignment = Alignment.CenterVertically,
