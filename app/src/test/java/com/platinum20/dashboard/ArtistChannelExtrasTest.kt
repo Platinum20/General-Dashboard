@@ -1,6 +1,6 @@
 package com.platinum20.dashboard
 
-import com.platinum20.dashboard.media.lastfm.LastFmParse
+import com.platinum20.dashboard.media.deezer.DeezerParse
 import com.platinum20.dashboard.media.spotify.ArtistExtras
 import com.platinum20.dashboard.media.spotify.SpItem
 import com.platinum20.dashboard.media.spotify.SpKind
@@ -15,21 +15,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Informazioni e Artisti simili da Last.fm, Popolari del canale (15 dic). */
+/** Informazioni e Artisti simili da Deezer, Popolari del canale (15 dic). */
 @RunWith(RobolectricTestRunner::class)
 class ArtistChannelExtrasTest {
-    @Test fun biografiaSenzaLinkNeTag() {
-        val raw = "I <b>Daft Punk</b> sono un duo francese &amp; altro. <a href=\"https://www.last.fm/music/Daft+Punk\">Read more on Last.fm</a>"
-        assertEquals("I Daft Punk sono un duo francese & altro.", LastFmParse.bio(raw))
-    }
-
-    @Test fun informazioniDaLastFm() {
-        val json = JSONObject("""{"artist":{"stats":{"listeners":"2100000","playcount":"95000000"},"bio":{"summary":"Duo. <a href=\"x\">Read more on Last.fm</a>"}}}""")
-        val info = LastFmParse.info(json)!!
-        assertEquals(2_100_000L, info.listeners)
-        assertEquals("Duo.", info.bio)
-        assertNull(LastFmParse.info(JSONObject("{}")))
-        assertTrue(artistNumbers(info.listeners, info.plays).endsWith("ascolti su Last.fm"))
+    @Test fun informazioniDaDeezer() {
+        val info = DeezerParse.info(JSONObject("""{"id":892,"name":"Coldplay","nb_album":124,"nb_fan":18509046}"""))!!
+        assertEquals(18_509_046L, info.fans)
+        assertEquals(124, info.albums)
+        assertNull(DeezerParse.info(JSONObject("""{"error":{"code":800}}""")))
+        assertTrue(artistNumbers(info.fans, info.albums).endsWith("124 album su Deezer"))
         assertEquals("", artistNumbers(0, 0))
     }
 

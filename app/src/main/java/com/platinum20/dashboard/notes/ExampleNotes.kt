@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v63"
+    private const val GUIDE_V2_KEY = "guide_v64"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -576,7 +576,7 @@ object ExampleNotes {
             - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo; nella coda hanno una manina blu sull'angolo della copertina
             ## Artisti e canali
             La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima la foto (o il banner del canale) col nome, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
-            - Sull'artista, in fondo: Artisti simili e Informazioni (servono la chiave Last.fm)
+            - Sull'artista, in fondo: Artisti simili e Informazioni
             - Sul canale: Popolari, e in fondo Canali consigliati con Iscriviti
             ## La Home di Spotify e di YouTube
             Il titolo delle card Musica o Video, in Home, apre la loro **Home**. In cima tre banner uno accanto all'altro (la Cronologia si apre solo da qui):
@@ -589,7 +589,7 @@ object ExampleNotes {
             - Trascinato sul + si chiude: non ha un tasto per chiudere
             ## La musica
             - Il testo della canzone con il tasto Testo; a volume zero compare da solo
-            - I mix Per te, Discover Weekly, Daily Mix e le radio dei brani (serve la chiave Last.fm)
+            - I mix Per te, Discover Weekly, Daily Mix e la radio di un brano, senza chiavi da mettere
             - Le tue playlist: crea, rinomina, riordina e togli brani
             - Le radio, con la sveglia che suona la tua stazione preferita
             - I podcast che segui, con gli episodi salvati da ascoltare anche senza rete

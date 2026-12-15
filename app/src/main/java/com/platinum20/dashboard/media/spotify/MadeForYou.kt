@@ -1,7 +1,7 @@
 package com.platinum20.dashboard.media.spotify
 
-import com.platinum20.dashboard.media.lastfm.FmTrack
-import com.platinum20.dashboard.media.lastfm.LastFmParse
+import com.platinum20.dashboard.media.deezer.DzTrack
+import com.platinum20.dashboard.media.deezer.DeezerParse
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.DayOfWeek
@@ -52,8 +52,8 @@ object MadeForYou {
         return (if (week.size >= 10) week else within(27)).take(size)
     }
 
-    /** La chiave di un brano di Spotify, per riconoscerlo tra quelli di Last.fm. */
-    fun keyOf(item: SpItem): String = FmTrack(item.title, item.subtitle.substringBefore(", ").substringBefore(" · ")).key
+    /** La chiave di un brano di Spotify, per riconoscerlo tra quelli di Deezer. */
+    fun keyOf(item: SpItem): String = DzTrack(item.title, item.subtitle.substringBefore(", ").substringBefore(" · ")).key
 
     /**
      * Discover Weekly: i simili dei tuoi brani presi a giro (uno per brano di partenza, poi il secondo...), senza
@@ -61,17 +61,17 @@ object MadeForYou {
      * Torna i candidati con l'artista da cui vengono (serve ai Daily Mix): ne servono più di [SIZE], qualcuno su
      * Spotify non si trova.
      */
-    fun discover(similar: List<Pair<String, List<FmTrack>>>, known: Set<String>, seed: Long, max: Int = SIZE * 2): List<Pair<FmTrack, String>> {
+    fun discover(similar: List<Pair<String, List<DzTrack>>>, known: Set<String>, seed: Long, max: Int = SIZE * 2): List<Pair<DzTrack, String>> {
         val random = Random(seed)
         val lists = similar.map { (from, list) -> list.map { it to from } }.shuffled(random)
         val seen = HashSet<String>(known)
         val perArtist = HashMap<String, Int>()
-        val out = ArrayList<Pair<FmTrack, String>>()
+        val out = ArrayList<Pair<DzTrack, String>>()
         var round = 0
         while (out.size < max && lists.any { it.size > round }) {
             for (l in lists) {
                 val (track, from) = l.getOrNull(round) ?: continue
-                val artist = LastFmParse.norm(track.artist)
+                val artist = DeezerParse.norm(track.artist)
                 if (track.key in seen || (perArtist[artist] ?: 0) >= PER_ARTIST) continue
                 seen += track.key
                 perArtist[artist] = (perArtist[artist] ?: 0) + 1
@@ -113,12 +113,12 @@ object MadeForYou {
         val tracks = pool.filter { it.kind == SpKind.TRACK }.distinctBy { it.id }
         var n = 0
         return groups.mapNotNull { (genre, artists) ->
-            val names = artists.map { LastFmParse.norm(it) }.toSet()
-            val own = tracks.filter { t -> artistsOf(t).any { LastFmParse.norm(it) in names } }
+            val names = artists.map { DeezerParse.norm(it) }.toSet()
+            val own = tracks.filter { t -> artistsOf(t).any { DeezerParse.norm(it) in names } }
             if (own.size < DAILY_MIN_OWN) return@mapNotNull null
             val random = Random(epochDay * 17 + genre.hashCode())
             val ownIds = own.map { it.id }.toSet()
-            val more = extras.filter { (t, from) -> LastFmParse.norm(from) in names && t.id !in ownIds }.map { it.first }
+            val more = extras.filter { (t, from) -> DeezerParse.norm(from) in names && t.id !in ownIds }.map { it.first }
                 .distinctBy { it.id }.shuffled(random).take(DAILY_EXTRA)
             val first = own.shuffled(random).take(DAILY_OWN)
             val mixed = listOf(first.first()) + (first.drop(1) + more).shuffled(random)
@@ -128,19 +128,19 @@ object MadeForYou {
                 id = DAILY_PREFIX + n,
                 title = "Daily Mix $n",
                 subtitle = who.joinToString(", ") + " e altri",
-                image = artists.firstNotNullOfOrNull { images[LastFmParse.norm(it)]?.takeIf(String::isNotBlank) } ?: first.first().image,
+                image = artists.firstNotNullOfOrNull { images[DeezerParse.norm(it)]?.takeIf(String::isNotBlank) } ?: first.first().image,
                 tracks = mixed,
                 badge = SpotifyDiscover.label(genre),
             )
         }
     }
 
-    /** Il brano di Spotify trovato per uno di Last.fm: il primo con lo stesso artista, se no niente (meglio che sbagliare). */
-    fun match(track: FmTrack, found: List<SpItem>): SpItem? {
-        val artist = LastFmParse.norm(track.artist)
-        val title = LastFmParse.norm(track.title)
-        val sameArtist = found.filter { f -> artistsOf(f).any { LastFmParse.norm(it) == artist } }
-        return sameArtist.firstOrNull { LastFmParse.norm(it.title) == title } ?: sameArtist.firstOrNull { LastFmParse.norm(it.title).startsWith(title) }
+    /** Il brano di Spotify trovato per uno di Deezer: il primo con lo stesso artista, se no niente (meglio che sbagliare). */
+    fun match(track: DzTrack, found: List<SpItem>): SpItem? {
+        val artist = DeezerParse.norm(track.artist)
+        val title = DeezerParse.norm(track.title)
+        val sameArtist = found.filter { f -> artistsOf(f).any { DeezerParse.norm(it) == artist } }
+        return sameArtist.firstOrNull { DeezerParse.norm(it.title) == title } ?: sameArtist.firstOrNull { DeezerParse.norm(it.title).startsWith(title) }
     }
 
     /** La radio di un brano: lui per primo, poi i simili trovati, senza doppioni. */

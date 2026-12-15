@@ -153,7 +153,7 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
             if (page != null && page.appearsOn.isNotEmpty()) {
                 mediaShelf("appears", "Appare in") { ReleaseCovers(page.appearsOn, onOpenItem, showArtist = true) }
             }
-            // Artisti simili e Informazioni (15 dic, Antonio): da Last.fm, perché Spotify non li dà più.
+            // Artisti simili e Informazioni (15 dic, Antonio): da Deezer, perché Spotify non li dà più.
             val extra = extras[artist.id]?.data
             if (extra != null && extra.similar.isNotEmpty()) mediaShelf("similar", "Artisti simili") {
                 LazyRow(state = rememberRowAtStart(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -165,7 +165,7 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                 }
             }
             val info = extra?.info
-            if (info != null && (info.bio.isNotBlank() || info.listeners > 0)) mediaShelf("info", "Informazioni") {
+            if (info != null && artistNumbers(info.fans, info.albums).isNotBlank()) mediaShelf("info", "Informazioni") {
                 ArtistInfoBlock(info)
             }
         }
@@ -266,34 +266,23 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
 /** La foto tonda di un artista simile. */
 private val SIMILAR_PHOTO = 104.dp
 
-/**
- * Informazioni dell'artista da Last.fm: una riga coi numeri, sotto la biografia in breve. Tre righe; un tocco la
- * apre tutta e la richiude.
- */
+/** Informazioni dell'artista da Deezer: una riga coi numeri (Deezer non dà la biografia). */
 @Composable
-private fun ArtistInfoBlock(info: com.platinum20.dashboard.media.lastfm.FmArtistInfo) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        val numbers = artistNumbers(info.listeners, info.plays)
-        if (numbers.isNotBlank()) Text(numbers, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (info.bio.isNotBlank()) Text(
-            info.bio,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = if (open) Int.MAX_VALUE else 3,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp).clip(MaterialTheme.shapes.small).clickable { open = !open },
-        )
-    }
+private fun ArtistInfoBlock(info: com.platinum20.dashboard.media.deezer.DzArtistInfo) {
+    Text(
+        artistNumbers(info.fans, info.albums),
+        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    )
 }
 
-/** "2,1 Mln di ascoltatori · 95 Mln di ascolti su Last.fm"; vuota senza numeri. */
-internal fun artistNumbers(listeners: Long, plays: Long): String {
+/** "18,5 Mln di fan · 124 album su Deezer"; vuota senza numeri. */
+internal fun artistNumbers(fans: Long, albums: Int): String {
     val parts = listOfNotNull(
-        listeners.takeIf { it > 0 }?.let { "${compactCount(it)} ascoltatori" },
-        plays.takeIf { it > 0 }?.let { "${compactCount(it)} ascolti" },
+        fans.takeIf { it > 0 }?.let { "${compactCount(it)} fan" },
+        albums.takeIf { it > 0 }?.let { "$it album" },
     )
-    return if (parts.isEmpty()) "" else parts.joinToString(" · ") + " su Last.fm"
+    return if (parts.isEmpty()) "" else parts.joinToString(" · ") + " su Deezer"
 }
 
 /** Con poche uscite la fila basta da sola; oltre, in fondo c'è la discografia intera. */

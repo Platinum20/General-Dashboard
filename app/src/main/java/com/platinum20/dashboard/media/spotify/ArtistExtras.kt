@@ -2,9 +2,9 @@ package com.platinum20.dashboard.media.spotify
 
 import android.content.Context
 import com.platinum20.dashboard.media.Loadable
-import com.platinum20.dashboard.media.lastfm.FmArtistInfo
-import com.platinum20.dashboard.media.lastfm.LastFm
-import com.platinum20.dashboard.media.lastfm.LastFmParse
+import com.platinum20.dashboard.media.deezer.Deezer
+import com.platinum20.dashboard.media.deezer.DeezerParse
+import com.platinum20.dashboard.media.deezer.DzArtistInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,13 +17,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Quello che la pagina di un artista prende da Last.fm: [info] (Informazioni) e gli artisti [similar], già su Spotify. */
-data class ArtistExtra(val info: FmArtistInfo?, val similar: List<SpItem>)
+/** Quello che la pagina di un artista prende da Deezer: [info] (Informazioni) e gli artisti [similar], già su Spotify. */
+data class ArtistExtra(val info: DzArtistInfo?, val similar: List<SpItem>)
 
 /**
  * Informazioni e Artisti simili nella pagina di un artista (Antonio 15 dic): Spotify non li dà più alle app,
- * Last.fm sì (la chiave c'è già per i mix). I simili si cercano su Spotify per avere foto e pagina. Senza chiave
- * Last.fm non c'è niente e la pagina resta com'era. Una volta per artista finché l'app è aperta.
+ * Deezer sì, gratis e senza chiave (Last.fm ora vuole il Pro). I simili si cercano su Spotify per avere foto e
+ * pagina. Una volta per artista finché l'app è aperta.
  */
 object ArtistExtras {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -34,14 +34,13 @@ object ArtistExtras {
     const val SIMILAR_MAX = 10
 
     fun load(context: Context, artist: SpItem) {
-        LastFm.init(context)
-        if (!LastFm.ready || artist.title.isBlank()) return
+        if (artist.title.isBlank()) return
         val state = _all.value[artist.id]
         if (state != null && (state.loading || state.data != null)) return
         _all.update { it + (artist.id to Loadable(loading = true)) }
         scope.launch {
-            val info = runCatching { LastFm.artistInfo(artist.title) }.getOrNull()
-            val names = runCatching { LastFm.similarArtists(artist.title, SIMILAR_MAX + 4) }.getOrDefault(emptyList())
+            val info = runCatching { Deezer.artistInfo(artist.title) }.getOrNull()
+            val names = runCatching { Deezer.similarArtists(artist.title, SIMILAR_MAX + 4) }.getOrDefault(emptyList())
             val similar = runCatching { onSpotify(names, artist.id) }.getOrDefault(emptyList())
             _all.update { it + (artist.id to Loadable(data = ArtistExtra(info, similar), loadedAt = System.currentTimeMillis())) }
         }
@@ -62,7 +61,7 @@ object ArtistExtras {
 
     /** Fra i risultati, l'artista che si chiama proprio [name] (maiuscole e segni a parte). */
     internal fun pickSame(name: String, results: List<SpItem>): SpItem? {
-        val wanted = LastFmParse.norm(name)
-        return results.firstOrNull { it.kind == SpKind.ARTIST && LastFmParse.norm(it.title) == wanted }
+        val wanted = DeezerParse.norm(name)
+        return results.firstOrNull { it.kind == SpKind.ARTIST && DeezerParse.norm(it.title) == wanted }
     }
 }

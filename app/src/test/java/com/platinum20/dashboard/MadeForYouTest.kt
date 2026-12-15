@@ -1,7 +1,7 @@
 package com.platinum20.dashboard
 
-import com.platinum20.dashboard.media.lastfm.FmTrack
-import com.platinum20.dashboard.media.lastfm.LastFmParse
+import com.platinum20.dashboard.media.deezer.DzTrack
+import com.platinum20.dashboard.media.deezer.DeezerParse
 import com.platinum20.dashboard.media.lyrics.Lrc
 import com.platinum20.dashboard.media.spotify.MadeForYou
 import com.platinum20.dashboard.media.spotify.SpItem
@@ -45,10 +45,10 @@ class MadeForYouTest {
     @Test
     fun discoverSkipsKnownAndCapsArtists() {
         val similar = listOf(
-            "Seed" to listOf(FmTrack("A1", "Alfa"), FmTrack("A2", "Alfa"), FmTrack("A3", "Alfa"), FmTrack("Known", "Beta")),
-            "Seed2" to listOf(FmTrack("G1", "Gamma")),
+            "Seed" to listOf(DzTrack("A1", "Alfa"), DzTrack("A2", "Alfa"), DzTrack("A3", "Alfa"), DzTrack("Known", "Beta")),
+            "Seed2" to listOf(DzTrack("G1", "Gamma")),
         )
-        val known = setOf(FmTrack("Known", "Beta").key)
+        val known = setOf(DzTrack("Known", "Beta").key)
         val picks = MadeForYou.discover(similar, known, seed = 1)
         assertEquals(setOf("A1", "A2", "G1"), picks.map { it.first.title }.toSet())
         assertEquals("Seed", picks.first { it.first.title == "A1" }.second)
@@ -87,8 +87,8 @@ class MadeForYouTest {
     @Test
     fun matchWantsTheSameArtist() {
         val found = listOf(track("1", "Song (Remastered)", "Other"), track("2", "Song - Live", "The Band"), track("3", "Song", "The Band"))
-        assertEquals("3", MadeForYou.match(FmTrack("Song", "The Band"), found)?.id)
-        assertNull(MadeForYou.match(FmTrack("Song", "Nobody"), found))
+        assertEquals("3", MadeForYou.match(DzTrack("Song", "The Band"), found)?.id)
+        assertNull(MadeForYou.match(DzTrack("Song", "Nobody"), found))
     }
 
     @Test
@@ -111,13 +111,25 @@ class MadeForYouTest {
     }
 
     @Test
-    fun lastFmParsing() {
-        val json = JSONObject("""{"similartracks":{"track":[{"name":"Uno","artist":{"name":"Alfa"}},{"name":"uno (feat. X)","artist":{"name":"alfa"}},{"name":"","artist":{"name":"Z"}}]}}""")
-        assertEquals(listOf(FmTrack("Uno", "Alfa")), LastFmParse.tracks(json, "similartracks"))
-        val tags = JSONObject("""{"toptags":{"tag":[{"name":"Indie Pop"},{"name":"seen live"},{"name":"2010s"},{"name":"rock"}]}}""")
-        assertEquals(listOf("indie pop", "rock"), LastFmParse.tags(tags))
-        assertEquals("song", LastFmParse.norm("Song (Remastered 2011)"))
-        assertEquals("a b", LastFmParse.norm("A & B feat. C"))
+    fun deezerParsing() {
+        val json = JSONObject("""{"data":[{"title":"Uno (Remastered)","title_short":"Uno","artist":{"name":"Alfa"}},{"title":"uno (feat. X)","artist":{"name":"alfa"}},{"title":"","artist":{"name":"Z"}}]}""")
+        assertEquals(listOf(DzTrack("Uno", "Alfa")), DeezerParse.tracks(json))
+        val related = JSONObject("""{"data":[{"id":7,"name":"The Band"},{"id":9,"name":"Band"},{"id":0,"name":"Nessuno"}]}""")
+        assertEquals(listOf(7L to "The Band", 9L to "Band"), DeezerParse.artists(related))
+        assertEquals(9L, DeezerParse.artistId(related, "band"))
+        assertEquals(7L, DeezerParse.artistId(related, "Altro"))
+        assertEquals(42L, DeezerParse.firstAlbum(JSONObject("""{"data":[{"album":{"id":42}}]}""")))
+        val album = JSONObject("""{"genres":{"data":[{"name":"Rock"},{"name":"Tutti"},{"name":"Indie Pop"}]}}""")
+        assertEquals(listOf("rock", "indie pop"), DeezerParse.genres(album))
+        assertEquals("song", DeezerParse.norm("Song (Remastered 2011)"))
+        assertEquals("a b", DeezerParse.norm("A & B feat. C"))
+    }
+
+    @Test
+    fun deezerRadioMixAlternates() {
+        val radio = listOf(DzTrack("1", "A"), DzTrack("2", "A"), DzTrack("3", "B"), DzTrack("4", "B"))
+        val more = listOf(DzTrack("x", "C"), DzTrack("1", "A"), DzTrack("y", "D"))
+        assertEquals(listOf("1", "2", "x", "3", "4", "y"), DeezerParse.mix(radio, more).map { it.title })
     }
 
     @Test
