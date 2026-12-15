@@ -87,7 +87,7 @@ class TopRowCheck {
                                 }
                             }
                             composable(Routes.WEATHER) {
-                                Scaffold(containerColor = Color.Transparent, topBar = { TopLevelBar("Bari", subtitle = "Meteo", onBack = {}, onTitleClick = {}) }) {
+                                Scaffold(containerColor = Color.Transparent, topBar = { TopLevelBar("Bari", subtitle = "Meteo", onBack = {}) }) {
                                     Text("Meteo di oggi", Modifier.padding(it).padding(20.dp))
                                 }
                             }
