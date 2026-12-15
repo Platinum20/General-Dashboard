@@ -212,7 +212,19 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { Playback.currentAsItem()?.let { SavedLinks.offer(SavedLink.Media(it)) } }) {
+                // ⋯ = tutto il resto (Antonio 2026-12-15): Condividi, Playlist, Radio del brano e, per la musica di YouTube, il video.
+                val inApp = LocalInAppNav.current
+                IconButton(onClick = {
+                    Playback.currentAsItem()?.let { item ->
+                        val ytLink = if (now?.source == PlaySource.MUSIC) YtPlayer.now.value?.link else null
+                        showMediaBubble(
+                            context, item, inApp?.openRoute,
+                            extra = listOfNotNull(ytLink?.let { link ->
+                                act(BubbleGroup.VAI, Icons.Outlined.OndemandVideo, "Guarda il video", "dallo stesso punto") { YtPlayer.play(context, link) }
+                            }),
+                        )
+                    }
+                }) {
                     Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
                 }
             }
@@ -343,18 +355,11 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
             )
             Column(Modifier.fillMaxWidth().widthIn(max = 480.dp)) {
                 Spacer(Modifier.height(20.dp))
-                PlayerTitle(current, item, seed)
+                PlayerTitle(current, item, seed, lyrics = lyrics != null, showLyrics = showLyrics, onLyrics = { showLyrics = !showLyrics })
                 Spacer(Modifier.height(12.dp))
                 TimeBar(current)
                 Spacer(Modifier.height(4.dp))
                 Controls(current)
-                Spacer(Modifier.height(10.dp))
-                PlayerTools(
-                    current, seed,
-                    lyrics = lyrics != null, showLyrics = showLyrics,
-                    onLyrics = { showLyrics = !showLyrics },
-                    onOpenQueue = onOpenQueue,
-                )
                 if (current.source == PlaySource.SPEECH) {
                     Spacer(Modifier.height(8.dp))
                     SpeechChapters()
@@ -374,7 +379,14 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
 
 /** Titolo, chi la canta (toccandolo si va all'artista o al canale) e il cuore dei Mi piace di Spotify. */
 @Composable
-private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.dashboard.media.spotify.SpItem?) {
+private fun PlayerTitle(
+    now: Playing,
+    item: ResumeItem?,
+    seed: com.platinum20.dashboard.media.spotify.SpItem?,
+    lyrics: Boolean,
+    showLyrics: Boolean,
+    onLyrics: () -> Unit,
+) {
     val context = LocalContext.current
     val inApp = LocalInAppNav.current
     val scope = rememberCoroutineScope()
@@ -406,7 +418,7 @@ private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.da
             )
         }
         Spacer(Modifier.height(10.dp))
-        // La stessa fila dei video, sotto il titolo (giro 2, 11): Mi piace · Salva · Condividi.
+        // La stessa fila dei video, sotto il titolo: Mi piace · Salva · Testo; il resto in ⋯ (Antonio 2026-12-15).
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (seed != null) {
                 LaunchedEffect(seed.id) { com.platinum20.dashboard.media.spotify.SpotifyStore.checkLiked(seed.id) }
@@ -439,81 +451,14 @@ private fun PlayerTitle(now: Playing, item: ResumeItem?, seed: com.platinum20.da
                     if (saved) SavedLinks.remove(context, link) else SavedLinks.save(context, link)
                 }
             }
-            // Condividi come in ogni fumetto (Antonio 2026-11-26): titolo, chi e il link che si apre fuori, radio compresa.
-            PillButton(icon = Icons.Outlined.Share, label = "Condividi", selected = false, description = Says.SHARE) {
-                val playing = com.platinum20.dashboard.media.Playback.currentAsItem()
-                val url = playing?.let(::mediaUrl) ?: seed?.webUrl
-                val text = com.platinum20.dashboard.share.ShareTexts.media(now.title, now.subtitle, url)
-                ActionBubble.show(
-                    BubbleHead("Condividi", now.title),
-                    *shareRows(
-                        copy = { Clip.copy(context, "Testo", text, "Copiato") },
-                        copyTitle = "Copia",
-                        copyDetail = com.platinum20.dashboard.share.ShareTexts.preview(text),
-                        pdf = null,
-                        send = { runCatching { shareText(context, text) } },
-                    ).toTypedArray(),
-                )
-            }
+            // Testo accanto a Mi piace e Salva (Antonio 2026-12-15): Condividi, Playlist, Radio e Video stanno in ⋯ in alto.
+            if (lyrics) PillButton(
+                icon = Icons.AutoMirrored.Outlined.Notes,
+                label = "Testo",
+                selected = showLyrics,
+                description = if (showLyrics) "Torna alla copertina" else "Testo",
+            ) { view.haptic(Haptic.TICK); onLyrics() }
         }
-    }
-}
-
-/** La fila di scorciatoie sotto i comandi: playlist, coda, testo, radio del brano, video, condividi. */
-@Composable
-private fun PlayerTools(
-    now: Playing,
-    seed: com.platinum20.dashboard.media.spotify.SpItem?,
-    lyrics: Boolean,
-    showLyrics: Boolean,
-    onLyrics: () -> Unit,
-    onOpenQueue: () -> Unit,
-) {
-    val context = LocalContext.current
-    val ytLink = if (now.source == PlaySource.MUSIC) YtPlayer.now.value?.link else null
-    // Ogni tasto risponde subito (Antonio 2026-11-25: "alcuni tasti non fanno nulla"): la radio e le playlist
-    // passano dalla rete e ci mettono qualche secondo, quindi il tasto lo dice finché non arriva la risposta.
-    // La radio partita cambia la voce della coda (anche se il primo brano è lo stesso): lì il tasto torna com'era.
-    val entry = com.platinum20.dashboard.media.CanvasPlayer.queue.collectAsState().value.now?.id
-    var radioBusy by remember(entry) { mutableStateOf(false) }
-    var listsBusy by remember(now.title) { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        if (seed != null) PlayerTool(Icons.AutoMirrored.Outlined.PlaylistAdd, "Playlist", busy = listsBusy) {
-            if (!listsBusy) {
-                listsBusy = true
-                PlaylistPicker.open(context, seed) { listsBusy = false }
-            }
-        }
-        if (lyrics) PlayerTool(Icons.AutoMirrored.Outlined.Notes, if (showLyrics) "Copertina" else "Testo", on = showLyrics, onClick = onLyrics)
-        if (seed != null) PlayerTool(Icons.Outlined.Sensors, "Radio", busy = radioBusy) {
-            if (!radioBusy) {
-                radioBusy = true
-                CaptureFeedback.tell(context, "Preparo la radio di ${seed.title}…", Icons.Outlined.Sensors)
-                com.platinum20.dashboard.media.spotify.MadeStore.startRadio(context, seed) {
-                    radioBusy = false
-                    CaptureFeedback.tell(context, it)
-                }
-            }
-        }
-        // La musica di YouTube suona in solo audio: da qui si passa al video, dallo stesso punto.
-        ytLink?.let { link -> PlayerTool(Icons.Outlined.OndemandVideo, "Video") { YtPlayer.play(context, link) } }
-    }
-}
-
-@Composable
-private fun PlayerTool(icon: ImageVector, label: String, on: Boolean = false, busy: Boolean = false, onClick: () -> Unit) {
-    val tint = if (on) MaterialTheme.colorScheme.primary else LocalContentColor.current
-    val view = LocalView.current
-    Column(
-        Modifier.clip(MaterialTheme.shapes.medium).clickable { view.haptic(Haptic.TICK); onClick() }
-            .padding(horizontal = 6.dp, vertical = 6.dp).widthIn(min = 52.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
-            if (busy) LoadingPulse(size = 10.dp) else Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 1)
     }
 }
 

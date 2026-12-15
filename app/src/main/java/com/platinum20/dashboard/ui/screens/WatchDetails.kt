@@ -96,6 +96,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -238,12 +242,14 @@ internal fun TitleBlock(
         YtRatings.init(context)
         val dislikes by YtRatings.dislikes.collectAsState()
         val disliked = stream.id in dislikes
-        // Una fila di tasti sotto il titolo (1.563, mockup spotify-redesign 03): il canale ha la sua card sotto.
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        val inApp = LocalInAppNav.current
+        // Fuori solo Mi piace e Salva (Antonio 2026-12-15); a destra ⋯ con tutto il resto: Condividi, Non mi piace,
+        // Iscriviti, coda, Annota. Mi piace = il cuore, come nel resto dell'app.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             PillButton(
-                icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                icon = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 // Se YouTube nasconde i Mi piace si usa la stima di Return YouTube Dislike.
-                label = (stream.likes.takeIf { it > 0 } ?: votes?.likes?.takeIf { it > 0 })?.let { compactCount(it) },
+                label = (stream.likes.takeIf { it > 0 } ?: votes?.likes?.takeIf { it > 0 })?.let { compactCount(it) } ?: "Mi piace",
                 selected = liked,
                 description = if (liked) "Togli Mi piace" else "Mi piace",
             ) {
@@ -267,46 +273,51 @@ internal fun TitleBlock(
                 haptic(if (saved) Haptic.TICK else Haptic.CONFIRM)
                 if (saved) SavedLinks.remove(context, link) else SavedLinks.save(context, link)
             }
-            // Come in ogni fumetto (Antonio 2026-11-26): Copia › Manda a…, con titolo, canale e link.
-            PillButton(icon = Icons.Outlined.Share, label = "Condividi", selected = false, description = Says.SHARE) {
-                val text = com.platinum20.dashboard.share.ShareTexts.media(stream.title, stream.channel, "https://youtu.be/${stream.id}")
-                ActionBubble.show(
-                    BubbleHead("Condividi", stream.title),
-                    *shareRows(
-                        copy = { Clip.copy(context, "Testo", text, "Copiato") },
-                        copyTitle = "Copia",
-                        copyDetail = com.platinum20.dashboard.share.ShareTexts.preview(text),
-                        pdf = null,
-                        send = { runCatching { shareText(context, text) } },
-                ).toTypedArray(),
+            Spacer(Modifier.weight(1f))
+            val channelId = YtResolver.channelId(stream.channelUrl)
+            val changedSubs by YtRatings.subscribed.collectAsState()
+            val channels by YouTubeStore.channels.collectAsState()
+            LaunchedEffect(Unit) { YouTubeStore.refreshChannels(context) }
+            val subscribed = channelId != null && YtRatings.isSubscribed(channelId, changedSubs, channels.data)
+            IconButton(onClick = {
+                haptic(Haptic.CONFIRM)
+                showMediaBubble(
+                    context, link.item, inApp?.openRoute,
+                    extra = listOfNotNull(
+                        channelId?.let { id ->
+                            act(
+                                BubbleGroup.SEGNA,
+                                if (subscribed) Icons.Outlined.NotificationsOff else Icons.Outlined.NotificationsActive,
+                                if (subscribed) "Iscritto a ${stream.channel}" else "Iscriviti a ${stream.channel}",
+                                if (subscribed) "toccalo per non essere più iscritto" else "i suoi video nuovi in Video",
+                            ) {
+                                val ok = YtRatings.toggleSubscribe(context, id, subscribed) {
+                                    CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
+                                }
+                                if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
+                            }
+                        },
+                        act(
+                            BubbleGroup.SEGNA,
+                            if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                            if (disliked) "Non ti piace" else "Non mi piace",
+                            votes?.dislikes?.takeIf { it >= 0 }?.let { "${compactCount(it)} non piace, stima di Return YouTube Dislike" }
+                                ?: if (disliked) "toccalo per toglierlo" else "lo dici a YouTube",
+                        ) { YtRatings.toggleDislike(context, stream.id) },
+                    ),
                 )
-            }
-            // In fondo, dopo Mi piace · Salva · Condividi come nella musica (giro 2, 11): tasto vero come il Mi piace; accanto il numero stimato da Return YouTube Dislike, se acceso.
-            PillButton(
-                icon = if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
-                label = votes?.dislikes?.takeIf { it >= 0 }?.let { compactCount(it) },
-                selected = disliked,
-                description = if (disliked) "Togli Non mi piace" else "Non mi piace",
-            ) {
-                haptic(if (disliked) Haptic.TICK else Haptic.CONFIRM)
-                YtRatings.toggleDislike(context, stream.id)
+            }) {
+                Icon(Icons.Outlined.MoreHoriz, contentDescription = Says.MORE)
             }
         }
     }
 }
 
-/** La riga del canale sotto il titolo (giro 2, senza card): foto, nome (apre il canale), iscritti e Iscriviti. */
+/** La riga del canale sotto il titolo (giro 2, senza card): foto, nome (apre il canale), iscritti. Iscriviti sta in ⋯. */
 @Composable
 private fun ChannelRow(stream: YtStream, onOpenChannel: (YtChannel) -> Unit) {
     val context = LocalContext.current
-    val haptic = rememberHaptic()
     val channelId = YtResolver.channelId(stream.channelUrl)
-    YtRatings.init(context)
-    val changedSubs by YtRatings.subscribed.collectAsState()
-    val channels by YouTubeStore.channels.collectAsState()
-    // Per sapere se sei già iscritto serve la lista dei canali (presa dalla cache se recente).
-    LaunchedEffect(Unit) { YouTubeStore.refreshChannels(context) }
-    val subscribed = channelId != null && YtRatings.isSubscribed(channelId, changedSubs, channels.data)
     run {
         Row(
             Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
@@ -324,17 +335,6 @@ private fun ChannelRow(stream: YtStream, onOpenChannel: (YtChannel) -> Unit) {
                     Text("${compactCount(it)} iscritti", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
             }
-            if (channelId != null) CanvasButton(
-                if (subscribed) "Iscritto" else "Iscriviti",
-                onClick = {
-                    haptic(if (subscribed) Haptic.TICK else Haptic.CONFIRM)
-                    val ok = YtRatings.toggleSubscribe(context, channelId, subscribed) {
-                        CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
-                    }
-                    if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
-                },
-                primary = !subscribed,
-            )
         }
     }
 }

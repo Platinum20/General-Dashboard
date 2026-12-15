@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.781.0
+**Meno tasti in vista, tutto il resto in ⋯**
+- Nel player restano fuori solo Mi piace, Salva e Testo: Condividi, Playlist, Radio del brano e Guarda il video stanno in ⋯ in alto a destra.
+- Sotto un video di YouTube solo Mi piace (ora il cuore, come nel resto dell'app) e Salva; a destra ⋯ con Condividi, Non mi piace, Iscriviti al canale e la coda.
+- Artista, canale, radio, podcast e playlist: ⋯ sta a destra del nome, con dentro tutte le opzioni (Iscriviti e Segui compresi). Niente più spazio vuoto sotto il nome.
+- Nel fumetto di un episodio, Segui è un tasto in basso come Mi piace.
+- Ascolta della nota (dalla barra) ora passa dalla coda: la lettura finisce in Riprendi.
+- Il tasto ▶ si chiama sempre Riproduci; le cuffie (Ascolta) restano solo per la voce che legge.
+- La Guida di Canvas lo spiega.
+
 ## 1.780.0
 **La radio di un brano funziona di nuovo, senza chiavi**
 - Last.fm ora chiede l'abbonamento Pro, quindi Canvas prende i brani simili da Deezer, gratis e senza chiave: tieni premuto un brano › Radio e parte subito.

@@ -99,7 +99,8 @@ internal fun MediaHero(
     playing: Boolean = false,
     onMore: (() -> Unit)? = null,
     picture: (@Composable () -> Unit)? = null,
-    /** Icone in più a sinistra (il cuore, Fine del riordino) o, nel canale, il tasto Iscriviti al centro. */
+    /** Tasti di un momento sotto il nome (Fine del riordino); le opzioni di sempre stanno in [onMore]. */
+    showButtons: Boolean = false,
     buttons: @Composable RowScope.() -> Unit = {},
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -145,14 +146,22 @@ internal fun MediaHero(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
-                Text(
-                    title,
-                    style = if (style == HeroStyle.PHOTO) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-                )
+                // ⋯ a destra del nome, sulla stessa riga (Antonio 2026-12-15): dentro tutte le opzioni, anche Segui/Iscriviti.
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (centered && onMore != null) Spacer(Modifier.width(48.dp))
+                    Text(
+                        title,
+                        style = if (style == HeroStyle.PHOTO) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (onMore != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onMore() }) {
+                        Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
+                    }
+                }
                 // Una riga sola sotto il nome: chi (si tocca) · i dettagli.
                 if (line.isNotBlank() || detail.isNotBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (line.isNotBlank()) Row(
@@ -190,7 +199,8 @@ internal fun MediaHero(
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
-            Row(
+            // Sotto il nome solo ▶ (radio, podcast) o i tasti di un momento (Fine del riordino): niente spazio vuoto.
+            if (onPlay != null || showButtons) Row(
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 4.dp).heightIn(min = 56.dp),
                 horizontalArrangement = if (centered && onPlay == null) Arrangement.Center else Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
@@ -198,7 +208,7 @@ internal fun MediaHero(
                 if (centered && onPlay == null) {
                     buttons()
                 } else {
-                    // Sempre negli stessi posti: ▶ a sinistra, Segui/Iscriviti/Mi piace e Altro a destra.
+                    // ▶ a sinistra, i tasti di un momento a destra; ⋯ sta accanto al nome.
                     if (onPlay != null) {
                         Spacer(Modifier.width(12.dp))
                         FilledIconButton(onClick = { haptic(Haptic.CONFIRM); onPlay() }, modifier = Modifier.size(56.dp).bouncyPress()) {
@@ -212,11 +222,9 @@ internal fun MediaHero(
                     }
                     Spacer(Modifier.weight(1f))
                     buttons()
-                    if (onMore != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onMore() }) {
-                        Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro")
-                    }
                 }
             }
+            if (onPlay == null && !showButtons) Spacer(Modifier.height(12.dp))
             extra()
         }
     }

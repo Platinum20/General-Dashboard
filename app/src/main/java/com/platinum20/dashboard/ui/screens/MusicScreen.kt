@@ -599,6 +599,7 @@ private fun ChildrenList(parent: SpItem, onBack: () -> Unit, onGone: () -> Unit,
                 if (isPlaylist && info != null) PlaylistManage.openMenu(context, parent, onGone)
                 else SavedLinks.spotify(parent)?.let(SavedLinks::offer)
             }),
+            showButtons = arranging,
             buttons = { if (arranging) CanvasButton("Fine", onClick = { PlaylistManage.arranging.remove(parent.id) }, primary = true, modifier = Modifier.padding(start = 12.dp)) },
         )
     }

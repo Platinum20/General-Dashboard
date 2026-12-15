@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v64"
+    private const val GUIDE_V2_KEY = "guide_v65"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -573,9 +573,11 @@ object ExampleNotes {
             - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale; in basso i tasti Riproduci, **Mi piace**, Salva, Condividi
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti (un brano o tutta la coda) stanno nel player
+            - Nel player e sotto un video restano fuori solo **Mi piace** (cuore), **Salva** e **Testo**; tutto il resto (Condividi, Playlist, Radio del brano, Non mi piace, Iscriviti) sta in **⋯**
             - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo; nella coda hanno una manina blu sull'angolo della copertina
             ## Artisti e canali
             La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima la foto (o il banner del canale) col nome, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
+            - **⋯ accanto al nome** (anche in radio, podcast, playlist): lì dentro ci sono tutte le opzioni, Iscriviti e Segui compresi
             - Sull'artista, in fondo: Artisti simili e Informazioni
             - Sul canale: Popolari, e in fondo Canali consigliati con Iscriviti
             ## La Home di Spotify e di YouTube
@@ -603,7 +605,7 @@ object ExampleNotes {
             | forma | pagina e mini player prendono la forma del video (anche 21:9), senza barre nere |
             | pezzi da saltare | SponsorBlock li salta da solo, con «Non saltare» |
             | il momento migliore | Vai al momento clou |
-            | Mi piace e Non mi piace | con la stima di quanti non piace |
+            | Mi piace e Non mi piace | il cuore sotto il video, Non mi piace in ⋯ con la stima |
             | commenti, descrizione, correlati | sotto il video |
             Le tue liste restano uguali fra Canvas e YouTube, nei due sensi. Le anteprime aspettano con il conto alla rovescia.
             !!✦ Se esci dall'app mentre un video suona, resta in un riquadro sopra le altre app.

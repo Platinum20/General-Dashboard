@@ -75,19 +75,16 @@ internal fun PodcastPage(podcast: Podcast, now: PodcastNow?, onBack: () -> Unit)
                 ?: if (episodes.isNotEmpty()) "${episodes.size} puntate" else "",
             playing = heroPlaying && now?.playing == true,
             onPlay = if (hero == null) null else ({ if (heroPlaying) PodcastStore.togglePause() else PodcastStore.play(hero) }),
-            onMore = if (hero == null) null else ({ com.platinum20.dashboard.capture.SavedLinks.offer(episodeLink(hero, PodcastProgress.resumeAt(positions[hero.id] ?: 0, hero.durationSec * 1000))) }),
-            buttons = {
-                // Salvato su Spotify: si segue (e si toglie) da lì, qui arriva da solo; altrimenti il tasto Segui.
-                if (!(onSpotify && !isFollowed)) IconButton(onClick = {
-                    haptic(if (isFollowed) Haptic.TICK else Haptic.CONFIRM)
-                    PodcastStore.toggleFollow(podcast)
-                }) {
-                    Icon(
-                        if (isFollowed) Icons.Rounded.CheckCircle else Icons.Outlined.AddCircleOutline,
-                        contentDescription = if (isFollowed) "Non seguire più" else "Segui",
-                        tint = if (isFollowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+            // ⋯ accanto al nome (Antonio 2026-12-15): la puntata in cima con le sue azioni, Segui compreso.
+            onMore = {
+                if (hero != null) com.platinum20.dashboard.capture.SavedLinks.offer(episodeLink(hero, PodcastProgress.resumeAt(positions[hero.id] ?: 0, hero.durationSec * 1000)))
+                else ActionBubble.show(
+                    BubbleHead("Podcast", podcast.title),
+                    Slot.follow(isFollowed) {
+                        haptic(if (isFollowed) Haptic.TICK else Haptic.CONFIRM)
+                        PodcastStore.toggleFollow(podcast)
+                    },
+                )
             },
         )
     }
@@ -145,7 +142,7 @@ private fun EpisodeLine(episode: Episode, now: PodcastNow?, savedMs: Long, today
             Spacer(Modifier.width(12.dp))
             Icon(
                 if (playing && now?.playing == true) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                contentDescription = if (playing && now?.playing == true) "Pausa" else "Ascolta",
+                contentDescription = if (playing && now?.playing == true) "Pausa" else "Riproduci",
                 tint = accent,
             )
         }
