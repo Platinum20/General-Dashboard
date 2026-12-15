@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.795.0
+**Le note degli eventi si scrivono nell'editor nuovo**
+- Nella pagina di un evento, turno, treno o abitudine il blocco Note si legge e basta: un tocco lo apre nell'editor di tutte le note, con la casella e la barra in basso.
+
 ## 1.794.0
 **Note più compatte, colori pieni, la casella segue ogni blocco**
 - Fra un blocco e l'altro niente più spazio in più, e in fondo alla nota meno vuoto.
