@@ -776,7 +776,9 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
         fun entry(entryId: String, label: String): BarKey? = entries.firstOrNull { it.id == entryId }?.let { x ->
             key(x.icon, label) {
                 x.run(body)
-                if (entryId == "collega") scope.launch { kotlinx.coroutines.delay(150); if (!locked) { if (!sheet.picked) sheet.pickLine(); sheet.write() } }
+                // Dopo un pezzo nuovo si scrive subito sotto, nella casella (anche dopo Colonne o Tabella: le loro caselle
+                // si toccano dopo).
+                scope.launch { kotlinx.coroutines.delay(150); if (!locked) { sheet.pickLine(); sheet.write() } }
             }
         }
         val nid = id?.takeIf { current != null }
@@ -1280,7 +1282,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             if (changed) save()
                             tappedBelow++
                             // Come Sheets: l'ultima riga diventa quella della casella, senza tastiera (se scrivevi, resta).
-                            if (!locked) { val was = sheet.writing || bodyFocused; sheet.pickLine(); if (was) sheet.write() } else bodyFocus.request()
+                            if (!locked) { val was = sheet.writing || bodyFocused || imeOpen; sheet.pickLine(); if (was) sheet.write() } else bodyFocus.request()
                         },
                 )
             }

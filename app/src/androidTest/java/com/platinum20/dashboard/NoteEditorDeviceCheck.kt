@@ -503,7 +503,8 @@ class NoteEditorDeviceCheck {
         compose.waitForIdle()
         settle(400)
         shot("fumetto_riga")
-        compose.onNodeWithText("Sposta in un'altra nota", useUnmergedTree = true).assertExists()
+        // Le Azioni: Sotto, Duplica, Colore (Sposta in un'altra nota c'è solo se ci sono altre note).
+        assertTrue("niente fumetto Azioni", compose.onAllNodesWithText("Duplica", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
 
     /** 2026-11-24 (proposte 1 e 2): il + è nella barra, e l'ultimo tasto chiude la tastiera. */
@@ -1038,9 +1039,7 @@ class NoteEditorDeviceCheck {
         settle(2800)
         toEnd()
         settle(300)
-        compose.onAllNodesWithContentDescription("Aggiungi", useUnmergedTree = true)[0].performClick()
-        compose.waitForIdle()
-        tapText("Linea")
+        plus("Linea")
         settle(800)
         shot("messa")
         compose.onNode(hasTestTag("noteBody")).performTouchInput { click(Offset(centerX, bottom - 4f)) }

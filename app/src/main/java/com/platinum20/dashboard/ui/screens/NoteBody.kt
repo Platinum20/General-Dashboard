@@ -160,6 +160,8 @@ internal fun NoteBody(
         runCatching { requesters[want]?.requestFocus() }
     }
     val sheetFocus = if (readOnly) null else LocalNoteSheet.current
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val imeNow = androidx.compose.foundation.layout.WindowInsets.isImeVisible
     LaunchedEffect(focus.asked) {
         if (focus.asked == 0) return@LaunchedEffect
         // Con la casella (come Sheets): la riga del cursore va nella casella e si scrive lì, non nel pezzo.
@@ -298,7 +300,8 @@ internal fun NoteBody(
         haptic(Haptic.TICK)
         var t = current.text
         val at = if (p.virtual) { t = t + "\n"; t.length } else NotePieces.toGlobal(p, local).coerceIn(0, t.length)
-        val wasWriting = focusedOrd != null || s.writing
+        // Con la tastiera aperta (anche su una casella di un blocco) si continua a scrivere, nella casella.
+        val wasWriting = focusedOrd != null || s.writing || imeNow
         if (t != current.text) setGlobal(TextFieldValue(t, TextRange(at))) else { armed = null; emit(TextFieldValue(t, TextRange(at))) }
         s.pickLine()
         if (wasWriting) s.write()
