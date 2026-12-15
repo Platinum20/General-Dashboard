@@ -2186,7 +2186,7 @@ internal fun RichNoteField(
                                     choice(
                                         "Aggiungi una riga",
                                         BubbleChip("Sopra", icon = Icons.Outlined.VerticalAlignTop) { put(NoteTable.addRow(g, r), r to c) },
-                                        if (slim) null else BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) { put(NoteTable.addRow(g, r + 1), r + 1 to c) },
+                                        BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) { put(NoteTable.addRow(g, r + 1), r + 1 to c) },
                                     ),
                                     choice(
                                         "Aggiungi una colonna",
