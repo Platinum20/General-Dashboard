@@ -155,4 +155,18 @@ class MadeForYouTest {
         assertEquals("Song", Lrc.cleanTitle("Song - Remastered 2011"))
         assertEquals("Song", Lrc.cleanTitle("Song (feat. Someone)"))
     }
+
+    @Test
+    fun artistMixShownUsesMadeMixOrPreview() {
+        val me = SpItem("a1", "spotify:artist:a1", SpKind.ARTIST, "Daft Punk", "", "photo-a1")
+        val other = SpItem("a2", "spotify:artist:a2", SpKind.ARTIST, "Justice", "", "photo-a2")
+        val preview = MadeForYou.artistMixShown(me, other, emptyList())
+        assertEquals(MadeForYou.artistMixId(me, other), preview.id)
+        assertEquals("photo-a2", preview.image)
+        assertEquals("Mix", preview.badge)
+        assertTrue(preview.tracks.isEmpty())
+        assertEquals("Radio", MadeForYou.artistMixShown(me, null, emptyList()).badge)
+        val made = MadeForYou.artistMix(me, other, listOf(track("t1", "Uno", "Daft Punk")))
+        assertEquals(made, MadeForYou.artistMixShown(me, other, listOf(made)))
+    }
 }

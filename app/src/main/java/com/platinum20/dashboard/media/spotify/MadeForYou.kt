@@ -159,8 +159,22 @@ object MadeForYou {
 
     /** L'ultima radio va davanti; le stesse non si ripetono; al massimo [RADIOS_MAX]. */
     /** Il mix di un artista dalla sua pagina: la sua radio, o lui insieme a un artista simile ([with]). Puro. */
+    /** L'id di un mix artista: lo stesso prima e dopo averlo fatto, così la fila trova quello già pronto. */
+    fun artistMixId(artist: SpItem, with: SpItem?): String = ARTIST_MIX_PREFIX + artist.id + (with?.let { ":" + it.id } ?: "")
+
+    /**
+     * Il mix da mostrare nella fila Mix dell'artista: quello già fatto (copertina a mosaico dei suoi brani) oppure,
+     * prima del tocco, uno senza brani con la foto dell'artista, così la copertina è la stessa dei mix di Musica.
+     */
+    fun artistMixShown(artist: SpItem, with: SpItem?, made: List<SpMix>): SpMix =
+        made.firstOrNull { it.id == artistMixId(artist, with) } ?: SpMix(
+            artistMixId(artist, with), artistMixTitle(artist.title, with?.title),
+            if (with == null) "Lui e gli artisti vicini" else "${artist.title} e ${with.title}",
+            (with ?: artist).image, emptyList(), if (with == null) "Radio" else "Mix",
+        )
+
     fun artistMix(artist: SpItem, with: SpItem?, tracks: List<SpItem>): SpMix = SpMix(
-        id = ARTIST_MIX_PREFIX + artist.id + (with?.let { ":" + it.id } ?: ""),
+        id = artistMixId(artist, with),
         title = artistMixTitle(artist.title, with?.title),
         subtitle = if (with == null) tracks.flatMap(::artistsOf).filter { it != artist.title }.distinct().take(3)
             .let { if (it.isEmpty()) artist.title else it.joinToString(", ") + " e altri" }

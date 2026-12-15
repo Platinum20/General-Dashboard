@@ -393,7 +393,7 @@ private fun PlayerTitle(
         Column(
             Modifier.fillMaxWidth().pointerInput(item?.key) {
                 // Tenendo premuto il titolo: il solito fumetto, come tenendo premuta la copertina.
-                detectTapGestures(onLongPress = { item?.let { SavedLinks.offer(SavedLink.Media(it)) } })
+                detectTapGestures(onLongPress = { view.haptic(Haptic.LONG_PRESS); item?.let { SavedLinks.offer(SavedLink.Media(it)) } })
             },
         ) {
             Text(now.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -529,6 +529,7 @@ private fun SpeechChapters() {
 @Composable
 private fun Artwork(now: Playing, modifier: Modifier = Modifier, lyrics: com.platinum20.dashboard.media.lyrics.SongLyrics? = null, onTap: (() -> Unit)? = null) {
     val tap by rememberUpdatedState(onTap)
+    val view = LocalView.current
     Box(
         modifier
             .widthIn(max = 420.dp)
@@ -541,7 +542,7 @@ private fun Artwork(now: Playing, modifier: Modifier = Modifier, lyrics: com.pla
             .pointerInput(onTap != null) {
                 detectTapGestures(
                     onTap = { tap?.invoke() },
-                    onLongPress = { Playback.currentAsItem()?.let { SavedLinks.offer(SavedLink.Media(it)) } },
+                    onLongPress = { view.haptic(Haptic.LONG_PRESS); Playback.currentAsItem()?.let { SavedLinks.offer(SavedLink.Media(it)) } },
                 )
             },
         contentAlignment = Alignment.Center,

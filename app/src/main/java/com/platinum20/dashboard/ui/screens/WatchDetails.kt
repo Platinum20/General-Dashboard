@@ -179,6 +179,7 @@ internal fun TitleBlock(
     onOpenChannel: (YtChannel) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val haptic = rememberHaptic()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             stream?.title ?: when {
@@ -192,6 +193,7 @@ internal fun TitleBlock(
             // Tenendo premuto il titolo si salva il video nelle note.
             modifier = Modifier.pointerInput(stream?.id) {
                 detectTapGestures(onLongPress = {
+                    haptic(Haptic.LONG_PRESS)
                     stream?.let { SavedLinks.offer(SavedLink.Media(YtPlayer.resumeEntry(it, 0, 0, System.currentTimeMillis()))) }
                 })
             },

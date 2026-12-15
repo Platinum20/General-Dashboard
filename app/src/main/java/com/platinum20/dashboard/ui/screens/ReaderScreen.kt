@@ -162,6 +162,7 @@ fun ReaderScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val haptic = rememberHaptic()
     val url = viewModel.url
     val loaded = (state as? ReaderUiState.Loaded)?.article
     val title = loaded?.title?.takeIf { it.isNotBlank() } ?: fallbackTitle
@@ -232,7 +233,7 @@ fun ReaderScreen(
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = (26 * TEXT_SCALE).sp, lineHeight = 1.25.em),
             modifier = Modifier
                 .padding(horizontal = 4.dp)
-                .pointerInput(url) { detectTapGestures(onLongPress = { SavedLinks.offer(link) }) },
+                .pointerInput(url) { detectTapGestures(onLongPress = { haptic(Haptic.LONG_PRESS); SavedLinks.offer(link) }) },
         )
         when (val s = state) {
             // Il titolo è già al suo posto; sotto, le righe grigie dove arriverà il testo.
