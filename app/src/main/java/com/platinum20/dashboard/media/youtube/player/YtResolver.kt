@@ -439,6 +439,18 @@ object YtResolver {
             ?.let { YtStoryboard(it.urls, it.frameWidth, it.frameHeight, it.framesPerPageX, it.framesPerPageY, it.totalCount, it.durationPerFrame) }
     }.getOrNull()
 
+    /**
+     * Canali consigliati per un canale (Antonio 15 dic): YouTube non dà più i "canali in evidenza", quindi si prendono
+     * i canali dei video proposti accanto a un suo video, tolto il canale stesso, nell'ordine in cui compaiono.
+     */
+    suspend fun relatedChannels(videoId: String, skip: String, max: Int = 12): List<com.platinum20.dashboard.media.youtube.YtChannel> = withContext(Dispatchers.IO) {
+        init()
+        streamInfo(videoId).relatedItems.filterIsInstance<StreamInfoItem>().mapNotNull { item ->
+            val id = channelId(item.uploaderUrl.orEmpty()) ?: return@mapNotNull null
+            com.platinum20.dashboard.media.youtube.YtChannel(id, item.uploaderName.orEmpty(), item.uploaderAvatars.maxByOrNull { it.height }?.url.orEmpty())
+        }.filter { it.id != skip && it.title.isNotBlank() }.distinctBy { it.id }.take(max)
+    }
+
     /** Il canale di un video, letto dalla sua pagina: per "Vai al canale" quando la tessera non lo conosce (1.518). */
     suspend fun channelOf(videoId: String): com.platinum20.dashboard.media.youtube.YtChannel? = withContext(Dispatchers.IO) {
         val info = streamInfo(videoId)

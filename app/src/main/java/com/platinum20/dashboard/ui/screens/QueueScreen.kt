@@ -35,6 +35,9 @@ import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PanTool
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -113,6 +116,21 @@ private fun ResumeItem.sourceLabel(): String = when (kind) {
 }
 
 private fun ResumeItem.queueLine(): String = QueueLook.line(subtitle, sourceLabel(), durationMs)
+
+/** Il simbolo delle voci messe in coda a mano: un tondino blu con la mano, bordato col colore dello sfondo. */
+@Composable
+private fun ManualMark(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(18.dp)
+            .background(MaterialTheme.colorScheme.background, CircleShape)
+            .padding(1.5.dp)
+            .background(MaterialTheme.colorScheme.primary, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.PanTool, contentDescription = "Messa da te", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(10.dp))
+    }
+}
 
 /** Miniatura della voce: larga per i video, quadrata per il resto; l'icona se non c'è immagine. */
 @Composable
@@ -425,7 +443,12 @@ private fun QueueRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(80.dp), contentAlignment = Alignment.Center) {
-            QueueCover(item, width = if (QueueLook.wide(item.kind)) 80.dp else 48.dp)
+            Box {
+                QueueCover(item, width = if (QueueLook.wide(item.kind)) 80.dp else 48.dp)
+                // Messa a mano (Subito dopo, In fondo): una manina blu sull'angolo della copertina (Antonio 15 dic);
+                // quelle arrivate da sole (il resto della lista, i proposti) non hanno niente.
+                if (entry.manual) ManualMark(Modifier.align(Alignment.TopStart).offset(x = (-4).dp, y = (-4).dp))
+            }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

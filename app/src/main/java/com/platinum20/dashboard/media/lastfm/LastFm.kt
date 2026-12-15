@@ -82,9 +82,19 @@ object LastFm {
     suspend fun topItaly(limit: Int = 50): List<FmTrack> =
         LastFmParse.tracks(call("geo.gettoptracks", "country" to "italy", "limit" to "$limit"), "tracks")
 
+    /** Ascoltatori, ascolti e biografia di un artista (Informazioni nella sua pagina); in italiano se c'è. */
+    suspend fun artistInfo(artist: String): FmArtistInfo? {
+        val info = LastFmParse.info(call("artist.getinfo", "artist" to artist, "lang" to "it"))
+        if (info == null || info.bio.isNotBlank()) return info
+        return LastFmParse.info(call("artist.getinfo", "artist" to artist))?.let { en -> info.copy(bio = en.bio) } ?: info
+    }
+
     suspend fun topWorld(limit: Int = 50): List<FmTrack> =
         LastFmParse.tracks(call("chart.gettoptracks", "limit" to "$limit"), "tracks")
 }
+
+/** Quello che Last.fm sa di un artista: [listeners] persone diverse, [plays] ascolti in tutto, [bio] in breve. */
+data class FmArtistInfo(val listeners: Long, val plays: Long, val bio: String)
 
 /** Lettura delle risposte di Last.fm, separata per i test. */
 object LastFmParse {
@@ -101,6 +111,24 @@ object LastFmParse {
 
     fun artists(json: JSONObject?): List<String> =
         json?.optJSONObject("similarartists")?.optJSONArray("artist").objects().map { it.optString("name").trim() }.filter { it.isNotBlank() }
+
+    fun info(json: JSONObject?): FmArtistInfo? {
+        val artist = json?.optJSONObject("artist") ?: return null
+        val stats = artist.optJSONObject("stats")
+        return FmArtistInfo(
+            listeners = stats?.optString("listeners")?.toLongOrNull() ?: 0,
+            plays = stats?.optString("playcount")?.toLongOrNull() ?: 0,
+            bio = bio(artist.optJSONObject("bio")?.optString("summary").orEmpty()),
+        )
+    }
+
+    /** La biografia senza il link "Read more on Last.fm", senza tag HTML e senza righe vuote in fondo. */
+    fun bio(raw: String): String = raw
+        .replace(Regex("<a [^>]*>.*?</a>\\.?", RegexOption.DOT_MATCHES_ALL), "")
+        .replace(Regex("<[^>]+>"), "")
+        .replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">")
+        .replace(Regex("[ \t]+"), " ")
+        .trim()
 
     fun tags(json: JSONObject?): List<String> =
         json?.optJSONObject("toptags")?.optJSONArray("tag").objects().map { it.optString("name").trim().lowercase() }
