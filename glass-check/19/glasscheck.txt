@@ -1,0 +1,30 @@
+
+com.platinum20.dashboard.GlassListCheck:.
+
+Time: 22.333
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.GlassDeviceCheck:INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+
+---- log
+--------- beginning of main
+12-15 03:45:59.389  1094  1806 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:45:59.937   832   885 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:45:59.975  1094  1806 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:46:03.971  1094  1806 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:46:03.981  1094  1806 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:46:06.084  1094  1806 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:46:07.710   832   885 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:46:08.876  1094  1806 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:46:14.721   832   885 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-15 03:46:28.760  3961  4238 I GlassCheck: shot a-1-in-cima
+12-15 03:46:31.306  3961  4238 I GlassCheck: shot a-2-scorsa
+12-15 03:46:34.298  3961  4238 I GlassCheck: shot b-1-in-cima
+12-15 03:46:36.615  3961  4238 I GlassCheck: shot b-2-scorsa
+12-15 03:46:39.171  3961  4238 I GlassCheck: shot c-1-in-cima
+12-15 03:46:41.025  3961  4238 I GlassCheck: shot c-2-scorsa
+12-15 03:46:42.003  3961  4238 I GlassCheck: list done
