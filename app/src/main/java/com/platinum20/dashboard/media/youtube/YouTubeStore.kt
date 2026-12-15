@@ -223,6 +223,26 @@ object YouTubeStore {
         }
     }
 
+    private val _relatedChannels = MutableStateFlow<Map<String, Loadable<List<YtChannel>>>>(emptyMap())
+    /** Canali consigliati in fondo alla pagina di un canale, per id del canale. */
+    val relatedChannels: StateFlow<Map<String, Loadable<List<YtChannel>>>> = _relatedChannels.asStateFlow()
+
+    /** Una volta per canale finché l'app è aperta: costa una lettura della pagina di [videoId]. */
+    fun loadRelatedChannels(channel: YtChannel, videoId: String) {
+        val state = _relatedChannels.value[channel.id]
+        if (state != null && (state.loading || state.data != null)) return
+        _relatedChannels.update { it + (channel.id to Loadable(loading = true)) }
+        scope.launch {
+            val result = try {
+                Loadable(data = YtResolver.relatedChannels(videoId, channel.id), loadedAt = System.currentTimeMillis())
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Loadable(data = emptyList<YtChannel>())
+            }
+            _relatedChannels.update { it + (channel.id to result) }
+        }
+    }
+
     private var loadingMore: String? = null
 
     /** La pagina dopo dei video del canale: si chiama arrivando in fondo alla lista. */

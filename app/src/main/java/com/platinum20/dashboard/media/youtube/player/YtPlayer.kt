@@ -282,6 +282,9 @@ object YtPlayer {
             }
             return
         }
+        // Messo appena in coda da una lista ([playVideos]): il motore lo sta già caricando, la pagina non lo ripete.
+        val engine = CanvasPlayer.now.value?.item
+        if (engine != null && engine.key == id && engine.kind == (if (audioOnly) ResumeKind.MUSIC else ResumeKind.YOUTUBE) && _now.value?.error == null) return
         val from = YtResolver.startSeconds(link) * 1000
         CanvasPlayer.play(
             context,
@@ -291,6 +294,21 @@ object YtPlayer {
             ),
             autoplay,
         )
+    }
+
+    /**
+     * Un video di una lista (canale, playlist): parte quello e nella coda va il resto della lista in ordine
+     * (Antonio 15 dic), come per i brani di Spotify. Poi la pagina del video si apre su quello che già suona.
+     */
+    fun playVideos(context: Context, videos: List<com.platinum20.dashboard.media.youtube.YtVideo>, start: com.platinum20.dashboard.media.youtube.YtVideo) {
+        val now = System.currentTimeMillis()
+        val items = videos.map {
+            ResumeItem(ResumeKind.YOUTUBE, it.id, it.title, it.channel, "https://i.ytimg.com/vi/${it.id}/hqdefault.jpg", durationMs = it.durationSec * 1000L, at = now)
+        }
+        val at = videos.indexOfFirst { it.id == start.id }
+        if (at < 0) return
+        CanvasPlayer.init(context)
+        CanvasPlayer.playList(context, items, at)
     }
 
     /**

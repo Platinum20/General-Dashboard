@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilledIconButton
@@ -64,6 +63,8 @@ internal object MediaPage {
     val HERO_ROUND = 112.dp
     /** L'altezza della foto a tutta larghezza (artista). */
     val HERO_PHOTO = 300.dp
+    /** L'altezza del banner di un canale YouTube: è una striscia larga, più bassa della foto dell'artista. */
+    val HERO_BANNER = 200.dp
 }
 
 /** Come si mostra l'immagine in cima: copertina quadrata, foto tonda (canale) o foto a tutta larghezza (artista). */
@@ -73,7 +74,8 @@ internal enum class HeroStyle { COVER, ROUND, PHOTO }
  * Il blocco in cima di ogni pagina di Media, con le stesse righe del blocco colorato ([HeroCard]): una riga piccola
  * sopra ([over], il tipo: "RADIO · POP"), il nome grande, UNA riga sotto (la riga che si tocca [onLine] "Madame ›",
  * con la sua foto [lineImage], e dopo il punto i [detail]), poi la descrizione. I tasti sempre negli stessi posti:
- * a sinistra il ▶ (e Casuale), a destra Segui/Mi piace ([buttons]) e Altro. Il nome c'è una volta sola.
+ * a sinistra il ▶ solo dove non c'è una lista da toccare (radio, podcast), a destra Segui/Iscriviti/Mi piace
+ * ([buttons]) e Altro. Casuale sta solo nel player (Antonio 15 dic). Il nome c'è una volta sola.
  */
 @Composable
 internal fun MediaHero(
@@ -82,6 +84,8 @@ internal fun MediaHero(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     style: HeroStyle = HeroStyle.COVER,
+    /** Con [HeroStyle.PHOTO]: quanto è alta l'immagine (il banner di un canale è più basso della foto di un artista). */
+    photoHeight: androidx.compose.ui.unit.Dp = MediaPage.HERO_PHOTO,
     mark: MediaMark? = null,
     /** La riga piccola sopra il nome: il tipo (Radio, Podcast, Playlist…), maiuscolo come i titoli delle card. */
     over: String = "",
@@ -93,7 +97,6 @@ internal fun MediaHero(
     onPlay: (() -> Unit)? = null,
     /** Sta suonando proprio questo (una radio, un podcast): il tasto grande diventa ❚❚. */
     playing: Boolean = false,
-    onShuffle: (() -> Unit)? = null,
     onMore: (() -> Unit)? = null,
     picture: (@Composable () -> Unit)? = null,
     /** Icone in più a sinistra (il cuore, Fine del riordino) o, nel canale, il tasto Iscriviti al centro. */
@@ -106,7 +109,7 @@ internal fun MediaHero(
     val centered = style == HeroStyle.ROUND
     Box(modifier.fillMaxWidth()) {
         if (style == HeroStyle.PHOTO) {
-            Box(Modifier.fillMaxWidth().height(MediaPage.HERO_PHOTO).background(MaterialTheme.colorScheme.surfaceVariant)) {
+            Box(Modifier.fillMaxWidth().height(photoHeight).background(MaterialTheme.colorScheme.surfaceVariant)) {
                 if (image.isNotBlank()) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to bg)))
             }
@@ -119,7 +122,7 @@ internal fun MediaHero(
                 BackArrow(onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack)
             }
             when (style) {
-                HeroStyle.PHOTO -> Spacer(Modifier.height(MediaPage.HERO_PHOTO - 150.dp))
+                HeroStyle.PHOTO -> Spacer(Modifier.height((photoHeight - 150.dp).coerceAtLeast(0.dp)))
                 HeroStyle.ROUND -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     if (picture != null) picture() else Cover(image, CircleShape, MediaPage.HERO_ROUND, mark)
                 }
@@ -195,7 +198,7 @@ internal fun MediaHero(
                 if (centered && onPlay == null) {
                     buttons()
                 } else {
-                    // Sempre negli stessi posti: ▶ e Casuale a sinistra, Segui/Mi piace e Altro a destra.
+                    // Sempre negli stessi posti: ▶ a sinistra, Segui/Iscriviti/Mi piace e Altro a destra.
                     if (onPlay != null) {
                         Spacer(Modifier.width(12.dp))
                         FilledIconButton(onClick = { haptic(Haptic.CONFIRM); onPlay() }, modifier = Modifier.size(56.dp).bouncyPress()) {
@@ -206,9 +209,6 @@ internal fun MediaHero(
                             )
                         }
                         Spacer(Modifier.width(4.dp))
-                    }
-                    if (onShuffle != null) IconButton(onClick = { haptic(Haptic.CONFIRM); onShuffle() }) {
-                        Icon(Icons.Outlined.Shuffle, contentDescription = "Casuale")
                     }
                     Spacer(Modifier.weight(1f))
                     buttons()
