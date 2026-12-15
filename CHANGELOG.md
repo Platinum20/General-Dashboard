@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.775.0
+**Mi piace accanto a Riproduci, colore degli eventi a portata di mano**
+- Nei fumetti di brani, video e radio «Mi piace» è un tasto in basso, fra Riproduci e Salva.
+- Il colore di un evento (anche turni e treni) si cambia tenendolo premuto nell'Agenda o dalla card in Home, e da «Altro» dentro la sua pagina: gli stessi pallini del titolo.
+
 ## 1.774.0
 **Pagine che scorrono, senza card che si allargano**
 - Toccando una card della Home (Agenda, Meteo, SIM, News, Appunti, Musica, Video, Documenti) la pagina si apre e basta: niente più bolla che si allarga e rimbalza.

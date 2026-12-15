@@ -76,6 +76,8 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
                     if (t.important) "torna con le altre" else "sale in cima con il «!»",
                 ) { haptic(if (t.important) Haptic.TOGGLE_OFF else Haptic.TOGGLE_ON); NotesStore.toggleTaskImportant(t.id) },
                 snoozeAction(t),
+                // Il colore anche da qui (Antonio 2026-12-15), come nella scheda.
+                *(if (t.tickable) emptyList() else itemColorRow(context, com.platinum20.dashboard.notes.ItemColors.task(t.id))).toTypedArray(),
                 // C'è due volte (idea 55): ne resta una sola, con gli appunti di tutte e due.
                 if (t.done) null else twinOf(t, NotesStore.data.value.tasks)?.let { twin ->
                     act(BubbleGroup.CAMBIA, Icons.Outlined.MergeType, "Unisci", "c'è due volte: ne resta una") {
@@ -112,9 +114,9 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
             else -> BubbleHead("Evento", e.title + (if (e.allDay) "" else " · " + clock(e.begin)), e.color)
         }
         val editable = e.eventId > 0 && e.people == null
-        ActionBubble.show(
-            head,
-            *listOfNotNull(
+        // Turni e viaggi tengono il colore in Canvas, gli eventi nel calendario (Antonio 2026-12-15: anche tenendo premuto).
+        val ownKey = if (e.people != null || e.trip != null || e.eventId < -1) com.platinum20.dashboard.notes.ItemColors.event(e.eventId) else null
+        fun build(colors: List<BubbleAction>) = listOfNotNull(
                 tickets.takeIf { it.isNotEmpty() }?.let {
                     act(BubbleGroup.VAI, Icons.Outlined.QrCode2, "Biglietto", "il QR da mostrare all'ingresso") {
                         runCatching { context.startActivity(com.platinum20.dashboard.tickets.TicketActivity.intent(context, e.eventId)) }
@@ -131,8 +133,23 @@ internal fun rememberRowActions(onOpenEvent: ((CalendarEvent) -> Unit)? = null):
                         }
                     }
                 },
-            ).toTypedArray(),
-        )
+            ) + colors
+        ActionBubble.show(head, *build(ownKey?.let { itemColorRow(context, it) }.orEmpty()).toTypedArray())
+        // I colori del calendario si sanno solo dopo averlo letto: il fumetto si completa appena arrivano.
+        if (ownKey == null && editable) scope.launch {
+            val detail = CalendarRepository.event(context, e.eventId)?.takeIf { it.writable } ?: return@launch
+            if (!CalendarRepository.canWrite(context)) return@launch
+            val palette = CalendarRepository.eventColors(context, detail.accountName, detail.accountType)
+            if (palette.isEmpty()) return@launch
+            val now = com.platinum20.dashboard.calendar.EventColors.current(palette, detail.colorKey, detail.eventColor)
+            val colors = eventColorActions(palette, now, title = "Colore", removable = false) { choice ->
+                scope.launch {
+                    if (CalendarRepository.setColor(context, e.eventId, choice)) haptic(Haptic.CONFIRM)
+                    else CaptureFeedback.tell(context, "Il calendario non ha preso la modifica · riprova")
+                }
+            }
+            if (ActionBubble.head === head) ActionBubble.show(head, *build(colors).toTypedArray())
+        }
     }
     return { row ->
         when {
