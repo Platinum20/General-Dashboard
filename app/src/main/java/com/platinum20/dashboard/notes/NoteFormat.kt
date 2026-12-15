@@ -7,7 +7,7 @@ package com.platinum20.dashboard.notes
  * e [afterEdit] fa in modo che cancellare o andare a capo non rompa mai un segno. Fuori dall'editor si usa [plain].
  */
 object NoteFormat {
-    enum class Kind { BOLD, ITALIC, STRIKE, HEADING, MARK, HIGHLIGHT, LINK, URL, COLOR }
+    enum class Kind { BOLD, ITALIC, STRIKE, UNDERLINE, HEADING, MARK, HIGHLIGHT, LINK, URL, COLOR }
 
     /** Un pezzo di testo da disegnare in un modo: [end] escluso. */
     data class Span(val start: Int, val end: Int, val kind: Kind)
@@ -22,6 +22,8 @@ object NoteFormat {
     const val ITALIC = "_"
     const val STRIKE = "~~"
     const val HIGHLIGHT = "=="
+    /** Sottolineato vero (2026-12-15, Antonio): prima il tasto con la riga sotto evidenziava. */
+    const val UNDERLINE = "++"
     const val HEADING = "## "
 
     // La fine può avere spazi: mentre si scrive in grassetto la parola appena finita non deve far ricomparire i segni.
@@ -31,6 +33,7 @@ object NoteFormat {
     private val oldItalicRx = Regex("""(?<![*\w])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![*\w])""")
     private val headingRx = Regex("""(?m)^## (.*)$""")
     private val highlightRx = Regex("""==(?=\S)(.+?)==""")
+    private val underlineRx = Regex("""\+\+(?=\S)(.+?)\+\+""")
 
     /**
      * I colori (1.590): `{r:testo}` colora il testo, la lettera maiuscola `{R:testo}` lo sfondo. r rosso, a arancio,
@@ -46,7 +49,7 @@ object NoteFormat {
     const val APP_LINK = "app:"
 
     /** Un formato acceso senza ancora testo (G toccato senza niente di scelto): scrivendo, il testo nasce formattato. */
-    private val emptyRx = Regex("""\*\*\*\*|~~~~|====|(?<![_\w])__(?![_\w])""")
+    private val emptyRx = Regex("""\*\*\*\*|~~~~|====|\+\+\+\+|(?<![_\w])__(?![_\w])""")
 
     private fun formats(text: String): List<Format> {
         val out = mutableListOf<Format>()
@@ -59,6 +62,7 @@ object NoteFormat {
         wrapped(boldRx, Kind.BOLD, BOLD.length, text)
         wrapped(strikeRx, Kind.STRIKE, STRIKE.length, text)
         wrapped(highlightRx, Kind.HIGHLIGHT, HIGHLIGHT.length, text)
+        wrapped(underlineRx, Kind.UNDERLINE, UNDERLINE.length, text)
         colorRx.findAll(text).forEach { m -> out += Format(Kind.COLOR, m.range.first..m.range.first + 2, m.range.last..m.range.last) }
         linkRx.findAll(text).forEach { m ->
             val label = m.groups[1]!!.range
@@ -256,6 +260,7 @@ object NoteFormat {
         BOLD -> Kind.BOLD
         STRIKE -> Kind.STRIKE
         HIGHLIGHT -> Kind.HIGHLIGHT
+        UNDERLINE -> Kind.UNDERLINE
         else -> Kind.ITALIC
     }
 
@@ -263,6 +268,7 @@ object NoteFormat {
         Kind.BOLD -> BOLD
         Kind.STRIKE -> STRIKE
         Kind.HIGHLIGHT -> HIGHLIGHT
+        Kind.UNDERLINE -> UNDERLINE
         else -> ITALIC
     }
 

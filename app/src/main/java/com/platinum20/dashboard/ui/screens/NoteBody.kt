@@ -296,17 +296,19 @@ internal fun NoteBody(
         // Si scrive nella nota (testo scelto tenendo premuto): la casella sparisce, una cosa sola alla volta.
         LaunchedEffect(focusedOrd) { if (focusedOrd != null) sheet.clear() }
     }
-    /** Il tocco su un pezzo di testo: la riga toccata diventa quella della casella; la tastiera, se c'era, passa lì. */
+    /**
+     * Il tocco su un pezzo di testo: la riga toccata diventa quella della casella e si scrive subito lì, con la tastiera
+     * (Antonio 2026-12-15: prima bisognava toccare anche il tasto della tastiera). Il tocco nel vuoto a destra della riga
+     * mette il cursore in fondo a quella riga.
+     */
     fun pickIn(p: NotePieces.Piece, local: Int) {
         val s = sheet ?: return
         haptic(Haptic.TICK)
         var t = current.text
         val at = if (p.virtual) { t = t + "\n"; t.length } else NotePieces.toGlobal(p, local).coerceIn(0, t.length)
-        // Con la tastiera aperta (anche su una casella di un blocco) si continua a scrivere, nella casella.
-        val wasWriting = focusedOrd != null || s.writing || imeNow
         if (t != current.text) setGlobal(TextFieldValue(t, TextRange(at))) else { armed = null; emit(TextFieldValue(t, TextRange(at))) }
         s.pickLine()
-        if (wasWriting) s.write()
+        s.write()
     }
 
     val colors = MaterialTheme.colorScheme

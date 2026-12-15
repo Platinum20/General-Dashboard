@@ -55,6 +55,8 @@ import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ViewColumn
 import androidx.compose.material.icons.outlined.SwapHoriz
@@ -2565,6 +2567,7 @@ internal fun richText(
                 NoteFormat.Kind.BOLD -> SpanStyle(fontWeight = FontWeight.Bold)
                 NoteFormat.Kind.ITALIC -> SpanStyle(fontStyle = FontStyle.Italic)
                 NoteFormat.Kind.STRIKE -> SpanStyle(textDecoration = TextDecoration.LineThrough)
+                NoteFormat.Kind.UNDERLINE -> SpanStyle(textDecoration = TextDecoration.Underline)
                 NoteFormat.Kind.HEADING -> SpanStyle(fontWeight = FontWeight.SemiBold, fontSize = 19.sp)
                 NoteFormat.Kind.MARK -> null
                 // I colori (1.590): minuscola = testo, maiuscola = sfondo.
@@ -2932,8 +2935,13 @@ internal fun RichToolbar(
     // Con un fumetto aperto (Colore, Trasforma in…) la fila sparisce: il Popup sta sopra a tutto e lo copriva.
     val floating = ActionBubble.actions == null && (mention != null || showFormats || linkHere != null)
     var barWidth by remember { mutableStateOf(0) }
+    var barTop by remember { mutableStateOf(0f) }
     val density = LocalDensity.current
-    Box(modifier.onGloballyPositioned { barWidth = it.size.width }) {
+    // La lista "@" finisce sopra la barra, mai sopra la casella (Antonio 2026-12-15): alta al massimo quanto c'è sotto la
+    // barra di stato; il resto scorre.
+    val statusTop = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density)
+    val mentionMax = with(density) { (barTop - statusTop - 16.dp.toPx()).coerceAtLeast(0f).toDp() }.coerceIn(96.dp, 340.dp)
+    Box(modifier.onGloballyPositioned { barWidth = it.size.width; barTop = it.positionInWindow().y }) {
         if (floating && barWidth > 0) {
             val gap = with(density) { 8.dp.roundToPx() }
             val above = remember(gap) {
@@ -2999,7 +3007,7 @@ internal fun RichToolbar(
                         }
                         val q = mention.second
                         val shown = if (allHits) hits else hits.take(5)
-                        MentionList {
+                        MentionList(mentionMax) {
                             if (q.isEmpty() || "oggi".startsWith(q.lowercase())) MentionRow(Icons.Outlined.Today, "Oggi", today()) {
                                 haptic(Haptic.TICK)
                                 replaceQuery(today())?.let { (t, at) -> target.set(TextFieldValue(t, TextRange(at))) }
@@ -3133,7 +3141,7 @@ private fun Modifier.popIn(): Modifier = composed {
 
 /** Il pannello di "@" (2026-12-15): righe una sotto l'altra, in vetro pieno, sopra la barra. */
 @Composable
-private fun MentionList(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+private fun MentionList(maxHeight: androidx.compose.ui.unit.Dp = 340.dp, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(com.platinum20.dashboard.ui.theme.Corner.BUBBLE)
     Column(
         Modifier
@@ -3143,7 +3151,7 @@ private fun MentionList(content: @Composable androidx.compose.foundation.layout.
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f))
             .border(glassRim(), shape)
-            .heightIn(max = 340.dp)
+            .heightIn(max = maxHeight)
             .verticalScroll(rememberScrollState())
             .padding(vertical = 4.dp),
         content = content,
@@ -3429,10 +3437,11 @@ internal fun noteColor(code: Char): androidx.compose.ui.graphics.Color {
  * Il fumetto dei colori: testo o sfondo. Niente tasto per togliere (Antonio 2026-11-24): il colore acceso si
  * ritocca e si spegne, nessun colore scelto = nessun colore.
  */
-internal fun colorActions(now: Char? = null, apply: (Char?) -> Unit): List<BubbleAction> = listOf(
+/** [rows]: "t" = colore del testo, "s" = sfondo (i due tasti della barra Aa, 2026-12-15), "ts" = tutti e due. */
+internal fun colorActions(now: Char? = null, rows: String = "ts", apply: (Char?) -> Unit): List<BubbleAction> = listOfNotNull(
     // Pallini piccoli su una riga, come le emoji (Antonio 2026-11-24).
-    dots("Testo", *NOTE_COLORS.map { (c, n) -> colorDot(c, n, now, apply) }.toTypedArray()),
-    dots("Sfondo", *NOTE_COLORS.map { (c, n) -> colorDot(c.uppercaseChar(), n, now, apply) }.toTypedArray()),
+    if ('t' in rows) dots("Testo", *NOTE_COLORS.map { (c, n) -> colorDot(c, n, now, apply) }.toTypedArray()) else null,
+    if ('s' in rows) dots("Sfondo", *NOTE_COLORS.map { (c, n) -> colorDot(c.uppercaseChar(), n, now, apply) }.toTypedArray()) else null,
 )
 
 private fun colorDot(code: Char, name: String, now: Char?, apply: (Char?) -> Unit) =

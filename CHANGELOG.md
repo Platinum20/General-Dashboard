@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.788.0
+## 1.789.0
 **Artista e canale uguali, mix dell'artista**
 - Nelle pagine di artista, canale, album, playlist, mix, radio e podcast, ← e ⋯ restano fermi in alto quando scorri giù, come nelle note.
 - Il canale è fatto come l'artista: in cima la sua foto a tutta larghezza che sfuma (il banner ingrandito si vedeva male), sotto il nome gli iscritti, un po' più in alto come gli ascoltatori.
@@ -9,6 +9,17 @@
 - Sul canale prima i Popolari, poi gli Ultimi video; righe dei Popolari tutte della stessa altezza, come sull'artista.
 - Popolari dell'artista: ora sono 5 con «Mostra altro» (prima Spotify ne dava solo 4, perché una ricerca restituisce al massimo 10 brani e molti erano doppioni).
 - In fondo alla pagina dell'artista, prima di Artisti simili, la fila Mix: la sua radio e lui insieme a 3 artisti simili. Si prepara al tocco e poi resta in Musica.
+- La Guida di Canvas lo spiega.
+
+## 1.788.0
+**Note: barra e pannelli nuovi, si scrive con un tocco**
+- Tocchi una riga e scrivi subito, senza passare dal tasto della tastiera. Il tocco nel vuoto a destra di una riga scrive in fondo a lei; sotto l'ultima riga ne nasce una nuova.
+- La barra: Annulla, Ripeti, Dentro, Fuori, Aa, Trasforma, +.
+- In Aa c'è il sottolineato vero, poi il colore del testo e lo sfondo, ognuno col suo tasto. Il Link sta in Trasforma.
+- I pannelli + e Trasforma sono fatti come le bolle delle opzioni: tasti quadrati con il nome intero, righe con la spiegazione, le Raccolte in una fila che scorre.
+- Chiudendo un pannello la barra scende e il pannello sparisce in basso, come la tastiera.
+- La lista della «@» finisce sopra la casella, non ci va più sopra.
+- Le lineette del testo scelto non restano più sopra le bolle e le altre pagine.
 - La Guida di Canvas lo spiega.
 
 ## 1.787.0

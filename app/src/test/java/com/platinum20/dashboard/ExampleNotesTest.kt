@@ -72,7 +72,7 @@ class ExampleNotesTest {
         assertEquals(emptySet<NoteLines.Kind>(), NoteLines.Kind.values().toSet() - NoteLines.Kind.BOOKMARK - kinds)
         assertTrue(guide.any { n -> NoteLines.parse(n.text).any { it.level >= 2 } })
         val spans = guide.flatMap { NoteFormat.spans(it.text).map { s -> s.kind } }.toSet()
-        listOf(NoteFormat.Kind.BOLD, NoteFormat.Kind.ITALIC, NoteFormat.Kind.STRIKE, NoteFormat.Kind.HIGHLIGHT, NoteFormat.Kind.COLOR, NoteFormat.Kind.LINK)
+        listOf(NoteFormat.Kind.BOLD, NoteFormat.Kind.ITALIC, NoteFormat.Kind.STRIKE, NoteFormat.Kind.UNDERLINE, NoteFormat.Kind.COLOR, NoteFormat.Kind.LINK)
             .forEach { assertTrue("manca $it", it in spans) }
     }
 
