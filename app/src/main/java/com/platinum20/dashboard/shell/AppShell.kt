@@ -1,5 +1,3 @@
-@file:OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
-
 package com.platinum20.dashboard.shell
 
 import androidx.compose.animation.AnimatedVisibility
@@ -153,10 +151,7 @@ internal fun AppContent(navController: NavHostController, openRequest: OpenReque
         // Trascinare qualunque pagina chiude la tastiera (KeyboardDismiss.kt): sta fuori, vede ogni scorrimento.
         val hideKeyboard = com.platinum20.dashboard.ui.screens.rememberHideKeyboardOnDrag()
         Box(Modifier.fillMaxSize().then(hideKeyboard.modifier()).nestedScroll(pullSearch.connection)) {
-        // Gli elementi condivisi fra le pagine (riga → scheda, card Calendario → pagina): vedi SharedItems.kt.
-        androidx.compose.animation.SharedTransitionLayout(Modifier.fillMaxSize()) {
         CompositionLocalProvider(
-            com.platinum20.dashboard.ui.screens.LocalSharedScope provides this,
             com.platinum20.dashboard.ui.screens.LocalBarSpace provides if (showBottomBar) padding.calculateBottomPadding() else 0.dp,
         ) {
         NavHost(
@@ -171,7 +166,6 @@ internal fun AppContent(navController: NavHostController, openRequest: OpenReque
             popExitTransition = { Motion.popExit },
         ) {
             canvasPages(navController, padding, openNote)
-        }
         }
         }
         // Il mini player si disegna fuori dalla pagina (sotto): qui serve solo sapere dove sta la barra.
