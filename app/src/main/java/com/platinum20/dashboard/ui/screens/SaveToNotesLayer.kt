@@ -122,13 +122,15 @@ internal fun BoxScope.BottomBubble(
             .align(Alignment.BottomCenter)
             // Sopra la tastiera quando è aperta (1.594): prima il fumetto finiva sotto, mentre si scriveva una nota.
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
-            .padding(top = 16.dp, bottom = 96.dp, start = 16.dp, end = 16.dp),
+            // In fondo, sopra il "+" (1.784, Antonio): col fumetto aperto il "+" non serve, e prima restava un vuoto
+            // di 96 dp. Il mini player in basso sale sopra il fumetto (miniPlayerFloor) e torna giù quando si chiude.
+            .padding(top = 16.dp, bottom = 16.dp, start = 16.dp, end = 16.dp),
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             SwipeAwayMark(swipe)
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.swipeAway(swipe) { if (visible) onDismiss() },
+                modifier = Modifier.miniPlayerFloor().swipeAway(swipe) { if (visible) onDismiss() },
             ) {
                 // Un solo blocco di vetro con le righe dentro (1.402): prima ogni azione era una pillola a sé.
                 val shape = RoundedCornerShape(28.dp)

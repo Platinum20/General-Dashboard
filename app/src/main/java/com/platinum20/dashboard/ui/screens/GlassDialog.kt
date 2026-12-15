@@ -161,6 +161,8 @@ internal fun BoxScope.DialogHostLayer() {
             Modifier
                 .fillMaxWidth()
                 .widthIn(max = 560.dp)
+                // Il mini player in basso sale sopra la finestra e torna giù quando si chiude (1.784).
+                .miniPlayerFloor()
                 .glass(shape, overScrim = true)
                 // I tocchi dentro il fumetto non lo chiudono.
                 .pointerInput(Unit) { detectTapGestures { } }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.784.0
+**Le bolle stanno in fondo**
+- Le bolle delle opzioni (e le finestre) compaiono in fondo allo schermo, sopra il «+», non più a metà con un vuoto sotto.
+- Se c'è il mini player in basso, sale sopra la bolla e torna giù quando la chiudi.
+
 ## 1.783.0
 **Artista, canale, album e playlist come su Spotify**
 - Il nome dell'artista (e del canale) sta dentro la foto, in basso, non più a cavallo fra foto e pagina. La foto sfuma nello sfondo senza stacco.
