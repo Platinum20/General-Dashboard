@@ -1406,7 +1406,12 @@ internal fun RichNoteField(
                 val last = l.getLineForOffset(shown.toShown(line.end).coerceAtMost(drawn))
                 // Barra ed emoji partono dal testo, non dall'aria sopra la riga (2026-11-26).
                 val top = if (line.kind == NoteLines.Kind.DIVIDER) l.getLineTop(first) else textTopPx(l, first, density)
-                val height = with(density) { (l.getLineBottom(if (line.kind == NoteLines.Kind.QUOTE) last else first) - top).toDp() }
+                // Più righe di citazione di fila = UNA barra continua fino alla riga dopo (Antonio 15 dic: non blocchetti).
+                val nextQuote = if (line.kind == NoteLines.Kind.QUOTE) shown.lines.firstOrNull { it.index == line.index + 1 }
+                    ?.takeIf { it.kind == NoteLines.Kind.QUOTE && !hiddenLine(it) && shown.toShown(it.start) < drawn } else null
+                val bottom = nextQuote?.let { textTopPx(l, l.getLineForOffset(shown.toShown(it.start)), density) }
+                    ?: l.getLineBottom(if (line.kind == NoteLines.Kind.QUOTE) last else first)
+                val height = with(density) { (bottom - top).coerceAtLeast(0f).toDp() }
                 val textX = l.getHorizontalPosition(shown.toShown(line.contentStart).coerceAtMost(drawn), true)
                 val left = if (line.kind == NoteLines.Kind.DIVIDER) 0f else (textX - with(density) { INDENT.toPx() }).coerceAtLeast(0f)
                 val lineNow by rememberUpdatedState(line)

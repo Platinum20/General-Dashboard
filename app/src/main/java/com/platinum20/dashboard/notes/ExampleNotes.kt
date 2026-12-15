@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v77"
+    private const val GUIDE_V2_KEY = "guide_v78"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -393,11 +393,11 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## Si scrive nella casella in basso")
-            appendLine("Aprendo la nota la tastiera è chiusa: la leggi tutta. **Tocca una riga** e scrivi subito: in basso compare la **casella** con solo quella riga e la tastiera. La nota cambia mentre scrivi, Invio passa alla riga sotto. Si scrive una riga alla volta: quando arrivi in fondo alla casella, continui da solo sulla riga sotto.")
-            appendLine("Tocca il vuoto a destra di una riga e scrivi in fondo a lei; tocca il vuoto sotto l'ultima riga e ne nasce una nuova. Indietro toglie la casella.")
+            appendLine("Aprendo la nota la tastiera è chiusa e in basso ci sono la **casella** e la barra. **Tocca una riga** e scrivi subito: la casella prende solo quella riga e si apre la tastiera. La nota cambia mentre scrivi, Invio passa alla riga sotto. Si scrive una riga alla volta: quando arrivi in fondo alla casella, continui da solo sulla riga sotto.")
+            appendLine("Tocca il vuoto a destra di una riga e scrivi in fondo a lei; tocca il vuoto sotto l'ultima riga e ne nasce una nuova.")
             appendLine("_Prova:_ tocca questa riga e aggiungi una parola.")
             appendLine("## La barra, sempre in basso")
-            appendLine("Sta sempre in fondo; quando scegli una riga si alza e sopra compare la casella. Scorri la nota col dito e la casella se ne va, la barra resta.")
+            appendLine("Sta sempre in fondo con la casella sopra: mai una senza l'altra. Scorri in avanti e scendono via insieme, per leggere a tutto schermo; risali un po', fermati un attimo o tocca una riga e tornano. Con + o Trasforma la barra diventa il pannello e la casella resta sopra.")
             appendLine("| Tasto | Cosa fa |")
             appendLine("| Annulla, Ripeti | tornano indietro e avanti |")
             appendLine("| Dentro, Fuori | la riga rientra o esce di un livello |")
@@ -445,7 +445,7 @@ object ExampleNotes {
             appendLine(GuidePage.NOTE_BLOCKS.title)
             appendLine("I pezzi che si mettono dal **+** della barra: ognuno con qualcosa da provare qui.")
             appendLine("Per scrivere fra due pezzi attaccati: tocca lo spazio fra loro, oppure tieni premuto un pezzo › **Riga vuota** › Sopra o Sotto.")
-            appendLine("!!✦ Ogni pezzo è un blocco vero, fra una riga e l'altra. Per toglierlo, uguale per tutti: all'inizio della riga sotto **Indietro** lo accende con un bordo blu, un altro **Indietro** lo toglie. Oppure tienilo premuto › **Togli**. Nello stesso fumetto **Su** e **Giù** lo spostano.")
+            appendLine("!!✦ Ogni pezzo è un blocco vero, fra una riga e l'altra. Per toglierlo, uguale per tutti: tienilo premuto › **Togli** (Cancella sulla riga sotto non lo tocca). Nello stesso fumetto **Su** e **Giù** lo spostano.")
             // Idee Notion, gruppo B (2026-12-08): ogni pezzo nuovo con qualcosa da provare qui.
             appendLine("## Il pulsante")
             appendLine(NoteBlocks.buttonLine(NoteBlocks.Button("Allenamento di oggi", listOf("[ ] Panca 3×10", "[ ] Trazioni 3×8", "[ ] Corsa 20 min"))))

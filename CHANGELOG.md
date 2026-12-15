@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.799.0
+**Banner dei canali pieno, date sulle copertine**
+- Il banner di un canale mostra solo il suo disegno, ingrandito fino a riempire tutto lo spazio in alto: niente più fascia sfocata sopra o vuota sotto (si perde un po' ai lati).
+- Video: quando è uscito sta in una schedina in basso a sinistra sulla copertina, come la durata a destra. Lo stato della diretta (in diretta, anteprima, terminata) sta lì, separato dalla durata.
+- Musica: anche nelle Ultime uscite la data sta in basso a sinistra sulla copertina.
+- Evento senza note: «Scrivi una nota» ora apre l'editor (prima non succedeva niente).
+- Note: Cancella all'inizio della riga sotto un blocco non toglie più il blocco; un blocco si toglie tenendolo premuto › Togli.
+- Note: la citazione resta un blocco unico quando il testo va a capo, con una sola barra.
+- Note: la casella e la barra sono sempre insieme. Scorrendo in avanti scendono via tutte e due per leggere a tutto schermo; risalendo un po', fermandoti un attimo o toccando una riga tornano su.
+
 ## 1.798.0
 **Pagine piene mentre si aprono e si chiudono**
 - Aprendo o chiudendo una pagina non si vede più quella sotto attraverso: ogni pagina ha il suo fondo pieno.

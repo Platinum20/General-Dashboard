@@ -509,6 +509,8 @@ fun VideoCard(video: YtVideo, onClick: () -> Unit, first: Boolean = true) {
         Box(Modifier.clip(MaterialTheme.shapes.large)) {
             Thumbnail(video.thumbnail, Modifier.fillMaxWidth(), large = true)
             VideoBadge(video.withKnownDuration(), Modifier.align(Alignment.BottomEnd).padding(8.dp))
+            // In basso a sinistra lo stato della diretta, se no quando è uscito (Antonio 15 dic, come la durata).
+            CoverChip(videoStateText(video) ?: videoDate(video), Modifier.align(Alignment.BottomStart).padding(8.dp), live = video.live)
             WatchedBar(video, Modifier.align(Alignment.BottomCenter))
         }
         // Altezza fissa (1.442): sempre lo spazio di due righe di titolo + canale, la lista non salta da un video
@@ -520,7 +522,7 @@ fun VideoCard(video: YtVideo, onClick: () -> Unit, first: Boolean = true) {
             val onChannel = inApp?.openRoute?.takeIf { video.channelId.isNotBlank() }?.let { open ->
                 { open(com.platinum20.dashboard.Routes.youtubeChannel(YtChannel(video.channelId, video.channel, video.channelAvatar))) }
             }
-            VideoCardText(video.title, videoMeta(video, withDate = false), video.channelAvatar, video.channel, fixed = false, onChannel = onChannel, date = videoDate(video))
+            VideoCardText(video.title, videoMeta(video, withDate = false), video.channelAvatar, video.channel, fixed = false, onChannel = onChannel)
         }
     }
 }
@@ -539,12 +541,21 @@ internal fun YtVideo.withKnownDuration(): YtVideo {
     return if (ms > 0) copy(durationSec = (ms / 1000).toInt()) else this
 }
 
-/** Il testo nell'angolo in basso a destra: in diretta, anteprima, Short o la durata; null se niente. */
-internal fun videoBadgeText(video: YtVideo): String? = when {
+/**
+ * Lo stato nell'angolo in basso a SINISTRA (Antonio 15 dic: la diretta non più unita alla durata): in diretta,
+ * anteprima, diretta finita; null per un video normale.
+ */
+internal fun videoStateText(video: YtVideo): String? = when {
     video.live -> com.platinum20.dashboard.media.youtube.YtLive.LIVE_BADGE
     video.upcoming -> com.platinum20.dashboard.media.youtube.YtPremiere.badge(video.startsAt)
+    video.liveEnded -> com.platinum20.dashboard.media.youtube.YtLive.ENDED_BADGE
+    else -> null
+}
+
+/** Il testo nell'angolo in basso a destra: Short o la durata (una diretta in corso o in arrivo non ne ha). */
+internal fun videoBadgeText(video: YtVideo): String? = when {
+    video.live || video.upcoming -> null
     video.isShort -> "SHORT"
-    video.liveEnded -> com.platinum20.dashboard.media.youtube.YtLive.endedBadge(video.durationSec.takeIf { it > 0 }?.let { formatDuration(it * 1000L) })
     video.durationSec > 0 -> formatDuration(video.durationSec * 1000L)
     else -> null
 }
@@ -556,7 +567,7 @@ internal fun videoMark(video: YtVideo): MediaMark {
     val progress = h?.progress ?: (video.watchedPercent / 100f)
     val seen = h?.let { MediaMarks.seen(it.positionMs, it.durationMs) } ?: (video.watchedPercent >= 95)
     val saved = com.platinum20.dashboard.media.SavedDownloads.localVideo(video.id) != null
-    return MediaMark(MediaType.VIDEO, videoBadgeText(video), live = video.live, progress = progress, seen = seen && !video.live, saved = saved)
+    return MediaMark(MediaType.VIDEO, videoBadgeText(video), live = video.live, progress = progress, seen = seen && !video.live, saved = saved, corner = videoStateText(video))
 }
 
 /** Titolo e riga del canale di [VideoCard]; [fixed] = occupa sempre due righe di titolo. */
@@ -612,6 +623,7 @@ fun VideoRow(video: YtVideo, onClick: () -> Unit) {
         Box(Modifier.width(150.dp).clip(MaterialTheme.shapes.medium)) {
             Thumbnail(video.thumbnail, Modifier.fillMaxWidth())
             VideoBadge(video.withKnownDuration(), Modifier.align(Alignment.BottomEnd).padding(4.dp))
+            CoverChip(videoStateText(video), Modifier.align(Alignment.BottomStart).padding(4.dp), live = video.live)
             WatchedBar(video, Modifier.align(Alignment.BottomCenter))
         }
         Spacer(Modifier.width(12.dp))
@@ -739,15 +751,19 @@ internal fun compactCount(n: Long): String {
 
 /** Durata, IN DIRETTA o ANTEPRIMA (con l'orario d'inizio) sulla copertina. */
 @Composable
-private fun VideoBadge(video: YtVideo, modifier: Modifier) {
-    val text = videoBadgeText(video) ?: return
+private fun VideoBadge(video: YtVideo, modifier: Modifier) = CoverChip(videoBadgeText(video), modifier)
+
+/** La schedina sopra una copertina (durata, data, diretta): bianco su nero; blu = adesso, la diretta in corso. */
+@Composable
+internal fun CoverChip(text: String?, modifier: Modifier, live: Boolean = false) {
+    if (text.isNullOrBlank()) return
     Text(
         text,
         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
         color = Color.White,
+        maxLines = 1,
         modifier = modifier
-            // Blu = adesso (regola dei colori): la diretta in corso; il resto inchiostro su nero.
-            .background(if (video.live) LiveBlue else Color.Black.copy(alpha = 0.78f), MaterialTheme.shapes.extraSmall)
+            .background(if (live) LiveBlue else Color.Black.copy(alpha = 0.78f), MaterialTheme.shapes.extraSmall)
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

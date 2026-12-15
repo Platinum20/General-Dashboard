@@ -836,11 +836,14 @@ class NoteEditorDeviceCheck {
         shot("casella")
         val box = compose.onNode(androidx.compose.ui.test.hasTestTag("noteSheetBox")).fetchSemanticsNode().boundsInWindow
         assertTrue("la casella (${box.bottom}) è sotto la tastiera (${imeTop()})", box.bottom <= imeTop())
-        // Scorrere la nota col dito: la casella se ne va, la tastiera si chiude, la barra resta.
-        compose.onNode(hasTestTag("noteBody")).performTouchInput { swipeDown(startY = centerY - 200f, endY = centerY + 300f) }
-        settle(1200)
+        // Scorrere la nota in avanti: la tastiera si chiude, casella e barra scendono via INSIEME (non spariscono una
+        // sola); fermi un attimo tornano su.
+        compose.onNode(hasTestTag("noteBody")).performTouchInput { swipeUp(startY = centerY + 300f, endY = centerY - 200f) }
+        settle(300)
         shot("scorsa")
-        compose.onNode(androidx.compose.ui.test.hasTestTag("noteSheetBox")).assertDoesNotExist()
+        assertTrue("la tastiera si è chiusa scorrendo", !imeOpen())
+        settle(1600)
+        compose.onNode(androidx.compose.ui.test.hasTestTag("noteSheetBox")).assertExists()
         compose.onNodeWithContentDescription("Annulla", useUnmergedTree = true).assertExists()
     }
 

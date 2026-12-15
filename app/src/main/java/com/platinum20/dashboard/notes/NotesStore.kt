@@ -804,6 +804,18 @@ object NotesStore {
         return note.id
     }
 
+    /**
+     * La nota attaccata da aprire nell'editor: quella che c'è, se no una nuova anche vuota (Antonio 15 dic: «Scrivi
+     * una nota» in un evento senza note non apriva niente, perché [saveAttached] non crea note vuote).
+     */
+    fun attachedToEdit(key: String, title: String, body: String): Long {
+        attached(key)?.let { return it.id }
+        val now = System.currentTimeMillis()
+        val note = Note(newId(), AttachedNotes.text(title, body), now, createdAt = now, about = key)
+        update { d -> d.copy(notes = listOf(note) + d.notes) }
+        return note.id
+    }
+
     /** Gli appunti passano a un'altra chiave (una volta di una serie spostata da sola diventa un evento suo). */
     fun moveAttached(from: String, to: String) {
         if (from == to || attached(from) == null || attached(to) != null) return

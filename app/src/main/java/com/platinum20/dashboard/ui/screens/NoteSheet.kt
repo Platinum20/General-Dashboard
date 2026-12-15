@@ -90,12 +90,18 @@ class NoteSheet {
 
     val picked: Boolean get() = line || cell != null
 
-    fun pickLine() { cell = null; line = true }
-    fun pickCell(c: Cell) { line = false; cell = c }
+    /**
+     * Casella e barra scese via insieme mentre si scorre in avanti (Antonio 15 dic): mai una senza l'altra. Tornano
+     * su scorrendo un po' indietro, fermandosi un attimo o toccando una riga.
+     */
+    var away by mutableStateOf(false)
+
+    fun pickLine() { cell = null; line = true; away = false }
+    fun pickCell(c: Cell) { line = false; cell = c; away = false }
     fun clear() { line = false; cell = null }
 
     /** Scrivere nella casella: se c'è già la tastiera (si scriveva) resta, la casella prende il fuoco. */
-    fun write() { wantKeyboard++ }
+    fun write() { away = false; wantKeyboard++ }
 
     // Quello che solo la nota a pezzi sa fare ([NoteBody] lo mette qui): il legame di un pezzo con la nota intera e la
     // barra che lavora sulla nota anche senza un campo con il fuoco.
@@ -209,7 +215,8 @@ private fun androidx.compose.foundation.layout.RowScope.SheetLine(
                 textStyle = textStyle,
                 placeholder = if (sheet.writing) "Scrivi qui" else "Tocca qui per scrivere",
                 focusRequester = sheet.boxFocus,
-                onFocusChange = { sheet.writing = it },
+                // Si scrive nella casella senza aver scelto una riga: vale la riga del cursore.
+                onFocusChange = { sheet.writing = it; if (it && !sheet.picked) sheet.pickLine() },
                 firstAir = false,
                 lineMore = lineMore,
                 slashExtras = slashExtras,
@@ -228,22 +235,41 @@ private fun androidx.compose.foundation.layout.RowScope.SheetLine(
     }
 
 /**
- * Scorrere la nota col dito nasconde la casella e chiude la tastiera (Antonio 2026-12-15): la barra resta. Conta solo
- * un dito che si è mosso davvero; lo scorrimento che la pagina fa da sola per portare la riga in vista non chiude niente.
+ * Scorrere la nota col dito (Antonio 15 dic, regole approvate): in avanti chiude la tastiera e fa scendere via
+ * casella e barra insieme ([NoteSheet.away]); un po' indietro, o fermandosi un attimo, tornano su. Conta solo un dito
+ * che si è mosso davvero; lo scorrimento che la pagina fa da sola per portare la riga in vista non tocca niente.
  * Va messo prima di `verticalScroll`, così riceve lo scorrimento della pagina.
  */
 @androidx.compose.runtime.Composable
 internal fun Modifier.hideSheetOnDrag(sheet: NoteSheet, hide: () -> Unit): Modifier {
     val onHide by androidx.compose.runtime.rememberUpdatedState(hide)
     val state = androidx.compose.runtime.remember { booleanArrayOf(false) }
+    // Quanto si è risaliti (px) e quando si è scorso l'ultima volta: per farle tornare.
+    val back = androidx.compose.runtime.remember { floatArrayOf(0f) }
+    var lastScroll by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val returnPx = with(density) { SHEET_RETURN.toPx() }
+    androidx.compose.runtime.LaunchedEffect(lastScroll) {
+        if (lastScroll == 0L) return@LaunchedEffect
+        kotlinx.coroutines.delay(SHEET_REST_MS)
+        sheet.away = false
+    }
     val connection = androidx.compose.runtime.remember(sheet) {
         object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
             override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
-                if (state[0] && source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput &&
-                    kotlin.math.abs(available.y) > 0.5f && (sheet.picked || sheet.writing)
-                ) {
-                    sheet.clear()
-                    onHide()
+                if (state[0] && source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput && kotlin.math.abs(available.y) > 0.5f) {
+                    lastScroll = System.nanoTime()
+                    if (available.y < 0f) {
+                        // In avanti: si legge a tutto schermo.
+                        back[0] = 0f
+                        if (!sheet.away) {
+                            sheet.away = true
+                            if (sheet.writing) onHide()
+                        }
+                    } else {
+                        back[0] += available.y
+                        if (back[0] > returnPx) sheet.away = false
+                    }
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
             }
@@ -268,3 +294,9 @@ internal fun Modifier.hideSheetOnDrag(sheet: NoteSheet, hide: () -> Unit): Modif
         }
         .nestedScroll(connection)
 }
+
+/** Quanto risalire perché casella e barra tornino su. */
+private val SHEET_RETURN = 48.dp
+
+/** Fermi così a lungo dopo lo scorrimento, casella e barra tornano su. */
+private const val SHEET_REST_MS = 1000L

@@ -68,8 +68,8 @@ internal fun AttachedNotesBlock(key: String, title: String, begin: Long = 0L, en
         },
         // "APPUNTI ›" apre la nota intera (proposta 8): foto, tabelle, voce, Altro.
         onOpen = {
-            val id = note?.id ?: NotesStore.saveAttached(key, title, text)
-            if (id != null) inApp?.openRoute?.invoke(Routes.noteEdit(id))
+            val id = note?.id ?: NotesStore.attachedToEdit(key, title, text)
+            inApp?.openRoute?.invoke(Routes.noteEdit(id))
         },
         onClear = if (note != null) ({ NotesStore.saveAttached(key, title, "") }) else null,
     )
