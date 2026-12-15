@@ -31,7 +31,7 @@ are pages pushed over Home (`switchTab`), predictive back, PullToSearch. Agenda 
 - `Timeline.kt`: `TimelineRow` (line on the left, `RowDot`, `TripBlock` for timed events/trains/shifts), day/month
   markers, `TimelineNowMarker` + `PastBarrier`, `RowFlash`/`FlashNewRows`. Page transitions = `Motion.pushEnter/pushExit/popEnter/popExit` only (open = new page slides in fully from the right, back = it slides out to the right; no shared elements, cards never grow into pages).
 - `StatusLine.kt` `LinkStatus` (old data says so + "Rientra"/"Aggiorna"), `net/Online.kt` connectivity.
-- `DetailPage.kt` = THE detail scaffold (← + ⋯ top row, bottom `primary`); `WhenHero.kt` first block.
+- `DetailPage.kt` = THE detail scaffold (← + ⋯ top row, bottom `primary`) + `BackArrow` (← + where you return in ONE glass pill, mirrors `MoreButton`); `WhenHero.kt` first block.
 - `HomeScreen.kt` `Urgent.color()` = the attention orange in every theme (don't use `colorScheme.tertiary` for it).
 - `PageFloor.kt` `Modifier.pageFloor()` = THE page background (theme color + `Glow` blobs; `AppSettings.glowMode` Spento/Fisso/Vivo: Vivo = time of day + sky + parallax, Fisso on battery saver; rainy = slate), drawn in screen coords: every Scaffold uses `containerColor = Transparent` + `.pageFloor()` (TopLevelBar too). Cards = `glassCard` fill + `glassRim()`; hero blocks `heroBrush`.
 

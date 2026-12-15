@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.784.0
+**Anche la freccia indietro nella bolla**
+- La freccia e il nome della pagina dove torni («← Agenda») stanno in una bolla di vetro, come ⋯ dall'altra parte. Si tocca tutta la bolla.
+- Uguale in tutte le pagine con la freccia, anche sopra i video e nelle pagine di artista, album e playlist.
+- ⋯ ora sta allineato al bordo destro come la freccia a sinistra (nelle note era un po' spostato verso il centro).
+
 ## 1.783.0
 **Artista, canale, album e playlist come su Spotify**
 - Il nome dell'artista (e del canale) sta dentro la foto, in basso, non più a cavallo fra foto e pagina. La foto sfuma nello sfondo senza stacco.

@@ -202,7 +202,7 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
         containerColor = Color.Transparent,
         topBar = {
             // In alto: ⌄ (torna al mini player), da dove arriva, ⋯ (le azioni della pressione lunga).
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 6.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Riduci") }
                 Text(
                     now?.source?.label?.uppercase().orEmpty(),

@@ -85,14 +85,9 @@ private val HERO_TOP_ROW = 56.dp
 internal fun heroMeta(kind: String, detail: String): String =
     listOf(kind, detail).filter { it.isNotBlank() }.joinToString(" · ")
 
-/** La bolla di vetro di indietro e ⋯ in cima: il colore della pagina velato, col filo di luce delle card. */
+/** Il velo delle bolle di indietro e ⋯ sulle foto: il colore della pagina, più pieno del vetro normale. */
 @Composable
-private fun Modifier.heroBubble(): Modifier {
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
-    return this.clip(shape)
-        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f))
-        .border(glassRim(), shape)
-}
+private fun heroFill(): Color = MaterialTheme.colorScheme.background.copy(alpha = 0.6f)
 
 /**
  * Il blocco in cima di ogni pagina di Media, con le stesse righe del blocco colorato ([HeroCard]): una riga piccola
@@ -184,15 +179,9 @@ internal fun MediaHero(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Una bolla di vetro dietro a ciascuno: sulla foto si vedono sempre, chiara o scura che sia (Antonio 15 dic).
-                if (onBack != null) Box(Modifier.heroBubble().padding(end = 12.dp)) {
-                    BackArrow(onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack)
-                }
+                if (onBack != null) BackArrow(onBack, fill = heroFill())
                 Spacer(Modifier.weight(1f))
-                if (onMore != null) Box(Modifier.heroBubble()) {
-                    IconButton(onClick = { haptic(Haptic.CONFIRM); onMore() }) {
-                        Icon(Icons.Outlined.MoreHoriz, contentDescription = "Altro", tint = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
+                if (onMore != null) MoreButton(fill = heroFill()) { onMore() }
             } }
             // Con la copertina i tasti stanno ai suoi lati, sulla stessa riga del suo bordo in alto (come Spotify).
             if (topRow && !cover) top()

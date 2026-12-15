@@ -113,7 +113,7 @@ fun ArticleScreen(
         modifier = Modifier.pageFloor(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
         // Come ogni scheda: ← e ⋯ in alto, Condividi in basso.
         topBar = {
-            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 12.dp, top = 4.dp)) {
+            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 6.dp, top = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     BackArrow(onBack)
                     Spacer(Modifier.weight(1f))
