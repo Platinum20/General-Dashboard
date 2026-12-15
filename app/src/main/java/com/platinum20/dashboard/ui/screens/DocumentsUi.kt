@@ -320,7 +320,6 @@ internal fun DocZoom(doc: Document, path: String, onChange: (String?) -> Unit) {
 private fun DocWallet(
     front: String,
     back: String?,
-    frontModifier: Modifier,
     onLongClick: (back: Boolean) -> Unit,
     onRotate: (back: Boolean) -> Unit,
     onOpen: (String) -> Unit,
@@ -366,7 +365,7 @@ private fun DocWallet(
                     model = File(path),
                     contentDescription = if (isBack) "Retro" else "Fronte",
                     contentScale = ContentScale.Fit,
-                    modifier = (if (isBack) Modifier else frontModifier)
+                    modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 140.dp, max = 300.dp)
                         .clip(MaterialTheme.shapes.large)
