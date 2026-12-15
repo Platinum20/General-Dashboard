@@ -1,13 +1,22 @@
 # Changelog
 
-## 1.791.0
-**Note più compatte, colori pieni, ⋯ più semplice**
+## 1.792.0
+**Note più compatte, colori pieni, la casella segue ogni blocco**
 - Fra un blocco e l'altro niente più spazio in più, e in fondo alla nota meno vuoto.
 - In fondo alle note non c'è più l'elenco delle sotto-note.
 - Le tabelle più larghe dello schermo sfumano sul bordo dove continuano.
 - Colore del testo e sfondo sono pieni, uguali al pallino scelto: non si mischiano più con lo sfondo della pagina. Sullo sfondo colorato le lettere diventano bianche o nere per leggersi bene.
 - ⋯ della nota: sotto Cerca, Ascolta, Archivia e Blocca ci sono Info e Copertina, poi Duplica e Rifalla. Via Lista, Parti e Vai a un titolo.
+- Colonne e Bacheca: un tocco su una colonna o su una scheda la sceglie, e quello che scrivi nella casella in basso va proprio lì. «Aggiungi» nella bacheca fa una scheda vuota e scrivi subito.
+- Andare a capo da soli nella casella non rompe più le schede della bacheca, i titoli e i riquadri: lì il testo resta su una riga.
 
+## 1.791.0
+**Meteo più pulito, città solo in Impostazioni**
+- La località del meteo si cambia solo in Impostazioni › Home: tolta dal tocco lungo sul meteo in Home e dal nome della città in cima alla pagina Meteo (ora si legge e basta).
+- La pagina per scegliere la località non ha più la fascia nera dietro le righe.
+- Nella pagina Meteo, le ore di un giorno aperto stanno su un velo di vetro invece che su un riquadro nero.
+- Le tessere del meteo sono tutte fatte uguali: etichetta, valore, una riga sotto, e il disegnino (arco del sole, barra dell'aria) in fondo, alla stessa altezza.
+- Qualità dell'aria ha anche lei la sua riga («Bene per stare fuori»); sotto Alba · Tramonto ora c'è solo «Ancora 1 h 4 min», che non si taglia più.
 ## 1.790.0
 **Note: si aprono scorrendo, colori e simboli uguali ovunque**
 - Aprendo una nota la pagina entra da destra, come quando si chiude: il testo arriva un attimo dopo, così l'animazione non salta più.
