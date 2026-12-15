@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.792.0
+## 1.794.0
 **Note più compatte, colori pieni, la casella segue ogni blocco**
 - Fra un blocco e l'altro niente più spazio in più, e in fondo alla nota meno vuoto.
 - In fondo alle note non c'è più l'elenco delle sotto-note.
@@ -9,6 +9,14 @@
 - ⋯ della nota: sotto Cerca, Ascolta, Archivia e Blocca ci sono Info e Copertina, poi Duplica e Rifalla. Via Lista, Parti e Vai a un titolo.
 - Colonne e Bacheca: un tocco su una colonna o su una scheda la sceglie, e quello che scrivi nella casella in basso va proprio lì. «Aggiungi» nella bacheca fa una scheda vuota e scrivi subito.
 - Andare a capo da soli nella casella non rompe più le schede della bacheca, i titoli e i riquadri: lì il testo resta su una riga.
+
+## 1.793.0
+**Canale e artista: testata nitida, una fila per ogni cosa**
+- Sul canale torna il banner, quello intero e grande: non si sgrana più. La foto del canale sta piccola a sinistra del nome.
+- Sull'artista in cima una foto larga (da TheAudioDB, gratis) e la sua foto di Spotify piccola a sinistra del nome; se non c'è, resta la foto di Spotify.
+- Niente più chip né pagina Discografia: ogni cosa ha la sua fila. Artista: Album, Singoli e EP, Raccolte, Mix, Appare in, Artisti simili. Canale: Ultimi video, Playlist, Live, Shorts, Canali consigliati.
+- Il nome scende sul bordo che sfuma e il numero di iscritti o ascoltatori sta subito sotto, sulla pagina. Il resto della pagina non si sposta.
+- La Guida di Canvas lo spiega.
 
 ## 1.791.0
 **Meteo più pulito, città solo in Impostazioni**

@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v74"
+    private const val GUIDE_V2_KEY = "guide_v76"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -575,7 +575,7 @@ object ExampleNotes {
             - Nel player e sotto un video restano fuori solo **Mi piace** (cuore), **Salva** e **Testo**; tutto il resto (Condividi, Playlist, Radio del brano, Non mi piace, Iscriviti) sta in **⋯**
             - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo; nella coda hanno una manina blu sull'angolo della copertina
             ## Artisti e canali
-            La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima la foto (o il banner del canale) col nome dentro, poi Popolari o Ultimi video, poi una fila di copertine con le schede (Album, Singoli… oppure Shorts, Live, Playlist). Niente tasto Riproduci: basta toccare quello che vuoi sentire.
+            La pagina di un artista di Spotify e quella di un canale YouTube sono fatte uguali: in cima una foto larga (il banner del canale, per l'artista una foto da TheAudioDB) con la fotina tonda accanto al nome, poi i Popolari e una fila per ogni cosa: sull'artista Album, Singoli e EP, Raccolte, Mix, Appare in, Artisti simili; sul canale Ultimi video, Playlist, Live, Shorts, Canali consigliati. Niente tasto Riproduci: basta toccare quello che vuoi sentire.
             - **⋯ in alto a destra**, sulla riga di indietro, senza bolla (anche in radio, podcast, playlist): lì dentro ci sono tutte le opzioni, Iscriviti e Segui compresi
             - **Popolari** come su Spotify: numero, copertina, titolo; i primi 5, poi **Mostra altro**. Prova: tieni premuto un brano per le opzioni
             - Sotto il nome, dentro la foto, gli ascoltatori dell'artista o gli iscritti del canale; accanto al nome un segno se il canale è verificato. ← e ⋯ restano in alto mentre scorri

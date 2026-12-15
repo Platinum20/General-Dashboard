@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Quello che la pagina di un artista prende da Deezer: [info] (Informazioni) e gli artisti [similar], già su Spotify. */
-data class ArtistExtra(val info: DzArtistInfo?, val similar: List<SpItem>)
+data class ArtistExtra(val info: DzArtistInfo?, val similar: List<SpItem>, val art: com.platinum20.dashboard.media.audiodb.AdbArtistArt? = null)
 
 /**
  * Informazioni e Artisti simili nella pagina di un artista (Antonio 15 dic): Spotify non li dà più alle app,
@@ -39,10 +39,12 @@ object ArtistExtras {
         if (state != null && (state.loading || state.data != null)) return
         _all.update { it + (artist.id to Loadable(loading = true)) }
         scope.launch {
+            // La foto larga della testata da TheAudioDB, intanto che Deezer risponde.
+            val art = async { runCatching { com.platinum20.dashboard.media.audiodb.AudioDb.artistArt(artist.title) }.getOrNull() }
             val info = runCatching { Deezer.artistInfo(artist.title) }.getOrNull()
             val names = runCatching { Deezer.similarArtists(artist.title, SIMILAR_MAX + 4) }.getOrDefault(emptyList())
             val similar = runCatching { onSpotify(names, artist.id) }.getOrDefault(emptyList())
-            _all.update { it + (artist.id to Loadable(data = ArtistExtra(info, similar), loadedAt = System.currentTimeMillis())) }
+            _all.update { it + (artist.id to Loadable(data = ArtistExtra(info, similar, art.await()), loadedAt = System.currentTimeMillis())) }
         }
     }
 

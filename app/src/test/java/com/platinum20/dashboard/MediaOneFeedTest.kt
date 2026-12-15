@@ -126,11 +126,4 @@ class MediaOneFeedTest {
         assertEquals("", com.platinum20.dashboard.ui.screens.channelLine(-1))
         assertEquals("15.300 iscritti", com.platinum20.dashboard.ui.screens.channelLine(15_300))
     }
-
-    @Test fun filaDalCanaleComeLaDiscografia() {
-        fun shelves(a: Boolean, b: Boolean, c: Boolean) = com.platinum20.dashboard.ui.screens.channelShelves(a, b, c)
-        assertEquals(listOf("Shorts", "Live", "Playlist"), shelves(true, true, true))
-        assertEquals(listOf("Playlist"), shelves(false, false, true))
-        assertEquals(emptyList<String>(), shelves(false, false, false))
-    }
 }
