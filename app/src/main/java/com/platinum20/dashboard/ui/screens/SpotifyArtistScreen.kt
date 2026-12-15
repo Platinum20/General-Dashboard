@@ -108,8 +108,8 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     style = HeroStyle.PHOTO,
                     over = "Artista",
                     // Un numero solo, subito sotto la foto come gli ascoltatori mensili di Spotify (Antonio 15 dic). Spotify
-                    // non dà gli ascoltatori alle app: sono i fan su Deezer, e lo dice.
-                    detail = artistFans(extras[artist.id]?.data?.info?.fans ?: 0),
+                    // non dà gli ascoltatori alle app: il numero sono i fan di Deezer, chiamati ascoltatori come vuole Antonio.
+                    detail = audienceLine(extras[artist.id]?.data?.info?.fans ?: 0, "ascoltatori"),
                     onMore = { SavedLinks.spotify(page?.artist ?: artist)?.let(SavedLinks::offer) },
                 )
             }
@@ -259,9 +259,12 @@ private fun ReleaseCovers(list: List<SpItem>, onOpen: (SpItem) -> Unit, showArti
 /** La foto tonda di un artista simile. */
 private val SIMILAR_PHOTO = 104.dp
 
-/** "18.509.046 fan su Deezer", per intero come gli ascoltatori di Spotify; vuota senza numero. Pura, nei test. */
-internal fun artistFans(fans: Long): String =
-    if (fans <= 0) "" else java.text.NumberFormat.getIntegerInstance(java.util.Locale.ITALY).format(fans) + " fan su Deezer"
+/**
+ * Il numero sotto il nome di artista e canale, scritto per intero come fa Spotify ("18.509.046 ascoltatori",
+ * "1.230.000 iscritti"): stessa riga per tutti e due (Antonio 15 dic). Vuota senza numero. Pura, nei test.
+ */
+internal fun audienceLine(count: Long, what: String): String =
+    if (count <= 0) "" else java.text.NumberFormat.getIntegerInstance(java.util.Locale.ITALY).format(count) + " " + what
 
 /** Con poche uscite la fila basta da sola; oltre, in fondo c'è la discografia intera. */
 private const val ALL_AFTER = 6
