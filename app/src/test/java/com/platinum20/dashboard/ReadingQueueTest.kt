@@ -63,5 +63,8 @@ class ReadingQueueTest {
         assertEquals("Il primo paragrafo", shown.subtitle)
         assertEquals("Nota", shown.coverLabel)
         assertTrue(shown.canSeek)
+        // Sul titolo (prima parte) la riga sotto non lo ripete: dice cosa si legge.
+        val onTitle = Playback.playing(EngineNow(7, item, playing = true, loading = false), speech.copy(part = 0))
+        assertEquals("Nota", onTitle.subtitle)
     }
 }

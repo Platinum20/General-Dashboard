@@ -664,7 +664,7 @@ private fun MiniContent(now: Playing, onExpand: () -> Unit) {
     ) {
         if (!now.isVideo) {
             // Sfondo: la copertina sfocata (la sfocatura c'è da Android 12; prima la copertina scurita).
-            if (now.source == PlaySource.SPEECH && now.artwork.isBlank()) SpeechCover(Modifier.fillMaxSize(), now.title, now.coverLabel)
+            if (now.source == PlaySource.SPEECH && now.artwork.isBlank()) SpeechCover(Modifier.fillMaxSize(), now.title, now.coverLabel, artOnly = true)
             else if (now.artwork.isNotBlank()) {
                 AsyncImage(model = now.artwork, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(24.dp))
             }

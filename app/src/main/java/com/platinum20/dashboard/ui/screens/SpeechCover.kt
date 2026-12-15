@@ -58,14 +58,20 @@ private fun iconOf(kind: ReadingKind): ImageVector = when (kind) {
  * [label]: la riga "Nota", "Notizia · Il Post", "Il punto del giorno" della voce ([Playing.coverLabel]).
  */
 @Composable
-fun SpeechCover(modifier: Modifier = Modifier, title: String = RecapReader.TITLE, label: String = "") {
+fun SpeechCover(
+    modifier: Modifier = Modifier,
+    title: String = RecapReader.TITLE,
+    label: String = "",
+    /** Solo colori e sole, niente scritte: lo sfondo del mini player, che il titolo lo scrive già (Antonio 2026-12-15). */
+    artOnly: Boolean = false,
+) {
     val kind = Readings.kindOfLabel(label)
     val (top, bottom) = colorsOf(kind)
     BoxWithConstraints(
         modifier.background(Brush.linearGradient(listOf(top, bottom), start = Offset.Zero, end = Offset.Infinite)),
     ) {
         val side = maxWidth
-        val large = side >= 140.dp
+        val large = side >= 140.dp && !artOnly
         Canvas(Modifier.fillMaxSize()) {
             val r = size.minDimension
             // Il sole arancione che spunta in alto a destra, con due aloni.
@@ -109,7 +115,7 @@ fun SpeechCover(modifier: Modifier = Modifier, title: String = RecapReader.TITLE
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-        } else {
+        } else if (!artOnly) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(iconOf(kind), contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.5f))
             }
