@@ -17,7 +17,7 @@ enum class PlaySource(val label: String) {
     PODCAST("Podcast"),
     /** Un video del telefono. */
     LOCAL("Video"),
-    /** Il punto del giorno letto dalla voce del telefono. */
+    /** Un testo letto dalla voce del telefono: notizia, nota, il punto del giorno. */
     SPEECH("Lettura"),
 }
 
@@ -36,6 +36,8 @@ data class Playing(
     val live: Boolean = false,
     /** Ha un'immagine in movimento: il player grande la mostra al posto della copertina. */
     val isVideo: Boolean = false,
+    /** Solo le letture: che cosa si legge, per la copertina ("Nota", "Notizia · Il Post", "Il punto del giorno"). */
+    val coverLabel: String = "",
 ) {
     val canSeek: Boolean get() = !live && durationMs > 0
     val progress: Float get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
@@ -51,15 +53,18 @@ object Playback {
     private var speechLast = false
 
     val now: StateFlow<Playing?> = combine(CanvasPlayer.now, RecapSpeaker.state) { engine, speech ->
+        // Una lettura della coda è una voce come le altre: la suona il player unico, i capitoli li dà la voce.
+        if (engine?.item?.kind == ResumeKind.READING) return@combine playing(engine, speech)
         if (speech?.speaking == true) speechLast = true
         if (engine?.playing == true || engine?.loading == true || speech == null) speechLast = false
         if (speech != null && (speechLast || engine == null)) speechPlaying(speech) else engine?.let(::playing)
     }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /** Lo stato del motore come lo mostrano i player. Funzione pura, provata nei test. */
-    internal fun playing(n: EngineNow): Playing {
+    internal fun playing(n: EngineNow, speech: RecapListening? = null): Playing {
         val item = n.item
         val source = sourceOf(item.kind)
+        val reading = item.kind == ResumeKind.READING
         return Playing(
             source = source,
             title = when {
@@ -68,6 +73,7 @@ object Playback {
                 else -> source.label
             },
             subtitle = n.error ?: when {
+                reading -> speech?.chapter?.label?.takeIf { it != item.title } ?: item.subtitle
                 item.kind == ResumeKind.RADIO -> n.streamTitle.ifBlank { if (n.loading) "Collegamento…" else "In diretta" }
                 n.loading && item.subtitle.isBlank() -> "Caricamento…"
                 else -> item.subtitle
@@ -80,6 +86,7 @@ object Playback {
             error = n.error,
             live = n.live,
             isVideo = n.hasVideo,
+            coverLabel = if (reading) item.subtitle else "",
         )
     }
 
@@ -96,9 +103,13 @@ object Playback {
         ResumeKind.RADIO -> PlaySource.RADIO
         ResumeKind.PODCAST -> PlaySource.PODCAST
         ResumeKind.VIDEO -> PlaySource.LOCAL
+        ResumeKind.READING -> PlaySource.SPEECH
     }
 
-    private fun speech(): Boolean = now.value?.source == PlaySource.SPEECH
+    /** Una lettura fuori dalla coda (la prova della voce in Impostazioni): la comanda la voce stessa. */
+    fun speechAlone(): Boolean = now.value?.source == PlaySource.SPEECH && CanvasPlayer.now.value?.item?.kind != ResumeKind.READING
+
+    private fun speech(): Boolean = speechAlone()
 
     /**
      * Quello che suona adesso come voce da riaprire (per "Salva nelle note"), con il punto a cui si è.
@@ -107,6 +118,8 @@ object Playback {
     fun currentAsItem(at: Long = System.currentTimeMillis()): ResumeItem? {
         if (speech()) return null
         val n = CanvasPlayer.now.value ?: return null
+        // Una lettura non si salva come media: il testo sta già nella sua notizia o nota.
+        if (n.item.kind == ResumeKind.READING) return null
         return n.item.copy(
             positionMs = if (n.live) 0 else n.positionMs,
             durationMs = if (n.live) 0 else n.durationMs.takeIf { it > 0 } ?: n.item.durationMs,

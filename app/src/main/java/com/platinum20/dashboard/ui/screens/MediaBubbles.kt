@@ -40,6 +40,7 @@ internal fun mediaKindLabel(item: ResumeItem): String = when (item.kind) {
     ResumeKind.YOUTUBE, ResumeKind.VIDEO -> "Video"
     ResumeKind.RADIO -> "Radio"
     ResumeKind.PODCAST -> "Episodio"
+    ResumeKind.READING -> "Lettura"
     ResumeKind.MUSIC -> "Brano"
     ResumeKind.SPOTIFY -> when (item.key.split(":").getOrNull(1)) {
         "playlist" -> "Playlist"

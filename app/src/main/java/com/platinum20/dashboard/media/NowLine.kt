@@ -15,6 +15,7 @@ object NowLine {
         ResumeKind.SPOTIFY -> "Spotify"
         ResumeKind.RADIO -> "Radio"
         ResumeKind.PODCAST -> "Podcast"
+        ResumeKind.READING -> "Lettura"
     }
 
     /** Sopra il titolo nella card: niente mentre suona (si vede dal tasto), "In pausa" quando è fermo. */
