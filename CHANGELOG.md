@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.782.0
+**Artista e canale: il nome nella foto, Popolari come Spotify**
+- Il nome dell'artista (e del canale) sta dentro la foto, in basso, non più a cavallo fra foto e pagina. La foto sfuma nello sfondo senza stacco.
+- Indietro e ⋯ stanno sulla stessa riga in alto, ognuno in una bolla di vetro: si vedono su qualunque foto. Vale anche per album, playlist, radio e podcast.
+- Popolari come su Spotify: numero, copertina, titolo e una riga (con chi, durata), niente ⋮ per brano; i primi 5, poi «Mostra altro».
+- Sul canale YouTube i Popolari sono la stessa lista, con le visualizzazioni per intero.
+- La Guida di Canvas lo spiega.
+
 ## 1.781.0
 **Meno tasti in vista, tutto il resto in ⋯**
 - Nel player restano fuori solo Mi piace, Salva e Testo: Condividi, Playlist, Radio del brano e Guarda il video stanno in ⋯ in alto a destra.
