@@ -284,6 +284,9 @@ class SlashItem(val icon: ImageVector, val label: String, val detail: String, va
 @Composable
 internal fun richBarShown(): Boolean = RichBar.target.let { t -> t != null && (WindowInsets.isImeVisible || !t.value().selection.collapsed) }
 
+/** Inter: quanto sale una lettera sopra la riga di base per ogni parte che scende sotto (0.969 / 0.242 em). */
+private const val INTER_ASCENT_PER_DESCENT = 4f
+
 /** Il posto di cerchio, pallino e barra della citazione: il rientro di ogni livello prima del testo. */
 private val INDENT = 30.sp
 
@@ -484,6 +487,11 @@ internal fun RichNoteField(
     pickedAt: Int? = null,
     /** Dove stanno le righe sullo schermo, chieste al momento (per spostarle col dito, [NoteBody]). */
     onRows: ((() -> List<RowAt>) -> Unit)? = null,
+    /**
+     * La casella in basso (Antonio 2026-12-15, «una riga alla volta»): scrivendo, il testo che era su una riga sola ne
+     * ha preso due; riceve dove comincia la seconda (nel testo del campo) per mandarla su una riga nuova della nota.
+     */
+    onWrap: ((Int) -> Unit)? = null,
 ) {
     // Un passo solo per tutte le note (2026-11-30): l'aria fra le righe la fa il carattere invisibile in cima a ogni riga, e con
     // un'altezza di riga fissa (Appunti di eventi e promemoria) non si vedeva: le righe lì erano più strette che nell'editor.
@@ -684,7 +692,7 @@ internal fun RichNoteField(
                 marginEdit = l.index to now.orEmpty()
             }
         }
-        ActionBubble.show(lineHead(l, v.text), *(lineActions(context, l, v, apply, sendToTodo, again, noteId, sheetHere?.let { sh -> { sh.pickLine(); sh.write() } }) + listOfNotNull(margin) + lineMore?.invoke(v.text, l.end).orEmpty()).toTypedArray())
+        ActionBubble.show(lineHead(l, v.text), *(lineActions(context, l, v, apply, sendToTodo, again, noteId, sheetHere?.let { sh -> { sh.pickLine(); sh.write() } }, slim = sheetHere != null) + listOfNotNull(margin) + lineMore?.invoke(v.text, l.end).orEmpty()).toTypedArray())
     }
 
     // Anche con del testo scelto senza tastiera (1.586): la barra Aa deve esserci lo stesso.
@@ -1139,7 +1147,15 @@ internal fun RichNoteField(
             cursorBrush = SolidColor(colors.primary),
             visualTransformation = transformation,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            onTextLayout = { layout = it; laidOut.push(current.text, it) },
+            onTextLayout = {
+                val before = layout
+                layout = it
+                laidOut.push(current.text, it)
+                // Solo mentre si scrive e solo se prima stava su una riga: una riga lunga già nella nota non si spezza.
+                if (onWrap != null && focused && it.lineCount > 1 && before != null && before.lineCount == 1 &&
+                    it.layoutInput.text.length > before.layoutInput.text.length
+                ) onWrap(transformation.filter(AnnotatedString(current.text)).offsetMapping.transformedToOriginal(it.getLineStart(1)))
+            },
             decorationBox = { field ->
                 Box {
                     if (value.text.isEmpty()) Text(placeholder, style = textStyle, color = colors.onSurfaceVariant.copy(alpha = 0.6f))
@@ -1159,13 +1175,18 @@ internal fun RichNoteField(
                     val shownLen = l.layoutInput.text.length
                     val a = l.getLineForOffset(map.originalToTransformed(line.start).coerceIn(0, shownLen))
                     val b = l.getLineForOffset(map.originalToTransformed(line.end).coerceIn(0, shownLen))
-                    val pad = 4.dp.toPx()
-                    val top = l.getLineTop(a) - pad / 2
-                    val bottom = l.getLineBottom(b) + pad / 2
-                    val r = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
-                    drawRoundRect(pickBand.copy(alpha = 0.10f), androidx.compose.ui.geometry.Offset(-pad * 2, top), androidx.compose.ui.geometry.Size(size.width + pad * 3, bottom - top), r)
+                    // Centrato sul testo (Antonio 2026-12-15, «non è centrata»): sopra la riga c'è l'aria del carattere
+                    // invisibile, che non fa parte della riga; l'alto è il bordo delle lettere, come il basso. E di lato lo
+                    // stesso margine a sinistra e a destra.
+                    val pad = 6.dp.toPx()
+                    val descent = l.getLineBottom(a) - l.getLineBaseline(a)
+                    val top = maxOf(l.getLineTop(a), l.getLineBaseline(a) - descent * INTER_ASCENT_PER_DESCENT) - pad
+                    val bottom = l.getLineBottom(b) + pad
+                    val side = 8.dp.toPx()
+                    val r = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx())
+                    drawRoundRect(pickBand.copy(alpha = 0.10f), androidx.compose.ui.geometry.Offset(-side, top), androidx.compose.ui.geometry.Size(size.width + side * 2, bottom - top), r)
                     drawRoundRect(
-                        pickBand, androidx.compose.ui.geometry.Offset(-pad * 2, top), androidx.compose.ui.geometry.Size(size.width + pad * 3, bottom - top), r,
+                        pickBand, androidx.compose.ui.geometry.Offset(-side, top), androidx.compose.ui.geometry.Size(size.width + side * 2, bottom - top), r,
                         style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()),
                     )
                 }
@@ -2165,7 +2186,7 @@ internal fun RichNoteField(
                                     choice(
                                         "Aggiungi una riga",
                                         BubbleChip("Sopra", icon = Icons.Outlined.VerticalAlignTop) { put(NoteTable.addRow(g, r), r to c) },
-                                        BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) { put(NoteTable.addRow(g, r + 1), r + 1 to c) },
+                                        if (slim) null else BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) { put(NoteTable.addRow(g, r + 1), r + 1 to c) },
                                     ),
                                     choice(
                                         "Aggiungi una colonna",
@@ -2655,6 +2676,11 @@ private fun lineActions(
     noteId: Long? = null,
     /** Dopo «Inserisci sotto»: nella nota con la casella in basso, la riga nuova va nella casella. */
     inserted: (() -> Unit)? = null,
+    /**
+     * Nell'editor con la barra in basso (Antonio 2026-12-15, «sono a doppione»): via quello che la barra o il dito fanno
+     * già. Trasforma e Dentro/Fuori stanno nella barra, Su/Giù = trascinare la riga, Sotto = Invio nella casella.
+     */
+    slim: Boolean = false,
 ): List<BubbleAction> {
     val text = value.text
     val count = NoteLines.parse(text).size
@@ -2667,7 +2693,7 @@ private fun lineActions(
     }
     val words = NoteLines.plainLine(text.substring(line.start, line.end))
     return listOfNotNull(
-        transformAction(line.kind) { k -> keep(NoteLines.renumber(NoteLines.transform(text, line.start, line.start, k)).text) },
+        if (slim) null else transformAction(line.kind) { k -> keep(NoteLines.renumber(NoteLines.transform(text, line.start, line.start, k)).text) },
         // Una fila sola per spostare e rientrare (2026-12-09, editor rifatto): il fumetto era alto mezzo schermo.
         listOfNotNull(
             if (line.index > 0) BubbleChip("Su", icon = Icons.Outlined.ArrowUpward) { keep(NoteLines.move(text, line.index, up = true), line.index - 1) } else null,
@@ -2678,12 +2704,12 @@ private fun lineActions(
             if (NoteLines.canIndent(text, line.start, 1)) BubbleChip("Dentro", icon = Icons.AutoMirrored.Outlined.FormatIndentIncrease) {
                 keep(NoteLines.indent(text, line.start, line.start, 1).text)
             } else null,
-        ).takeIf { it.isNotEmpty() }?.let { choice("Sposta", *it.toTypedArray()) },
+        ).takeIf { it.isNotEmpty() && !slim }?.let { choice("Sposta", *it.toTypedArray()) },
         // Come le Azioni di Notion (Antonio 2026-12-15): inserisci sotto, duplica, colore, sposta in un'altra nota, link.
         choice(
             "Riga",
             *listOfNotNull(
-                BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) {
+                if (slim) null else BubbleChip("Sotto", icon = Icons.Outlined.VerticalAlignBottom) {
                     val t = text.substring(0, line.end) + "\n" + text.substring(line.end)
                     emit(TextFieldValue(t, TextRange(line.end + 1)))
                     inserted?.invoke()
@@ -2731,8 +2757,8 @@ private fun lineActions(
             }
         } else null,
         // Lista e Ricomincia (2026-11-24, da Altro della nota): lavorano sulle voci, quindi stanno qui.
-        listActions(context, line, value, emit),
-        if (line.isList && NoteLines.hasDone(text)) act(
+        if (slim) null else listActions(context, line, value, emit),
+        if (!slim && line.isList && NoteLines.hasDone(text)) act(
             BubbleGroup.SEGNA, Icons.Outlined.Replay, "Ricomincia la lista",
             NoteLists.doneCount(text).let { if (it == 1) "toglie la spunta, il testo resta" else "toglie le $it spunte, il testo resta" },
         ) { undoableAll(context, value, emit, NoteLines.uncheckAll(text), "Lista da rifare", Icons.Outlined.Replay) } else null,
@@ -2747,6 +2773,25 @@ private fun lineActions(
 private fun undoableAll(context: android.content.Context, value: TextFieldValue, emit: (TextFieldValue) -> Unit, next: String, said: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     emit(TextFieldValue(next, TextRange(next.length.coerceAtMost(value.selection.end))))
     CaptureFeedback.tell(context, said, icon, "Annulla") { emit(value) }
+}
+
+/**
+ * La fila "Lista" di tutta la nota, in ⋯ (Antonio 2026-12-15: «alcune di queste cose spostale nei 3 puntini»): lavora su
+ * tutte le voci, quindi non sta nel fumetto di una riga. Ricomincia = toglie le spunte, il testo resta.
+ */
+internal fun noteListActions(context: android.content.Context, value: TextFieldValue, emit: (TextFieldValue) -> Unit): BubbleAction? {
+    val text = value.text
+    if (NoteLines.parse(text).count { it.isList } < 2) return null
+    val done = NoteLines.hasDone(text)
+    return choice(
+        "Lista",
+        *listOfNotNull(
+            if (!done) null else BubbleChip("Ricomincia", icon = Icons.Outlined.Replay) { undoableAll(context, value, emit, NoteLines.uncheckAll(text), "Lista da rifare", Icons.Outlined.Replay) },
+            if (!done) null else BubbleChip("Fatte giù", icon = Icons.Outlined.VerticalAlignBottom) { undoableAll(context, value, emit, NoteLines.doneToBottom(text), "Fatte in fondo", Icons.Outlined.VerticalAlignBottom) },
+            BubbleChip("A-Z", icon = Icons.Outlined.SortByAlpha) { undoableAll(context, value, emit, NoteLines.sortAlpha(text), "Lista in ordine", Icons.Outlined.SortByAlpha) },
+            if (!done) null else BubbleChip("Togli fatte", icon = Icons.Outlined.RemoveDone) { undoableAll(context, value, emit, NoteLines.removeDone(text), "Fatte tolte", Icons.Outlined.Delete) },
+        ).toTypedArray(),
+    )
 }
 
 /** La fila "Lista" (Fatte giù · A-Z · Togli fatte): solo su una voce di una lista con più di una voce. */

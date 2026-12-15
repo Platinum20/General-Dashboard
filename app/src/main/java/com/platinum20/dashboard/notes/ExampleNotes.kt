@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v66"
+    private const val GUIDE_V2_KEY = "guide_v67"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -393,7 +393,7 @@ object ExampleNotes {
             appendLine(GuidePage.NOTES.title)
             appendLine("Si scrive come su un foglio: i segni (asterischi, trattini) **non si vedono mai**, resta il testo già formattato. Si salva da sola mentre scrivi.")
             appendLine("## Si scrive nella casella in basso")
-            appendLine("Come su Fogli: **tocca una riga** e si colora di blu, ma la tastiera non si apre. In basso compare la **casella** con solo quella riga. **Tocca la casella** e scrivi lì: la nota cambia mentre scrivi, Invio passa alla riga sotto.")
+            appendLine("Come su Fogli: **tocca una riga** e si colora di blu, ma la tastiera non si apre. In basso compare la **casella** con solo quella riga. **Tocca la casella** e scrivi lì: la nota cambia mentre scrivi, Invio passa alla riga sotto. Si scrive una riga alla volta: quando arrivi in fondo alla casella, continui da solo sulla riga sotto.")
             appendLine("Con la tastiera già aperta, tocca un'altra riga: la casella passa a lei. Indietro toglie la casella.")
             appendLine("_Prova:_ tocca questa riga, poi la casella, e aggiungi una parola.")
             appendLine("## La barra, sempre in basso")
@@ -420,7 +420,7 @@ object ExampleNotes {
             appendLine("Questa è una **Linea**: si mette da **+** › Linea.")
             appendLine("## Le righe si spostano")
             appendLine("**Tieni premuta una riga** (o un blocco) e trascinala: una lineetta blu mostra dove finisce. Di lato diventa una sotto-voce o torna fuori.")
-            appendLine("Tieni premuto e lascia senza muovere: il fumetto **Azioni** con Trasforma, Colore, Sotto, Duplica, Sposta in un'altra nota, Copia il link ed Elimina.")
+            appendLine("Tieni premuto e comincia subito a muovere: la riga si sposta e il fumetto non si apre. Tieni fermo il dito un attimo in più: il fumetto **Azioni** con Duplica, Colore, Ricordamelo, A margine, Sposta in un'altra nota, Copia il link ed Elimina. Quello che fa la barra (Trasforma, Dentro, Fuori) non c'è due volte; ordinare o ricominciare una lista sta in **⋯** › Lista.")
             appendLine("_Prova:_ porta questa riga sopra il titolo «Le righe si spostano».")
             appendLine("Scegli del testo: nel menu ci sono anche **Link** (scrivi l'indirizzo e il testo diventa un link), **Sotto-nota** (diventa una nota sua) e **In più note**.")
             appendLine("Un sito con la sua anteprima: **+** › **Anteprima**.")

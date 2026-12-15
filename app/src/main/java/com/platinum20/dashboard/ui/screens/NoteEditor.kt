@@ -697,6 +697,8 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                 songs.takeIf { it.isNotEmpty() }?.let { list ->
                     act(BubbleGroup.CREA, Icons.AutoMirrored.Outlined.QueueMusic, "Playlist su Spotify", "con i ${list.size} brani scritti nella nota") { songsToSpotify(list) }
                 },
+                // Le voci della nota tutte insieme (2026-12-15, erano nel fumetto di ogni riga).
+                noteListActions(context, body) { v -> body = v; save() },
                 // Le parti che si chiudono (2026-12-08): titoli e voci con sotto-voci, tutte insieme.
                 NoteLines.foldKeys(body.text).takeIf { it.isNotEmpty() }?.let {
                     choice(
