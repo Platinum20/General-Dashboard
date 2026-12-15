@@ -644,37 +644,66 @@ private fun Modifier.holdToMove(
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
         val slop = viewConfiguration.touchSlop
-        // Prima il tempo del tieni premuto, senza muoversi.
-        val early = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+        // Il fumetto del tieni premuto aspetta di sapere se la riga parte (Antonio 2026-12-15): tenere e muovere = sposta,
+        // senza fumetto davanti. Si apre se il dito resta fermo un altro poco o si alza.
+        ActionBubble.hold()
+        var moving = false
+        try {
+            // Prima il tempo del tieni premuto, senza muoversi.
+            val early = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val ev = awaitPointerEvent(pass)
+                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                    if (!ch.pressed || (ch.position - down.position).getDistance() > slop) return@withTimeoutOrNull true
+                }
+                @Suppress("UNREACHABLE_CODE") true
+            }
+            if (early != null) return@awaitEachGesture
+            // Poi il dito deve muoversi: fermo e lasciato = era solo il tieni premuto.
+            var start: androidx.compose.ui.input.pointer.PointerInputChange? = null
+            val gone = withTimeoutOrNull(HOLD_BUBBLE_WAIT_MS) {
+                while (true) {
+                    val ev = awaitPointerEvent(pass)
+                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                    if (!ch.pressed) return@withTimeoutOrNull true
+                    if ((ch.position - down.position).getDistance() > slop) { start = ch; return@withTimeoutOrNull false }
+                }
+                @Suppress("UNREACHABLE_CODE") true
+            }
+            if (gone == true) return@awaitEachGesture
+            if (start == null) {
+                // Fermo abbastanza: il fumetto. Se poi il dito si muove, la riga parte e il fumetto si chiude.
+                ActionBubble.release(open = true)
+                while (true) {
+                    val ev = awaitPointerEvent(pass)
+                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                    if (!ch.pressed) return@awaitEachGesture
+                    if ((ch.position - down.position).getDistance() > slop) { start = ch; break }
+                }
+            }
+            val first = start ?: return@awaitEachGesture
+            moving = true
+            ActionBubble.release(open = false)
+            ActionBubble.dismiss()
+            if (!onStart(toRoot(down.position))) return@awaitEachGesture
+            first.consume()
+            onMove(toRoot(first.position))
             while (true) {
                 val ev = awaitPointerEvent(pass)
-                val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
-                if (!ch.pressed || (ch.position - down.position).getDistance() > slop) return@withTimeoutOrNull true
+                val ch = ev.changes.firstOrNull { it.id == down.id }
+                if (ch == null) { onEnd(false); return@awaitEachGesture }
+                ch.consume()
+                if (!ch.pressed) { onEnd(true); return@awaitEachGesture }
+                onMove(toRoot(ch.position))
             }
-            @Suppress("UNREACHABLE_CODE") true
-        }
-        if (early != null) return@awaitEachGesture
-        // Poi il dito deve muoversi: fermo e lasciato = era solo il tieni premuto.
-        var start: androidx.compose.ui.input.pointer.PointerInputChange
-        while (true) {
-            val ev = awaitPointerEvent(pass)
-            val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
-            if (!ch.pressed) return@awaitEachGesture
-            if ((ch.position - down.position).getDistance() > slop) { start = ch; break }
-        }
-        if (!onStart(toRoot(down.position))) return@awaitEachGesture
-        start.consume()
-        onMove(toRoot(start.position))
-        while (true) {
-            val ev = awaitPointerEvent(pass)
-            val ch = ev.changes.firstOrNull { it.id == down.id }
-            if (ch == null) { onEnd(false); return@awaitEachGesture }
-            ch.consume()
-            if (!ch.pressed) { onEnd(true); return@awaitEachGesture }
-            onMove(toRoot(ch.position))
+        } finally {
+            ActionBubble.release(open = !moving)
         }
     }
 }
+
+/** Dopo il tieni premuto, quanto il dito può restare fermo prima che si apra il fumetto: muovendosi prima, la riga parte. */
+private const val HOLD_BUBBLE_WAIT_MS = 350L
 
 /** Annulla dopo un blocco tolto con Indietro: il passo prima, se c'è. */
 private fun snapBack(history: NoteHistory, now: TextFieldValue): TextFieldValue {
