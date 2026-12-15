@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.774.0
+**Artista di Spotify e canale YouTube fatti uguali**
+- La pagina di un canale YouTube è ora come quella di un artista: in cima il banner del canale (o la sua foto) col nome sopra, sotto gli iscritti con la foto piccola, a destra Iscriviti.
+- Ultimi video del canale in grande, in una fila che scorre di lato come nella card Video della Home; arrivando in fondo arrivano i successivi.
+- Shorts, Live e Playlist del canale stanno in una fila sola con le schede, come la Discografia dell'artista.
+- Via i tasti Riproduci e Casuale da artista, album, playlist e mix: basta toccare un brano. Casuale resta nel player.
+- Toccando un brano o un video di una lista (album, playlist, artista, canale, playlist YouTube) il resto della lista va in coda in ordine. Prima su YouTube partiva solo quel video.
+- Una lista nuova non cancella più i brani che avevi messo tu con Subito dopo o In fondo: suonano subito dopo quello toccato.
+- Tenendo premuta una copertina della Discografia la puoi salvare.
+
 ## 1.773.0
 **Una coda sola per tutto, anche per le letture**
 - Notizie, note e il punto del giorno letti dalla voce entrano nella stessa coda di YouTube, Spotify, radio e podcast: la coda mostra quello che stai davvero ascoltando, e finita la lettura parte la voce dopo.
