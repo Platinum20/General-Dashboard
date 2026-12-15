@@ -90,7 +90,6 @@ internal fun heroMeta(kind: String, detail: String): String =
     listOf(kind, detail).filter { it.isNotBlank() }.joinToString(" · ")
 
 /** Il velo di ← e ⋯ sopra una foto: scuro, così si leggono anche su una foto bianca. */
-private val PHOTO_VEIL = Color.Black.copy(alpha = 0.42f)
 
 /** Dove una pagina di Media tiene ← e ⋯ fermi in alto: [MediaHero] ci scrive i suoi, [HeroPage] li disegna. */
 internal class HeroKeys {
@@ -116,7 +115,7 @@ internal fun HeroPage(modifier: Modifier = Modifier, content: @Composable () -> 
     }
 }
 
-/** ← e ⋯ nella bolla di vetro; sopra una foto (che può essere bianca) velo scuro e inchiostro bianco. */
+/** ← e ⋯ senza bolla (Antonio, 1.789); sopra una foto inchiostro bianco con un'ombra morbida. */
 @Composable
 private fun HeroKeysRow(onBack: (() -> Unit)?, onMore: (() -> Unit)?, photo: Boolean) {
     Row(
@@ -124,9 +123,9 @@ private fun HeroKeysRow(onBack: (() -> Unit)?, onMore: (() -> Unit)?, photo: Boo
         Modifier.fillMaxWidth().height(HERO_TOP_ROW).padding(start = 12.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onBack != null) BackArrow(onBack, tint = if (photo) Color.White else Color.Unspecified, fill = if (photo) PHOTO_VEIL else heroFill())
+        if (onBack != null) BackArrow(onBack, tint = if (photo) Color.White else Color.Unspecified)
         Spacer(Modifier.weight(1f))
-        if (onMore != null) MoreButton(tint = if (photo) Color.White else Color.Unspecified, fill = if (photo) PHOTO_VEIL else heroFill()) { onMore() }
+        if (onMore != null) MoreButton(tint = if (photo) Color.White else Color.Unspecified) { onMore() }
     }
 }
 
@@ -160,7 +159,6 @@ private fun BadgedAvatar(image: String, verified: Boolean) {
 
 /** Il velo delle bolle di indietro e ⋯ sulle foto: il colore della pagina, più pieno del vetro normale. */
 @Composable
-private fun heroFill(): Color = MaterialTheme.colorScheme.background.copy(alpha = 0.6f)
 
 /**
  * Il blocco in cima di ogni pagina di Media, con le stesse righe del blocco colorato ([HeroCard]): una riga piccola
@@ -252,7 +250,8 @@ internal fun MediaHero(
                         drawRect(Brush.verticalGradient(0.35f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
                     },
             ) {
-                if (image.isNotBlank()) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                // Allineata in alto: la foto parte dal suo bordo di sopra, non si taglia la testa (Antonio, casco dei Daft Punk).
+                if (image.isNotBlank()) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize())
             }
         } else {
             // Il colore della copertina dietro al blocco, che sfuma nello sfondo prima delle righe.
@@ -276,7 +275,7 @@ internal fun MediaHero(
             // Prima la riga dei tasti, poi un piccolo spazio e la pagina: niente sotto le bolle di ← e ⋯ (Antonio 15 dic,
             // la copertina ci finiva sotto). Solo la foto/il banner (PHOTO) resta dietro, come sfondo.
             if (topRow) top()
-            if (topRow && style != HeroStyle.PHOTO) Spacer(Modifier.height(8.dp))
+            if (topRow && style != HeroStyle.PHOTO) Spacer(Modifier.height(16.dp))
             when (style) {
                 HeroStyle.PHOTO -> {
                     // Il nome in fondo alla foto, 20 dp sopra il suo bordo.

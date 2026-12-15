@@ -206,6 +206,7 @@ internal fun NavGraphBuilder.canvasPages(
         com.platinum20.dashboard.ui.screens.MusicDiscoverScreen(
             onBack = { navController.popBackStack() },
             onOpen = { navController.navigate(Routes.spotifyItem(it)) },
+            onOpenMix = { navController.navigate(Routes.mix(it.id)) },
         )
     }
     composable(Routes.LIKED_VIDEOS) {

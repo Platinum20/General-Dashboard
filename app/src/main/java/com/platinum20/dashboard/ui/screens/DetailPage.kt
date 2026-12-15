@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.contentDescription
@@ -164,39 +166,47 @@ val LocalNavController = androidx.compose.runtime.staticCompositionLocalOf<andro
  * bolla si tocca. [tint] per le pagine su fondo scuro (video).
  */
 @Composable
-fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, fill: Color? = null) {
+fun BackArrow(onBack: () -> Unit, tint: Color = Color.Unspecified, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, @Suppress("UNUSED_PARAMETER") fill: Color? = null) {
+    // Niente bolla (Antonio, 1.789): solo freccia e nome; sopra foto e video (inchiostro bianco) un'ombra morbida.
     val back = rememberBackLabel()
     val ink = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint
+    val shadowed = tint != Color.Unspecified
     val pill = androidx.compose.foundation.shape.CircleShape
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(horizontal = 4.dp)
             .height(40.dp)
             .bouncyPress(0.95f)
             .clip(pill)
-            // Sul video (inchiostro bianco) un velo scuro, se no di giorno il vetro chiaro coprirebbe la scritta.
-            .background(fill ?: if (tint == Color.Unspecified) MaterialTheme.colorScheme.glassTile else Color.Black.copy(alpha = 0.32f), pill)
-            .border(glassRim(), pill)
             .clickable(onClickLabel = Says.backTo(back), role = androidx.compose.ui.semantics.Role.Button, onClick = onBack)
-            .padding(start = 10.dp, end = if (back != null) 14.dp else 10.dp),
+            .padding(start = 6.dp, end = if (back != null) 10.dp else 6.dp),
     ) {
-        Icon(
-            icon ?: Icons.AutoMirrored.Outlined.ArrowBack,
-            contentDescription = Says.backTo(back),
-            tint = ink,
-            modifier = Modifier.size(20.dp),
-        )
+        SoftShadowIcon(icon ?: Icons.AutoMirrored.Outlined.ArrowBack, Says.backTo(back), ink, shadowed, 22.dp)
         back?.let {
             Text(
                 it,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint.copy(alpha = 0.9f),
+                style = MaterialTheme.typography.labelLarge.let { st -> if (shadowed) st.copy(shadow = SoftShadow) else st },
+                color = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 6.dp).widthIn(max = 180.dp),
+                modifier = Modifier.padding(start = 6.dp).widthIn(max = 150.dp),
             )
         }
+    }
+}
+
+/** L'ombra morbida dei tasti senza bolla sopra foto e video: si leggono anche su un bianco. */
+internal val SoftShadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset(0f, 1.5f), 8f)
+
+/** Un'icona con la sua ombra morbida dietro ([shadowed]), per i tasti senza bolla. */
+@Composable
+internal fun SoftShadowIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, contentDescription: String?, tint: Color, shadowed: Boolean, size: androidx.compose.ui.unit.Dp) {
+    Box(contentAlignment = Alignment.Center) {
+        if (shadowed) Icon(
+            icon, contentDescription = null, tint = Color.Black.copy(alpha = 0.5f),
+            modifier = Modifier.size(size).offset(y = 1.dp).blur(3.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded),
+        )
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(size))
     }
 }
 

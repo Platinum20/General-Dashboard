@@ -508,7 +508,6 @@ fun VideoCard(video: YtVideo, onClick: () -> Unit, first: Boolean = true) {
         Box(Modifier.clip(MaterialTheme.shapes.large)) {
             Thumbnail(video.thumbnail, Modifier.fillMaxWidth(), large = true)
             VideoBadge(video.withKnownDuration(), Modifier.align(Alignment.BottomEnd).padding(8.dp))
-            MediaMarkOverlay(MediaMark(MediaType.VIDEO), inset = 8.dp)
             WatchedBar(video, Modifier.align(Alignment.BottomCenter))
         }
         // Altezza fissa (1.442): sempre lo spazio di due righe di titolo + canale, la lista non salta da un video
@@ -612,7 +611,6 @@ fun VideoRow(video: YtVideo, onClick: () -> Unit) {
         Box(Modifier.width(150.dp).clip(MaterialTheme.shapes.medium)) {
             Thumbnail(video.thumbnail, Modifier.fillMaxWidth())
             VideoBadge(video.withKnownDuration(), Modifier.align(Alignment.BottomEnd).padding(4.dp))
-            MediaMarkOverlay(MediaMark(MediaType.VIDEO), compact = true, inset = 4.dp)
             WatchedBar(video, Modifier.align(Alignment.BottomCenter))
         }
         Spacer(Modifier.width(12.dp))

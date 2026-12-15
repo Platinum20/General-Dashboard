@@ -140,7 +140,8 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                     )
                 }
             }
-            val groups = page?.let { p -> OWN_GROUPS.filter { it.of(p).isNotEmpty() } }.orEmpty()
+            // «Appare in» è un chip come gli altri (Antonio, 1.789), non più una fila a sé.
+            val groups = page?.let { p -> SpReleaseGroup.entries.filter { it.of(p).isNotEmpty() } }.orEmpty()
             if (page != null && groups.isNotEmpty()) {
                 // Il titolo apre l'elenco intero; la fila mostra tutto il gruppo scelto, dal più nuovo.
                 mediaShelf("disc", "Discografia", onOpen = { everything = true }) {
@@ -150,11 +151,8 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
                         }
                     }
                     val chosen = groups.getOrElse(group) { groups[0] }
-                    ReleaseCovers(chosen.of(page), onOpenItem, onAll = { everything = true })
+                    ReleaseCovers(chosen.of(page), onOpenItem, showArtist = chosen == SpReleaseGroup.APPEARS, onAll = { everything = true })
                 }
-            }
-            if (page != null && page.appearsOn.isNotEmpty()) {
-                mediaShelf("appears", "Appare in") { ReleaseCovers(page.appearsOn, onOpenItem, showArtist = true) }
             }
             // Artisti simili (15 dic, Antonio): da Deezer, perché Spotify non li dà più. I fan stanno sotto il nome.
             val extra = extras[artist.id]?.data
@@ -201,9 +199,6 @@ internal fun ArtistScreen(artist: SpItem, onBack: () -> Unit, onOpenItem: (SpIte
     }
 }
 
-/** I gruppi dell'artista stesso (le sue uscite); "Appare in" ha la sua fila sotto. */
-private val OWN_GROUPS = listOf(SpReleaseGroup.ALBUM, SpReleaseGroup.SINGLE, SpReleaseGroup.COMPILATION)
-
 /**
  * "Tutta la discografia" (1.494, Antonio: "tutto quello che hanno pubblicato, anche gli album, tutto quanto"):
  * ogni uscita dalla più nuova, una riga ciascuna (copertina, titolo, tipo · anno), i chip per restringere a un gruppo.
@@ -229,10 +224,10 @@ private fun DiscographyScreen(page: SpArtistPage, loading: Boolean, onBack: () -
             Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
             contentPadding = PaddingValues(bottom = listBottom(120.dp)),
         ) {
-            if (groups.size > 1) item(key = "chips") {
+            if (groups.isNotEmpty()) item(key = "chips") {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { CanvasChip(selected = only == null, onClick = { only = null }, label = "Tutto") }
-                    items(groups) { g -> CanvasChip(selected = only == g, onClick = { only = g }, label = g.label) }
+                    // Niente «Tutto» (Antonio, 1.789): senza chip scelto si vede tutto; un tocco sul chip scelto lo toglie.
+                    items(groups) { g -> CanvasChip(selected = only == g, onClick = { only = if (only == g) null else g }, label = g.label) }
                 }
             }
             // Un gruppo per anno sullo sfondo, come i mesi del Calendario (1.563, giro 2 senza card): dentro le uscite di quell'anno, dalla più nuova.

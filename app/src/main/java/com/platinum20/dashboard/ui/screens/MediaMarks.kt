@@ -138,9 +138,10 @@ object MediaMarks {
  * [inset] più grande sulle copertine tonde, che taglierebbero gli angoli.
  */
 @Composable
-fun BoxScope.MediaMarkOverlay(mark: MediaMark?, compact: Boolean = false, inset: Dp = if (compact) 3.dp else 6.dp, showType: Boolean = true) {
+fun BoxScope.MediaMarkOverlay(mark: MediaMark?, compact: Boolean = false, inset: Dp = if (compact) 3.dp else 6.dp, showType: Boolean = false) {
     mark ?: return
     val badge = Color.Black.copy(alpha = 0.66f)
+    // Il simbolo del tipo (▶ sui video, ♪ sulle canzoni) in alto a sinistra è tolto ovunque (Antonio, 1.789).
     if (showType) Box(
         Modifier
             .align(Alignment.TopStart)

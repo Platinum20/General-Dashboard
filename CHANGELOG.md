@@ -9,6 +9,13 @@
 - Sul canale prima i Popolari, poi gli Ultimi video; righe dei Popolari tutte della stessa altezza, come sull'artista.
 - Popolari dell'artista: ora sono 5 con «Mostra altro» (prima Spotify ne dava solo 4, perché una ricerca restituisce al massimo 10 brani e molti erano doppioni).
 - In fondo alla pagina dell'artista, prima di Artisti simili, la fila Mix: la sua radio e lui insieme a 3 artisti simili. Si prepara al tocco e poi resta in Musica.
+- «Appare in» è un chip della Discografia, accanto ad Album, Singoli e EP, Raccolte.
+- Nella Discografia intera niente più «Tutto»: senza chip scelto vedi tutto, un tocco sul chip scelto lo toglie.
+- Via il simbolo ▶ sui video e ♪ sulle copertine, in alto a sinistra.
+- ← e ⋯ senza bolla, in tutta l'app; sopra le foto hanno un'ombra morbida per leggersi.
+- La foto in cima parte dal suo bordo di sopra: non taglia più le teste.
+- In album, playlist e mix la copertina parte più sotto la riga di ←, con un po' di spazio.
+- Nella pagina intera di Musica, in cima, una fila di Mix e sotto una di Playlist.
 - La Guida di Canvas lo spiega.
 
 ## 1.788.0
