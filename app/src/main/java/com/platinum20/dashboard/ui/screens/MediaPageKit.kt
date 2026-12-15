@@ -157,9 +157,6 @@ private fun BadgedAvatar(image: String, verified: Boolean) {
     }
 }
 
-/** Il velo delle bolle di indietro e ⋯ sulle foto: il colore della pagina, più pieno del vetro normale. */
-@Composable
-
 /**
  * Il blocco in cima di ogni pagina di Media, con le stesse righe del blocco colorato ([HeroCard]): una riga piccola
  * sopra ([over], il tipo: "RADIO · POP"), il nome grande, UNA riga sotto (la riga che si tocca [onLine] "Madame ›",
