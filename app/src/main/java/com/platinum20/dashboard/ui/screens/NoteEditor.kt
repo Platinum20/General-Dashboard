@@ -683,7 +683,7 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                     findAt = 0
                     finding = ""
                 },
-                if (body.text.isBlank()) null else act(BubbleGroup.VAI, Icons.Outlined.Headphones, "Ascolta", "te la legge la voce delle news") {
+                if (body.text.isBlank()) null else act(BubbleGroup.METTI, Icons.Outlined.Headphones, "Ascolta", "te la legge la voce delle news") {
                     save()
                     val script = com.platinum20.dashboard.notes.NoteSpoken.script(title.text, body.text)
                     com.platinum20.dashboard.news.Readings.listen(
@@ -864,8 +864,10 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                         if (body.text.isBlank()) null else key(Icons.Outlined.Headphones, "Ascolta") {
                             save()
                             val script = com.platinum20.dashboard.notes.NoteSpoken.script(title.text, body.text)
-                            com.platinum20.dashboard.news.RecapSpeaker.play(
-                                context, script, title = title.text.ifBlank { "Nota" }, labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
+                            // Dalla coda unica, come l'Ascolta di Altro: la lettura finisce in Riprendi.
+                            com.platinum20.dashboard.news.Readings.listen(
+                                context, com.platinum20.dashboard.news.ReadingKind.NOTE, script, title = title.text.ifBlank { "Nota" },
+                                labels = script.map(com.platinum20.dashboard.news.RecapReader::chapterLabel),
                             )
                         },
                         if (text.isBlank()) null else key(Icons.Outlined.FileCopy, "Duplica") {

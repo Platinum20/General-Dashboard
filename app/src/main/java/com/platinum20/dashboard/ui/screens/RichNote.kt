@@ -3310,7 +3310,7 @@ internal fun AudioPill(path: String, label: String, modifier: Modifier, onLongPr
         ) {
             Icon(
                 if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                contentDescription = if (running) "Pausa" else "Ascolta",
+                contentDescription = if (running) "Pausa" else "Riproduci",
                 tint = colors.onPrimary,
                 modifier = Modifier.size(18.dp),
             )

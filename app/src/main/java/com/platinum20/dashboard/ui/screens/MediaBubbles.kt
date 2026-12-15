@@ -246,7 +246,8 @@ private fun pageRows(context: Context, media: ResumeItem): List<BubbleAction> = 
             ?: com.platinum20.dashboard.media.podcast.Podcast(feed, media.subtitle, "", feed, media.image)
         val following = followed.any { it.feedUrl == feed }
         listOf(
-            act(BubbleGroup.SEGNA, Icons.Outlined.AddCircleOutline, "Segui il podcast", if (following) "già lo segui: toccalo per smettere" else "i nuovi episodi in Musica") {
+            // Segui = tasto della barra come Mi piace (2026-12-15), non una riga.
+            Slot.follow(following) {
                 com.platinum20.dashboard.media.podcast.PodcastStore.toggleFollow(podcast)
             },
         )

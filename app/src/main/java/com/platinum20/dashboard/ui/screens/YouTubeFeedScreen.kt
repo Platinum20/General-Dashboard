@@ -189,7 +189,7 @@ fun YouTubeChannelScreen(
     LaunchedEffect(channel.id, firstVideo) { firstVideo?.let { YouTubeStore.loadRelatedChannels(channel, it) } }
     var shelf by rememberSaveable { mutableStateOf<String?>(null) }
     // 15 dic (Antonio: "uguale all'artista di Spotify"): la stessa pagina dell'artista. In cima l'immagine larga col
-    // nome sopra (il banner del canale, o la sua foto), la foto piccola nella riga sotto, Iscriviti a destra; poi gli
+    // nome sopra (il banner del canale, o la sua foto), la foto piccola nella riga sotto, Iscriviti in ⋯; poi gli
     // ultimi video e UNA fila di copertine con le schede Shorts / Live / Playlist, come la Discografia.
     Column(Modifier.fillMaxSize().pageFloor()) {
         LazyColumn(
@@ -208,16 +208,19 @@ fun YouTubeChannelScreen(
                     lineImage = avatar.takeIf { banner != null },
                     detail = videos.data?.size?.takeIf { it > 0 }?.let { if (channel.id in more) "più di $it video" else "$it video" }.orEmpty(),
                     description = info?.description.orEmpty(),
-                    buttons = {
-                        CanvasButton(
-                            if (subscribed) "Iscritto" else "Iscriviti",
-                            onClick = {
-                                val ok = YtRatings.toggleSubscribe(context, channel.id, subscribed) {
-                                    CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
-                                }
-                                if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
-                            },
-                            primary = !subscribed,
+                    // ⋯ accanto al nome con tutte le opzioni, Iscriviti compreso (Antonio 2026-12-15).
+                    onMore = {
+                        ActionBubble.show(
+                            BubbleHead("Canale", name),
+                            *listOfNotNull(
+                                Slot.subscribe(subscribed) {
+                                    val ok = YtRatings.toggleSubscribe(context, channel.id, subscribed) {
+                                        CaptureFeedback.tell(context, "YouTube non ha preso l'iscrizione, riprova")
+                                    }
+                                    if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
+                                },
+                                mediaShare(context, name, "", "https://www.youtube.com/channel/${channel.id}"),
+                            ).toTypedArray(),
                         )
                     },
                 )
