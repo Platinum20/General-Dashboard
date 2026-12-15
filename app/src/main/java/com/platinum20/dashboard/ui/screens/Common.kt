@@ -817,11 +817,11 @@ fun CanvasCard(
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
     val border = if (colors == null) glassRim() else null
-    // Ogni card entra a cascata con la pagina, sempre già alla sua grandezza: niente crescere o
+    // Ogni card è subito al suo posto, sempre già alla sua grandezza: niente crescere o
     // rimpicciolire mentre arrivano i dati (Antonio le vuole ferme).
     // Le card che si toccano rispondono al dito, anche dove la schermata non l'ha chiesto.
     val press = if ((onClick != null || onLongClick != null) && !modifier.any { it === BouncyMark }) Modifier.bouncyPress(0.98f) else Modifier
-    val modifier = modifier.entrance().then(press)
+    val modifier = modifier.then(press)
     if (onLongClick != null) {
         Card(
             modifier = modifier.clip(shape).combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick),
@@ -859,7 +859,7 @@ fun SectionHeader(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier = modifier.entrance().fillMaxWidth().heightIn(min = 36.dp).padding(start = 4.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 36.dp).padding(start = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -896,7 +896,6 @@ fun OpenableHeader(title: String, onOpen: () -> Unit, modifier: Modifier = Modif
     val color = MaterialTheme.colorScheme.onSurface
     Row(
         modifier = modifier
-            .entrance()
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .clickable { haptic(Haptic.TICK); onOpen() }
