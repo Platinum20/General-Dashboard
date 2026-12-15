@@ -585,7 +585,7 @@ internal fun MediaRow(
     // I Popolari (con [rank]) hanno tutti la stessa altezza, brani e video (Antonio 15 dic).
     val size = if (rank != null) RowSize.NORMAL else if (wide) RowSize.LARGE else if (number != null) RowSize.COMPACT else RowSize.NORMAL
     Row(
-        Modifier.entrance().fillMaxWidth().heightIn(min = size.min).bouncyPress(0.98f).clip(MaterialTheme.shapes.medium).then(click)
+        Modifier.fillMaxWidth().heightIn(min = size.min).bouncyPress(0.98f).clip(MaterialTheme.shapes.medium).then(click)
             .padding(horizontal = RowSpec.H_PAD, vertical = size.vertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {

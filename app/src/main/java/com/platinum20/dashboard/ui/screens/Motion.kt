@@ -1,27 +1,14 @@
 package com.platinum20.dashboard.ui.screens
 
-import android.os.SystemClock
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
-import java.util.WeakHashMap
-import kotlinx.coroutines.delay
 
 /**
  * Il movimento di Canvas, in un posto solo: le stesse curve e gli stessi tempi ovunque,
@@ -49,14 +36,14 @@ object Motion {
 
     /**
      * Aprire una pagina (2026-12-15, Antonio): scorre per intero da destra verso sinistra e copre quella di prima,
-     * che arretra un poco verso sinistra e si abbassa di luce. Niente card che si allargano, niente rimbalzi.
+     * che arretra un poco verso sinistra. Niente dissolvenze (le pagine sembravano semitrasparenti), niente card che si
+     * allargano, niente rimbalzi.
      */
     val pushEnter: EnterTransition =
         slideInHorizontally(tween(ENTER_MS, easing = Decelerate)) { it }
 
     val pushExit: ExitTransition =
-        slideOutHorizontally(tween(ENTER_MS, easing = Decelerate)) { -it / UNDER } +
-            fadeOut(tween(ENTER_MS, easing = Decelerate), targetAlpha = 0.6f)
+        slideOutHorizontally(tween(ENTER_MS, easing = Decelerate)) { -it / UNDER }
 
     /**
      * Indietro, uguale in ogni pagina: il contrario dell'apertura, come dice la freccia in alto a sinistra. La pagina
@@ -64,8 +51,7 @@ object Motion {
      * va dritta, senza accelerare) e sotto torna quella di prima.
      */
     val popEnter: EnterTransition =
-        slideInHorizontally(tween(ENTER_MS, easing = LinearEasing)) { -it / UNDER } +
-            fadeIn(tween(ENTER_MS, easing = LinearEasing), initialAlpha = 0.6f)
+        slideInHorizontally(tween(ENTER_MS, easing = LinearEasing)) { -it / UNDER }
 
     val popExit: ExitTransition =
         slideOutHorizontally(tween(ENTER_MS, easing = LinearEasing)) { it }
@@ -105,45 +91,3 @@ object Motion {
     const val FLING_MAX_MS = 280
 }
 
-/**
- * Ingresso a cascata: appena si apre una pagina le card salgono e compaiono una dopo l'altra,
- * dall'alto in basso. Solo nei primi istanti della pagina: scorrendo, le card che arrivano
- * sono già lì, senza animazioni che rallentano. Il turno di ognuna è l'ordine in cui compare.
- */
-fun Modifier.entrance(): Modifier = composed {
-    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    val turn = remember(owner) { Entrance.nextTurn(owner) }
-    val progress = remember { Animatable(if (turn == null) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        if (turn == null) return@LaunchedEffect
-        delay(turn * Entrance.STAGGER_MS)
-        progress.animateTo(1f, tween(Entrance.DURATION_MS, easing = Motion.Decelerate))
-    }
-    // Un accenno: la pagina scivola già di lato, le card salgono appena (prima 18 dp, due movimenti forti insieme).
-    val rise = with(LocalDensity.current) { 10.dp.toPx() }
-    graphicsLayer {
-        val p = progress.value
-        alpha = p
-        translationY = (1f - p) * rise
-    }
-}
-
-internal object Entrance {
-    const val WINDOW_MS = 450L
-    const val STAGGER_MS = 35L
-    const val DURATION_MS = 300
-    private const val MAX_TURNS = 7
-
-    private class Page(val start: Long) { var count = 0 }
-
-    // Una pagina per ogni voce della navigazione (o per l'activity fuori dal NavHost).
-    private val pages = WeakHashMap<Any, Page>()
-
-    /** Il turno di chi compare adesso, oppure null se la pagina è aperta da un po' (niente animazione). */
-    fun nextTurn(owner: Any): Int? = synchronized(pages) {
-        val now = SystemClock.uptimeMillis()
-        val page = pages.getOrPut(owner) { Page(now) }
-        if (now - page.start > WINDOW_MS) return null
-        (page.count++).coerceAtMost(MAX_TURNS)
-    }
-}

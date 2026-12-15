@@ -433,7 +433,7 @@ fun HomeScreen(
         ) {
             // Le card nell'ordine scelto in Personalizza, senza animazioni della lista: anche solo la sfumata (1.472)
             // lasciava la SIM sopra il fondo del Calendario quando questo cambiava altezza (Antonio, 2026-11-11 e 11-12).
-            // Le card entrano già con la loro cascata ([entrance]).
+            // Le card sono subito al loro posto: si muove solo la pagina.
             // Le cose da sistemare stanno in cima, sotto il titolo (1.528): una riga arancione, solo se ce ne sono.
             val invites = Invites.pending(
                 agendaVisible = !(agendaOff ?: CalendarAsk.isOff(context)),
