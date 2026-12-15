@@ -112,6 +112,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -1128,10 +1129,13 @@ fun NoteEditorScreen(noteId: Long?, find: String = "", at: String = "", onBack: 
                             val fontPx = titleStyle.fontSize.toPx()
                             (2f * ((titleBase ?: fontPx * 1.1f) - fontPx * 0.36f)).coerceAtLeast(fontPx).toDp()
                         }
+                        // Il colore scelto per la nota (Antonio 2026-12-15) anche sul suo simbolo.
+                        val itemColors by com.platinum20.dashboard.notes.ItemColors.colors.collectAsState()
+                        val symbolTint = id?.let { itemColors[com.platinum20.dashboard.notes.ItemColors.note(it)] }?.let { androidx.compose.ui.graphics.Color(it) }
                         SymbolGlyph(
                             e,
                             size = 24.sp,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = symbolTint ?: MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier
                                 .padding(end = 10.dp)
                                 .size(width = 30.dp, height = glyphBox)

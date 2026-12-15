@@ -1,5 +1,7 @@
 package com.platinum20.dashboard.ui.screens
 
+import androidx.compose.ui.graphics.takeOrElse
+
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -725,7 +727,7 @@ enum class TileAccent(val light: Long, val lightBg: Long, val dark: Long, val da
  * diversi per riga non volevano dire niente ed erano rumore; il colore resta solo per gli stati.
  */
 @Composable
-fun IconTile(icon: ImageVector, @Suppress("UNUSED_PARAMETER") accent: TileAccent, size: Dp = 40.dp, iconSize: Dp = 22.dp) {
+fun IconTile(icon: ImageVector, @Suppress("UNUSED_PARAMETER") accent: TileAccent, size: Dp = 40.dp, iconSize: Dp = 22.dp, tint: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified) {
     Box(
         Modifier
             .size(size)
@@ -734,7 +736,7 @@ fun IconTile(icon: ImageVector, @Suppress("UNUSED_PARAMETER") accent: TileAccent
             .border(glassRim(), MaterialTheme.shapes.medium),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(iconSize))
+        Icon(icon, contentDescription = null, tint = tint.takeOrElse { MaterialTheme.colorScheme.onSurface }, modifier = Modifier.size(iconSize))
     }
 }
 

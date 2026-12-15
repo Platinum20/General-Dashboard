@@ -241,7 +241,13 @@ private fun LooseRow(item: LooseItem, onClick: () -> Unit, onLongClick: () -> Un
                         modifier = Modifier.size(18.dp).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f), CircleShape).padding(2.dp),
                     )
                 }
-                else -> IconTile(item.symbol?.let { symbolIcon(it) } ?: looseIcon(item), TileAccent.NEUTRAL, size = 32.dp, iconSize = 18.dp)
+                else -> {
+                    // Il colore scelto per la nota (Antonio 2026-12-15): lo prende anche la sua icona.
+                    val itemColors by com.platinum20.dashboard.notes.ItemColors.colors.collectAsState()
+                    val tint = item.row?.note?.id?.let { itemColors[com.platinum20.dashboard.notes.ItemColors.note(it)] }
+                        ?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color.Unspecified
+                    IconTile(item.symbol?.let { symbolIcon(it) } ?: looseIcon(item), TileAccent.NEUTRAL, size = 32.dp, iconSize = 18.dp, tint = tint)
+                }
             }
         }
         Spacer(Modifier.width(12.dp))
