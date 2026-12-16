@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.808.0
+**Copertine pulite, il mix ha la sua copertina anche dentro**
+- Radio, I tuoi podcast, i mix fatti da Canvas e le letture ad alta voce: niente più scritte sopra la copertina, il nome sta già sotto.
+- Aprendo un mix fatto da Canvas, in cima c'è la sua copertina colorata, la stessa della tessera, non più la foto di un artista.
+
 ## 1.807.0
 **Video in verticale: correlati di lato e la coda in fondo**
 - Nella pagina di un video, i video correlati stanno in una fila che scorre di lato, con le schede grandi come nella card Video.
