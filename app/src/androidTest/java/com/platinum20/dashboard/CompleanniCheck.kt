@@ -109,7 +109,7 @@ class CompleanniCheck {
                 null, null, null,
             )?.use { c ->
                 if (!c.moveToFirst()) { Log.i("AgendaCheck", "$tag id=$id MISSING"); return@use }
-                Log.i("AgendaCheck", "$tag id=$id start=${Instant.ofEpochMilli(c.getLong(0))} rrule=${c.getString(1)} dur=${c.getString(2)} " +
+                Log.i("AgendaCheck", "$tag id=$id canvasYear=${com.platinum20.dashboard.calendar.BirthYears.get(context, id)} start=${Instant.ofEpochMilli(c.getLong(0))} rrule=${c.getString(1)} dur=${c.getString(2)} " +
                     "dtend=${c.getString(3)} last=${c.getString(4)} deleted=${c.getInt(5)}")
             }
             val now = System.currentTimeMillis()
