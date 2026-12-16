@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.807.0
+**Video in verticale: correlati di lato e la coda in fondo**
+- Nella pagina di un video, i video correlati stanno in una fila che scorre di lato, con le schede grandi come nella card Video.
+- In fondo allo schermo spunta la coda, come nel player della musica: tirala su per vederla tutta.
+- La descrizione è sempre aperta e intera sotto il titolo: niente più «altro» e «meno» accanto alle visualizzazioni.
+
 ## 1.806.0
 **Coda: ∞ Continua da solo**
 - In alto a destra nella coda c'è ∞: acceso, finita la coda arrivano da soli altri tuoi brani di Spotify (prima degli stessi artisti) o i video proposti di YouTube.
