@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.801.0
+**YouTube: Mi piace col cuore, niente più Non mi piace**
+- Sotto ogni commento il Mi piace ora è un cuore, come sotto il video.
+- Tolto il Non mi piace: sparito da ⋯ sotto il video, dalle Impostazioni e dalla ricerca; niente più stima di Return YouTube Dislike.
+- Guida aggiornata.
+
 ## 1.799.0
 **Banner dei canali pieno, date sulle copertine**
 - Il banner di un canale mostra solo il suo disegno, ingrandito fino a riempire tutto lo spazio in alto: niente più fascia sfocata sopra o vuota sotto (si perde un po' ai lati).

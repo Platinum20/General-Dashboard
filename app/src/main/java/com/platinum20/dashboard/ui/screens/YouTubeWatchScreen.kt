@@ -7,7 +7,6 @@ import com.platinum20.dashboard.notes.NotesStore
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -79,8 +78,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ThumbDown
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.TextButton
@@ -153,9 +150,7 @@ import com.platinum20.dashboard.capture.CaptureFeedback
 import com.platinum20.dashboard.media.youtube.SbSegment
 import com.platinum20.dashboard.media.youtube.SbType
 import com.platinum20.dashboard.media.youtube.SponsorBlock
-import com.platinum20.dashboard.media.youtube.YtVotes
 import com.platinum20.dashboard.media.youtube.YtRatings
-import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.outlined.HowToReg
 import androidx.compose.material.icons.outlined.PersonAdd
 import com.platinum20.dashboard.settings.AppSettings

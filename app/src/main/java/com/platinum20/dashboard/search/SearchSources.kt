@@ -24,7 +24,6 @@ object SearchSources {
         SettingEntry("Escludi Shorts", "Niente Shorts in Video", "MEDIA", "youtube"),
         SettingEntry("Escludi live", "Niente dirette in Video", "MEDIA", "youtube dirette"),
         SettingEntry("Escludi video per membri", "Niente video solo per abbonati", "MEDIA", "youtube"),
-        SettingEntry("Mostra i Non mi piace", "Stima di Return YouTube Dislike", "MEDIA", "dislike youtube"),
         SettingEntry("SponsorBlock", "Salta sponsor e intro nei video", "SPONSORBLOCK", "sponsor salta youtube"),
         SettingEntry("Scarica i salvati", "Musica e video salvati anche senza rete", "MEDIA", "download offline"),
         SettingEntry("Simboli da soli", "-> diventa →, 1/2 diventa ½ nelle note", "NOTE", "frecce simboli note sostituzioni"),
