@@ -1,0 +1,45 @@
+
+com.platinum20.dashboard.CompleanniCheck:.
+
+Time: 33.626
+
+OK (1 test)
+
+
+
+com.platinum20.dashboard.CompleanniCheck:.
+
+Time: 28.748
+
+OK (1 test)
+
+
+
+---- log
+--------- beginning of main
+12-16 02:17:03.682  3568  3926 I AgendaCheck: A-prima id=1 start=2026-12-26T00:00:00Z rrule=FREQ=YEARLY dur=P1D dtend=null last=null deleted=0
+12-16 02:17:03.708  3568  3926 I AgendaCheck: A-prima instances=[2026-12-26, 2027-12-26]
+12-16 02:17:14.377  3568  3926 I AgendaCheck: shot compleanno-01-prima
+12-16 02:17:14.383  3568  3926 I AgendaCheck: year fields=2
+12-16 02:17:20.100  3568  3926 I AgendaCheck: shot compleanno-02-scritto
+12-16 02:17:20.103  3568  3926 I AgendaCheck: A-dopo id=1 start=1990-12-26T00:00:00Z rrule=FREQ=YEARLY dur=P1D dtend=null last=null deleted=0
+12-16 02:17:20.106  3568  3926 I AgendaCheck: A-dopo instances=[2025-12-26, 2026-12-26, 2027-12-26]
+12-16 02:17:25.028  3568  3926 I AgendaCheck: shot compleanno-03-riaperto
+12-16 02:17:25.033  3568  3926 I AgendaCheck: A-riaperto id=1 start=1990-12-26T00:00:00Z rrule=FREQ=YEARLY dur=P1D dtend=null last=null deleted=0
+12-16 02:17:25.038  3568  3926 I AgendaCheck: A-riaperto instances=[2025-12-26, 2026-12-26, 2027-12-26]
+12-16 02:17:28.130  3568  3926 I AgendaCheck: year fields=2
+12-16 02:17:31.625  3568  3926 I AgendaCheck: B-uscito-subito id=2 start=2027-01-05T00:00:00Z rrule=FREQ=YEARLY dur=P1D dtend=null last=null deleted=0
+12-16 02:17:31.634  3568  3926 I AgendaCheck: B-uscito-subito instances=[2027-01-05, 2028-01-05]
+12-16 02:17:40.549  5256  5313 I AgendaCheck: A-prima id=3 start=2026-12-26T00:00:00Z rrule=FREQ=YEARLY dur=P1D dtend=null last=null deleted=0
+12-16 02:17:40.613  5256  5313 I AgendaCheck: A-prima instances=[2026-12-26, 2027-12-26]
+12-16 02:17:49.413  5256  5313 I AgendaCheck: shot compleanno-01-prima
+12-16 02:17:49.419  5256  5313 I AgendaCheck: year fields=2
+12-16 02:17:55.312  5256  5313 I AgendaCheck: shot compleanno-02-scritto
+12-16 02:17:55.315  5256  5313 I AgendaCheck: A-dopo id=3 start=1990-12-26T00:00:00Z rrule=FREQ=YEARLY dur=P1D dtend=null last=null deleted=0
+12-16 02:17:55.319  5256  5313 I AgendaCheck: A-dopo instances=[2025-12-26, 2026-12-26, 2027-12-26]
+12-16 02:17:59.987  5256  5313 I AgendaCheck: shot compleanno-03-riaperto
+12-16 02:17:59.993  5256  5313 I AgendaCheck: A-riaperto id=3 start=1990-12-26T00:00:00Z rrule=FREQ=YEARLY dur=P1D dtend=null last=null deleted=0
+12-16 02:18:00.000  5256  5313 I AgendaCheck: A-riaperto instances=[2025-12-26, 2026-12-26, 2027-12-26]
+12-16 02:18:03.015  5256  5313 I AgendaCheck: year fields=2
+12-16 02:18:06.444  5256  5313 I AgendaCheck: B-uscito-subito id=4 start=2027-01-05T00:00:00Z rrule=FREQ=YEARLY dur=P1D dtend=null last=null deleted=0
+12-16 02:18:06.454  5256  5313 I AgendaCheck: B-uscito-subito instances=[2027-01-05, 2028-01-05]
