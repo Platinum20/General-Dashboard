@@ -120,7 +120,6 @@ object AppSettings {
     private const val KEY_HIDE_LIVE = "video_hide_live"
     private const val KEY_HIDE_MEMBERS = "video_hide_members"
     private const val KEY_HIDDEN_NEWS = "news_hidden_sources"
-    private const val KEY_AUTOPLAY_NEXT = "video_autoplay_next"
     private const val KEY_NOTE_SYMBOLS = "note_auto_symbols"
     private const val KEY_DIAG_LOG = "diag_log"
     private const val KEY_SPONSORBLOCK = "video_sponsorblock"
@@ -188,9 +187,6 @@ object AppSettings {
     private val _noteSymbols = MutableStateFlow(true)
     /** Nelle note -> diventa →, 1/2 diventa ½, 3x2 diventa 3×2 mentre scrivi (idea Notion 11): acceso di default. */
     val noteSymbols: StateFlow<Boolean> = _noteSymbols.asStateFlow()
-    private val _autoplayNext = MutableStateFlow(true)
-    /** Finito un video di YouTube (e la coda), parte da solo uno di quelli proposti, come su YouTube. */
-    val autoplayNext: StateFlow<Boolean> = _autoplayNext.asStateFlow()
     private val _sponsorBlock = MutableStateFlow(true)
     /** SponsorBlock nei video di YouTube (acceso di default). */
     val sponsorBlock: StateFlow<Boolean> = _sponsorBlock.asStateFlow()
@@ -269,7 +265,6 @@ object AppSettings {
         _hideLive.value = prefs.getBoolean(KEY_HIDE_LIVE, false)
         _hideMembers.value = prefs.getBoolean(KEY_HIDE_MEMBERS, true)
         _hiddenNewsSources.value = prefs.getStringSet(KEY_HIDDEN_NEWS, emptySet()).orEmpty().toSet()
-        _autoplayNext.value = prefs.getBoolean(KEY_AUTOPLAY_NEXT, true)
         _noteSymbols.value = prefs.getBoolean(KEY_NOTE_SYMBOLS, true)
         _diagLog.value = prefs.getBoolean(KEY_DIAG_LOG, false)
         _sponsorBlock.value = prefs.getBoolean(KEY_SPONSORBLOCK, true)
@@ -344,11 +339,6 @@ object AppSettings {
     fun setNoteSymbols(enabled: Boolean) {
         _noteSymbols.value = enabled
         prefs.edit().putBoolean(KEY_NOTE_SYMBOLS, enabled).apply()
-    }
-
-    fun setAutoplayNext(enabled: Boolean) {
-        _autoplayNext.value = enabled
-        prefs.edit().putBoolean(KEY_AUTOPLAY_NEXT, enabled).apply()
     }
 
     fun setReadingVoice(voice: ReadingVoice) {

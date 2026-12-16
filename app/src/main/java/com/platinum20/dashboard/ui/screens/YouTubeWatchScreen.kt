@@ -121,6 +121,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.systemGestures
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -182,7 +184,6 @@ fun YouTubeWatchScreen(
     val feed by YouTubeStore.subscriptions.collectAsState()
     var fullscreen by rememberSaveable { mutableStateOf(false) }
     var panel by rememberSaveable { mutableStateOf<WatchPanel?>(null) }
-    var showDescription by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(url) { url?.let { YtPlayer.play(context, it) } }
 
@@ -194,6 +195,7 @@ fun YouTubeWatchScreen(
     // Finito un video parte il successivo della lista.
     LaunchedEffect(upNext.map { it.id }, currentId) {
         YtPlayer.queue = listOfNotNull(currentId?.let { "https://www.youtube.com/watch?v=$it" }) + upNext.map { it.watchUrl }
+        YtPlayer.setSuggestions(currentId, upNext)
     }
     val thread = now?.stream?.id?.let { commentsFor(it) }
     val scope = rememberCoroutineScope()
@@ -240,6 +242,11 @@ fun YouTubeWatchScreen(
                     onOpenQueue = onOpenQueue,
                 )
             }
+            // In verticale la coda spunta dal bordo in basso, come nel player della musica (Antonio 16 dic).
+            androidx.compose.runtime.DisposableEffect(immersive) {
+                QueueOpen.peek = !immersive
+                onDispose { QueueOpen.peek = false }
+            }
             if (immersive) return@Column
 
             val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -250,14 +257,18 @@ fun YouTubeWatchScreen(
             }
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp),
+                // Sotto resta il posto per la coda che spunta (QueueDrawer.PEEK) sopra la barra di sistema.
+                contentPadding = PaddingValues(
+                    start = 16.dp, end = 16.dp, top = 12.dp,
+                    bottom = 20.dp + QueueDrawer.PEEK + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                ),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pageFade() },
             ) {
                 val stream = now?.stream
-                item(key = "title") { TitleBlock(now, stream, showDescription, onDescription = { showDescription = !showDescription }, onOpenChannel = onOpenChannel) }
+                item(key = "title") { TitleBlock(now, stream, onOpenChannel = onOpenChannel) }
                 if (stream != null) {
-                    if (showDescription && panel == null && stream.description.isNotBlank()) item(key = "desc") { Description(stream) }
+                    if (panel == null && stream.description.isNotBlank()) item(key = "desc") { Description(stream) }
                     if (panel == null && stream.chapters.size > 1) item(key = "chapters") { Chapters(stream.chapters) }
                     if (panel == null) item(key = "comments-peek") {
                         CommentsPeek(thread) { panel = WatchPanel.COMMENTS }
@@ -301,16 +312,36 @@ fun YouTubeWatchScreen(
                         }
                     }
                 }
-                // I prossimi video stanno sempre sotto, in grande come nella Home di YouTube.
+                // I prossimi video in una fila che scorre di lato (Antonio 16 dic), schede grandi come la card Video della Home.
                 if (stream != null && panel != WatchPanel.COMMENTS) {
                     if (upNext.isEmpty()) {
                         item(key = "next-e") { Text("Niente video correlati", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     } else {
                         item(key = "next-h") { CardTitle(if (related.isEmpty()) "Dai canali che segui" else "Prossimi", modifier = Modifier.padding(top = 4.dp)) }
-                        items(upNext, key = { it.id }) { video -> VideoCard(video, onClick = { YtPlayer.play(context, video.watchUrl) }) }
+                        item(key = "next-row") {
+                            LazyRow(
+                                state = rememberRowAtStart(),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.bleed(16.dp),
+                            ) {
+                                items(upNext, key = { it.id }) { video ->
+                                    Box(Modifier.width(bigVideoWidth())) {
+                                        VideoCard(video, onClick = { YtPlayer.play(context, video.watchUrl) })
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
     }
+}
+
+/** Allarga di [edge] per lato oltre il margine della lista: la fila arriva ai bordi dello schermo. */
+private fun Modifier.bleed(edge: androidx.compose.ui.unit.Dp): Modifier = layout { measurable, constraints ->
+    val extra = (edge * 2).roundToPx()
+    val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-edge.roundToPx(), 0) }
 }

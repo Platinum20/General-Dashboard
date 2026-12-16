@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -93,6 +94,8 @@ internal fun PlayerSheet(
     sideMax: Dp = 440.dp,
     /** Larghezza fissa in orizzontale (la coda: quanto le impostazioni video), al posto della parte di schermo. */
     sideWidth: Dp? = null,
+    /** Un tasto in alto a destra, sulla riga del titolo (la coda: ∞ Continua da solo). */
+    action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(sideways: Boolean, panelWidth: Dp) -> Unit,
 ) {
     androidx.activity.compose.BackHandler(enabled = open, onBack = onClose)
@@ -199,6 +202,10 @@ internal fun PlayerSheet(
                                 maxLines = 1,
                                 modifier = Modifier.padding(start = 10.dp, bottom = 2.dp),
                             )
+                        }
+                        if (action != null) {
+                            Spacer(Modifier.weight(1f))
+                            Box(Modifier.align(Alignment.CenterVertically)) { action() }
                         }
                     }
                 }

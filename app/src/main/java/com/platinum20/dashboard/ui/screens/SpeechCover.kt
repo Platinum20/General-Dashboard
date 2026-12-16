@@ -52,9 +52,8 @@ private fun iconOf(kind: ReadingKind): ImageVector = when (kind) {
 }
 
 /**
- * La copertina di una lettura ad alta voce: i colori dell'app, un "sole" che sorge e, se c'è spazio, che cosa si
- * legge. Il punto del giorno ha il suo titolo con la data; una nota o una notizia mostrano il loro titolo
- * (Antonio 2026-12-15: ascoltando una nota c'era la copertina del punto del giorno). Si adatta da 40dp a tutto schermo.
+ * La copertina di una lettura ad alta voce: i colori di cosa si legge (punto del giorno, nota, notizia), un "sole" che
+ * sorge e l'icona al centro. Niente scritte: il titolo sta già sotto (Antonio 2026-12-16). Da 40dp a tutto schermo.
  * [label]: la riga "Nota", "Notizia · Il Post", "Il punto del giorno" della voce ([Playing.coverLabel]).
  */
 @Composable
@@ -71,7 +70,6 @@ fun SpeechCover(
         modifier.background(Brush.linearGradient(listOf(top, bottom), start = Offset.Zero, end = Offset.Infinite)),
     ) {
         val side = maxWidth
-        val large = side >= 140.dp && !artOnly
         Canvas(Modifier.fillMaxSize()) {
             val r = size.minDimension
             // Il sole arancione che spunta in alto a destra, con due aloni.
@@ -88,36 +86,10 @@ fun SpeechCover(
                 )
             }
         }
-        if (large) {
-            val date = remember {
-                LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN))
-                    .replaceFirstChar { it.uppercase() }
-            }
-            val recap = kind == ReadingKind.RECAP
-            Column(Modifier.align(Alignment.BottomStart).padding(side * 0.08f)) {
-                Icon(iconOf(kind), contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.12f))
-                Text(
-                    if (recap) "Il punto\ndel giorno" else title,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = (side.value * if (recap) 0.11f else 0.09f).sp,
-                    lineHeight = (side.value * if (recap) 0.12f else 0.1f).sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.headlineLarge,
-                )
-                Text(
-                    if (recap) date else label,
-                    color = Color.White.copy(alpha = 0.8f),
-                    fontSize = (side.value * 0.05f).sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-        } else if (!artOnly) {
+        // Niente scritte sopra: il titolo sta già sotto o accanto (Antonio 2026-12-16).
+        if (!artOnly) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(iconOf(kind), contentDescription = null, tint = Color.White, modifier = Modifier.size(side * 0.5f))
+                Icon(iconOf(kind), contentDescription = null, tint = Color.White, modifier = Modifier.size((side * 0.5f).coerceAtMost(96.dp)))
             }
         }
     }

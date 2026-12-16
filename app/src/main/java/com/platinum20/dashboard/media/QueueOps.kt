@@ -2,13 +2,18 @@ package com.platinum20.dashboard.media
 
 /**
  * Una voce della coda: [id] resta lo stesso anche se la voce si sposta, così la lista anima bene. [manual] = messa a
- * mano ("Subito dopo", "In fondo"): una lista nuova non la cancella.
+ * mano ("Subito dopo", "In fondo"): una lista nuova non la cancella. [auto] = l'ha messa Canvas con "Continua da solo":
+ * sta sempre in fondo, sotto "Poi, da solo".
  */
-data class QueueEntry(val id: Long, val item: ResumeItem, val manual: Boolean = false)
+data class QueueEntry(val id: Long, val item: ResumeItem, val manual: Boolean = false, val auto: Boolean = false)
 
-/** "Ripeti" del player (1.563): spento, tutta la coda, solo questo brano. Un tocco passa al successivo. */
+/**
+ * "Ripeti" del player (1.563): spento, tutta la coda, solo questo brano, poi [CONTINUE] = ∞ "Continua da solo"
+ * (finita la coda arrivano altri tuoi brani di Spotify o video proposti). Un tocco passa al successivo. Lo stesso ∞ sta in cima
+ * alla coda e nelle impostazioni del video: è uno stato solo.
+ */
 enum class Repeat {
-    OFF, ALL, ONE;
+    OFF, ALL, ONE, CONTINUE;
 
     fun next(): Repeat = values()[(ordinal + 1) % values().size]
 }
@@ -51,8 +56,32 @@ object QueueOps {
         return QueueState(list, at)
     }
 
-    fun add(state: QueueState, item: ResumeItem, id: Long, manual: Boolean = false): QueueState =
-        state.copy(entries = state.entries + QueueEntry(id, item, manual))
+    /**
+     * In fondo: le tue prima di quelle messe da Canvas ([QueueEntry.auto]), che restano sempre l'ultima parte.
+     * Con [auto] la voce è di Canvas e va proprio in fondo.
+     */
+    fun add(state: QueueState, item: ResumeItem, id: Long, manual: Boolean = false, auto: Boolean = false): QueueState {
+        val entry = QueueEntry(id, item, manual, auto)
+        if (auto) return state.copy(entries = state.entries + entry)
+        val at = state.entries.withIndex().firstOrNull { (i, e) -> i > state.current && e.auto }?.index ?: state.entries.size
+        return state.copy(entries = state.entries.toMutableList().apply { add(at, entry) })
+    }
+
+    /** "Continua da solo" spento: le voci messe da Canvas che dovevano ancora venire escono dalla coda. */
+    fun dropAuto(state: QueueState): QueueState =
+        state.copy(entries = state.entries.filterIndexed { i, e -> i <= state.current || !e.auto })
+
+    /**
+     * Le voci di Canvas sono solo l'ultima parte di "Dopo": una trascinata sopra una delle tue diventa tua.
+     * Così "Poi, da solo" è sempre un blocco unico in fondo.
+     */
+    fun settleAuto(state: QueueState): QueueState {
+        val after = state.current + 1
+        var tail = state.entries.size
+        while (tail > after && state.entries[tail - 1].auto) tail--
+        if (state.entries.withIndex().none { (i, e) -> i in after until tail && e.auto }) return state
+        return state.copy(entries = state.entries.mapIndexed { i, e -> if (i in after until tail && e.auto) e.copy(auto = false) else e })
+    }
 
     /** Subito dopo quella che suona. */
     fun addNext(state: QueueState, item: ResumeItem, id: Long, manual: Boolean = false): QueueState {
@@ -183,6 +212,21 @@ object QueueFill {
     fun needed(state: QueueState): Boolean {
         val last = state.entries.lastOrNull() ?: return false
         return last.item.kind == ResumeKind.SPOTIFY && state.upcoming.size < LOW
+    }
+
+    /** Quanti video proposti si mettono in fondo, così si vede cosa parte dopo. */
+    const val VIDEOS = 3
+
+    /** Un video di YouTube è l'ultima cosa in coda (e niente dopo): ci vanno i proposti di quel video. */
+    fun videoNeeded(state: QueueState): Boolean {
+        val last = state.entries.lastOrNull() ?: return false
+        return state.upcoming.isEmpty() && (last.item.kind == ResumeKind.YOUTUBE || last.item.kind == ResumeKind.MUSIC)
+    }
+
+    /** I proposti [suggested] non ancora in coda, al massimo [count]. */
+    fun pickVideos(state: QueueState, suggested: List<ResumeItem>, count: Int = VIDEOS): List<ResumeItem> {
+        val inQueue = state.entries.map { it.item }
+        return suggested.filter { s -> inQueue.none { QueueOps.same(it, s) } }.distinctBy { it.key }.take(count)
     }
 
     fun pick(state: QueueState, pool: List<ResumeItem>, seed: Long, count: Int = BATCH): List<ResumeItem> {
