@@ -252,6 +252,29 @@ object YtPlayer {
     /** I video proposti dopo quello che si guarda (link): finita la coda, si continua con questi. */
     var queue: List<String> = emptyList()
 
+    private var suggestedFor: String? = null
+    private var suggestedItems: List<ResumeItem> = emptyList()
+
+    /**
+     * I proposti del video [id] (la lista sotto il video): con ∞ "Continua da solo" i primi vanno in fondo alla coda,
+     * così si vede cosa parte dopo.
+     */
+    fun setSuggestions(id: String?, videos: List<com.platinum20.dashboard.media.youtube.YtVideo>) {
+        if (id == null) return
+        val now = System.currentTimeMillis()
+        val items = videos.map { videoItem(it, now) }
+        if (id == suggestedFor && items.map { it.key } == suggestedItems.map { it.key }) return
+        suggestedFor = id
+        suggestedItems = items
+        CanvasPlayer.suggestionsChanged()
+    }
+
+    /** I proposti del video [id], se sono quelli arrivati per ultimi. */
+    internal fun suggestionsFor(id: String): List<ResumeItem> = if (id == suggestedFor) suggestedItems else emptyList()
+
+    private fun videoItem(v: com.platinum20.dashboard.media.youtube.YtVideo, at: Long) =
+        ResumeItem(ResumeKind.YOUTUBE, v.id, v.title, v.channel, "https://i.ytimg.com/vi/${v.id}/hqdefault.jpg", durationMs = v.durationSec * 1000L, at = at)
+
     /** Il proposto dopo il video [id], se c'è. */
     internal fun suggestedAfter(id: String): String? {
         val index = queue.indexOfFirst { YtResolver.videoId(it) == id }
@@ -302,9 +325,7 @@ object YtPlayer {
      */
     fun playVideos(context: Context, videos: List<com.platinum20.dashboard.media.youtube.YtVideo>, start: com.platinum20.dashboard.media.youtube.YtVideo) {
         val now = System.currentTimeMillis()
-        val items = videos.map {
-            ResumeItem(ResumeKind.YOUTUBE, it.id, it.title, it.channel, "https://i.ytimg.com/vi/${it.id}/hqdefault.jpg", durationMs = it.durationSec * 1000L, at = now)
-        }
+        val items = videos.map { videoItem(it, now) }
         val at = videos.indexOfFirst { it.id == start.id }
         if (at < 0) return
         CanvasPlayer.init(context)

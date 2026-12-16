@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.806.0
+**Coda: ∞ Continua da solo**
+- In alto a destra nella coda c'è ∞: acceso, finita la coda arrivano da soli altri tuoi brani di Spotify (prima degli stessi artisti) o i video proposti di YouTube.
+- Quello che arriva da solo sta in fondo alla coda sotto «Poi, da solo», così lo vedi prima che parta e lo togli di lato. Quello che aggiungi tu va sempre sopra.
+- Nel player il tasto Ripeti ha un passo in più: tutta la coda, un brano, poi ∞.
+- Nelle impostazioni di un video la riga «Alla fine»: Ripeti, Coda o Automatico (al posto di «Ripeti il video»).
+- Tolti da Impostazioni «Riempi la coda in automatico» e «Riproduci il video successivo»: ora è tutto nel ∞.
+- Guida aggiornata.
+
 ## 1.805.0
 **Niente più player vuoto**
 - Toccando la notifica del player quando non suona più niente resti sulla Home, invece di finire su una pagina vuota.
