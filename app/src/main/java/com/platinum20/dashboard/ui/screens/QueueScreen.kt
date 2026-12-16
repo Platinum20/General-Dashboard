@@ -2,6 +2,8 @@ package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.material.icons.outlined.VerticalAlignBottom
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.AllInclusive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,6 +87,11 @@ internal object QueueLook {
     }
 
     /** Il numero accanto al titolo "Coda", con quanto dura tutto (idea 75): "5 dopo · 1 h 12 min". */
+    /** Sotto quella che suona, se non c'è altro: con ∞ acceso arriva altro da solo, se no come accenderlo. */
+    fun nothingNext(continues: Boolean): String =
+        if (continues) "Dopo questo continua da solo, con qualcosa di simile."
+        else "Dopo questo non c'è altro. Tocca ∞ in alto per continuare da solo."
+
     fun count(upcoming: Int, totalMs: Long = 0): String? = when (upcoming) {
         0 -> null
         else -> listOfNotNull(
@@ -245,7 +252,8 @@ private fun UpcomingList(now: QueueEntry?, upcoming: List<QueueEntry>, modifier:
         if (now != null) {
             item(key = now.id) { NowPlayingHero(now, stacked = false, modifier = Modifier.animateItem().padding(bottom = 8.dp)) }
         }
-        if (upcoming.isNotEmpty()) {
+        val firstAuto = upcoming.firstOrNull { it.auto }?.id
+        if (upcoming.isNotEmpty() && !upcoming.first().auto) {
             // "Svuota" non è un tasto (1.357): si tiene premuto "Dopo", come "Elimina i completati".
             item(key = "h-next") {
                 SectionHeader(
@@ -259,7 +267,13 @@ private fun UpcomingList(now: QueueEntry?, upcoming: List<QueueEntry>, modifier:
                     }),
                 )
             }
+        }
+        if (upcoming.isNotEmpty()) {
             items(upcoming, key = { it.id }) { entry ->
+                // Le voci messe da Canvas con ∞ stanno in fondo, sotto la loro scritta.
+                if (entry.id == firstAuto) {
+                    SectionHeader("Poi, da solo", Modifier.padding(top = 8.dp, start = 8.dp))
+                }
                 SwipeQueueRow(
                     entry,
                     modifier = (if (reorder.isDragging(entry.id)) Modifier else Modifier.animateItem()).reorderItem(reorder, entry.id),
@@ -281,9 +295,10 @@ private fun NowAndNothing(now: QueueEntry, modifier: Modifier, contentPadding: P
 
 @Composable
 private fun NothingNext(modifier: Modifier = Modifier) {
+    val repeat by CanvasPlayer.repeat.collectAsState()
     Box(modifier.padding(horizontal = 24.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
         Text(
-            "Dopo questo non c'è altro. Tieni premuto qualcosa e scegli \"Aggiungi alla coda\".",
+            QueueLook.nothingNext(repeat == com.platinum20.dashboard.media.Repeat.CONTINUE),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -349,6 +364,7 @@ internal fun QueuePopup(open: Boolean, onClose: () -> Unit, bottomExtra: Dp = 0.
         sideMax = 680.dp,
         // In orizzontale larga quanto le impostazioni del video (VideoSettingsLayer).
         sideWidth = VideoSettings.SIDE_WIDTH,
+        action = { ContinueKey() },
     ) { sideways, width ->
         val listPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 24.dp + bottomExtra)
         when {
@@ -468,5 +484,37 @@ private fun QueueRow(
                 modifier = handle.padding(start = 4.dp).padding(8.dp).size(24.dp),
             )
         }
+    }
+}
+
+/**
+ * ∞ "Continua da solo", in alto a destra nella coda (Antonio 2026-12-16): acceso = pieno, finita la coda arrivano brani
+ * simili o video proposti, sotto "Poi, da solo". È lo stesso stato del quarto passo di Ripeti nel player.
+ */
+@Composable
+internal fun ContinueKey(modifier: Modifier = Modifier) {
+    val repeat by CanvasPlayer.repeat.collectAsState()
+    val on = repeat == com.platinum20.dashboard.media.Repeat.CONTINUE
+    val context = LocalContext.current
+    val view = LocalView.current
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .background(if (on) colors.primary else colors.onSurface.copy(alpha = 0.08f))
+            .clickable(onClickLabel = if (on) "Spegni Continua da solo" else "Continua da solo") {
+                view.haptic(Haptic.TICK)
+                CanvasPlayer.setContinue(!on)
+                CaptureFeedback.tell(context, if (on) "Continua da solo spento" else "Continua da solo: dopo la coda, cose simili", Icons.Outlined.AllInclusive)
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Outlined.AllInclusive,
+            contentDescription = if (on) "Continua da solo acceso" else "Continua da solo spento",
+            tint = if (on) colors.onPrimary else colors.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }

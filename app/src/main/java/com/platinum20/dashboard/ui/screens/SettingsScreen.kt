@@ -403,11 +403,9 @@ fun SettingsPageScreen(
                 }
                 // Musica, video, salvati (1.576): il blocco pubblicità sta in Rete e backup, lavora anche negli articoli.
                 SettingsPage.MEDIA -> {
-                    item { SettingsBlock("Musica") { QueueFillSetting(); RowDivider(); SongIdSetting() } }
+                    item { SettingsBlock("Musica") { SongIdSetting() } }
                     item {
                         SettingsBlock("Video") {
-                            AutoplaySetting()
-                            RowDivider()
                             VideoFilterSettings()
                             RowDivider()
                             SponsorBlockRow { onOpenPage(SettingsPage.SPONSORBLOCK) }
@@ -535,20 +533,6 @@ private fun SponsorBlockRow(onClick: () -> Unit) {
         value = if (enabled) "Acceso" else "Spento",
         showChevron = true,
         onClick = onClick,
-    )
-}
-
-/** Riempi la coda: stava in fondo alla coda, ora sta con le altre impostazioni del player. */
-@Composable
-private fun QueueFillSetting() {
-    val on by CanvasPlayer.autoFill.collectAsState()
-    SettingsItem(
-        icon = Icons.AutoMirrored.Outlined.QueueMusic,
-        accent = TileAccent.GREEN,
-        title = "Riempi la coda in automatico",
-        subtitle = "Tuoi brani Spotify a fine coda",
-        onClick = { CanvasPlayer.setAutoFill(!on) },
-        trailing = { CanvasSwitch(checked = on, onCheckedChange = hapticToggle { v: Boolean -> CanvasPlayer.setAutoFill(v) }) },
     )
 }
 
@@ -1363,19 +1347,6 @@ private fun NoteSymbolsSetting() {
         subtitle = "-> diventa →, 1/2 diventa ½",
         onClick = { AppSettings.setNoteSymbols(!on) },
         trailing = { CanvasSwitch(checked = on, onCheckedChange = hapticToggle { v: Boolean -> AppSettings.setNoteSymbols(v) }) },
-    )
-}
-
-@Composable
-private fun AutoplaySetting() {
-    val autoplay by AppSettings.autoplayNext.collectAsState()
-    SettingsItem(
-        icon = Icons.Outlined.SkipNext,
-        accent = TileAccent.ORANGE,
-        title = "Riproduci il video successivo",
-        subtitle = "Dopo un video, parte un proposto",
-        onClick = { AppSettings.setAutoplayNext(!autoplay) },
-        trailing = { CanvasSwitch(checked = autoplay, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setAutoplayNext(on) }) },
     )
 }
 

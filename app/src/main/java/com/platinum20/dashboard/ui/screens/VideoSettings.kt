@@ -42,6 +42,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AllInclusive
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.HighQuality
@@ -90,7 +91,19 @@ internal object VideoSettings {
     /** Larghezza del fumetto in orizzontale; la coda usa la stessa. */
     val SIDE_WIDTH = 380.dp
 
-    enum class Group { QUALITY, SPEED, SUBTITLES }
+    enum class Group { QUALITY, SPEED, SUBTITLES, END }
+
+    /**
+     * "Alla fine" (Antonio 2026-12-16: una parola per scelta): una riga sola al posto di "Ripeti il video" + un interruttore, così in
+     * orizzontale il pannello non si allunga. "Continua" = ∞ Continua da solo (lo stesso della coda).
+     */
+    val endChoices = listOf("Ripeti", "Ferma", "Continua")
+
+    fun endIndex(loop: Boolean, continues: Boolean): Int = when {
+        loop -> 0
+        continues -> 2
+        else -> 1
+    }
 
     /** La riga aperta quando si riapre il fumetto: l'ultima che si è cambiata. */
     var last by mutableStateOf(Group.QUALITY)
@@ -225,13 +238,21 @@ private fun SettingsRows(
                 }
             }
         }
-        // Riga Canvas: icona, nome con una riga sotto, interruttore a destra.
-        val toggle = hapticToggle { v -> loop = v; YtPlayer.setLoop(context, v) }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconTile(Icons.Outlined.Repeat, TileAccent.NEUTRAL, size = 38.dp, iconSize = 20.dp)
-            Spacer(Modifier.width(12.dp))
-            RowTexts("Ripeti il video", if (loop) "Ricomincia da capo alla fine" else "Alla fine passa al prossimo", Modifier.weight(1f))
-            CanvasSwitch(checked = loop, onCheckedChange = toggle)
+        val repeat by com.platinum20.dashboard.media.CanvasPlayer.repeat.collectAsState()
+        val end = VideoSettings.endIndex(loop, repeat == com.platinum20.dashboard.media.Repeat.CONTINUE)
+        Group(
+            if (end == 2) Icons.Outlined.AllInclusive else Icons.Outlined.Repeat,
+            "Alla fine",
+            VideoSettings.endChoices[end],
+            openGroup == VideoSettings.Group.END,
+            { toggleGroup(VideoSettings.Group.END) },
+        ) {
+            ChoiceRow(VideoSettings.endChoices, end) { i ->
+                chose(VideoSettings.Group.END)
+                loop = i == 0
+                YtPlayer.setLoop(context, loop)
+                if (i != 0) com.platinum20.dashboard.media.CanvasPlayer.setContinue(i == 2)
+            }
         }
     }
 }

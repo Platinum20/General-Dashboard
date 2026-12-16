@@ -47,9 +47,12 @@ class ShuffleRepeatTest {
     }
 
     @Test
-    fun ripetiGiraTraITreStati() {
+    fun ripetiGiraTraIQuattroStati() {
         assertEquals(Repeat.ALL, Repeat.OFF.next())
         assertEquals(Repeat.ONE, Repeat.ALL.next())
-        assertEquals(Repeat.OFF, Repeat.ONE.next())
+        assertEquals(Repeat.CONTINUE, Repeat.ONE.next())
+        assertEquals(Repeat.OFF, Repeat.CONTINUE.next())
+        // ∞ non fa ricominciare la coda: a fine coda ci pensano le voci aggiunte da sole.
+        assertNull(QueueOps.nextIndex(state(3, 2), Repeat.CONTINUE))
     }
 }

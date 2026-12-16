@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.802.0
+**Coda: ∞ Continua da solo**
+- In alto a destra nella coda c'è ∞: acceso, finita la coda arrivano da soli brani simili (Spotify) o video proposti (YouTube).
+- Quello che arriva da solo sta in fondo alla coda sotto «Poi, da solo», così lo vedi prima che parta e lo togli di lato. Quello che aggiungi tu va sempre sopra.
+- Nel player il tasto Ripeti ha un passo in più: tutta la coda, un brano, poi ∞.
+- Nelle impostazioni di un video la riga «Alla fine»: Ripeti, Ferma o Continua (al posto di «Ripeti il video»).
+- Tolti da Impostazioni «Riempi la coda in automatico» e «Riproduci il video successivo»: ora è tutto nel ∞.
+- Guida aggiornata.
+
 ## 1.801.0
 **YouTube: Mi piace col cuore, niente più Non mi piace**
 - Sotto ogni commento il Mi piace ora è un cuore, come sotto il video.

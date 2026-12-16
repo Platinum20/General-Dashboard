@@ -61,6 +61,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.text.withStyle
 import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.AllInclusive
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.RepeatOne
 import androidx.compose.material.icons.filled.Favorite
@@ -465,7 +466,15 @@ internal fun playerModeText(shuffle: Boolean? = null, repeat: com.platinum20.das
     shuffle == false -> "Casuale spento: la coda torna in ordine"
     repeat == com.platinum20.dashboard.media.Repeat.ALL -> "Ripeti tutta la coda"
     repeat == com.platinum20.dashboard.media.Repeat.ONE -> "Ripeti questo brano"
-    else -> "Ripeti spento"
+    repeat == com.platinum20.dashboard.media.Repeat.CONTINUE -> "Continua da solo: dopo la coda, brani simili"
+    else -> "Ripeti spento: la coda si ferma alla fine"
+}
+
+/** Il tasto Ripeti: il quarto passo è ∞ "Continua da solo", lo stesso segno che sta in cima alla coda. */
+internal fun repeatIcon(repeat: com.platinum20.dashboard.media.Repeat): ImageVector = when (repeat) {
+    com.platinum20.dashboard.media.Repeat.ONE -> Icons.Outlined.RepeatOne
+    com.platinum20.dashboard.media.Repeat.CONTINUE -> Icons.Outlined.AllInclusive
+    else -> Icons.Outlined.Repeat
 }
 
 /** "In diretta" lo dice già la riga del tempo, sotto il titolo: non due volte. */
@@ -657,16 +666,17 @@ private fun Controls(now: Playing) {
         if (modes) {
             val repeat by com.platinum20.dashboard.media.CanvasPlayer.repeat.collectAsState()
             ModeButton(
-                if (repeat == com.platinum20.dashboard.media.Repeat.ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat,
+                repeatIcon(repeat),
                 when (repeat) {
                     com.platinum20.dashboard.media.Repeat.OFF -> "Ripeti"
                     com.platinum20.dashboard.media.Repeat.ALL -> "Ripeti tutta la coda"
                     com.platinum20.dashboard.media.Repeat.ONE -> "Ripeti questo brano"
+                    com.platinum20.dashboard.media.Repeat.CONTINUE -> "Continua da solo"
                 },
                 on = repeat != com.platinum20.dashboard.media.Repeat.OFF,
             ) {
                 com.platinum20.dashboard.media.CanvasPlayer.cycleRepeat()
-                CaptureFeedback.tell(context, playerModeText(repeat = repeat.next()), Icons.Outlined.Repeat)
+                CaptureFeedback.tell(context, playerModeText(repeat = repeat.next()), repeatIcon(repeat.next()))
             }
         }
         if (podcast) {
