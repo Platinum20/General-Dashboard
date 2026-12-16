@@ -45,6 +45,17 @@ class AnnoDelCompleannoTest {
     }
 
     @Test
+    fun apertoSenzaVoltaMostraLaProssima() {
+        val today = java.time.LocalDate.of(2026, 12, 16)
+        // Nato il 26 dicembre 1990: la prossima è quest'anno; nato il 9 marzo: l'anno prossimo; oggi resta oggi.
+        assertEquals(day(2026, 12, 26), EventFacts.nextYearly(day(1990, 12, 26), today))
+        assertEquals(day(2027, 3, 9), EventFacts.nextYearly(day(1997, 3, 9), today))
+        assertEquals(day(2026, 12, 16), EventFacts.nextYearly(day(1980, 12, 16), today))
+        // Una serie che parte più avanti non si mostra prima del suo inizio.
+        assertEquals(day(2027, 1, 5), EventFacts.nextYearly(day(2027, 1, 5), today))
+    }
+
+    @Test
     fun spostareLAnnoRiscriveTuttaLaSerie() {
         val v = com.platinum20.dashboard.calendar.EventEdits.seriesStartValues(day(1999, 3, 9), "FREQ=YEARLY", 24 * 3600_000L, true, zone)
         assertEquals(day(1999, 3, 9), v[android.provider.CalendarContract.Events.DTSTART])

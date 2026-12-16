@@ -134,6 +134,15 @@ object EventFacts {
     fun parseYear(text: String, today: java.time.LocalDate): Int? =
         text.trim().takeIf { it.length == 4 }?.toIntOrNull()?.takeIf { it in 1900..today.year }
 
+    /** La prossima volta (da [today] in poi) di una serie ogni anno di tutto il giorno, che parte da [firstBegin] (UTC). */
+    fun nextYearly(firstBegin: Long, today: java.time.LocalDate): Long {
+        val first = Instant.ofEpochMilli(firstBegin).atZone(ZoneOffset.UTC).toLocalDate()
+        var day = first.withYear(today.year)
+        if (day.isBefore(today)) day = first.withYear(today.year + 1)
+        if (day.isBefore(first)) day = first
+        return day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    }
+
     /** Il nuovo inizio della serie (tutto il giorno, UTC): stesso giorno e mese, nell'anno [year]. */
     fun startInYear(firstBegin: Long, year: Int): Long =
         Instant.ofEpochMilli(firstBegin).atZone(ZoneOffset.UTC).toLocalDate().withYear(year)
