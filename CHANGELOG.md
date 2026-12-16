@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.805.0
+**Niente più player vuoto**
+- Toccando la notifica del player quando non suona più niente resti sulla Home, invece di finire su una pagina vuota.
+- Tolta la pagina «Non sta suonando niente»: se il player si svuota, torna da solo indietro.
+
 ## 1.802.0
 **Copertine nuove per Radio e Podcast**
 - Musica: in fondo alla card, Radio e I tuoi podcast hanno ognuna la sua copertina disegnata apposta (antenna che trasmette, microfono), al posto del mosaico dei loghi di quello che segui.
