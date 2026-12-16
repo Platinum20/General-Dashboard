@@ -95,7 +95,7 @@ object EventFacts {
      * Si conta dal primo giorno della serie ([firstBegin]); null se è il primo anno o la data non è credibile.
      */
     fun anniversary(title: String, rrule: String, firstBegin: Long, begin: Long, allDay: Boolean, zone: ZoneId): String? {
-        if (firstBegin <= 0L || !rrule.uppercase().contains("FREQ=YEARLY")) return null
+        if (firstBegin == 0L || !rrule.uppercase().contains("FREQ=YEARLY")) return null
         if (rrule.uppercase().contains("INTERVAL=") && !rrule.uppercase().contains("INTERVAL=1")) return null
         val z = if (allDay) ZoneOffset.UTC else zone
         val years = Instant.ofEpochMilli(begin).atZone(z).year - Instant.ofEpochMilli(firstBegin).atZone(z).year
@@ -125,7 +125,7 @@ object EventFacts {
 
     /** L'anno vero della serie, se si sa: almeno due anni prima di [begin] (vedi [anniversary]). */
     fun knownYear(firstBegin: Long, begin: Long): Int? {
-        if (firstBegin <= 0L) return null
+        if (firstBegin == 0L) return null
         val first = Instant.ofEpochMilli(firstBegin).atZone(ZoneOffset.UTC).year
         return first.takeIf { it <= Instant.ofEpochMilli(begin).atZone(ZoneOffset.UTC).year - 2 }
     }

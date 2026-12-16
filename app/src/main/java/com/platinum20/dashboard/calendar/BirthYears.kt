@@ -27,5 +27,5 @@ object BirthYears {
 
     /** L'inizio della serie da usare per contare gli anni: quello dell'anno scritto, se c'è. */
     fun firstBegin(year: Int?, firstBegin: Long): Long =
-        if (year != null && firstBegin > 0L) EventFacts.startInYear(firstBegin, year) else firstBegin
+        if (year != null && firstBegin != 0L) EventFacts.startInYear(firstBegin, year) else firstBegin
 }
