@@ -422,6 +422,12 @@ fun DetailFieldRow(
         kotlinx.coroutines.delay(600)
         if (text.trim() != value.trim()) commit(text.trim())
     }
+    // Uscendo dalla pagina prima della pausa, quello scritto si salva lo stesso (l'anno del compleanno si perdeva).
+    // `text` letto qui è quello vivo (anche se la pagina si chiude prima di ridisegnarsi).
+    val saved by androidx.compose.runtime.rememberUpdatedState(value)
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { if (text.trim() != saved.trim()) commit(text.trim()) }
+    }
     Row(DetailRowPad, verticalAlignment = Alignment.Top) {
         DetailLead(icon)
         androidx.compose.foundation.text.BasicTextField(

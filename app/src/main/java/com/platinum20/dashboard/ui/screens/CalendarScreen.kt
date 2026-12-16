@@ -193,7 +193,8 @@ fun EventDetailScreen(
     /** Scrive nel calendario; con [message] il solito fumetto in basso con Annulla, che rimette com'era. */
     fun change(message: String?, undo: (suspend () -> Boolean)? = null, action: suspend () -> Boolean) {
         withWrite {
-            scope.launch {
+            // Fuori dalla pagina: una modifica fatta mentre si esce (campo scritto e subito ←) arriva lo stesso.
+            eventWrites.launch {
                 if (action()) {
                     haptic(Haptic.CONFIRM)
                     reload++
@@ -313,8 +314,11 @@ fun EventDetailScreen(
             val zone = ZoneId.systemDefault()
             // Un treno si apre dalla partenza o dall'arrivo: si mostra sempre tutto il viaggio.
             val train = com.platinum20.dashboard.calendar.Trips.destination(current.title, current.description + "\n" + current.location) != null
-            val from = if (pageBegin > 0 && !train) pageBegin else current.begin
-            val to = if (pageBegin > 0 && pageEnd > 0 && !train) pageEnd else current.end
+            // Aperto senza una volta precisa: di un compleanno si mostra la prossima, non l'anno in cui è nato.
+            val nextYearly = if (pageBegin <= 0 && com.platinum20.dashboard.calendar.EventFacts.isYearly(current.rrule, current.allDay))
+                com.platinum20.dashboard.calendar.EventFacts.nextYearly(current.begin, LocalDate.now(zone)) else null
+            val from = nextYearly ?: if (pageBegin > 0 && !train) pageBegin else current.begin
+            val to = nextYearly?.let { it + (current.end - current.begin) } ?: if (pageBegin > 0 && pageEnd > 0 && !train) pageEnd else current.end
             val trip = if (train) com.platinum20.dashboard.calendar.Trips.tripOf(current.title, current.location, current.description) else null
             // Treno, carrozza e posto sono già sotto la durata del viaggio: qui non si ripetono (resta il PNR).
             val ticketAll = if (train) com.platinum20.dashboard.calendar.Trips.details(current.title, current.description) else emptyList()
@@ -515,7 +519,7 @@ fun EventDetailScreen(
                     if (ownEvent && com.platinum20.dashboard.calendar.EventFacts.isYearly(current.rrule, current.allDay)) {
                         Sep()
                         val facts = com.platinum20.dashboard.calendar.EventFacts
-                        val known = facts.knownYear(current.begin, from)
+                        val known = facts.knownYear(current.begin, maxOf(from, System.currentTimeMillis()))
                         val age = facts.anniversary(current.title, current.rrule, current.begin, from, true, zone)
                         DetailFieldRow(
                             "ev-${current.id}-year-${current.begin}", Icons.Outlined.Cake, known?.toString().orEmpty(),
@@ -624,3 +628,6 @@ private const val LIVE_EVERY_MS = 2 * 60_000L
 
 /** Da quanto prima della partenza chiedere: ViaggiaTreno conosce i treni solo del giorno. */
 private const val LIVE_FROM_MS = 12 * 60 * 60_000L
+
+/** Le scritture della pagina evento: non si fermano quando la pagina si chiude. */
+private val eventWrites = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
