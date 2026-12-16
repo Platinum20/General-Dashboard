@@ -43,7 +43,10 @@ internal fun openFrom(
             OpenRequest.SIM -> navController.navigate(Routes.SIM)
             OpenRequest.NOTE -> request.url.toLongOrNull()?.let { openNote(it) }
             OpenRequest.MEDIA -> if (request.source == PlayerService.SOURCE_PLAYER || request.source == "RADIO") {
-                navController.navigate(Routes.PLAYER) { launchSingleTop = true }
+                // Se non suona più niente resta la Home: un player vuoto non serve.
+                if (com.platinum20.dashboard.media.Playback.now.value != null) {
+                    navController.navigate(Routes.PLAYER) { launchSingleTop = true }
+                }
             } else {
                 MediaService.entries.firstOrNull { it.name == request.source }
                     ?.let { navController.navigate(Routes.mediaPlayer(it)) }
