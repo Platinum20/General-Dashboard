@@ -99,10 +99,17 @@ internal object VideoSettings {
      */
     val endChoices = listOf("Ripeti", "Coda", "Automatico")
 
-    fun endIndex(loop: Boolean, continues: Boolean): Int = when {
-        loop -> 0
-        continues -> 2
+    /** Ripeti = "Ripeti questo brano" del player, Automatico = ∞; il resto (spento, tutta la coda) si legge "Coda". */
+    fun endIndex(repeat: com.platinum20.dashboard.media.Repeat): Int = when (repeat) {
+        com.platinum20.dashboard.media.Repeat.ONE -> 0
+        com.platinum20.dashboard.media.Repeat.CONTINUE -> 2
         else -> 1
+    }
+
+    fun endMode(index: Int): com.platinum20.dashboard.media.Repeat = when (index) {
+        0 -> com.platinum20.dashboard.media.Repeat.ONE
+        2 -> com.platinum20.dashboard.media.Repeat.CONTINUE
+        else -> com.platinum20.dashboard.media.Repeat.OFF
     }
 
     /** La riga aperta quando si riapre il fumetto: l'ultima che si è cambiata. */
@@ -200,7 +207,6 @@ private fun SettingsRows(
 ) {
     // Velocità e ripeti non arrivano come stato dal player: si tiene la scelta qui, letta all'apertura.
     var speed by remember(VideoSettings.open) { mutableStateOf(YtPlayer.speed()) }
-    var loop by remember(VideoSettings.open) { mutableStateOf(YtPlayer.loop()) }
     var openGroup by remember(VideoSettings.open) { mutableStateOf<VideoSettings.Group?>(VideoSettings.last) }
     val auto = YtPlayer.isAuto() && stream.dashManifest != null
     val showing = now?.playingHeight?.takeIf { it > 0 } ?: stream.height
@@ -239,7 +245,7 @@ private fun SettingsRows(
             }
         }
         val repeat by com.platinum20.dashboard.media.CanvasPlayer.repeat.collectAsState()
-        val end = VideoSettings.endIndex(loop, repeat == com.platinum20.dashboard.media.Repeat.CONTINUE)
+        val end = VideoSettings.endIndex(repeat)
         Group(
             if (end == 2) Icons.Outlined.AllInclusive else Icons.Outlined.Repeat,
             "Alla fine",
@@ -249,9 +255,9 @@ private fun SettingsRows(
         ) {
             ChoiceRow(VideoSettings.endChoices, end) { i ->
                 chose(VideoSettings.Group.END)
-                loop = i == 0
-                YtPlayer.setLoop(context, loop)
-                if (i != 0) com.platinum20.dashboard.media.CanvasPlayer.setContinue(i == 2)
+                // Lo stesso Ripeti del player della musica: niente più giro del motore a parte.
+                YtPlayer.setLoop(context, false)
+                com.platinum20.dashboard.media.CanvasPlayer.setRepeatMode(VideoSettings.endMode(i))
             }
         }
     }

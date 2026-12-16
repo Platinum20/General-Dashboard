@@ -239,6 +239,9 @@ object CanvasPlayer {
     /** Il ∞ in cima alla coda e nelle impostazioni del video: acceso = [Repeat.CONTINUE], spento = Ripeti spento. */
     fun setContinue(on: Boolean) = setRepeat(if (on) Repeat.CONTINUE else Repeat.OFF)
 
+    /** "Alla fine" nelle impostazioni del video: Ripeti, Coda o Automatico, lo stesso stato del tasto Ripeti. */
+    fun setRepeatMode(mode: Repeat) = setRepeat(mode)
+
     private fun setRepeat(mode: Repeat) {
         _repeat.value = mode
         prefs?.edit()?.putString(KEY_REPEAT, mode.name)?.apply()
@@ -601,7 +604,17 @@ object CanvasPlayer {
         endedId = n.entryId
         saveProgress()
         // "Ripeti questo brano": ricomincia da capo invece di passare al dopo.
-        if (_repeat.value == Repeat.ONE) return load(true, 0)
+        if (_repeat.value == Repeat.ONE) {
+            // Nel motore (YouTube, video, podcast) basta tornare all'inizio: niente nuovo caricamento del video.
+            val p = exo
+            if (p != null && backendFor(n.item.kind) == null) {
+                endedId = -1
+                p.seekTo(0)
+                p.play()
+                return
+            }
+            return load(true, 0)
+        }
         if (next()) return
         // Coda finita su un video di YouTube: con ∞ si continua con quelli proposti, come su YouTube.
         if (!continues) return

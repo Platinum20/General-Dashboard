@@ -4,6 +4,7 @@ import com.platinum20.dashboard.media.QueueEntry
 import com.platinum20.dashboard.media.QueueFill
 import com.platinum20.dashboard.media.QueueOps
 import com.platinum20.dashboard.media.QueueState
+import com.platinum20.dashboard.media.Repeat
 import com.platinum20.dashboard.media.ResumeItem
 import com.platinum20.dashboard.media.ResumeKind
 import com.platinum20.dashboard.ui.screens.QueueLook
@@ -52,9 +53,11 @@ class ContinuaDaSoloTest {
     }
 
     @Test fun allaFineDiceLaSceltaGiusta() {
-        assertEquals("Ripeti", VideoSettings.endChoices[VideoSettings.endIndex(loop = true, continues = true)])
-        assertEquals("Coda", VideoSettings.endChoices[VideoSettings.endIndex(loop = false, continues = false)])
-        assertEquals("Automatico", VideoSettings.endChoices[VideoSettings.endIndex(loop = false, continues = true)])
+        assertEquals("Ripeti", VideoSettings.endChoices[VideoSettings.endIndex(Repeat.ONE)])
+        assertEquals("Coda", VideoSettings.endChoices[VideoSettings.endIndex(Repeat.OFF)])
+        assertEquals("Coda", VideoSettings.endChoices[VideoSettings.endIndex(Repeat.ALL)])
+        assertEquals("Automatico", VideoSettings.endChoices[VideoSettings.endIndex(Repeat.CONTINUE)])
+        assertEquals(listOf(Repeat.ONE, Repeat.OFF, Repeat.CONTINUE), (0..2).map(VideoSettings::endMode))
         assertTrue(QueueLook.nothingNext(false).contains("∞"))
     }
 }
