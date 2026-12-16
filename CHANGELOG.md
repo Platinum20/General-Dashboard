@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.802.0
+**Copertine nuove per Radio e Podcast**
+- Musica: in fondo alla card, Radio e I tuoi podcast hanno ognuna la sua copertina disegnata apposta (antenna che trasmette, microfono), al posto del mosaico dei loghi di quello che segui.
+
 ## 1.801.0
 **YouTube: Mi piace col cuore, niente più Non mi piace**
 - Sotto ogni commento il Mi piace ora è un cuore, come sotto il video.
