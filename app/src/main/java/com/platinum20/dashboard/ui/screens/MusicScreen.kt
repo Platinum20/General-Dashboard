@@ -448,18 +448,28 @@ internal fun bigVideoWidth(): Dp = CoverTiles.bigVideoWidth(LocalConfiguration.c
 
 /**
  * Un mix con una copertina sua (1.497, Antonio: "migliora le copertine dei mix"): un mosaico delle copertine dei brani,
- * sfumato nel colore del mix, e il nome grande in basso. Ogni mix ha il suo colore, sempre lo stesso.
+ * sfumato nel colore del mix. Ogni mix ha il suo colore, sempre lo stesso. Niente scritte sopra: il nome sta già sotto
+ * (Antonio 2026-12-16).
  */
 @Composable
 internal fun MixTile(mix: SpMix, tile: Dp, onClick: () -> Unit) {
-    val art = remember(mix.id, mix.tracks) { MixArt.images(mix) }
-    val color = Color(MixArt.color(mix))
     MediaTile(
-        tile, wide = false, image = if (art.size < 4) art.firstOrNull() ?: mix.image else "", title = mix.title, author = mix.subtitle, date = null,
+        tile, wide = false, image = "", title = mix.title, author = mix.subtitle, date = null,
         mark = null,
         click = Modifier.tapOrSave({ SavedLinks.mix(mix.id, mix.title, mix.subtitle, mix.image) }, onClick),
-    ) {
+    ) { MixCover(mix, Modifier.matchParentSize()) }
+}
+
+/** La copertina disegnata di un mix: la stessa sulla tessera e in cima alla sua pagina (Antonio 2026-12-16). */
+@Composable
+internal fun MixCover(mix: SpMix, modifier: Modifier = Modifier) {
+    val art = remember(mix.id, mix.tracks) { MixArt.images(mix) }
+    val color = Color(MixArt.color(mix))
+    Box(modifier.background(color)) {
         if (art.size >= 4) CoverMosaic(art, Modifier.matchParentSize())
+        else (art.firstOrNull() ?: mix.image.takeIf { it.isNotBlank() })?.let {
+            coil3.compose.AsyncImage(model = it, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.matchParentSize())
+        }
         Box(
             Modifier.matchParentSize().background(
                 androidx.compose.ui.graphics.Brush.verticalGradient(
@@ -467,18 +477,6 @@ internal fun MixTile(mix: SpMix, tile: Dp, onClick: () -> Unit) {
                 ),
             ),
         )
-        Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
-            Text(
-                mix.badge.uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp),
-                color = Color.White.copy(alpha = 0.85f), maxLines = 1,
-            )
-            Text(
-                MixArt.name(mix),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 22.sp),
-                color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
-        }
     }
 }
 

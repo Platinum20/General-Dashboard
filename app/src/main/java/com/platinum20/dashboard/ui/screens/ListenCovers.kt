@@ -3,14 +3,8 @@ package com.platinum20.dashboard.ui.screens
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -20,15 +14,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * Le copertine fatte apposta per le tessere Radio e "I tuoi podcast" in fondo alla card Musica (Antonio 2026-12-16:
  * "fai una copertina nuova, fatta ad hoc", non il mosaico dei loghi di quello che segui). Disegnate, sempre uguali,
- * con lo stesso schema dei mix: colore pieno, un disegno, l'etichetta piccola e il nome grande in basso.
+ * con lo stesso schema dei mix: colore pieno e un disegno, senza scritte (il nome sta già sotto, Antonio 2026-12-16).
  */
 internal object ListenCovers {
     enum class Kind(val badge: String, val label: String, val top: Long, val bottom: Long) {
@@ -42,28 +32,12 @@ internal object ListenCovers {
 internal fun ListenCover(kind: ListenCovers.Kind, modifier: Modifier = Modifier) {
     val top = Color(kind.top)
     val bottom = Color(kind.bottom)
-    BoxWithConstraints(modifier.background(Brush.linearGradient(listOf(top, bottom), start = Offset.Zero, end = Offset.Infinite))) {
-        val side: Dp = maxWidth
+    Box(modifier.background(Brush.linearGradient(listOf(top, bottom), start = Offset.Zero, end = Offset.Infinite))) {
         Canvas(Modifier.fillMaxSize()) {
             when (kind) {
                 ListenCovers.Kind.RADIO -> drawRadio()
                 ListenCovers.Kind.PODCAST -> drawPodcast()
             }
-        }
-        Column(Modifier.align(Alignment.BottomStart).padding(side * 0.08f)) {
-            Text(
-                kind.badge.uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp),
-                fontSize = (side.value * 0.07f).coerceIn(9f, 14f).sp,
-                color = Color.White.copy(alpha = 0.85f), maxLines = 1,
-            )
-            Text(
-                kind.label,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                fontSize = (side.value * 0.15f).coerceIn(14f, 40f).sp,
-                lineHeight = (side.value * 0.16f).coerceIn(15f, 42f).sp,
-                color = Color.White, maxLines = 1,
-            )
         }
     }
 }
@@ -71,7 +45,7 @@ internal fun ListenCover(kind: ListenCovers.Kind, modifier: Modifier = Modifier)
 /** Un'antenna che trasmette: il punto acceso e tre onde per parte, più grandi aloni dietro. */
 private fun DrawScope.drawRadio() {
     val r = size.minDimension
-    val c = Offset(size.width * 0.62f, size.height * 0.36f)
+    val c = Offset(size.width * 0.5f, size.height * 0.42f)
     // Aloni grandi e tenui, come il segnale che si allarga.
     for (i in 0 until 3) drawCircle(Color.White.copy(alpha = 0.05f + 0.02f * i), radius = r * (0.72f - 0.18f * i), center = c)
     val stroke = r * 0.045f
@@ -91,8 +65,8 @@ private fun DrawScope.drawRadio() {
 /** Un microfono da studio con le onde della voce ai lati. */
 private fun DrawScope.drawPodcast() {
     val r = size.minDimension
-    val cx = size.width * 0.62f
-    val cy = size.height * 0.28f
+    val cx = size.width * 0.5f
+    val cy = size.height * 0.4f
     drawCircle(Color.White.copy(alpha = 0.06f), radius = r * 0.62f, center = Offset(cx, cy))
     drawCircle(Color.White.copy(alpha = 0.08f), radius = r * 0.42f, center = Offset(cx, cy))
     val stroke = r * 0.04f

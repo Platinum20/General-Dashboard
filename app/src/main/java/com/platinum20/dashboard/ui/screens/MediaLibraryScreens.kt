@@ -223,6 +223,15 @@ fun MixScreen(mixId: String, onBack: () -> Unit) {
                     detail = listOfNotNull("${tracks.size} brani".takeIf { tracks.isNotEmpty() }, MediaMarks.clock(tracks.sumOf { it.durationMs })).joinToString(" · "),
                     description = mix?.subtitle.orEmpty(),
                     onMore = mix?.let { m -> { com.platinum20.dashboard.capture.SavedLinks.offer(com.platinum20.dashboard.capture.SavedLinks.mix(m.id, m.title, m.subtitle, m.image)) } },
+                    // Dentro la stessa copertina della tessera, non la foto di un artista (Antonio 2026-12-16).
+                    picture = mix?.let { m ->
+                        {
+                            MixCover(
+                                m,
+                                Modifier.size(MediaPage.HERO_COVER).clip(androidx.compose.material3.MaterialTheme.shapes.large),
+                            )
+                        }
+                    },
                 )
             }
             FeedList(state, empty = "Questo mix oggi non c'è più", spacing = 0.dp, edge = 0.dp, top = 0.dp, header = hero) {
