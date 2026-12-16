@@ -155,7 +155,9 @@ class CompleanniCheck {
         fun type(year: String): Boolean = runCatching {
             val n = compose.onAllNodes(field, useUnmergedTree = true)
             Log.i("AgendaCheck", "year fields=${n.fetchSemanticsNodes().size}")
-            n[0].performClick(); n[0].performTextInput(year); true
+            // Il primo è il titolo ("Compleanno…"): la riga della torta è l'ultima.
+            val last = n.fetchSemanticsNodes().size - 1
+            n[last].performClick(); n[last].performTextInput(year); true
         }.getOrElse { Log.e("AgendaCheck", "type failed", it); false }
 
         open(a); open(a); shot("compleanno-01-prima")
