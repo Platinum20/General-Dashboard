@@ -9,8 +9,8 @@ import org.junit.Test
 class ListenCoversTest {
     @Test fun dueCopertineDiverse() {
         val (radio, podcast) = ListenCovers.Kind.RADIO to ListenCovers.Kind.PODCAST
-        assertEquals("Radio", radio.name)
-        assertEquals("Podcast", podcast.name)
+        assertEquals("Radio", radio.label)
+        assertEquals("Podcast", podcast.label)
         assertNotEquals(radio.top, podcast.top)
         assertNotEquals(radio.badge, podcast.badge)
     }

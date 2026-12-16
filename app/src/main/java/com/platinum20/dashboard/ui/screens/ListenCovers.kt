@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
  * con lo stesso schema dei mix: colore pieno, un disegno, l'etichetta piccola e il nome grande in basso.
  */
 internal object ListenCovers {
-    enum class Kind(val badge: String, val name: String, val top: Long, val bottom: Long) {
+    enum class Kind(val badge: String, val label: String, val top: Long, val bottom: Long) {
         RADIO("In diretta", "Radio", 0xFFD2335C, 0xFF3D0F2A),
         PODCAST("Da ascoltare", "Podcast", 0xFF7B4DE0, 0xFF1E1149),
     }
@@ -58,7 +58,7 @@ internal fun ListenCover(kind: ListenCovers.Kind, modifier: Modifier = Modifier)
                 color = Color.White.copy(alpha = 0.85f), maxLines = 1,
             )
             Text(
-                kind.name,
+                kind.label,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
                 fontSize = (side.value * 0.15f).coerceIn(14f, 40f).sp,
                 lineHeight = (side.value * 0.16f).coerceIn(15f, 42f).sp,
