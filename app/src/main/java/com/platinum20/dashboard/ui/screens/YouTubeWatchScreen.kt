@@ -189,7 +189,6 @@ fun YouTubeWatchScreen(
     val feed by YouTubeStore.subscriptions.collectAsState()
     var fullscreen by rememberSaveable { mutableStateOf(false) }
     var panel by rememberSaveable { mutableStateOf<WatchPanel?>(null) }
-    var showDescription by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(url) { url?.let { YtPlayer.play(context, it) } }
 
@@ -271,9 +270,9 @@ fun YouTubeWatchScreen(
                 modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pageFade() },
             ) {
                 val stream = now?.stream
-                item(key = "title") { TitleBlock(now, stream, showDescription, onDescription = { showDescription = !showDescription }, onOpenChannel = onOpenChannel) }
+                item(key = "title") { TitleBlock(now, stream, onOpenChannel = onOpenChannel) }
                 if (stream != null) {
-                    if (showDescription && panel == null && stream.description.isNotBlank()) item(key = "desc") { Description(stream) }
+                    if (panel == null && stream.description.isNotBlank()) item(key = "desc") { Description(stream) }
                     if (panel == null && stream.chapters.size > 1) item(key = "chapters") { Chapters(stream.chapters) }
                     if (panel == null) item(key = "comments-peek") {
                         CommentsPeek(thread) { panel = WatchPanel.COMMENTS }

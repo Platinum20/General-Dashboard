@@ -174,8 +174,6 @@ internal enum class WatchPanel { COMMENTS, RELATED }
 internal fun TitleBlock(
     now: YtNow?,
     stream: YtStream?,
-    descriptionOpen: Boolean,
-    onDescription: () -> Unit,
     onOpenChannel: (YtChannel) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -205,25 +203,17 @@ internal fun TitleBlock(
         val sponsorOn by AppSettings.sponsorBlock.collectAsState()
         val actions by AppSettings.sponsorActions.collectAsState()
         val label = sponsor?.takeIf { sponsorOn && it.videoId == stream.id }?.let { SponsorBlock.label(it.segments, actions) }
-        // Visualizzazioni · quando · "altro": toccandola si apre la descrizione (giro 2: non occupa spazio se non la leggi).
+        // Visualizzazioni · quando. La descrizione sta sempre aperta sotto (Antonio 16 dic: niente «altro»/«meno»).
         val meta = listOfNotNull(
             stream.views.takeIf { it >= 0 }?.let { "${compactCount(it)} visualizzazioni" },
             stream.uploaded.takeIf { it.isNotBlank() }?.let { YtText.age(it, System.currentTimeMillis()) },
         ).joinToString(" · ")
-        val hasDescription = stream.description.isNotBlank()
-        Text(
-            androidx.compose.ui.text.buildAnnotatedString {
-                append(meta)
-                if (hasDescription) {
-                    if (meta.isNotEmpty()) append(" · ")
-                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)) { append(if (descriptionOpen) "meno" else "altro") }
-                }
-            },
+        if (meta.isNotEmpty()) Text(
+            meta,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = if (hasDescription) Modifier.clip(MaterialTheme.shapes.small).clickable(onClickLabel = "Descrizione", onClick = onDescription) else Modifier,
         )
         ChannelRow(stream, onOpenChannel)
         // SponsorBlock: tutto il video è promozione (es. prodotto avuto dal marchio).
@@ -403,7 +393,6 @@ internal fun PillButton(
 @Composable
 internal fun Description(stream: YtStream) {
     val context = LocalContext.current
-    var expanded by rememberSaveable(stream.id) { mutableStateOf(false) }
     val linkColor = MaterialTheme.colorScheme.primary
     val text = remember(stream.description, linkColor) {
         val raw = stream.description
@@ -431,40 +420,16 @@ internal fun Description(stream: YtStream) {
             append(raw.substring(at))
         }
     }
-    var overflows by remember(stream.id) { mutableStateOf(false) }
-    run {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clickable(
-                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                    indication = null,
-                    onClickLabel = if (expanded) "Riduci la descrizione" else "Leggi tutta la descrizione",
-                ) { expanded = !expanded }
-                .clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.glassCard)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-        ) {
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = if (expanded) Int.MAX_VALUE else DESCRIPTION_LINES,
-                overflow = TextOverflow.Ellipsis,
-                onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
-            )
-            if (!expanded && overflows) {
-                Text(
-                    "altro",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-            }
-        }
-    }
+    // Sempre tutta, senza «altro» (Antonio 16 dic).
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.glassCard)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    )
 }
-
-/** Righe della descrizione chiusa: dal 1.563 è una card fra le altre, si apre toccandola. */
-private const val DESCRIPTION_LINES = 12
 
 /** I capitoli in una fila che scorre (giro 2): ora e nome, quello di adesso col bordo colorato; un tocco salta lì. */
 @Composable

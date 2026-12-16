@@ -609,7 +609,8 @@ object ExampleNotes {
             | pezzi da saltare | SponsorBlock li salta da solo, con «Non saltare» |
             | il momento migliore | Vai al momento clou |
             | Mi piace e Non mi piace | il cuore sotto il video, Non mi piace in ⋯ con la stima |
-            | commenti, descrizione | sotto il video |
+            | descrizione | sempre aperta, sotto il titolo |
+            | commenti | sotto il video |
             | video correlati | una fila sotto, che scorre di lato |
             Le tue liste restano uguali fra Canvas e YouTube, nei due sensi. Le anteprime aspettano con il conto alla rovescia.
             !!✦ Se esci dall'app mentre un video suona, resta in un riquadro sopra le altre app.
