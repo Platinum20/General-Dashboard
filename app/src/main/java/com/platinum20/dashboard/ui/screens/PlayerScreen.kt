@@ -2,10 +2,7 @@ package com.platinum20.dashboard.ui.screens
 
 import androidx.compose.material.icons.outlined.SwipeDown
 import com.platinum20.dashboard.capture.CaptureFeedback
-import com.platinum20.dashboard.media.VideoLibrary
 import com.platinum20.dashboard.media.ResumeItem
-import com.platinum20.dashboard.media.Resume
-import com.platinum20.dashboard.media.MediaHistory
 import androidx.compose.material.icons.outlined.QueueMusic
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.animation.core.Animatable
@@ -140,6 +137,9 @@ internal fun sourceAccent(source: PlaySource): TileAccent = when (source) {
  * Passando da un video a una canzone nella coda la pagina cambia da sola, senza cambiare schermata.
  * [startUrl]: un video di YouTube da far partire aprendo la pagina. La coda è un pop-up sopra ([QueuePopup]).
  */
+/** Quanto aspetta il player vuoto prima di chiudersi. */
+private const val EMPTY_PLAYER_GRACE_MS = 1_500L
+
 @Composable
 fun PlayerScreen(
     onBack: () -> Unit,
@@ -160,6 +160,14 @@ fun PlayerScreen(
             GestureHints.mark(context, PLAYER_GESTURES_HINT)
             kotlinx.coroutines.delay(700)
             CaptureFeedback.tell(context, PLAYER_GESTURES_TEXT, Icons.Outlined.SwipeDown)
+        }
+    }
+    // Una pagina del player senza niente da suonare non serve (Antonio, 1.80x): si torna indietro.
+    // L'attesa lascia il tempo a un brano appena chiesto (link Spotify) di arrivare.
+    LaunchedEffect(starting, hasNow) {
+        if (!starting && !hasNow) {
+            kotlinx.coroutines.delay(EMPTY_PLAYER_GRACE_MS)
+            onBack()
         }
     }
     // La coda si apre sopra il player, non in un'altra pagina: il video resta a schermo intero e in orizzontale.
@@ -228,42 +236,8 @@ private fun AudioPlayer(onBack: () -> Unit, onOpenQueue: () -> Unit) {
         },
     ) { inner ->
         val current = now
-        if (current == null) {
-            // Il player vuoto non è un vicolo cieco: "Riprendi" con le ultime cose, come in Media (punto 43).
-            remember { MediaHistory.init(context); VideoLibrary.init(context) }
-            val history by MediaHistory.items.collectAsState()
-            val videos by VideoLibrary.recent.collectAsState()
-            val dismissed by MediaHistory.dismissed.collectAsState()
-            val resumable = remember(history, videos, dismissed) {
-                Resume.pick((history + videos.map(ResumeItem::fromVideo)).filterNot { com.platinum20.dashboard.today.HomeResume.dismissKey(it) in dismissed }).take(3)
-            }
-            Column(
-                Modifier.fillMaxSize().padding(inner).padding(horizontal = 16.dp, vertical = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-            ) {
-                Text("Non sta suonando niente", style = MaterialTheme.typography.titleMedium)
-                if (resumable.isEmpty()) {
-                    Text(
-                        "Scegli dalle card Musica e Video della Home",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                // Parte qui, nel player stesso: le stesse card Riprendi della Home (giro 5, 1 A), la prima col titolo.
-                val inApp = LocalInAppNav.current
-                resumable.forEachIndexed { i, item ->
-                    HomeResumeCard(
-                        item,
-                        onPlay = { com.platinum20.dashboard.media.MediaLauncher.start(context, item) },
-                        openRoute = inApp?.openRoute,
-                        titled = i == 0,
-                    )
-                }
-            }
-            return@Scaffold
-        }
+        // Niente pagina vuota: se non suona niente [PlayerScreen] torna indietro da solo.
+        if (current == null) return@Scaffold
         // Tutta la pagina segue il dito: giù oltre un quarto (o con uno scatto) torna al mini player,
         // di lato oltre metà si chiude. Su e di lato insieme, si decide solo lasciandola.
         val down = (drag.value.y / h).coerceIn(0f, 1f)
