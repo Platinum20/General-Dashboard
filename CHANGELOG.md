@@ -1,10 +1,20 @@
 # Changelog
 
-## 1.800.0
+## 1.804.0
 **Video in verticale: correlati di lato e la coda in fondo**
 - Nella pagina di un video, i video correlati stanno in una fila che scorre di lato, con le schede grandi come nella card Video.
 - In fondo allo schermo spunta la coda, come nel player della musica: tirala su per vederla tutta.
 - La descrizione è sempre aperta e intera sotto il titolo: niente più «altro» e «meno» accanto alle visualizzazioni.
+
+## 1.802.0
+**Copertine nuove per Radio e Podcast**
+- Musica: in fondo alla card, Radio e I tuoi podcast hanno ognuna la sua copertina disegnata apposta (antenna che trasmette, microfono), al posto del mosaico dei loghi di quello che segui.
+
+## 1.801.0
+**YouTube: Mi piace col cuore, niente più Non mi piace**
+- Sotto ogni commento il Mi piace ora è un cuore, come sotto il video.
+- Tolto il Non mi piace: sparito da ⋯ sotto il video, dalle Impostazioni e dalla ricerca; niente più stima di Return YouTube Dislike.
+- Guida aggiornata.
 
 ## 1.799.0
 **Banner dei canali pieno, date sulle copertine**

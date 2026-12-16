@@ -5,7 +5,6 @@ import com.platinum20.dashboard.media.youtube.SbCategory
 import com.platinum20.dashboard.media.youtube.SbSegment
 import com.platinum20.dashboard.media.youtube.SbType
 import com.platinum20.dashboard.media.youtube.SponsorBlock
-import com.platinum20.dashboard.media.youtube.YtVotes
 import com.platinum20.dashboard.ui.screens.savedLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -122,12 +121,7 @@ class SponsorBlockTest {
     }
 
     @Test
-    fun votesAndSavedTime() {
-        val votes = YtVotes.parse("""{"id":"x","likes":900,"dislikes":100,"rating":4.6}""")
-        assertEquals(100L, votes.dislikes)
-        assertEquals(90, votes.ratio())
-        assertNull(YtVotes(0, 0).ratio())
-        assertEquals(-1L, YtVotes.parse("{}").likes)
+    fun savedTime() {
         assertEquals("45 s", savedLabel(45_000))
         assertEquals("12 min", savedLabel(12 * 60_000L))
         assertEquals("2 h 5 min", savedLabel(125 * 60_000L))
