@@ -9,7 +9,7 @@ data class QueueEntry(val id: Long, val item: ResumeItem, val manual: Boolean = 
 
 /**
  * "Ripeti" del player (1.563): spento, tutta la coda, solo questo brano, poi [CONTINUE] = ∞ "Continua da solo"
- * (finita la coda arrivano brani simili o video proposti). Un tocco passa al successivo. Lo stesso ∞ sta in cima
+ * (finita la coda arrivano altri tuoi brani di Spotify o video proposti). Un tocco passa al successivo. Lo stesso ∞ sta in cima
  * alla coda e nelle impostazioni del video: è uno stato solo.
  */
 enum class Repeat {

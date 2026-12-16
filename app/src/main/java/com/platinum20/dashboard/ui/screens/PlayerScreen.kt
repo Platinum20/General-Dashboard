@@ -466,7 +466,7 @@ internal fun playerModeText(shuffle: Boolean? = null, repeat: com.platinum20.das
     shuffle == false -> "Casuale spento: la coda torna in ordine"
     repeat == com.platinum20.dashboard.media.Repeat.ALL -> "Ripeti tutta la coda"
     repeat == com.platinum20.dashboard.media.Repeat.ONE -> "Ripeti questo brano"
-    repeat == com.platinum20.dashboard.media.Repeat.CONTINUE -> "Continua da solo: dopo la coda, brani simili"
+    repeat == com.platinum20.dashboard.media.Repeat.CONTINUE -> "Continua da solo: finita la coda, la riempie da solo"
     else -> "Ripeti spento: la coda si ferma alla fine"
 }
 

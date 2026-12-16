@@ -572,8 +572,8 @@ object ExampleNotes {
             - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale; in basso i tasti Riproduci, **Mi piace**, Salva, Condividi
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti stanno nel player. Ripeti fa un giro: tutta la coda, un brano, poi **∞ Continua da solo**
-            - **∞ Continua da solo** (anche in alto a destra nella coda): finita la coda arrivano brani simili o video proposti, in fondo sotto «Poi, da solo»; quello che aggiungi tu va sempre sopra. Prova: apri la coda e tocca ∞
-            - Nelle impostazioni di un video, **Alla fine**: Ripeti (lo stesso video), Ferma (finita la coda), Continua (è il ∞)
+            - **∞ Continua da solo** (anche in alto a destra nella coda): finita la coda arrivano altri tuoi brani di Spotify o i video proposti di YouTube, in fondo sotto «Poi, da solo»; quello che aggiungi tu va sempre sopra. Prova: apri la coda e tocca ∞
+            - Nelle impostazioni di un video, **Alla fine**: Ripeti (lo stesso video), Coda (solo quello che c'è in coda), Automatico (poi la riempie da solo, è il ∞)
             - Nel player e sotto un video restano fuori solo **Mi piace** (cuore), **Salva** e **Testo**; tutto il resto (Condividi, Playlist, Radio del brano, Iscriviti) sta in **⋯**
             - Tocca un brano o un video di una lista (album, playlist, artista, canale): parte quello e il resto della lista va in coda, in ordine. Quelli che hai messo tu con Subito dopo o In fondo restano e suonano subito dopo; nella coda hanno una manina blu sull'angolo della copertina
             ## Artisti e canali

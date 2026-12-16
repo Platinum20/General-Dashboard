@@ -53,8 +53,8 @@ class ContinuaDaSoloTest {
 
     @Test fun allaFineDiceLaSceltaGiusta() {
         assertEquals("Ripeti", VideoSettings.endChoices[VideoSettings.endIndex(loop = true, continues = true)])
-        assertEquals("Ferma", VideoSettings.endChoices[VideoSettings.endIndex(loop = false, continues = false)])
-        assertEquals("Continua", VideoSettings.endChoices[VideoSettings.endIndex(loop = false, continues = true)])
+        assertEquals("Coda", VideoSettings.endChoices[VideoSettings.endIndex(loop = false, continues = false)])
+        assertEquals("Automatico", VideoSettings.endChoices[VideoSettings.endIndex(loop = false, continues = true)])
         assertTrue(QueueLook.nothingNext(false).contains("∞"))
     }
 }

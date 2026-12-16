@@ -95,9 +95,9 @@ internal object VideoSettings {
 
     /**
      * "Alla fine" (Antonio 2026-12-16: una parola per scelta): una riga sola al posto di "Ripeti il video" + un interruttore, così in
-     * orizzontale il pannello non si allunga. "Continua" = ∞ Continua da solo (lo stesso della coda).
+     * orizzontale il pannello non si allunga. "Automatico" = ∞ Continua da solo (lo stesso della coda).
      */
-    val endChoices = listOf("Ripeti", "Ferma", "Continua")
+    val endChoices = listOf("Ripeti", "Coda", "Automatico")
 
     fun endIndex(loop: Boolean, continues: Boolean): Int = when {
         loop -> 0

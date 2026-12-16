@@ -89,7 +89,7 @@ internal object QueueLook {
     /** Il numero accanto al titolo "Coda", con quanto dura tutto (idea 75): "5 dopo · 1 h 12 min". */
     /** Sotto quella che suona, se non c'è altro: con ∞ acceso arriva altro da solo, se no come accenderlo. */
     fun nothingNext(continues: Boolean): String =
-        if (continues) "Dopo questo continua da solo, con qualcosa di simile."
+        if (continues) "Dopo questo la coda si riempie da sola."
         else "Dopo questo non c'è altro. Tocca ∞ in alto per continuare da solo."
 
     fun count(upcoming: Int, totalMs: Long = 0): String? = when (upcoming) {
@@ -506,7 +506,7 @@ internal fun ContinueKey(modifier: Modifier = Modifier) {
             .clickable(onClickLabel = if (on) "Spegni Continua da solo" else "Continua da solo") {
                 view.haptic(Haptic.TICK)
                 CanvasPlayer.setContinue(!on)
-                CaptureFeedback.tell(context, if (on) "Continua da solo spento" else "Continua da solo: dopo la coda, cose simili", Icons.Outlined.AllInclusive)
+                CaptureFeedback.tell(context, if (on) "Continua da solo spento" else "Continua da solo: finita la coda, la riempie da solo", Icons.Outlined.AllInclusive)
             },
         contentAlignment = Alignment.Center,
     ) {

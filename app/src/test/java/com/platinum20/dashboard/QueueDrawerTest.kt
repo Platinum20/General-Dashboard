@@ -31,6 +31,6 @@ class QueueDrawerTest {
         assertEquals("Casuale: la coda è mescolata", playerModeText(shuffle = true))
         assertEquals("Ripeti questo brano", playerModeText(repeat = Repeat.ONE))
         assertEquals("Ripeti spento: la coda si ferma alla fine", playerModeText(repeat = Repeat.OFF))
-        assertEquals("Continua da solo: dopo la coda, brani simili", playerModeText(repeat = Repeat.CONTINUE))
+        assertEquals("Continua da solo: finita la coda, la riempie da solo", playerModeText(repeat = Repeat.CONTINUE))
     }
 }
