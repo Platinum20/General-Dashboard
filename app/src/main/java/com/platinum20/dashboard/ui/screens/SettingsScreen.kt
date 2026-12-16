@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.LinearScale
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.ThumbDown
 import com.platinum20.dashboard.media.youtube.SbAction
 import com.platinum20.dashboard.media.youtube.SbCategory
 import com.platinum20.dashboard.media.youtube.SponsorBlock
@@ -410,8 +409,6 @@ fun SettingsPageScreen(
                             AutoplaySetting()
                             RowDivider()
                             VideoFilterSettings()
-                            RowDivider()
-                            DislikeSettings()
                             RowDivider()
                             SponsorBlockRow { onOpenPage(SettingsPage.SPONSORBLOCK) }
                         }
@@ -1474,20 +1471,6 @@ internal fun savedLabel(ms: Long): String {
         minutes % 60 == 0L -> "${minutes / 60} h"
         else -> "${minutes / 60} h ${minutes % 60} min"
     }
-}
-
-/** Return YouTube Dislike: i Non mi piace stimati accanto ai Mi piace nella pagina del video. */
-@Composable
-private fun DislikeSettings() {
-    val enabled by AppSettings.dislikes.collectAsState()
-    SettingsItem(
-        icon = Icons.Outlined.ThumbDown,
-        accent = TileAccent.ORANGE,
-        title = "Mostra i Non mi piace",
-        subtitle = "Stima di Return YouTube Dislike",
-        onClick = { AppSettings.setDislikes(!enabled) },
-        trailing = { CanvasSwitch(checked = enabled, onCheckedChange = hapticToggle { on: Boolean -> AppSettings.setDislikes(on) }) },
-    )
 }
 
 /** Blocco pubblicità nei player di YouTube e Spotify (spostato qui da Media). */

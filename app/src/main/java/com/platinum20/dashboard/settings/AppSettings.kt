@@ -125,7 +125,6 @@ object AppSettings {
     private const val KEY_DIAG_LOG = "diag_log"
     private const val KEY_SPONSORBLOCK = "video_sponsorblock"
     private const val KEY_SPONSOR_ACTION = "video_sponsorblock_"
-    private const val KEY_DISLIKES = "video_dislikes"
     private const val KEY_CAPTURE_SAVES = "capture_saves"
 
     private lateinit var prefs: SharedPreferences
@@ -198,9 +197,6 @@ object AppSettings {
     private val _sponsorActions = MutableStateFlow(SbCategory.entries.associateWith { it.default })
     /** Cosa fare di ogni tipo di segmento di SponsorBlock. */
     val sponsorActions: StateFlow<Map<SbCategory, SbAction>> = _sponsorActions.asStateFlow()
-    private val _dislikes = MutableStateFlow(true)
-    /** I "Non mi piace" stimati da Return YouTube Dislike nella pagina del video. */
-    val dislikes: StateFlow<Boolean> = _dislikes.asStateFlow()
     private val _captureSaves = MutableStateFlow(0)
 
     /** Un salvataggio in più col +; si smette di contare quando gli esempi sono già spariti. */
@@ -281,7 +277,6 @@ object AppSettings {
             val saved = prefs.getString(KEY_SPONSOR_ACTION + category.key, null)
             SbAction.entries.firstOrNull { it.key == saved && it in category.actions } ?: category.default
         }
-        _dislikes.value = prefs.getBoolean(KEY_DISLIKES, true)
         _captureSaves.value = prefs.getInt(KEY_CAPTURE_SAVES, 0)
     }
 
@@ -294,11 +289,6 @@ object AppSettings {
         if (action !in category.actions) return
         _sponsorActions.value = _sponsorActions.value + (category to action)
         prefs.edit().putString(KEY_SPONSOR_ACTION + category.key, action.key).apply()
-    }
-
-    fun setDislikes(enabled: Boolean) {
-        _dislikes.value = enabled
-        prefs.edit().putBoolean(KEY_DISLIKES, enabled).apply()
     }
 
     fun setMorning(brief: MorningBrief) {

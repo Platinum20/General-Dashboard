@@ -7,7 +7,6 @@ import com.platinum20.dashboard.notes.NotesStore
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -79,8 +78,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ThumbDown
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.TextButton
@@ -157,9 +154,7 @@ import com.platinum20.dashboard.capture.CaptureFeedback
 import com.platinum20.dashboard.media.youtube.SbSegment
 import com.platinum20.dashboard.media.youtube.SbType
 import com.platinum20.dashboard.media.youtube.SponsorBlock
-import com.platinum20.dashboard.media.youtube.YtVotes
 import com.platinum20.dashboard.media.youtube.YtRatings
-import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.outlined.HowToReg
 import androidx.compose.material.icons.outlined.PersonAdd
 import com.platinum20.dashboard.settings.AppSettings
@@ -199,8 +194,6 @@ internal fun TitleBlock(
             },
         )
         if (stream == null) return@Column
-        val showDislikes by AppSettings.dislikes.collectAsState()
-        val votes = if (showDislikes) votesFor(stream.id) else null
         val sponsor by SponsorBlock.state.collectAsState()
         val sponsorOn by AppSettings.sponsorBlock.collectAsState()
         val actions by AppSettings.sponsorActions.collectAsState()
@@ -241,17 +234,13 @@ internal fun TitleBlock(
         val favorites by YtFavorites.items.collectAsState()
         val liked = favorites.any { it.id == stream.id }
         val haptic = rememberHaptic()
-        YtRatings.init(context)
-        val dislikes by YtRatings.dislikes.collectAsState()
-        val disliked = stream.id in dislikes
         val inApp = LocalInAppNav.current
-        // Fuori solo Mi piace e Salva (Antonio 2026-12-15); a destra ⋯ con tutto il resto: Condividi, Non mi piace,
+        // Fuori solo Mi piace e Salva (Antonio 2026-12-15); a destra ⋯ con tutto il resto: Condividi,
         // Iscriviti, coda, Annota. Mi piace = il cuore, come nel resto dell'app.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             PillButton(
                 icon = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                // Se YouTube nasconde i Mi piace si usa la stima di Return YouTube Dislike.
-                label = (stream.likes.takeIf { it > 0 } ?: votes?.likes?.takeIf { it > 0 })?.let { compactCount(it) } ?: "Mi piace",
+                label = stream.likes.takeIf { it > 0 }?.let { compactCount(it) } ?: "Mi piace",
                 selected = liked,
                 description = if (liked) "Togli Mi piace" else "Mi piace",
             ) {
@@ -299,13 +288,6 @@ internal fun TitleBlock(
                                 if (!ok) CaptureFeedback.tell(context, "Collega YouTube in Impostazioni › Account")
                             }
                         },
-                        act(
-                            BubbleGroup.SEGNA,
-                            if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
-                            if (disliked) "Non ti piace" else "Non mi piace",
-                            votes?.dislikes?.takeIf { it >= 0 }?.let { "${compactCount(it)} non piace, stima di Return YouTube Dislike" }
-                                ?: if (disliked) "toccalo per toglierlo" else "lo dici a YouTube",
-                        ) { YtRatings.toggleDislike(context, stream.id) },
                     ),
                 )
             }) {
@@ -655,7 +637,7 @@ internal fun CommentRow(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                        if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                         contentDescription = if (liked) "Togli Mi piace" else "Mi piace",
                         modifier = Modifier.size(16.dp),
                         tint = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -721,21 +703,3 @@ internal fun CommentRow(
     }
 }
 
-private val voteCache = mutableStateMapOf<String, YtVotes>()
-
-/** I "Non mi piace" non li mostra più YouTube: stima pubblica di Return YouTube Dislike. */
-@Composable
-private fun votesFor(id: String): YtVotes? {
-    LaunchedEffect(id) {
-        if (id in voteCache) return@LaunchedEffect
-        runCatching {
-            withContext(Dispatchers.IO) {
-                val connection = java.net.URL("https://returnyoutubedislikeapi.com/votes?videoId=$id").openConnection() as java.net.HttpURLConnection
-                connection.connectTimeout = 8_000
-                connection.readTimeout = 8_000
-                connection.inputStream.bufferedReader().use { YtVotes.parse(it.readText()) }
-            }
-        }.onSuccess { voteCache[id] = it }
-    }
-    return voteCache[id]
-}
