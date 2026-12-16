@@ -56,6 +56,19 @@ class AnnoDelCompleannoTest {
     }
 
     @Test
+    fun lAnnoScrittoInCanvasContaGliAnni() {
+        val zone = ZoneId.of("Europe/Rome")
+        // Il calendario dice che la serie parte nel 2025 (Google rimette la sua data): conta l'anno scritto, 1965.
+        val first = com.platinum20.dashboard.calendar.BirthYears.firstBegin(1965, day(2025, 12, 21))
+        assertEquals(day(1965, 12, 21), first)
+        assertEquals("compie 61 anni", EventFacts.anniversary("Compleanno di Papà", "FREQ=YEARLY", first, day(2026, 12, 21), true, zone))
+        // Nati prima del 1970 (inizio con millisecondi negativi): l'anno si sa lo stesso.
+        assertEquals(1965, EventFacts.knownYear(day(1965, 12, 21), day(2026, 12, 21)))
+        // Senza anno scritto resta quello del calendario.
+        assertEquals(day(2025, 12, 21), com.platinum20.dashboard.calendar.BirthYears.firstBegin(null, day(2025, 12, 21)))
+    }
+
+    @Test
     fun spostareLAnnoRiscriveTuttaLaSerie() {
         val v = com.platinum20.dashboard.calendar.EventEdits.seriesStartValues(day(1999, 3, 9), "FREQ=YEARLY", 24 * 3600_000L, true, zone)
         assertEquals(day(1999, 3, 9), v[android.provider.CalendarContract.Events.DTSTART])

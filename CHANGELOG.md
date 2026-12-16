@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.810.0
+**Compleanni: l'anno di nascita resta davvero**
+- L'anno scritto nella riga con la torta ora lo tiene Canvas: Google rimetteva la data dei suoi compleanni e l'anno spariva.
+- Accanto all'anno compare subito «compie N anni», anche nella riga dell'Agenda.
+- Funziona anche per chi è nato prima del 1970: prima quegli anni non venivano contati.
+
 ## 1.809.0
 **Compleanni: l'anno di nascita si salva**
 - Scrivi l'anno nella riga con la torta e torna subito indietro: ora resta salvato, prima si perdeva se uscivi troppo in fretta.

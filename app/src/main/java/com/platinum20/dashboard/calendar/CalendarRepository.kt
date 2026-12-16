@@ -103,6 +103,7 @@ object CalendarRepository {
         val events = mutableListOf<CalendarEvent>()
         val owners = HashMap<Long, String>()
         val alarmed = HashSet<Long>()
+        val years = BirthYears.all(context)
         if (hasPermission(context)) runCatching {
             // Solo i calendari visibili nell'app Calendario, senza gli inviti rifiutati.
             val selection = "${CalendarContract.Instances.VISIBLE} = 1 AND " +
@@ -123,7 +124,7 @@ object CalendarRepository {
                             it == CalendarContract.Attendees.ATTENDEE_STATUS_TENTATIVE || it == CalendarContract.Attendees.ATTENDEE_STATUS_INVITED
                         },
                         rrule = c.getString(10).orEmpty(),
-                        firstBegin = if (c.isNull(11)) 0L else c.getLong(11),
+                        firstBegin = BirthYears.firstBegin(years[c.getLong(0)], if (c.isNull(11)) 0L else c.getLong(11)),
                     )
                     owners[c.getLong(0)] = c.getString(13).orEmpty()
                     if (!c.isNull(12) && c.getInt(12) == 1) alarmed += c.getLong(0)

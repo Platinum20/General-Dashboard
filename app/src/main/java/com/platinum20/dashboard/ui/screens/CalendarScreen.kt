@@ -519,18 +519,20 @@ fun EventDetailScreen(
                     if (ownEvent && com.platinum20.dashboard.calendar.EventFacts.isYearly(current.rrule, current.allDay)) {
                         Sep()
                         val facts = com.platinum20.dashboard.calendar.EventFacts
-                        val known = facts.knownYear(current.begin, maxOf(from, System.currentTimeMillis()))
-                        val age = facts.anniversary(current.title, current.rrule, current.begin, from, true, zone)
+                        val saved = remember(current.id, reload) { com.platinum20.dashboard.calendar.BirthYears.get(context, current.id) }
+                        val known = saved ?: facts.knownYear(current.begin, maxOf(from, System.currentTimeMillis()))
+                        val age = facts.anniversary(current.title, current.rrule, com.platinum20.dashboard.calendar.BirthYears.firstBegin(saved, current.begin), from, true, zone)
                         DetailFieldRow(
                             "ev-${current.id}-year-${current.begin}", Icons.Outlined.Cake, known?.toString().orEmpty(),
                             if (facts.isMine(current.title)) "In che anno sei nato" else if (facts.isBirthday(current.title)) "In che anno è nato" else "Da che anno", number = true,
                             onCommit = { t ->
-                                val year = facts.parseYear(t, LocalDate.now()) ?: return@DetailFieldRow
-                                val before = current.begin
-                                change("Anno $year", undo = {
-                                    CalendarRepository.update(context, current.id, com.platinum20.dashboard.calendar.EventEdits.seriesStartValues(before, current.rrule, current.end - current.begin, true, zone))
+                                // L'anno lo tiene Canvas: il calendario (Google) rimetteva la data dei suoi compleanni.
+                                val year = if (t.isBlank()) null else facts.parseYear(t, LocalDate.now()) ?: return@DetailFieldRow
+                                val before = com.platinum20.dashboard.calendar.BirthYears.get(context, current.id)
+                                change(year?.let { "Anno $it" }, undo = {
+                                    com.platinum20.dashboard.calendar.BirthYears.set(context, current.id, before); true
                                 }) {
-                                    CalendarRepository.update(context, current.id, com.platinum20.dashboard.calendar.EventEdits.seriesStartValues(facts.startInYear(before, year), current.rrule, current.end - current.begin, true, zone))
+                                    com.platinum20.dashboard.calendar.BirthYears.set(context, current.id, year); true
                                 }
                             },
                             trailing = age?.let { a -> { Text(a, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
