@@ -167,7 +167,6 @@ fun YouTubeChannelScreen(
         YouTubeStore.loadChannelInfo(channel)
         YouTubeStore.loadChannel(channel)
     }
-    YtRatings.init(context)
     val changedSubs by YtRatings.subscribed.collectAsState()
     val channels by YouTubeStore.channels.collectAsState()
     val subscribed = YtRatings.isSubscribed(channel.id, changedSubs, channels.data)

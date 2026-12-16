@@ -89,8 +89,6 @@ object YtSync {
     private const val KEY_LIKES = "likes"
     private const val KEY_LIKE_PENDING = "like_pending"
     private const val KEY_UNLIKE_PENDING = "unlike_pending"
-    private const val KEY_DISLIKE_PENDING = "dislike_pending"
-    private const val KEY_UNDISLIKE_PENDING = "undislike_pending"
     private const val KEY_WATCHED = "watched"
     private const val KEY_AT = "at"
     /** Il primo video della cronologia di YouTube all'ultima lettura, e quando: dice cosa hai visto dopo. */
@@ -220,43 +218,16 @@ object YtSync {
         val p = prefs(app)
         val likes = p.getStringSet(KEY_LIKE_PENDING, emptySet()).orEmpty()
         val unlikes = p.getStringSet(KEY_UNLIKE_PENDING, emptySet()).orEmpty()
-        val edit = p.edit()
+        p.edit()
             .putStringSet(KEY_LIKE_PENDING, if (liked) likes + video.id else likes - video.id)
             .putStringSet(KEY_UNLIKE_PENDING, if (liked) unlikes - video.id else unlikes + video.id)
-        // Il Mi piace su YouTube sostituisce il Non mi piace: quello in attesa non va più mandato.
-        if (liked) {
-            edit.putStringSet(KEY_DISLIKE_PENDING, p.ids(KEY_DISLIKE_PENDING) - video.id)
-                .putStringSet(KEY_UNDISLIKE_PENDING, p.ids(KEY_UNDISLIKE_PENDING) - video.id)
-        }
-        edit.apply()
+            .apply()
         if (!active()) return
         scope.launch {
             mutex.withLock {
                 runCatching { YouTubeWeb.withAccount(app) { page -> pushLikes(p, page) } }
             }
             YouTubeStore.refreshLiked(app, force = true)
-        }
-    }
-
-    /** Il Non mi piace del player: su YouTube toglie il Mi piace, quindi si scordano anche quelli in attesa. */
-    fun dislike(context: Context, id: String, disliked: Boolean) {
-        val app = context.applicationContext
-        val p = prefs(app)
-        val edit = p.edit()
-            .putStringSet(KEY_DISLIKE_PENDING, if (disliked) p.ids(KEY_DISLIKE_PENDING) + id else p.ids(KEY_DISLIKE_PENDING) - id)
-            .putStringSet(KEY_UNDISLIKE_PENDING, if (disliked) p.ids(KEY_UNDISLIKE_PENDING) - id else p.ids(KEY_UNDISLIKE_PENDING) + id)
-        if (disliked) {
-            edit.putStringSet(KEY_LIKE_PENDING, p.ids(KEY_LIKE_PENDING) - id)
-                .putStringSet(KEY_UNLIKE_PENDING, p.ids(KEY_UNLIKE_PENDING) - id)
-                .putStringSet(KEY_LIKES, p.ids(KEY_LIKES) - id)
-        }
-        edit.apply()
-        if (!active()) return
-        scope.launch {
-            mutex.withLock {
-                runCatching { YouTubeWeb.withAccount(app) { page -> pushLikes(p, page) } }
-            }
-            if (disliked) YouTubeStore.refreshLiked(app, force = true)
         }
     }
 
@@ -284,8 +255,6 @@ object YtSync {
         return true
     }
 
-    private fun SharedPreferences.ids(key: String): Set<String> = getStringSet(key, emptySet()).orEmpty()
-
     /** Manda a YouTube i Mi piace messi o tolti in Canvas e non ancora arrivati. */
     private suspend fun pushLikes(p: SharedPreferences, page: YouTubeWeb.AccountPage) {
         val synced = p.getStringSet(KEY_LIKES, emptySet()).orEmpty().toMutableSet()
@@ -302,16 +271,6 @@ object YtSync {
             }
         }
         p.edit().putStringSet(KEY_LIKES, synced).apply()
-        // Per ultimi i Non mi piace: tolgono un eventuale Mi piace rimasto.
-        p.ids(KEY_DISLIKE_PENDING).forEach { id ->
-            runCatching { rate(page, id, "like/dislike") }.onSuccess {
-                p.edit().putStringSet(KEY_DISLIKE_PENDING, p.ids(KEY_DISLIKE_PENDING) - id).apply()
-            }
-        }
-        p.ids(KEY_UNDISLIKE_PENDING).forEach { id ->
-            runCatching { rate(page, id, "like/removelike") }.onSuccess {
-                p.edit().putStringSet(KEY_UNDISLIKE_PENDING, p.ids(KEY_UNDISLIKE_PENDING) - id).apply()
-            }
         }
     }
 
