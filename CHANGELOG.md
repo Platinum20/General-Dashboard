@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.809.0
+**Compleanni: l'anno di nascita si salva**
+- Scrivi l'anno nella riga con la torta e torna subito indietro: ora resta salvato, prima si perdeva se uscivi troppo in fretta.
+- Aperto dalla ricerca o da un avviso, un compleanno mostra la prossima volta e l'anno scritto resta lì con «compie N anni», invece di sparire.
+
 ## 1.808.0
 **Copertine pulite, il mix ha la sua copertina anche dentro**
 - Radio, I tuoi podcast, i mix fatti da Canvas e le letture ad alta voce: niente più scritte sopra la copertina, il nome sta già sotto.
