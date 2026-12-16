@@ -271,7 +271,6 @@ object YtSync {
             }
         }
         p.edit().putStringSet(KEY_LIKES, synced).apply()
-        }
     }
 
     private suspend fun rate(page: YouTubeWeb.AccountPage, id: String, like: Boolean) =
