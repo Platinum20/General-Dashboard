@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -189,6 +190,8 @@ internal fun QueueDrawerSheet(open: Boolean, onOpen: () -> Unit, onClose: () -> 
                                     modifier = Modifier.padding(start = 10.dp, bottom = 2.dp),
                                 )
                             }
+                            Spacer(Modifier.weight(1f))
+                            ContinueKey(Modifier.align(Alignment.CenterVertically))
                         }
                     }
                 }

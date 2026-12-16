@@ -201,7 +201,7 @@ object DiagLog {
         }
         runCatching {
             val s = com.platinum20.dashboard.settings.AppSettings
-            append("Tema ${s.theme.value} · alone ${s.glowMode.value} · prossimo video da solo ${s.autoplayNext.value} · blocco pubblicità ${s.adBlock.value}\n")
+            append("Tema ${s.theme.value} · alone ${s.glowMode.value} · blocco pubblicità ${s.adBlock.value}\n")
         }
         runCatching {
             val yt = com.platinum20.dashboard.media.Accounts.isLoggedIn(com.platinum20.dashboard.media.MediaService.YOUTUBE)

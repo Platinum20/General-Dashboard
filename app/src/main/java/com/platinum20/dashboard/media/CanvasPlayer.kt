@@ -95,7 +95,10 @@ object CanvasPlayer {
     private const val KEY = "queue"
     private const val KEY_CURRENT = "queue_current"
     private const val KEY_MANUAL = "manual"
+    private const val KEY_AUTO = "auto"
+    /** Vecchio interruttore "Riempi la coda in automatico" (Impostazioni): letto una volta per passare a ∞. */
     private const val KEY_AUTOFILL = "queue_autofill"
+    private const val KEY_CONTINUE_SET = "queue_continue_set"
     private const val KEY_SHUFFLE = "queue_shuffle"
     private const val KEY_REPEAT = "queue_repeat"
 
@@ -132,9 +135,6 @@ object CanvasPlayer {
      */
     val videoRatio: StateFlow<Float?> = _videoRatio.asStateFlow()
 
-    private val _autoFill = MutableStateFlow(true)
-    /** "Riempi in automatico": a coda di Spotify quasi finita si aggiungono altri tuoi brani. */
-    val autoFill: StateFlow<Boolean> = _autoFill.asStateFlow()
     private var filling: Job? = null
 
     private val _shuffle = MutableStateFlow(false)
@@ -144,7 +144,7 @@ object CanvasPlayer {
     private var unshuffled: List<Long> = emptyList()
 
     private val _repeat = MutableStateFlow(Repeat.OFF)
-    /** "Ripeti" del player (1.563): spento, tutta la coda, solo questo brano. */
+    /** "Ripeti" del player (1.563): spento, tutta la coda, solo questo brano, ∞ continua da solo. */
     val repeat: StateFlow<Repeat> = _repeat.asStateFlow()
 
     fun init(context: Context) {
@@ -155,14 +155,16 @@ object CanvasPlayer {
             val entries = runCatching {
                 val array = JSONArray(p.getString(KEY, "[]"))
                 (0 until array.length()).mapNotNull { i ->
-                    runCatching { array.getJSONObject(i).let { o -> ResumeItem.fromJson(o) to o.optBoolean(KEY_MANUAL) } }.getOrNull()
+                    runCatching { array.getJSONObject(i).let { o -> Triple(ResumeItem.fromJson(o), o.optBoolean(KEY_MANUAL), o.optBoolean(KEY_AUTO)) } }.getOrNull()
                 }
-            }.getOrDefault(emptyList()).mapIndexed { i, (item, manual) -> QueueEntry(i + 1L, item, manual) }
+            }.getOrDefault(emptyList()).mapIndexed { i, (item, manual, auto) -> QueueEntry(i + 1L, item, manual, auto) }
             nextId = entries.size + 1L
             _queue.value = QueueState(entries, p.getInt(KEY_CURRENT, -1).coerceIn(-1, entries.size - 1))
-            _autoFill.value = p.getBoolean(KEY_AUTOFILL, true)
             _shuffle.value = p.getBoolean(KEY_SHUFFLE, false)
-            _repeat.value = runCatching { Repeat.valueOf(p.getString(KEY_REPEAT, null) ?: "OFF") }.getOrDefault(Repeat.OFF)
+            val stored = runCatching { Repeat.valueOf(p.getString(KEY_REPEAT, null) ?: "OFF") }.getOrDefault(Repeat.OFF)
+            // Prima di ∞ c'erano due interruttori in Impostazioni (accesi di default): chi non ha toccato Ripeti parte con ∞.
+            _repeat.value = if (!p.getBoolean(KEY_CONTINUE_SET, false) && stored == Repeat.OFF && p.getBoolean(KEY_AUTOFILL, true)) Repeat.CONTINUE else stored
+            if (!p.getBoolean(KEY_CONTINUE_SET, false)) p.edit().putBoolean(KEY_CONTINUE_SET, true).putString(KEY_REPEAT, _repeat.value.name).remove(KEY_AUTOFILL).apply()
         }
     }
 
@@ -231,15 +233,48 @@ object CanvasPlayer {
     /** "Annulla" dopo averla tolta: torna al suo posto. */
     fun restore(entry: QueueEntry, index: Int) = setQueue(QueueOps.restore(_queue.value, entry, index))
 
-    fun setAutoFill(enabled: Boolean) {
-        _autoFill.value = enabled
-        prefs?.edit()?.putBoolean(KEY_AUTOFILL, enabled)?.apply()
-        if (enabled) topUp() else filling?.cancel()
+    /** ∞ "Continua da solo" acceso? */
+    val continues: Boolean get() = _repeat.value == Repeat.CONTINUE
+
+    /** Il ∞ in cima alla coda e nelle impostazioni del video: acceso = [Repeat.CONTINUE], spento = Ripeti spento. */
+    fun setContinue(on: Boolean) = setRepeat(if (on) Repeat.CONTINUE else Repeat.OFF)
+
+    /** "Alla fine" nelle impostazioni del video: Ripeti, Coda o Automatico, lo stesso stato del tasto Ripeti. */
+    fun setRepeatMode(mode: Repeat) = setRepeat(mode)
+
+    private fun setRepeat(mode: Repeat) {
+        _repeat.value = mode
+        prefs?.edit()?.putString(KEY_REPEAT, mode.name)?.apply()
+        if (mode == Repeat.CONTINUE) {
+            topUp()
+        } else {
+            filling?.cancel()
+            val s = _queue.value
+            val kept = QueueOps.dropAuto(s)
+            if (kept != s) setQueue(kept)
+        }
     }
 
-    /** Coda di Spotify quasi finita: altri tuoi brani (più ascoltati, salvati, recenti) in fondo. */
+    /** I proposti del video sono arrivati (pagina del video): con ∞ acceso vanno in fondo alla coda. */
+    internal fun suggestionsChanged() = topUp()
+
+    /**
+     * ∞ acceso e coda quasi finita: per Spotify altri brani (più ascoltati, salvati, recenti), per YouTube i video
+     * proposti dopo l'ultimo. Vanno in fondo come voci di Canvas ([QueueEntry.auto]).
+     */
     private fun topUp() {
-        if (!_autoFill.value || filling?.isActive == true || !QueueFill.needed(_queue.value)) return
+        if (!continues || filling?.isActive == true) return
+        val s = _queue.value
+        if (QueueFill.videoNeeded(s)) {
+            val last = s.entries.last().item
+            val picked = QueueFill.pickVideos(s, YtPlayer.suggestionsFor(last.key))
+            if (picked.isEmpty()) return
+            var filled = s
+            picked.forEach { filled = QueueOps.add(filled, it, id(), auto = true) }
+            setQueue(filled)
+            return
+        }
+        if (!QueueFill.needed(s)) return
         if (!SpotifyAuth.connected.value) return
         filling = scope.launch {
             SpotifyStore.refreshHome()
@@ -249,9 +284,9 @@ object CanvasPlayer {
             val library = withTimeoutOrNull(5_000) { SpotifyStore.library.first { it.data != null || (!it.loading && it.error != null) } }?.data
             val pool = (home?.topTracks.orEmpty() + library?.liked.orEmpty() + home?.recent.orEmpty()).filter { it.kind == SpKind.TRACK }.map { it.asQueueItem() }
             val state = _queue.value
-            if (!_autoFill.value || !QueueFill.needed(state)) return@launch
+            if (!continues || !QueueFill.needed(state)) return@launch
             var filled = state
-            QueueFill.pick(state, pool, System.currentTimeMillis()).forEach { filled = QueueOps.add(filled, it, id()) }
+            QueueFill.pick(state, pool, System.currentTimeMillis()).forEach { filled = QueueOps.add(filled, it, id(), auto = true) }
             if (filled === state) return@launch
             setQueue(filled)
             // Arrivati quando la coda era già finita: si riparte da soli.
@@ -275,12 +310,8 @@ object CanvasPlayer {
         }
     }
 
-    /** "Ripeti": spento → tutta la coda → solo questo brano → spento. */
-    fun cycleRepeat() {
-        val next = _repeat.value.next()
-        _repeat.value = next
-        prefs?.edit()?.putString(KEY_REPEAT, next.name)?.apply()
-    }
+    /** "Ripeti": spento → tutta la coda → solo questo brano → ∞ continua da solo → spento. */
+    fun cycleRepeat() = setRepeat(_repeat.value.next())
 
     /** Avanti nella coda, se c'è qualcosa dopo (con "ripeti tutto" dalla fine si torna alla prima). */
     fun next(): Boolean {
@@ -311,11 +342,11 @@ object CanvasPlayer {
     }
 
     private fun setQueue(state: QueueState) {
-        val trimmed = QueueOps.trim(state)
+        val trimmed = QueueOps.settleAuto(QueueOps.trim(state))
         _queue.value = trimmed
         val array = JSONArray()
-        // "manual" = messa a mano: resta dopo un riavvio, la coda la segna col suo simbolo.
-        trimmed.entries.forEach { e -> array.put(e.item.toJson().apply { if (e.manual) put(KEY_MANUAL, true) }) }
+        // "manual" = messa a mano: resta dopo un riavvio, la coda la segna col suo simbolo. "auto" = di Canvas (∞).
+        trimmed.entries.forEach { e -> array.put(e.item.toJson().apply { if (e.manual) put(KEY_MANUAL, true); if (e.auto) put(KEY_AUTO, true) }) }
         prefs?.edit()?.putString(KEY, array.toString())?.putInt(KEY_CURRENT, trimmed.current)?.apply()
         topUp()
     }
@@ -573,10 +604,20 @@ object CanvasPlayer {
         endedId = n.entryId
         saveProgress()
         // "Ripeti questo brano": ricomincia da capo invece di passare al dopo.
-        if (_repeat.value == Repeat.ONE) return load(true, 0)
+        if (_repeat.value == Repeat.ONE) {
+            // Nel motore (YouTube, video, podcast) basta tornare all'inizio: niente nuovo caricamento del video.
+            val p = exo
+            if (p != null && backendFor(n.item.kind) == null) {
+                endedId = -1
+                p.seekTo(0)
+                p.play()
+                return
+            }
+            return load(true, 0)
+        }
         if (next()) return
-        // Coda finita su un video di YouTube: si continua con quelli proposti, come su YouTube (se lo vuoi).
-        if (!AppSettings.autoplayNext.value) return
+        // Coda finita su un video di YouTube: con ∞ si continua con quelli proposti, come su YouTube.
+        if (!continues) return
         val suggested = if (n.item.kind == ResumeKind.YOUTUBE) YtPlayer.suggestedAfter(n.item.key) else null
         val id = suggested?.let(YtResolver::videoId)
         if (id != null) {

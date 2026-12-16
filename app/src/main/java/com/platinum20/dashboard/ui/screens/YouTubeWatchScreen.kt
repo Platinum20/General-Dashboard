@@ -195,6 +195,7 @@ fun YouTubeWatchScreen(
     // Finito un video parte il successivo della lista.
     LaunchedEffect(upNext.map { it.id }, currentId) {
         YtPlayer.queue = listOfNotNull(currentId?.let { "https://www.youtube.com/watch?v=$it" }) + upNext.map { it.watchUrl }
+        YtPlayer.setSuggestions(currentId, upNext)
     }
     val thread = now?.stream?.id?.let { commentsFor(it) }
     val scope = rememberCoroutineScope()

@@ -42,6 +42,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AllInclusive
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.HighQuality
@@ -90,7 +91,26 @@ internal object VideoSettings {
     /** Larghezza del fumetto in orizzontale; la coda usa la stessa. */
     val SIDE_WIDTH = 380.dp
 
-    enum class Group { QUALITY, SPEED, SUBTITLES }
+    enum class Group { QUALITY, SPEED, SUBTITLES, END }
+
+    /**
+     * "Alla fine" (Antonio 2026-12-16: una parola per scelta): una riga sola al posto di "Ripeti il video" + un interruttore, così in
+     * orizzontale il pannello non si allunga. "Automatico" = ∞ Continua da solo (lo stesso della coda).
+     */
+    val endChoices = listOf("Ripeti", "Coda", "Automatico")
+
+    /** Ripeti = "Ripeti questo brano" del player, Automatico = ∞; il resto (spento, tutta la coda) si legge "Coda". */
+    fun endIndex(repeat: com.platinum20.dashboard.media.Repeat): Int = when (repeat) {
+        com.platinum20.dashboard.media.Repeat.ONE -> 0
+        com.platinum20.dashboard.media.Repeat.CONTINUE -> 2
+        else -> 1
+    }
+
+    fun endMode(index: Int): com.platinum20.dashboard.media.Repeat = when (index) {
+        0 -> com.platinum20.dashboard.media.Repeat.ONE
+        2 -> com.platinum20.dashboard.media.Repeat.CONTINUE
+        else -> com.platinum20.dashboard.media.Repeat.OFF
+    }
 
     /** La riga aperta quando si riapre il fumetto: l'ultima che si è cambiata. */
     var last by mutableStateOf(Group.QUALITY)
@@ -187,7 +207,6 @@ private fun SettingsRows(
 ) {
     // Velocità e ripeti non arrivano come stato dal player: si tiene la scelta qui, letta all'apertura.
     var speed by remember(VideoSettings.open) { mutableStateOf(YtPlayer.speed()) }
-    var loop by remember(VideoSettings.open) { mutableStateOf(YtPlayer.loop()) }
     var openGroup by remember(VideoSettings.open) { mutableStateOf<VideoSettings.Group?>(VideoSettings.last) }
     val auto = YtPlayer.isAuto() && stream.dashManifest != null
     val showing = now?.playingHeight?.takeIf { it > 0 } ?: stream.height
@@ -225,13 +244,21 @@ private fun SettingsRows(
                 }
             }
         }
-        // Riga Canvas: icona, nome con una riga sotto, interruttore a destra.
-        val toggle = hapticToggle { v -> loop = v; YtPlayer.setLoop(context, v) }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconTile(Icons.Outlined.Repeat, TileAccent.NEUTRAL, size = 38.dp, iconSize = 20.dp)
-            Spacer(Modifier.width(12.dp))
-            RowTexts("Ripeti il video", if (loop) "Ricomincia da capo alla fine" else "Alla fine passa al prossimo", Modifier.weight(1f))
-            CanvasSwitch(checked = loop, onCheckedChange = toggle)
+        val repeat by com.platinum20.dashboard.media.CanvasPlayer.repeat.collectAsState()
+        val end = VideoSettings.endIndex(repeat)
+        Group(
+            if (end == 2) Icons.Outlined.AllInclusive else Icons.Outlined.Repeat,
+            "Alla fine",
+            VideoSettings.endChoices[end],
+            openGroup == VideoSettings.Group.END,
+            { toggleGroup(VideoSettings.Group.END) },
+        ) {
+            ChoiceRow(VideoSettings.endChoices, end) { i ->
+                chose(VideoSettings.Group.END)
+                // Lo stesso Ripeti del player della musica: niente più giro del motore a parte.
+                YtPlayer.setLoop(context, false)
+                com.platinum20.dashboard.media.CanvasPlayer.setRepeatMode(VideoSettings.endMode(i))
+            }
         }
     }
 }
