@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v82"
+    private const val GUIDE_V2_KEY = "guide_v83"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -569,6 +569,7 @@ object ExampleNotes {
             - La card Riprendi, in Home, mostra l'ultima cosa che hai sentito o visto, qualunque fosse; mentre suona resta uguale e la scritta diventa «In corso» o «In pausa»
             - Ogni lettura ha la sua copertina: la nota col suo titolo, la notizia con la sua foto
             - La coda è un foglio di vetro in basso, nel player della musica e sotto i video in verticale: tiralo su per vederla tutta, trascina i brani per riordinarli
+            - Video a tutto schermo: tocca il video e la coda entra da destra insieme ai tasti; quando i tasti spariscono se ne va anche lei. Prova: gira il telefono con un video e toccalo
             - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale; in basso i tasti Riproduci, **Mi piace**, Salva, Condividi
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
             - Casuale e Ripeti stanno nel player. Ripeti fa un giro: tutta la coda, un brano, poi **∞ Continua da solo**

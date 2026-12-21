@@ -168,7 +168,6 @@ import com.platinum20.dashboard.settings.AppSettings
 fun YouTubeWatchScreen(
     url: String?,
     onBack: () -> Unit,
-    onOpenQueue: () -> Unit = {},
     /** Tocco sul canale (foto o nome): la pagina con tutti i suoi video. */
     onOpenChannel: (YtChannel) -> Unit = {},
 ) {
@@ -239,7 +238,6 @@ fun YouTubeWatchScreen(
                     onToggleFullscreen = { fullscreen = !fullscreen },
                     onRetry = { (now?.link ?: url)?.let { YtPlayer.play(context, it) } },
                     onDock = onBack,
-                    onOpenQueue = onOpenQueue,
                 )
             }
             // In verticale la coda spunta dal bordo in basso, come nel player della musica (Antonio 16 dic).
