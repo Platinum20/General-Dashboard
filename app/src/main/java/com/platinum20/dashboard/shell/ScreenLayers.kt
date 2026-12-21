@@ -64,7 +64,8 @@ internal fun BoxScope.GlassLayers(currentRoute: String?, screenBackdrop: Backdro
     CompositionLocalProvider(LocalBackdrop provides screenBackdrop) {
     // La coda per prima: sul player della musica spunta sempre dal bordo, e i fumetti devono starle sopra.
     com.platinum20.dashboard.ui.screens.QueueLayer(
-        drawer = currentRoute == Routes.PLAYER && com.platinum20.dashboard.ui.screens.QueueOpen.peek,
+        // Anche la pagina dei video (prima solo la musica: lì in verticale la coda non spuntava, Antonio 16 dic).
+        drawer = (currentRoute == Routes.PLAYER || currentRoute == Routes.YOUTUBE_WATCH) && com.platinum20.dashboard.ui.screens.QueueOpen.peek,
     )
     SaveToNotesLayer()
     com.platinum20.dashboard.ui.screens.VideoSettingsLayer()

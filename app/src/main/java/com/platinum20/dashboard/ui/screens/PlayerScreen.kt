@@ -175,7 +175,7 @@ fun PlayerScreen(
     val onOpenQueue = { QueueOpen.open = true }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         if (starting || now?.source == PlaySource.VIDEO) {
-            YouTubeWatchScreen(url = null, onBack = onBack, onOpenQueue = onOpenQueue, onOpenChannel = onOpenChannel)
+            YouTubeWatchScreen(url = null, onBack = onBack, onOpenChannel = onOpenChannel)
         } else {
             AudioPlayer(onBack, onOpenQueue)
         }

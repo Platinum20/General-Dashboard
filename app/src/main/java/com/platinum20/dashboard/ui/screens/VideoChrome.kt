@@ -1,6 +1,5 @@
 package com.platinum20.dashboard.ui.screens
 
-import androidx.compose.material.icons.outlined.QueueMusic
 import com.platinum20.dashboard.capture.SavedLink
 import com.platinum20.dashboard.capture.SavedLinks
 import com.platinum20.dashboard.notes.NotesStore
@@ -120,6 +119,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
@@ -174,7 +175,6 @@ internal fun BoxScope.VideoChrome(
     onRetry: () -> Unit,
     /** Lasciato giù abbastanza: si torna indietro e il video vola nel mini player. */
     onDock: () -> Unit,
-    onOpenQueue: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -228,7 +228,9 @@ internal fun BoxScope.VideoChrome(
     }
     // I comandi spariscono da soli dopo 3 secondi mentre il video va (non con un menu aperto).
     val menuOpen = ActionBubble.actions != null || VideoSettings.open || QueueOpen.open
-    LaunchedEffect(controls, playing, flashKey, menuOpen) {
+    // Un tocco sulla coda di lato conta come un tocco sui tasti: restano a vista, e lei con loro.
+    val queuePoke = QueueOpen.poke
+    LaunchedEffect(controls, playing, flashKey, menuOpen, queuePoke) {
         if (controls && playing && !menuOpen) {
             delay(3_000)
             controls = false
@@ -451,7 +453,24 @@ internal fun BoxScope.VideoChrome(
         }
 
         // SponsorBlock: il tasto per saltare il segmento (o andare al momento clou), anche a comandi nascosti.
-        if (!inPip && error == null) SponsorSkipButton(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 64.dp))
+        // A tutto schermo coi tasti a vista la coda sta a destra (QueueSidePanel) e se ne va con loro (Antonio 16 dic).
+        val sideQueue = QueueSide.shown(
+            fullscreen = fullscreen,
+            inPip = inPip,
+            controls = controls || swipeAt != null,
+            otherPanel = ActionBubble.actions != null || VideoSettings.open || QueueOpen.open,
+            error = error != null,
+        )
+        androidx.compose.runtime.SideEffect { QueueOpen.side = sideQueue }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { QueueOpen.side = false } }
+        // Con la coda di lato i tasti si stringono nel posto che resta a sinistra.
+        val sideRoom by androidx.compose.animation.core.animateDpAsState(
+            if (sideQueue) QueueSide.ROOM else 0.dp, Motion.settle(), label = "sideQueue",
+        )
+        val endInset = if (fullscreen) WindowInsets.safeDrawing.asPaddingValues().calculateEndPadding(androidx.compose.ui.unit.LayoutDirection.Ltr) else 0.dp
+        val buttonsEnd = if (sideRoom > 0.dp) sideRoom + endInset else 0.dp
+
+        if (!inPip && error == null) SponsorSkipButton(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp + buttonsEnd, bottom = 64.dp))
 
         // L'avviso del pinch, in alto al centro: per un attimo dice cosa è cambiato.
         AnimatedVisibility(
@@ -484,9 +503,9 @@ internal fun BoxScope.VideoChrome(
                 playing = playing,
                 fullscreen = fullscreen,
                 swipeAt = swipeAt,
+                endRoom = buttonsEnd,
                 onBack = onBack,
                 onToggleFullscreen = onToggleFullscreen,
-                onOpenQueue = onOpenQueue,
                 onInteract = { flashKey++ },
             )
         }
@@ -524,13 +543,15 @@ private fun VideoButtons(
     playing: Boolean,
     fullscreen: Boolean,
     swipeAt: Long?,
+    /** Il posto a destra preso dalla coda di lato: i tasti stanno nel resto. */
+    endRoom: androidx.compose.ui.unit.Dp,
     onBack: () -> Unit,
     onToggleFullscreen: () -> Unit,
-    onOpenQueue: () -> Unit,
     onInteract: () -> Unit,
 ) {
     val context = LocalContext.current
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.38f))) {
+      Box(Modifier.fillMaxSize().padding(end = endRoom)) {
         Row(Modifier.align(Alignment.TopStart).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             // A tutto schermo la freccia esce dal tutto schermo; altrimenti dice dove si torna.
             if (fullscreen) IconButton(onClick = onToggleFullscreen) {
@@ -547,15 +568,13 @@ private fun VideoButtons(
                 )
             }
         }
-        // In alto a destra: la rotella (qualità, velocità, sottotitoli, ripeti) e la coda.
+        // In alto a destra la rotella (qualità, velocità, sottotitoli, ripeti). Niente tasto coda: in verticale spunta
+        // in fondo alla pagina, a tutto schermo entra da destra coi tasti (Antonio 16 dic).
         Row(Modifier.align(Alignment.TopEnd).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (now?.stream != null) {
                 IconButton(onClick = { onInteract(); VideoSettings.open = true }) {
                     Icon(Icons.Outlined.Settings, contentDescription = "Impostazioni del video", tint = Color.White)
                 }
-            }
-            IconButton(onClick = onOpenQueue) {
-                Icon(Icons.Outlined.QueueMusic, contentDescription = Says.QUEUE, tint = Color.White)
             }
         }
         // Indietro · play · avanti nello stesso ordine del player della musica; il doppio tocco sui lati resta il salto di 10 s.
@@ -587,6 +606,7 @@ private fun VideoButtons(
                 onInteract = onInteract,
             )
         }
+      }
     }
 }
 

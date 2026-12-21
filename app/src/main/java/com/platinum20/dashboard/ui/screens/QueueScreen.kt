@@ -317,6 +317,10 @@ internal object QueueOpen {
     var open by mutableStateOf(false)
     /** Il player della musica è a schermo: la coda spunta dal bordo come un foglio solo ([QueueDrawerSheet]). */
     var peek by mutableStateOf(false)
+    /** Video a tutto schermo con i tasti a vista: la coda sta a destra e se ne va con loro ([QueueSidePanel]). */
+    var side by mutableStateOf(false)
+    /** Cresce a ogni tocco sulla coda di lato: i tasti del video restano finché la si usa. */
+    var poke by androidx.compose.runtime.mutableIntStateOf(0)
 }
 
 /**
@@ -335,6 +339,7 @@ internal fun QueueLayer(drawer: Boolean = false) {
             QueueDrawerSheet(open = QueueOpen.open, onOpen = { QueueOpen.open = true }, onClose = { QueueOpen.open = false })
         }
         if (!(drawer && portrait)) QueuePopup(open = QueueOpen.open, onClose = { QueueOpen.open = false })
+        QueueSidePanel(visible = QueueOpen.side && !portrait && !QueueOpen.open)
     }
 }
 

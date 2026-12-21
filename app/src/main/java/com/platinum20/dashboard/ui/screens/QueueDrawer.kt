@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,6 +62,9 @@ import kotlinx.coroutines.launch
 internal object QueueDrawer {
     /** Quanto spunta la coda chiusa, sopra la barra di sistema: maniglia + una riga. */
     val PEEK = 64.dp
+
+    /** Il posto a destra della cima per il tasto ∞, che sta sempre lì. */
+    val KEY_ROOM = 44.dp
 
     /**
      * Lasciata a [offset] px dalla posizione aperta (0 = aperta, [hidden] = chiusa) con velocità [velocity] (px/s,
@@ -174,10 +176,18 @@ internal fun QueueDrawerSheet(open: Boolean, onOpen: () -> Unit, onClose: () -> 
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = if (hidden > 0f) (y.value / hidden).coerceIn(0f, 1f) else 0f },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.CenterStart)
+                                .padding(end = QueueDrawer.KEY_ROOM)
+                                .graphicsLayer { alpha = if (hidden > 0f) (y.value / hidden).coerceIn(0f, 1f) else 0f },
                         )
                         Row(
-                            Modifier.fillMaxWidth().graphicsLayer { alpha = if (hidden > 0f) (1f - y.value / hidden).coerceIn(0f, 1f) else 1f },
+                            Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.CenterStart)
+                                .padding(end = QueueDrawer.KEY_ROOM)
+                                .graphicsLayer { alpha = if (hidden > 0f) (1f - y.value / hidden).coerceIn(0f, 1f) else 1f },
                             verticalAlignment = Alignment.Bottom,
                         ) {
                             Text("Coda", style = MaterialTheme.typography.headlineSmall)
@@ -190,9 +200,9 @@ internal fun QueueDrawerSheet(open: Boolean, onOpen: () -> Unit, onClose: () -> 
                                     modifier = Modifier.padding(start = 10.dp, bottom = 2.dp),
                                 )
                             }
-                            Spacer(Modifier.weight(1f))
-                            ContinueKey(Modifier.align(Alignment.CenterVertically))
                         }
+                        // ∞ fermo in alto a destra, uguale chiusa e aperta: non sfuma e non si sposta (Antonio 16 dic).
+                        ContinueKey(Modifier.align(Alignment.CenterEnd))
                     }
                 }
                 val listPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 24.dp + bottomInset)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.811.0
+**Coda dei video: sempre a portata**
+- In verticale la coda spunta sempre in fondo sotto il video, come nel player della musica: prima a volte non c'era.
+- Tolto il tasto coda dal video, non serve più.
+- A tutto schermo la coda entra da destra quando tocchi il video e se ne va insieme ai tasti; i tasti si spostano a sinistra per farle posto.
+- Il tasto ∞ della coda sta fermo in alto a destra, chiusa o aperta.
+
 ## 1.810.0
 **Compleanni: l'anno di nascita resta davvero**
 - L'anno scritto nella riga con la torta ora lo tiene Canvas: Google rimetteva la data dei suoi compleanni e l'anno spariva.
