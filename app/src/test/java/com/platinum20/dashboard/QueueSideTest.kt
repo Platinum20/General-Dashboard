@@ -24,4 +24,12 @@ class QueueSideTest {
         assertFalse(QueueSide.shown(fullscreen = true, inPip = true, controls = true, otherPanel = false, error = false))
         assertFalse(QueueSide.shown(fullscreen = true, inPip = false, controls = true, otherPanel = false, error = true))
     }
+
+    @Test fun tabDragDecides() {
+        // Lanciata a sinistra resta aperta, a destra torna linguetta; piano conta la metà.
+        assertTrue(QueueSide.staysOpen(offset = 300f, velocity = -2000f, hidden = 350f))
+        assertFalse(QueueSide.staysOpen(offset = 20f, velocity = 2000f, hidden = 350f))
+        assertTrue(QueueSide.staysOpen(offset = 100f, velocity = 0f, hidden = 350f))
+        assertFalse(QueueSide.staysOpen(offset = 250f, velocity = 0f, hidden = 350f))
+    }
 }
