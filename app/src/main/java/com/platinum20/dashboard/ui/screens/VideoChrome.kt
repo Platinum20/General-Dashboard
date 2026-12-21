@@ -228,7 +228,7 @@ internal fun BoxScope.VideoChrome(
         }
     }
     // I comandi spariscono da soli dopo 3 secondi mentre il video va (non con un menu aperto).
-    val menuOpen = ActionBubble.actions != null || VideoSettings.open || QueueOpen.open
+    val menuOpen = ActionBubble.actions != null || VideoSettings.open || QueueOpen.open || QueueOpen.sideOpen
     // Un tocco sulla coda di lato conta come un tocco sui tasti: restano a vista, e lei con loro.
     val queuePoke = QueueOpen.poke
     LaunchedEffect(controls, playing, flashKey, menuOpen, queuePoke) {
@@ -268,6 +268,9 @@ internal fun BoxScope.VideoChrome(
                             YtPlayer.seekBy(context, if (forward) 10_000 else -10_000)
                             seekFlash = SeekStack.next(seekFlash, forward)
                             flashKey++
+                        } else if (QueueOpen.sideOpen) {
+                            // Con la coda di lato aperta il primo tocco sul video la rimette via.
+                            QueueOpen.sideOpen = false
                         } else controls = !controls
                     },
                     onDoubleTap = { offset ->
@@ -454,7 +457,7 @@ internal fun BoxScope.VideoChrome(
         }
 
         // SponsorBlock: il tasto per saltare il segmento (o andare al momento clou), anche a comandi nascosti.
-        // A tutto schermo coi tasti a vista la coda sta a destra (QueueSidePanel) e se ne va con loro (Antonio 16 dic).
+        // A tutto schermo coi tasti a vista spunta a destra la linguetta della coda (QueueSidePanel) e se ne va con loro.
         val sideQueue = QueueSide.shown(
             fullscreen = fullscreen,
             inPip = inPip,
@@ -463,10 +466,15 @@ internal fun BoxScope.VideoChrome(
             error = error != null,
         )
         androidx.compose.runtime.SideEffect { QueueOpen.side = sideQueue }
-        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { QueueOpen.side = false } }
-        // Con la coda di lato i tasti si stringono nel posto che resta a sinistra.
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { QueueOpen.side = false; QueueOpen.sideOpen = false } }
+        // I tasti si stringono nel posto che resta a sinistra: poco con la sola linguetta, di più con la coda fuori.
         val sideRoom by androidx.compose.animation.core.animateDpAsState(
-            if (sideQueue) QueueSide.ROOM else 0.dp, Motion.settle(), label = "sideQueue",
+            when {
+                QueueOpen.sideOpen && fullscreen -> QueueSide.ROOM
+                sideQueue -> QueueSide.TAB_ROOM
+                else -> 0.dp
+            },
+            Motion.settle(), label = "sideQueue",
         )
         val endInset = if (fullscreen) WindowInsets.safeDrawing.asPaddingValues().calculateEndPadding(androidx.compose.ui.unit.LayoutDirection.Ltr) else 0.dp
         val buttonsEnd = if (sideRoom > 0.dp) sideRoom + endInset else 0.dp
@@ -570,7 +578,7 @@ private fun VideoButtons(
             }
         }
         // In alto a destra la rotella (qualità, velocità, sottotitoli, ripeti). Niente tasto coda: in verticale spunta
-        // in fondo alla pagina, a tutto schermo entra da destra coi tasti (Antonio 16 dic).
+        // in fondo alla pagina, a tutto schermo la linguetta a destra si trascina fuori (Antonio 16 e 21 dic).
         Row(Modifier.align(Alignment.TopEnd).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (now?.stream != null) {
                 IconButton(onClick = { onInteract(); VideoSettings.open = true }) {

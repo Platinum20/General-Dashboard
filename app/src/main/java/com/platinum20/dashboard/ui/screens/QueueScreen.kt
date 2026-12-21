@@ -319,6 +319,8 @@ internal object QueueOpen {
     var peek by mutableStateOf(false)
     /** Video a tutto schermo con i tasti a vista: la coda sta a destra e se ne va con loro ([QueueSidePanel]). */
     var side by mutableStateOf(false)
+    /** La coda di lato tirata fuori dalla linguetta: resta finché non la si chiude (linguetta, tocco sul video, Indietro). */
+    var sideOpen by mutableStateOf(false)
     /** Cresce a ogni tocco sulla coda di lato: i tasti del video restano finché la si usa. */
     var poke by androidx.compose.runtime.mutableIntStateOf(0)
 }
@@ -340,6 +342,7 @@ internal fun QueueLayer(drawer: Boolean = false) {
         }
         if (!(drawer && portrait)) QueuePopup(open = QueueOpen.open, onClose = { QueueOpen.open = false })
         QueueSidePanel(visible = QueueOpen.side && !portrait && !QueueOpen.open)
+        if (portrait && QueueOpen.sideOpen) androidx.compose.runtime.SideEffect { QueueOpen.sideOpen = false }
     }
 }
 

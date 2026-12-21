@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.812.0
+**Coda a tutto schermo: si tira fuori dalla linguetta**
+- Toccando il video a tutto schermo non compare più la coda intera: a destra spunta solo la linguetta, come la cima della coda in verticale.
+- Trascina la linguetta verso sinistra (o toccala) e la coda esce seguendo il dito; riportala a destra per chiuderla.
+- Un tocco sul video rimette via la coda; la linguetta se ne va insieme ai tasti.
+
 ## 1.811.0
 **Coda dei video: sempre a portata**
 - In verticale la coda spunta sempre in fondo sotto il video, come nel player della musica: prima a volte non c'era.
