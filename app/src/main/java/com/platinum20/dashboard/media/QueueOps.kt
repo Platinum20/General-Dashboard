@@ -191,6 +191,18 @@ object QueueOps {
     fun clearUpcoming(state: QueueState): QueueState =
         if (state.current < 0) QueueState() else QueueState(state.entries.take(state.current + 1), state.current)
 
+    /**
+     * "Annulla" dopo Svuota la coda: rimette [removed] subito dopo quella che suona. Le voci arrivate da sole (∞)
+     * nel frattempo se ne vanno, quelle aggiunte a mano restano dopo.
+     */
+    fun restoreUpcoming(state: QueueState, removed: List<QueueEntry>): QueueState {
+        if (removed.isEmpty()) return state
+        val head = if (state.current < 0) emptyList() else state.entries.take(state.current + 1)
+        val ids = removed.map { it.id }.toSet()
+        val tail = state.upcoming.filter { !it.auto && it.id !in ids }
+        return QueueState(head + removed + tail, state.current)
+    }
+
     /** Tiene al massimo [keep] voci già ascoltate prima della corrente. */
     fun trim(state: QueueState, keep: Int = 30): QueueState {
         val drop = (state.current - keep).coerceAtLeast(0)

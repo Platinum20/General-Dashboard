@@ -214,7 +214,14 @@ object CanvasPlayer {
         if (from >= 0 && to >= 0) move(id, to - from)
     }
 
-    fun clearUpcoming() = setQueue(QueueOps.clearUpcoming(_queue.value))
+    /** Svuota quello che viene dopo e lo restituisce, per l'"Annulla". */
+    fun clearUpcoming(): List<QueueEntry> {
+        val removed = _queue.value.upcoming
+        setQueue(QueueOps.clearUpcoming(_queue.value))
+        return removed
+    }
+
+    fun restoreUpcoming(removed: List<QueueEntry>) = setQueue(QueueOps.restoreUpcoming(_queue.value, removed))
 
     /** Toglie una voce; se era quella che suonava parte la successiva (o il player si ferma). */
     fun remove(id: Long) {

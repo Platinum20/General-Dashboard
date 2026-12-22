@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.813.0
+**Coda: un tasto per svuotarla**
+- In fondo a ogni coda (player della musica, sotto i video, di lato a tutto schermo) c'è **Svuota la coda**: toglie tutto quello che viene dopo, quello che suona resta.
+- Subito compare **Annulla** per rimettere tutto com'era.
+
 ## 1.812.0
 **Coda a tutto schermo: si tira fuori dalla linguetta**
 - Toccando il video a tutto schermo non compare più la coda intera: a destra spunta solo la linguetta, come la cima della coda in verticale.
