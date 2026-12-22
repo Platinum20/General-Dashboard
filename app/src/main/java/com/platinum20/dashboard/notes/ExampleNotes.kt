@@ -25,7 +25,7 @@ object ExampleNotes {
     private const val GUIDE_FIX_KEY = "guide_fix_v1"
     /** La guida ampliata (2026-12-02): quattordici pagine, riscritte anche sul telefono di chi aveva la prima. */
     // Cambiata a ogni versione che cambia quello che la guida spiega: sul telefono le pagine si riscrivono al loro posto.
-    private const val GUIDE_V2_KEY = "guide_v84"
+    private const val GUIDE_V2_KEY = "guide_v85"
     /** 2026-12-02: i simboli nuovi di News e di "SIM, turni e account" anche sulla guida già salvata. */
     private const val GUIDE_V3_KEY = "guide_v3_symbols"
     private const val NO_EMOJI_KEY = "no_emoji_v1"
@@ -572,6 +572,7 @@ object ExampleNotes {
             - Video a tutto schermo: tocca il video e a destra, coi tasti, spunta la linguetta della coda; trascinala verso sinistra (o toccala) per tirare fuori la coda. Un tocco sul video la rimette via; la linguetta se ne va coi tasti. Prova: gira il telefono con un video, toccalo e tira la linguetta
             - Tieni premuto un brano o un video: Subito dopo, In fondo, Radio del brano, Aggiungi a una playlist, Vai all'artista o al canale; in basso i tasti Riproduci, **Mi piace**, Salva, Condividi
             - **Salva** (segnalibro): la cosa finisce in Appunti. **Mi piace** (cuore): resta nella sua sezione, i brani in «Brani che ti piacciono», le radio fra le preferite
+            - In fondo a ogni coda c'è **Svuota la coda**: toglie tutto quello che viene dopo, quello che suona resta (con Annulla). Prova: apri la coda e scorri fino in fondo
             - Casuale e Ripeti stanno nel player. Ripeti fa un giro: tutta la coda, un brano, poi **∞ Continua da solo**
             - **∞ Continua da solo** (anche in alto a destra nella coda): finita la coda arrivano altri tuoi brani di Spotify o i video proposti di YouTube, in fondo sotto «Poi, da solo»; quello che aggiungi tu va sempre sopra. Prova: apri la coda e tocca ∞
             - Nelle impostazioni di un video, **Alla fine**: Ripeti (lo stesso video), Coda (solo quello che c'è in coda), Automatico (poi la riempie da solo, è il ∞)

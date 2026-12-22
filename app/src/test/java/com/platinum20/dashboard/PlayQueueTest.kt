@@ -80,6 +80,20 @@ class PlayQueueTest {
     }
 
     @Test
+    fun annullaSvuotaRimetteLeVoci() {
+        var s = QueueOps.playNow(QueueState(), song("now"), 1)
+        s = QueueOps.add(s, song("x"), 2)
+        s = QueueOps.add(s, song("y"), 3)
+        val removed = s.upcoming
+        s = QueueOps.clearUpcoming(s)
+        s = QueueOps.add(s, song("da solo"), 4, auto = true)
+        s = QueueOps.add(s, song("mano"), 5, manual = true)
+        s = QueueOps.restoreUpcoming(s, removed)
+        assertEquals(listOf("now", "x", "y", "mano"), titles(s))
+        assertEquals("now", s.now?.item?.key)
+    }
+
+    @Test
     fun toltaLaCorrenteAvantiPortaAllaSeguente() {
         var s = QueueOps.playNow(QueueState(), song("a"), 1)
         s = QueueOps.add(s, song("b"), 2)

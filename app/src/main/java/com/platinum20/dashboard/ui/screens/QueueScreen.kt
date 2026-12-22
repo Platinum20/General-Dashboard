@@ -254,7 +254,7 @@ private fun UpcomingList(now: QueueEntry?, upcoming: List<QueueEntry>, modifier:
         }
         val firstAuto = upcoming.firstOrNull { it.auto }?.id
         if (upcoming.isNotEmpty() && !upcoming.first().auto) {
-            // "Svuota" non è un tasto (1.357): si tiene premuto "Dopo", come "Elimina i completati".
+            // Tenendo premuto "Dopo" si svuota anche da qui; il tasto è in fondo alla lista.
             item(key = "h-next") {
                 SectionHeader(
                     "Dopo",
@@ -280,7 +280,30 @@ private fun UpcomingList(now: QueueEntry?, upcoming: List<QueueEntry>, modifier:
                     handle = Modifier.reorderHandle(reorder, entry.id) { view.haptic(Haptic.GRAB) },
                 )
             }
+            // In fondo a ogni coda (pannello, foglio del player, di lato nel video): un tasto per svuotarla (Antonio 2026-12-22).
+            item(key = "clear-all") { ClearQueueButton(Modifier.animateItem()) }
         }
+    }
+}
+
+/** Svuota tutto quello che viene dopo; quella che suona resta. Subito l'"Annulla", come per una voce tolta. */
+@Composable
+private fun ClearQueueButton(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    Box(modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+        CanvasButton(
+            "Svuota la coda",
+            onClick = {
+                view.haptic(Haptic.TICK)
+                val removed = CanvasPlayer.clearUpcoming()
+                CaptureFeedback.tell(context, "Coda svuotata", Icons.Outlined.ClearAll, "Annulla") {
+                    CanvasPlayer.restoreUpcoming(removed)
+                }
+            },
+            icon = Icons.Outlined.ClearAll,
+            level = ButtonLevel.DANGER,
+        )
     }
 }
 
